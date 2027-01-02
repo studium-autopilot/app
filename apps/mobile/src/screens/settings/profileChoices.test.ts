@@ -9,7 +9,7 @@ import {
   type Programme,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
+import { partInSlot, partSections, poLabel, programmeGroups, renamedLine } from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
 const programme = (
@@ -95,16 +95,6 @@ describe("programmeGroups", () => {
       const headed = group.sections.length > 1;
       expect(group.sections.every((s) => (s.label !== null) === headed)).toBe(true);
     }
-  });
-});
-
-describe("poMeta", () => {
-  it("says from when and until when a PO applies, as far as the app knows", () => {
-    expect(poMeta({ name: "PO 2018", from: "WS 2018/19", until: "2027-09-30", sources: [] })).toBe(
-      "Seit WS 2018/19 · gilt bis 30.09.2027",
-    );
-    expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
-    expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
   });
 });
 

@@ -1,5 +1,5 @@
 /** Heute without a login, without data or with old data, for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, monday, next, tap } from "../journeys-args.mjs";
+import { aria, byHand, expect, IPHONE, monday } from "../journeys-args.mjs";
 
 export const todayDataJourneys = [
   {
@@ -27,10 +27,7 @@ export const todayDataJourneys = [
       ...monday("14:00"),
       ...IPHONE,
       "--no-demo",
-      ...tap("Los geht"),
-      ...ecoba,
-      ...next(4),
-      ...tap("Später"),
+      ...byHand(),
       ...expect(
         "Mit der Uni verbinden",
         "Noch nicht geladen Nächste Frist Noch nicht geladen Nächste Prüfung",
@@ -57,10 +54,7 @@ export const todayDataJourneys = [
       "--viewport",
       "ipad",
       "--no-demo",
-      ...tap("Los geht"),
-      ...ecoba,
-      ...next(4),
-      ...tap("Später"),
+      ...byHand(),
       ...expect(
         "Änderungen noch nicht geladen",
         "Neue Unterlagen nur mit Uni-Login",

@@ -29,7 +29,7 @@ export const PAGE_OPTIONS = {
 /** The page's flags; `desktop`: the Windows app's words and controls (`saDesktop=1`, `desktopPlatform.web.ts`). */
 export const PAGE_FLAGS = { dark: false, "no-demo": false, desktop: false, "assistant-reminder": false };
 
-const NETWORKS = ["outside", "offline", "slow"];
+const NETWORKS = ["open", "outside", "offline", "slow"];
 const CONNECTOR_STARTS = [
   "connected",
   "ended",

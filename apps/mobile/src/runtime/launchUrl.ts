@@ -28,6 +28,5 @@ export function launchUrlArgs(url: string | null): LaunchArgs | null {
     route: route?.startsWith("/") ? route : null,
     date: isIsoDate(date) ? date : null,
     network: launchNetwork(query.get("network")),
-    ...(query.get("start") === "1" ? { start: true } : {}),
   };
 }

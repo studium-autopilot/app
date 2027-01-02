@@ -244,7 +244,7 @@ export const TYPE = {
   /** Tracked capitals of tile and group labels; capitals read about a point larger than lower case. */
   caps: 11,
   display: 34,
-  /** The end of the first start: "Willkommen, Lena." (`ArrivalCover`). */
+  /** The first start's first words (`Opening`). */
   hero: 56,
   /** A poster's one sentence (`Poster`), in the system face at its heaviest. */
   poster: 68,
