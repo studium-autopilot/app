@@ -1,11 +1,4 @@
-import {
-  planWeek,
-  semesterOfDate,
-  weekGrid,
-  withShortCodes,
-  type GridItem,
-  type IsoDate,
-} from "@studium-autopilot/core";
+import { planWeek, weekGrid, withShortCodes, type GridItem, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -25,7 +18,7 @@ import {
   useTheme,
   WeekGridView,
 } from "../../ui";
-import { missingGroups } from "../dates/groups";
+import { useMissingGroups } from "../dates/useMissingGroups";
 import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { QuietWeek } from "./QuietWeek";
@@ -76,10 +69,7 @@ export function WeekCard({
   gridWidth,
   onShowWeek,
 }: WeekCardProps) {
-  const { timetable, study, courseGroups } = useSnapshotSelector(
-    (s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups }),
-    shallowEqual,
-  );
+  const { timetable, study } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study }), shallowEqual);
   const { today, now } = useNow();
   const grid = useMemo(
     () => withShortCodes(weekGrid(timetable, study.calendar, monday, now), study.catalog),
@@ -93,10 +83,8 @@ export function WeekCard({
   }, [timetable, monday]);
   // In a week without sessions the groups don't matter: its card leads to the next week with sessions, where they do (buttons
   // "Übungsgruppe fehlt" stood over "Vorlesungsfrei", re-review 18.11.).
-  const missing = useMemo(
-    () => (grid.empty ? [] : missingGroups(courseGroups, semesterOfDate(today))),
-    [grid, courseGroups, today],
-  );
+  const asked = useMissingGroups(today);
+  const missing = useMemo(() => (grid.empty ? [] : asked), [grid, asked]);
   const [missingOpen, setMissingOpen] = useState(false);
   const [missingHeight, setMissingHeight] = useState(MISSING_LINE);
   const { colors } = useTheme();

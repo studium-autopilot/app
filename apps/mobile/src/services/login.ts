@@ -114,11 +114,19 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
     enrollments: null,
     lastSuccessAt: null,
     feedsReadAt: NEVER_READ,
+    documentsReadAt: null,
     lastProblem: null,
     lastClosed: null,
     almaReader: 0,
   });
-  rt.uni.refresh = { ...rt.uni.refresh, lastSuccessAt: null, feedsReadAt: NEVER_READ, problem: null, closed: null };
+  rt.uni.refresh = {
+    ...rt.uni.refresh,
+    lastSuccessAt: null,
+    feedsReadAt: NEVER_READ,
+    documentsReadAt: null,
+    problem: null,
+    closed: null,
+  };
   await rt.db.transaction(async (tx) => {
     await replaceEvents(tx, "ilias", []);
     await replaceTimetable(tx, "alma", EMPTY_TIMETABLE);

@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { Clock } from "@studium-autopilot/core";
+import { correctedKey, publishedCalendar, type Clock } from "@studium-autopilot/core";
+import { loadUserState } from "../data/userRepo";
 import { createTestEnvironment } from "./testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "../state/appStore";
+import { openRuntime } from "./openRuntime";
+import { chooseGroup } from "./studyActions";
+import { closeRuntime } from "./sync/testing/hookedRuntime";
 
 const MONDAY: Clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
 
@@ -57,6 +61,25 @@ describe("setModuleState transactional grade compatibility", () => {
     await app.actions.study.setModuleState("B110", { grade: undefined });
     expect(app.getSnapshot().study.modules.find((m) => m.code === "B110")?.grade).toBeUndefined();
   });
+});
+
+it("stores a group with the one of ILIAS it corrects, keeps choices made at once, and forgets both together", async () => {
+  const rt = await openRuntime(createTestEnvironment().deps(MONDAY), publishedCalendar(), () => undefined);
+  try {
+    const both = async (expected: Record<string, string>) => {
+      expect(Object.fromEntries(rt.user.groupChoices)).toEqual(expected);
+      expect(Object.fromEntries((await loadUserState(rt.db)).groupChoices)).toEqual(expected);
+    };
+    await Promise.all([chooseGroup(rt, "x", "x2", "x1"), chooseGroup(rt, "y", "y1", null)]);
+    await both({ x: "x2", [correctedKey("x")]: "x1", y: "y1" });
+    // A device that doesn't know ILIAS's group.
+    await chooseGroup(rt, "x", "x3", null);
+    await both({ x: "x3", [correctedKey("x")]: "x1", y: "y1" });
+    await chooseGroup(rt, "x", null, null);
+    await both({ y: "y1" });
+  } finally {
+    await closeRuntime(rt);
+  }
 });
 
 describe("modules that run every second year (Lehramt Katholische Theologie)", () => {
