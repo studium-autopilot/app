@@ -1,6 +1,6 @@
 /**
- * Blocks the other subject settles, in the bundled Lehramt catalogs: NwT under PO 2025 and PO 2015 and Informatik beside each
- * kind of second subject, from either side, against the ordinances' sentences; what a student stored for a module that no longer
+ * Blocks the other subject settles, in the bundled catalogs: NwT under PO 2025 and PO 2015, Informatik and the languages beside
+ * each kind of second subject, from either side, against the ordinances' sentences; what a student stored for a module that no longer
  * applies stays. Students are invented.
  */
 import { describe, expect, it } from "vitest";
@@ -20,6 +20,7 @@ const informatik = "bed-informatik-po2021";
 const italienisch = "bed-italienisch-po2022";
 const ELECTIVES = ["ITA_BE_L III", "ITA_BE_S III K", "ITA_BE_S III", "ITA_BE_L III K"];
 const BOTH = "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule";
+const SPANISH = ["SPA_BA_VT_L", "SPA_BA_VT_S"];
 const beside = (id: string, other?: string) => catalogOf({ programme: id, parts: other ? [id, other] : [id] });
 /** Name and pool of the part's own block, by track, whichever place the part has in the degree. */
 const blockOf = (catalog: ProgrammeCatalog, part: string, id: string) =>
@@ -60,10 +61,47 @@ describe.each([
   [italienisch, "bed-latein-po2015", "electives", ["Wahlpflichtmodule", "choose", ...ELECTIVES]],
   [italienisch, "bed-franzoesisch-po2022", "electives", [BOTH, "choose", "ITA_BE_FWE", ...ELECTIVES]],
   [italienisch, "bed-spanisch-po2022", "electives", [BOTH, "choose", "ITA_BE_FWE", ...ELECTIVES]],
+  // Handbook of the B.Ed. Griechisch (31.01.2020), LAT-GRI-BE-1: with Latein, 6 CP of Altertumswissenschaften for the shared one.
+  [
+    "bed-griechisch-po2015",
+    "bed-latein-po2015",
+    "introduction",
+    ["Altertumswissenschaften statt des Einführungsmoduls", "own"],
+  ],
 ])("%s beside %s", (id, other, block, expected) => {
   it(`has in ${block}: ${expected.join(" ")}, as first and as second subject`, () => {
     for (const catalog of [beside(id, other), beside(other, id)])
       expect(blockOf(catalog, id, block)).toEqual(same(catalog, expected));
+  });
+});
+
+describe.each([
+  // BT Nebenfach Spanisch 2022, § 3 Abs. 2: beside a Romance Hauptfach both Vertiefungen, else the Einstieg and one of them.
+  [
+    "nf-spanisch-po2022",
+    "hf-franzoesisch-po2022",
+    "electives",
+    ["Individuelle Vertiefung: beide Module", "modules", ...SPANISH],
+  ],
+  [
+    "nf-spanisch-po2022",
+    "hf-allgemeine-rhetorik-po2026",
+    "entry",
+    ["Fachwissenschaftlicher Einstieg", "modules", "SPA_BA_FWE"],
+  ],
+  [
+    "nf-spanisch-po2022",
+    "hf-allgemeine-rhetorik-po2026",
+    "electives",
+    ["Individuelle Vertiefung: eins aus zwei", "choose", ...SPANISH],
+  ],
+  // BT B.A. Latein and Griechisch 2020, § 3 Abs. 3: beside the other language 9 CP of choice for the shared Einführungsmodul.
+  ["nf-latein-po2020", "hf-griechisch-po2020", "introduction", ["Wahlmodul statt des Einführungsmoduls", "own"]],
+  ["nf-griechisch-po2020", "hf-latein-po2020", "introduction", ["Wahlmodul statt des Einführungsmoduls", "own"]],
+])("Nebenfach %s beside %s", (id, other, block, expected) => {
+  it(`has in ${block}: ${expected.join(" ")}`, () => {
+    const degree = beside(other, id);
+    expect(blockOf(degree, id, block)).toEqual(same(degree, expected));
   });
 });
 
@@ -101,6 +139,31 @@ describe("a block the other subject settles", () => {
       ["ITA_BE_FWE", 1, 4],
       ["ITA_BE_FWE", 2, 2],
     ]);
+  });
+
+  it("fills the slots of a module only the replaced block held, and starts none before its own semester", () => {
+    const spanish = (other: string) =>
+      trackRules(beside(other, "nf-spanisch-po2022"), "open").modelPlan.flatMap((e) =>
+        e.kind === "module" && /^SPA_BA_(FWE|VT)/.test(e.code) ? [[e.code, e.studySemester, e.ects]] : [],
+      );
+    expect(spanish("hf-allgemeine-rhetorik-po2026").map(([code]) => code)).toEqual(["SPA_BA_FWE", "SPA_BA_FWE"]);
+    const both = spanish("hf-franzoesisch-po2022");
+    expect(new Set(both.map(([code]) => code))).toEqual(new Set(SPANISH));
+    expect(both.reduce((sum, [, , ects]) => sum + Number(ects), 0)).toBe(12);
+    const from = new Map(bundledCatalog("nf-spanisch-po2022").modules.map((m) => [m.code, m.recommendedSemester]));
+    for (const [code, semester] of both)
+      expect(Number(semester), String(code)).toBeGreaterThanOrEqual(from.get(String(code)) ?? 0);
+  });
+
+  it("leaves no variant in a settled block, so no part's block id is there twice", () => {
+    for (const [id, other] of [
+      ["hf-franzoesisch-po2022", "nf-spanisch-po2022"],
+      ["hf-latein-po2020", "nf-griechisch-po2020"],
+    ] as const) {
+      const catalog = beside(id, other);
+      expect(catalogIssues(catalog)).toEqual([]);
+      expect(trackRules(catalog, "open").blocks.filter((b) => b.beside)).toEqual([]);
+    }
   });
 
   it("puts the modules into the student's semesters unasked, none left to choose", () => {

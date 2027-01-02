@@ -62,6 +62,17 @@ describe("searchProgrammes", () => {
     );
   });
 
+  it("finds the language subjects by short form, English name and the field they belong to", () => {
+    const inApp = (query: string) => searchProgrammes(query, 50).hits.flatMap((hit) => hit.inApp ?? []);
+    expect(inApp("daz")).toContain("hf-deutsch-als-zweitsprache-po2022");
+    expect(inApp("EIFA")).toContain("ma-interkulturelle-deutsch-franzoesische-studien-po2022");
+    expect(inApp("greek")).toEqual(expect.arrayContaining(["hf-griechisch-po2020", "nf-griechisch-po2020"]));
+    expect(inApp("jewish studies")).toContain("nf-judaistik-po2022");
+    expect(inApp("romanistik")).toEqual(
+      expect.arrayContaining(["hf-franzoesisch-po2022", "hf-italienisch-po2022", "hf-spanisch-po2022"]),
+    );
+  });
+
   it("wants every word typed", () => {
     expect(names("psychologie klinisch")).toEqual([
       "M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie",
