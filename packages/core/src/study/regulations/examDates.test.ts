@@ -121,8 +121,8 @@ describe("exam dates", () => {
     for (const both of ["Klausur oder mündliche Prüfung", "schriftlich/mündlich"])
       expect(as(both), both).toBe("written or oral");
     // Only the topic is open.
-    const paper = "Hausarbeit, Thema wird noch bekannt gegeben";
-    expect([as(paper), namesExam(paper)]).toEqual(["other", false]);
+    for (const paper of ["Hausarbeit, Thema wird noch bekannt gegeben", "Hausarbeit (Thema wird noch bekannt gegeben)"])
+      expect([as(paper), namesExam(paper)], paper).toEqual(["other", false]);
     // A form of its own that the app can't place may have an earlier day than the catalog's.
     for (const strange of ["Lehrprobe", "praktische Prüfung", "Kolloquium"]) expect(as(strange), strange).toBe("other");
   });
@@ -156,6 +156,8 @@ describe("exam dates", () => {
     // The exam plan's exams are written; the chairs', which it gives no time, may be either.
     expect(withdrawal(both, brpo, { source: "central", startMinute: 600 })).toEqual({ day: "2027-02-09" });
     expect(withdrawal(both, brpo, { source: "central" })).toEqual(earlier);
+    const alma = { entry: "", on: "2027-01-18", day: "2027-02-10", form: "Mündliche Prüfung" };
+    expect(withdrawal(both, brpo, { source: "central", startMinute: 600, alma })).toEqual({ day: "2027-02-02" });
 
     const rule = (days: Partial<ExamProcedure["withdrawal"]>) => ({
       ...brpo,

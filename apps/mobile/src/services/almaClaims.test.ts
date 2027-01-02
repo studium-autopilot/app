@@ -142,7 +142,7 @@ describe("the cases by name", () => {
   it("an own exam without a module takes over module, registration and deadline, but not another subject's", () => {
     const check = page([entry(oral)]);
     const own = (title: string) => [exam("own", DAY, { moduleCode: undefined, title })];
-    for (const title of ["Klausur", "Mündliche Prüfung GEO14", "Klausur in Wissenschaftstheorie"]) {
+    for (const title of ["Klausur", "Mündliche Prüfung GEO14", "Klausur GEO 14", "Klausur in Wissenschaftstheorie"]) {
       const data = study({ enrollments: check, own: own(title) });
       expect(data.events, title).toMatchObject([{ source: "own", title, moduleCode: "GEO 14", start: DAY }]);
       const exams = remindedDates(data, TODAY).filter((item) => item.kind === "exam");
@@ -152,7 +152,7 @@ describe("the cases by name", () => {
       ).toEqual(["2027-02-02"]);
       expect(titles(data, check), title).toEqual([]);
     }
-    for (const title of ["Klausur Spanisch", "Klausur GEO1"])
+    for (const title of ["Klausur Spanisch", "Klausur GEO1", "Klausur GEO 1"])
       expect(
         study({ enrollments: check, own: own(title) }).events.map((event) => [event.source, event.moduleCode]),
         title,

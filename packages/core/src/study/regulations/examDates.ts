@@ -59,7 +59,7 @@ const namesNoForm = (form: string) => examForm(form) === "other" && NO_FORM.test
 export function namesExam(form: string): boolean | null {
   if (namesNoForm(form)) return null;
   // What is still open beside a form is its topic or day: "Hausarbeit, Thema wird noch bekannt gegeben" is a Hausarbeit.
-  return mayHaveExamDate(form.replace(/[,;][^,;]*bekannt\s?gegeben.*$/i, "")) || (NON_ORAL.test(form) ? false : null);
+  return mayHaveExamDate(form.replace(/bekannt\s?gegeben/i, "")) || (NON_ORAL.test(form) ? false : null);
 }
 
 type DatedExam = Pick<StudyEvent, "alma" | "moduleCode" | "source" | "start" | "startMinute">;
@@ -73,10 +73,9 @@ type DatedExam = Pick<StudyEvent, "alma" | "moduleCode" | "source" | "start" | "
 export function examFormsOf(event: DatedExam, catalog: ProgrammeCatalog): readonly ExamForm[] {
   const module = event.moduleCode === undefined ? undefined : catalogModule(catalog, event.moduleCode);
   const named = event.alma?.form;
-  const byAlma = named !== undefined && !namesNoForm(named);
-  const text = byAlma ? named : (module?.assessment ?? "");
+  const text = named === undefined || namesNoForm(named) ? (module?.assessment ?? "") : named;
   const form = examForm(text);
-  const planned = !byAlma && event.source === "central" && event.startMinute !== undefined;
+  const planned = event.source === "central" && event.startMinute !== undefined;
   return form === "written" && ORAL_EXAM.test(text) && !planned ? ["written", "oral"] : [form];
 }
 
