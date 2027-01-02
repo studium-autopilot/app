@@ -1,5 +1,5 @@
 import { parseIsoDate, semesterOfDate, type IsoDate } from "@studium-autopilot/core";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   Card,
@@ -19,6 +19,7 @@ import { dayLabel } from "./calendarModel";
 import { lectureWeek, pageCount, pageStart, semesterMonths } from "./calendarScale";
 import type { Calendar } from "./useCalendar";
 import type { CalendarPage } from "./useCalendarPage";
+import { useWidthIn } from "./useWidthIn";
 import { WeekCanvas } from "./WeekCanvas";
 import { WeekStrip, weekStripHeight } from "./WeekStrip";
 
@@ -31,8 +32,8 @@ const MARGIN = 1;
 export function CalendarPages({ calendar, page, height }: { calendar: Calendar; page: CalendarPage; height?: number }) {
   const { regular } = useLayout();
   const { fontScale } = useWindowDimensions();
-  const [width, setWidth] = useState(0);
   const { scale, selected, select } = page;
+  const { ref, onLayout, width } = useWidthIn(scale);
   const { today, entries, phases, events, itemsOn, study } = calendar;
   const weekName = useMemo(() => lectureWeek(study.calendar), [study.calendar]);
   const labelOf = (day: IsoDate) =>
@@ -106,7 +107,7 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
     );
   };
   const pages = (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.pages}>
+    <View ref={ref} onLayout={onLayout} style={styles.pages}>
       {width > 0 ? (
         <Arrive id={scale} towards={page.towards} how="zoom">
           <Pager
