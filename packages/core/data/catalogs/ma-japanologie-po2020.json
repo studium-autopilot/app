@@ -268,7 +268,7 @@
       "ects": 12,
       "graded": false,
       "areas": [],
-      "recommendedSemester": 2,
+      "recommendedSemester": 1,
       "offered": [
         "winter",
         "summer"
@@ -485,7 +485,7 @@
         {
           "kind": "block",
           "studySemester": 1,
-          "ects": 24,
+          "ects": 12,
           "blocks": [
             "areas"
           ]
@@ -497,6 +497,12 @@
           "code": "JP-MA-34"
         },
         {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "JP-MA-35"
+        },
+        {
           "kind": "block",
           "studySemester": 2,
           "ects": 24,
@@ -507,7 +513,7 @@
         {
           "kind": "module",
           "studySemester": 2,
-          "ects": 12,
+          "ects": 8,
           "code": "JP-MA-35"
         },
         {
@@ -519,7 +525,7 @@
         {
           "kind": "block",
           "studySemester": 3,
-          "ects": 12,
+          "ects": 24,
           "blocks": [
             "areas"
           ]
@@ -657,6 +663,12 @@
           "code": "MA-DiHu-01"
         },
         {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "JP-MA-35"
+        },
+        {
           "kind": "block",
           "studySemester": 2,
           "ects": 12,
@@ -667,7 +679,7 @@
         {
           "kind": "module",
           "studySemester": 2,
-          "ects": 12,
+          "ects": 8,
           "code": "JP-MA-35"
         },
         {

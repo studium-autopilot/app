@@ -650,6 +650,11 @@
       "note": "The AT cuts the Bachelor-Note after two decimals (§ 29 Abs. 2 S. 2); no sentence says so for the Fachnote. Read as cutting the Fachnote too, as the app cuts every average; cut before the degree weighs it, it can move the Gesamtnote's last decimal."
     },
     {
+      "id": "abroad",
+      "modules": [],
+      "note": "BT § 4a: one semester in Beijing, in the plan the fourth. It is compulsory, and the app's milestone for a semester abroad reads as voluntary, so the plan names none."
+    },
+    {
       "id": "orientationRetake",
       "modules": [
         "SIN-BA3-1",

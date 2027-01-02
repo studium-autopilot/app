@@ -671,6 +671,13 @@
         "MAKES-07"
       ],
       "note": "MAKES-07 is called Wahlpflicht, but there is no alternative module; what is chosen are its courses."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "MAKES-08"
+      ],
+      "note": "The module page of MAKES-08 says 'Jedes Wintersemester', the plan puts it in semester 4, a summer for everyone who starts in winter. The plan is used."
     }
   ],
   "unchecked": [
