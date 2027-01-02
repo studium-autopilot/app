@@ -106,6 +106,36 @@ it("names the changed pages of a new version", async () => {
   expect(versions).toEqual([{ changedPages: [[2, 3]] }]);
 });
 
+it("sends \"Fehlt etwas?\" with the app's version, to no address but the receiver's, and nothing at the start", async () => {
+  const env = createTestEnvironment();
+  const sent: string[] = [];
+  let status: number | null = 201;
+  const bridge = {
+    ...fakeBridge(env).bridge,
+    appVersion: "1.0.11",
+    suggestions: { send: async (json: string) => (sent.push(json), status) },
+  } as unknown as DesktopBridge;
+  const base = webDeps(env);
+  const { postJson, appVersion } = createDesktopDeps(base, bridge);
+  const store = createAppStore({ ...base, ...(postJson ? { postJson } : {}), appVersion, autoRefresh: false });
+  stores.push(store);
+  await store.ready;
+  await store.actions.account.refresh();
+  expect(sent).toEqual([]);
+  const wish = { kind: "feature", text: "Dunkler Modus für Karten" } as const;
+  expect(await store.actions.study.sendSuggestion(wish)).toEqual({ kind: "sent" });
+  expect(sent.map((json) => JSON.parse(json))).toEqual([{ art: "funktion", text: wish.text, app: "1.0.11" }]);
+  status = null;
+  expect(await store.actions.study.sendSuggestion(wish)).toEqual({ kind: "offline" });
+  await expect(postJson?.("https://other.example/v1/wunsch", "{}")).rejects.toThrow("receiver only");
+  expect(sent).toHaveLength(2);
+});
+
+it("keeps what an earlier version saved unsent until the student names it again", () => {
+  const env = createTestEnvironment();
+  expect(createDesktopDeps(webDeps(env), fakeBridge(env).bridge).olderRequestsStay).toBe(true);
+});
+
 /** The connector behind the bridge: the web harness's stand-in, which here names a proof of work as the server does, or refuses. */
 function fakeConnector(refusal: { status: number; error: string } | null = null) {
   const asked: DesktopConnectorRequest[] = [];

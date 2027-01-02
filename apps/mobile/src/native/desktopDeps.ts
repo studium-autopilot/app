@@ -3,15 +3,15 @@
  * bridge: the live university transport, the central data's GET (the iPhone's host and files only), the Postfach's two mail
  * connections, the two SQLite files, the secrets (DPAPI), the student's folder in Explorer and the text of its PDFs.
  *
- * The AI connector goes out through the main process too (`desktopConnector.ts`), from the student's consent on. A PC has no
- * attestation, so it links through a proof of work.
+ * "Fehlt etwas?" goes out through the main process too, once the student sends it, and the AI connector (`desktopConnector.ts`), from
+ * the student's consent on. A PC has no attestation, so it links an assistant through a proof of work.
  *
- * What stays as on web for now, so nothing else leaves the PC but requests to the university, its mail servers and the central data:
- * no "Fehlt etwas?", no mirror to the student's server and no sync between devices (each
+ * What stays as on web for now: no mirror to the student's server and no sync between devices (each
  * absent, so the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
  */
+import { SUGGESTION_URL, type PostJson } from "@studium-autopilot/core";
 import { serialDb, type Db } from "../data/db";
 import { CONNECTOR_ORIGIN, type ConnectorDeps } from "../services/connector/deps";
 import type { AppStoreDeps } from "../services/runtime";
@@ -35,6 +35,16 @@ export async function openDesktopDb(db: DesktopDb, name: DesktopDbName): Promise
     close: () => db.close(handle),
   });
 }
+
+/** The phones' `postJson` over the bridge, whose main process knows the one address and takes none. */
+const desktopPost =
+  ({ suggestions }: DesktopBridge): PostJson =>
+  async (url, json) => {
+    if (url !== SUGGESTION_URL) throw new Error("postJson: the receiver only");
+    const status = await suggestions.send(json);
+    if (status === null) throw new Error("postJson: not sent");
+    return status;
+  };
 
 const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -80,7 +90,10 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     mailSockets: desktopMailSockets(bridge.mail),
     notifier: desktopNotifier(bridge.notifications),
     windowInFront: () => document.hasFocus(),
-    appVersion: "windows",
+    appVersion: bridge.appVersion,
+    postJson: desktopPost(bridge),
+    // Versions before this one sent nothing and said nothing of it: what they kept waits for the student.
+    olderRequestsStay: true,
     // No background task continues a sync the foreground budget would cut off: the refresh syncs the documents to the end.
     noBackgroundRefresh: true,
     // So documents arrive while the window stays open behind others, not only when it comes to the front.

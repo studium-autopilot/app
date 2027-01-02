@@ -34,15 +34,16 @@ describe("sendProgrammeRequest", () => {
   /** A request an earlier version kept waiting, read back after the update as the device stored it. */
   async function updatedWith(
     request: ProgrammeRequest,
-    options: { status?: number | (() => number); programme?: string } = {},
+    options: { status?: number | (() => number); programme?: string; windows?: true } = {},
   ) {
-    const { status = 201, programme = OTHER_PROGRAMME } = options;
+    const { status = 201, programme = OTHER_PROGRAMME, windows } = options;
     const resolveStatus = typeof status === "function" ? status : () => status;
     const env = createTestEnvironment();
     const posted: string[] = [];
     const deps = () => ({
       ...env.deps({ now: () => T0 }),
       postJson: async (_url: string, json: string) => (posted.push(json), resolveStatus()),
+      ...(windows ? { olderRequestsStay: windows } : {}),
     });
     const before = await openRuntime(deps(), publishedCalendar(), () => undefined);
     await writeProfile(before, { programme }, "edit");
@@ -50,7 +51,7 @@ describe("sendProgrammeRequest", () => {
     await closeRuntime(before);
     const rt = await openRuntime(deps(), publishedCalendar(), () => undefined);
     runtimes.push(rt);
-    expect(rt.device.programmeRequest).toEqual(request);
+    if (!windows) expect(rt.device.programmeRequest).toEqual(request);
     return {
       rt,
       posted,
@@ -77,6 +78,34 @@ describe("sendProgrammeRequest", () => {
     await sendProgrammeRequest(rt);
     expect(posted.map((json) => JSON.parse(json).studiengang)).toEqual(["M.Sc. Schulpsychologie"]);
     expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: T0 });
+  });
+
+  it("keeps a programme an earlier Windows version stored on the PC until the student names it again", async () => {
+    const programme = "M.Sc. Schulpsychologie";
+    const { rt, posted, reopen } = await updatedWith({ programme, sentAt: null }, { windows: true });
+    await sendProgrammeRequest(rt);
+    const next = await reopen();
+    await sendProgrammeRequest(next);
+    expect(posted).toEqual([]);
+    const snap = createSnapshotBuilder(next.deps.clock, next.catalog, next.published).snapshot(next);
+    expect(snap.settings.programmeRequest).toEqual({ programme, sent: false, refused: true });
+    await askForProgramme(next, programme);
+    expect(posted.map((json) => JSON.parse(json).studiengang)).toEqual([programme]);
+    expect(next.device.programmeRequest).toEqual({ programme, sentAt: T0 });
+  });
+
+  it("sends one named on Windows without a connection after the next start", async () => {
+    let status = 503;
+    const { rt, posted, reopen } = await updatedWith(
+      { programme: "M.Sc. Archäometrie", sentAt: T0 },
+      { windows: true, status: () => status },
+    );
+    await askForProgramme(rt, "M.Sc. Schulpsychologie");
+    status = 201;
+    const next = await reopen();
+    await sendProgrammeRequest(next);
+    expect(posted).toHaveLength(2);
+    expect(next.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: T0 });
   });
 
   it("preserves the chosen name on terminal 4xx refusals without marking sent or retrying on later refreshes", async () => {

@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { Alert } from "react-native";
+import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
-import { CHECK_TEXT, mirrorStatus, shownAddress } from "./mirrorText";
+import { CHECK_TEXT, mirrorStatus, NO_MIRROR_ON_WINDOWS, shownAddress } from "./mirrorText";
 import { Button, RowGroup, SettingRow, useToast } from "../../ui";
 
 const SHEET = "/eigener-server";
@@ -10,14 +11,27 @@ const SHEET = "/eigener-server";
 /**
  * Einstellungen › Unterlagen und Daten › Eigener Server. Not set up: one row to the sheet. Set up:
  * the switch with the address, how far the copy is, "Verbindung prüfen", "Server ändern", "Dieses Gerät übernehmen" while another
- * device's copy is there, and "Auf dem Server löschen". Absent in a build that can't mirror.
+ * device's copy is there, and "Auf dem Server löschen". The Windows app can't mirror yet
+ * and says so in the row's place; absent in another build that can't.
  */
 export function MirrorSettings() {
   const mirror = useSnapshotSelector((s) => s.mirror);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();
-  if (!mirror.available) return null;
+  if (!mirror.available) {
+    if (!desktopScreens()) return null;
+    return (
+      <RowGroup label="Eigener Server">
+        <SettingRow
+          symbol="server.rack"
+          title="Auf eigenen Server kopieren"
+          detail={NO_MIRROR_ON_WINDOWS}
+          active={false}
+        />
+      </RowGroup>
+    );
+  }
   if (!mirror.setUp) {
     return (
       <RowGroup label="Eigener Server">

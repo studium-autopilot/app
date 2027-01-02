@@ -64,6 +64,8 @@ export interface AppStoreDeps {
   centralGet(url: string): Promise<HttpBytes>;
   /** Plain JSON POST for "Fehlt etwas?", without cookies; absent in tests, where a request can't go out. */
   postJson?: PostJson;
+  /** The Windows app: a missing programme an earlier version kept, without a word that it goes out, isn't sent (`requestAtStart`). */
+  olderRequestsStay?: true;
   sha256(bytes: Uint8Array): Promise<string> | string;
   utf8(bytes: Uint8Array): string;
   files: AppFileSystem;

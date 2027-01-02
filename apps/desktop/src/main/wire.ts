@@ -76,6 +76,9 @@ export const hostsSchema = v.pipe(
 
 export const centralUrlSchema = boundedString("url", 1024);
 
+/** A request's JSON: the receiver takes at most 4 KB. */
+export const suggestionSchema = boundedString("suggestion", 4096);
+
 /** A call to the AI connector: a path of its own, the headers its client sets and no other, and at most the largest pack. */
 export const connectorRequestSchema = v.strictObject(
   {

@@ -21,6 +21,7 @@ import { mirrorKeychain } from "./mirror/keychain";
 import { relayKeychain } from "./relay/keychain";
 import { EMPTY_DOCUMENTS } from "./documents";
 import { openAnswers } from "./notificationAnswer";
+import { requestAtStart } from "./programmeRequest";
 import { randomId } from "./randomId";
 import type { AppStoreDeps, Runtime } from "./runtime";
 
@@ -41,6 +42,7 @@ export async function openRuntime(
     newInstall = true;
     return `d${randomId(deps.random, 12)}`;
   });
+  device.programmeRequest = requestAtStart(device.programmeRequest, deps);
   const credentials = createCredentials(deps.secrets);
   // iOS keeps Keychain entries when the app is deleted; a login left by an earlier install goes with the rest of its data, and
   // its connector link is deleted on the server at the next chance (`retryDeletion`).
