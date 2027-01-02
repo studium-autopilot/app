@@ -33,3 +33,7 @@ export class UnavailabilityError extends Error {}
 export function requireNativeModule(): never {
   throw new Error("no native modules in Node");
 }
+
+export function requireOptionalNativeModule(): null {
+  return null;
+}
