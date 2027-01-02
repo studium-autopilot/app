@@ -1,0 +1,84 @@
+name: Termine checks
+
+# Test branch only, never merged: the whole journey suite and a film of the Windows app for each part of a stack.
+on:
+  push:
+    branches: ["trial/termine-checks"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: termine-checks
+  cancel-in-progress: true
+
+jobs:
+  journeys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"part":1,"sha":"b1714fd8f464021e8e91cee91c15c3680595701c"},{"part":2,"sha":"9ae3795562fa432df8626623a44b9f47eeb8f174"},{"part":3,"sha":"5f745684d5a0a7645e7ac1fe689184aa1dcc97c8"},{"part":4,"sha":"62562f84dc4ebf848ee9a510f9f2f043f6f15a86"},{"part":5,"sha":"053a5fc69102695090029722d0e89bc5aedbfeaf"}]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/web-journeys.mjs --build --jobs 3 --name p${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: journeys-p${{ matrix.part }}
+          path: |
+            artifacts/web/journeys-p${{ matrix.part }}/termine*
+            artifacts/web/journeys-p${{ matrix.part }}/**/log.txt
+          retention-days: 7
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"part":3,"sha":"5f745684d5a0a7645e7ac1fe689184aa1dcc97c8"},{"part":5,"sha":"053a5fc69102695090029722d0e89bc5aedbfeaf"}]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp -r trial "$RUNNER_TEMP/trial"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @studium-autopilot/desktop run build -- --check --web
+      - run: pnpm --filter @studium-autopilot/desktop exec playwright install ffmpeg
+      - name: Pack and film
+        run: |
+          R=$(cygpath -m "$RUNNER_TEMP"); W=$(cygpath -m "$GITHUB_WORKSPACE")
+          node "$R/trial/pack.mjs" "$W" "$R/packed" inspect
+          exe=$(find "$R/packed" -maxdepth 2 -name "*.exe" -path "*unpacked*" | grep -vi "elevate\|uninstall" | head -1); echo "$exe"
+          node "$R/trial/film.mjs" "$W" "$exe" ${{ matrix.part }} "$R/films"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-p${{ matrix.part }}
+          path: ${{ runner.temp }}/films
+          if-no-files-found: warn
+          retention-days: 7
