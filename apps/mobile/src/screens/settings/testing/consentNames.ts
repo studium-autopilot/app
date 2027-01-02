@@ -46,6 +46,7 @@ export const NAMED = {
       "progress.grade.parts.points",
       "progress.grade.parts.weight",
       "progress.grade.parts.ects",
+      "progress.grade.parts.unconfirmed",
       "progress.orientation.met",
       "progress.orientation.ects",
       "progress.orientation.required",

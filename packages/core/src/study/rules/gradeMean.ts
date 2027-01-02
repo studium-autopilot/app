@@ -3,9 +3,9 @@
  * (`GradeRuleGroup.exams`, Katholische Theologie), and the cut it may get before it is weighed.
  */
 import { truncateDecimals } from "../plan/gradeInput";
-import { stateOf, type ModuleState } from "../plan/status";
+import { isDone, stateOf, type ModuleState } from "../plan/status";
 import { assignment, trackRules } from "./track";
-import type { GradeRuleGroup, ProgrammeCatalog, TrackChoice } from "./types";
+import type { Block, BlockId, GradeRuleGroup, ProgrammeCatalog, TrackChoice } from "./types";
 
 /** A grade in a group: the ECTS it counts with, and the share of its module that counts (`blockShares`). */
 export interface GradeEntry {
@@ -24,7 +24,7 @@ export interface GroupMean {
   exams?: { graded: number; total: number };
 }
 
-export function groupMean(group: GradeRuleGroup, entries: readonly GradeEntry[], ungraded: number): GroupMean {
+export function groupMean(group: GradeRuleGroup, entries: readonly GradeEntry[], exams: number): GroupMean {
   const sumOf = (of: (e: GradeEntry) => number) => entries.reduce((total, e) => total + of(e), 0);
   const ects = sumOf((e) => e.ects);
   const counts = (e: GradeEntry) => (group.exams === undefined ? e.ects : e.share);
@@ -32,7 +32,7 @@ export function groupMean(group: GradeRuleGroup, entries: readonly GradeEntry[],
     weight: group.weight,
     ects,
     mean: ects === 0 ? null : sumOf((e) => counts(e) * e.grade) / sumOf(counts),
-    ...(group.exams === undefined ? {} : { exams: { graded: sumOf((e) => e.share), total: group.exams - ungraded } }),
+    ...(group.exams === undefined ? {} : { exams: { graded: sumOf((e) => e.share), total: exams } }),
   };
 }
 
@@ -41,17 +41,34 @@ export function weighedMean(group: GradeRuleGroup | undefined, { mean }: GroupMe
   return mean === null || group?.decimals === undefined ? mean : truncateDecimals(mean, group.decimals);
 }
 
-/** Per group, the modules in the plan that bring it no grade: one without an exam, one recognised without its grade. */
-export function ungradedExams(
+/**
+ * Per group of `exams`, how many exams carry a grade at the end: of each block those passed, with the share that counts, and the
+ * places still open. An elective without an exam, or a module recognised without its grade, takes its place and brings none.
+ */
+export function examTotals(
   catalog: ProgrammeCatalog,
   states: readonly ModuleState[],
   choice: TrackChoice,
+  share: (block: BlockId) => number,
 ): number[] {
-  const { groups } = trackRules(catalog, choice).grade;
-  const blocks = catalog.modules.flatMap((module) => {
-    const state = stateOf(states, module.code);
-    const without = !module.graded || (state?.status === "recognised" && state.grade === undefined);
-    return (without && assignment(catalog, module, state, choice)?.block.id) || [];
-  });
-  return groups.map((group) => blocks.filter((id) => group.blocks.includes(id)).length);
+  const { blocks, grade } = trackRules(catalog, choice);
+  const totalOf = ({ id, pool }: Block) => {
+    let open =
+      pool.kind === "choose" ? (pool.count ?? pool.codes.length) : pool.kind === "modules" ? pool.codes.length : 0;
+    let counted = 0;
+    for (const module of catalog.modules) {
+      const state = stateOf(states, module.code);
+      if (assignment(catalog, module, state, choice)?.block.id !== id) continue;
+      const without = !module.graded || (state?.status === "recognised" && state.grade === undefined);
+      const held = state && isDone(state.status) ? share(id) : 0;
+      if (!without) counted += held;
+      open -= held || (without ? 1 : 0);
+    }
+    return counted + Math.max(0, open);
+  };
+  return grade.groups.map((group) =>
+    group.exams === undefined
+      ? 0
+      : blocks.reduce((total, block) => total + (group.blocks.includes(block.id) ? totalOf(block) : 0), 0),
+  );
 }

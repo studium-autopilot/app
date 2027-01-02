@@ -11,7 +11,7 @@ import {
   type TargetOutlook,
 } from "@studium-autopilot/core";
 export { isGradeCompatible };
-import { averageOn, count, targetHint, typedGrade } from "../../ui/text";
+import { averageOn, count, joinParts, targetHint, typedGrade } from "../../ui/text";
 import { PART_SLOT_LABEL } from "../settings/profileChoices";
 
 /** Where the degree has no Gesamtnote (`OverallGrade.mixedScales`), the Zielnote has nothing to measure. */
@@ -38,10 +38,17 @@ function sentence(outlook: TargetOutlook, scale: GradeScale): string {
 /**
  * What the Zielnote needs, as the Gesamtnote card and its row say it. `targetOutlook` counts only the parts the app has catalogs
  * for, so while a part is missing (`composition.missing`) every conclusion is said for them alone: the missing part's grades may
- * still move the degree's Gesamtnote either way (CodeRabbit, #71).
+ * still move the degree's Gesamtnote either way (CodeRabbit, #71). `estimated`: the ordinance leaves open how the Gesamtnote is
+ * formed (`OverallGrade.unconfirmed`), so what it says of the target is an estimate too.
  */
-export function outlookText(outlook: TargetOutlook, scale: GradeScale, missing: readonly PartRole[] = []): string {
-  const text = sentence(outlook, scale);
+export function outlookText(
+  outlook: TargetOutlook,
+  scale: GradeScale,
+  missing: readonly PartRole[] = [],
+  estimated = false,
+): string {
+  const text =
+    outlook.kind === "none" ? sentence(outlook, scale) : joinParts(sentence(outlook, scale), estimated && "geschätzt");
   if (outlook.kind === "none" || missing.length === 0) return text;
   const without = [...new Set(missing)].map((role) => PART_SLOT_LABEL[role]).join(" und ");
   const lowered = `${text.charAt(0).toLowerCase()}${text.slice(1)}`.replace(": ", ", ");

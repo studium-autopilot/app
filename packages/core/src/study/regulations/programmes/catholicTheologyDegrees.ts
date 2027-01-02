@@ -29,6 +29,7 @@ const BA_EXAMS = {
 };
 const ABROAD =
   "Ein Semester im Ausland empfiehlt die Fakultät allen, ohne festes Fachsemester; etwa ein Jahr vorher zur Studienfachberatung";
+const BA_CUT = [kathBaAt("§ 20 Abs. 2", "S. 616")];
 const baFurther = (languages: string, handbook: RuleSource): readonly FurtherRule[] => [
   {
     title: "Sprachnachweise",
@@ -46,11 +47,14 @@ const baFurther = (languages: string, handbook: RuleSource): readonly FurtherRul
     wording: `${ABROAD}. Auf Antrag zählen bis zu zwei Semester im Ausland nicht zur Regelstudienzeit`,
     sources: [handbook, kathBa("§ 7 Abs. 2 S. 2", "S. 629")],
   },
+  {
+    // § 20 Abs. 2 S. 3: nobody has explained it, so every grade formed with it is marked as an estimate.
+    title: "Abschlussnote und Notenstufe",
+    wording:
+      "Die Ordnung passt den Schnitt am Ende „nach oben hin“ an eine Notenstufe an und sagt nicht, ob das die bessere ist. Hier steht der Schnitt, deshalb „geschätzt“",
+    sources: [kathBa("§ 10 Abs. 1 S. 3 und 5", "S. 630"), ...BA_CUT],
+  },
 ];
-/** § 20 Abs. 2 S. 3 AT. Nobody has explained it, so the grade the app shows is marked as an estimate. */
-const STEP =
-  "; die Ordnung passt das Ergebnis danach „nach oben hin“ an eine Notenstufe an und sagt nicht, ob das die bessere ist: hier bleibt der Schnitt";
-const BA_CUT = [kathBaAt("§ 20 Abs. 2", "S. 616")];
 
 /** The two five-year degrees: one set of modules, the same numbers, each under its own ordinance. */
 function magisterRules(input: {
@@ -147,7 +151,8 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: `Abschlussnote im Hauptfach: 75 % Schnitt der Prüfungen aus BAOS 1 bis BAOS 4 und BAHS 1 bis BAHS 5, 25 % Bachelorarbeit${STEP}`,
+      wording:
+        "Abschlussnote im Hauptfach: 75 % Schnitt der Prüfungen aus BAOS 1 bis BAOS 4 und BAHS 1 bis BAHS 5, 25 % Bachelorarbeit",
       decimals: 1,
       cut: true,
       unconfirmed: true,
@@ -165,7 +170,7 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
     thesis: null,
     abroadApplication: null,
     grade: {
-      wording: `Abschlussnote im Nebenfach: Schnitt der Prüfungen aus NFOS 1, NFOS 2 und NFHS 1 bis NFHS 5${STEP}`,
+      wording: "Abschlussnote im Nebenfach: Schnitt der Prüfungen aus NFOS 1, NFOS 2 und NFHS 1 bis NFHS 5",
       decimals: 1,
       cut: true,
       unconfirmed: true,

@@ -90,6 +90,7 @@ function gradeRow(grade: Grade) {
       scale: part.points === undefined ? undefined : PUNKTE,
       weight: grade.mixedScales ? undefined : part.weight,
       ects: part.ects,
+      estimated: part.unconfirmed,
     }),
   );
   const own = grade.points ?? onGermanScale(grade);

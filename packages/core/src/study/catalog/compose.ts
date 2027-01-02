@@ -142,6 +142,7 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
         ...(rules.grade.weighting ? { weighting: rules.grade.weighting } : {}),
         decimals: part.grades.decimals,
         ...(scale ? { scale } : {}),
+        ...(rules.grade.unconfirmed ? { unconfirmed: true as const } : {}),
       });
     }
     trackParts.push({

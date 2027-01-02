@@ -21,6 +21,8 @@ export interface GradePart {
   /** ECTS graded so far, and the ECTS the group ends with. */
   graded: number;
   total: number;
+  /** The part's ordinance leaves open how its Fachnote is formed: "geschätzt". */
+  unconfirmed?: true;
 }
 
 /** The thesis where the frame weighs it on its own, as Einstellungen' row asks for its subject. */
@@ -45,6 +47,7 @@ export function gradeParts(study: StudyData): GradePart[] {
         mean: grade.mean,
         decimals: parts[index]?.decimals ?? study.catalog.grades.decimals,
         ...(scale ? { scale } : {}),
+        ...(grade.unconfirmed ? { unconfirmed: true as const } : {}),
         graded: grade.ects,
         total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
       };

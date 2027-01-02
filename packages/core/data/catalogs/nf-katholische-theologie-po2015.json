@@ -438,7 +438,7 @@
     {
       "id": "gradeStep",
       "modules": [],
-      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts and marks the grade as unconfirmed, since the certificate's Fachnote can differ by up to 0.3."
+      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts and marks the grade as unconfirmed, since the certificate's Fachnote can differ by up to 0.3 in the Nebenfach and 0.5 in the Hauptfach, whose ordinance goes through it twice."
     },
     {
       "id": "moduleTable",

@@ -143,6 +143,7 @@ const progress = shape({
           points: optional(number),
           weight: optional(number),
           ects: number,
+          unconfirmed: optional(yes),
         }),
       ),
     ),

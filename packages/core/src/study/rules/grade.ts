@@ -14,7 +14,7 @@ import { isValidGrade, truncateDecimals } from "../plan/gradeInput";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import { countedEcts } from "./cap";
 import type { OwnCourse } from "./ects";
-import { groupMean, ungradedExams, weighedMean, type GradeEntry, type GroupMean } from "./gradeMean";
+import { examTotals, groupMean, weighedMean, type GradeEntry, type GroupMean } from "./gradeMean";
 import { partsGrade, type PartGrade } from "./gradeParts";
 import { moduleScale, passes, withinScale } from "./gradeScale";
 import { assignment, trackRules } from "./track";
@@ -115,7 +115,6 @@ export function overallGrade(
   const scale = catalog.grades;
   const rule = trackRules(catalog, choice).grade;
   const entries = rule.groups.map((): GradeEntry[] => []);
-  const ungraded = ungradedExams(catalog, states, choice);
   const invalid: ModuleCode[] = [];
   const missing: ModuleCode[] = [];
   const shares = blockShares(catalog, states, choice, courses);
@@ -148,7 +147,8 @@ export function overallGrade(
         grade: course.grade,
       });
   }
-  const means = rule.groups.map((group, index) => groupMean(group, entries[index] ?? [], ungraded[index] ?? 0));
+  const exams = examTotals(catalog, states, choice, share);
+  const means = rule.groups.map((group, index) => groupMean(group, entries[index] ?? [], exams[index] ?? 0));
   const unconfirmed = (grade: number | null) =>
     rule.unconfirmed && grade !== null ? { unconfirmed: true as const } : {};
   if (rule.parts) {

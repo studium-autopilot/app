@@ -86,6 +86,8 @@ export interface GradePart {
   weighting?: "share" | "factor";
   decimals: number;
   scale?: GradeScale;
+  /** The part's own ordinance leaves open how its Fachnote is formed (`TrackRules.grade`). */
+  unconfirmed?: true;
 }
 
 /**

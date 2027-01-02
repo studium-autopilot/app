@@ -16,6 +16,8 @@ export interface PartGrade {
   weight: number;
   /** Graded ECTS so far. */
   ects: number;
+  /** The part's ordinance leaves open how `mean` is formed; absent without one. */
+  unconfirmed?: true;
 }
 
 interface GroupInput {
@@ -67,7 +69,9 @@ export function partsGrade(
       groupWeights[index] = share * inPart;
     });
     const ects = part.groups.reduce((total, index) => total + (groups[index]?.ects ?? 0), 0);
-    return { part: part.part, mean: partMean(part, groups), weight: share, ects };
+    const mean = partMean(part, groups);
+    const unconfirmed = part.unconfirmed && mean !== null ? { unconfirmed: true as const } : {};
+    return { part: part.part, mean, weight: share, ects, ...unconfirmed };
   });
   if (parts.some((part) => part.scale)) return { raw: null, parts: grades, groupWeights };
   let weight = 0;

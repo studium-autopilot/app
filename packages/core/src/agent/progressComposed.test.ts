@@ -202,7 +202,11 @@ describe("agent snapshot of a composed degree", () => {
     const hf = "hf-katholische-theologie-po2015";
     const profileOf = { ...profile({ track: "standard", studyStart: "WS 2026/27" }), programme: hf, parts: [hf] };
     const open = studyData({ catalog: catalogOf(profileOf), profile: profileOf, modules: [passed("BAOS 1", 2)] });
-    expect(agentProgress(open, TODAY).grade).toMatchObject({ current: 2, unconfirmed: true });
+    expect(agentProgress(open, TODAY).grade).toMatchObject({
+      current: 2,
+      unconfirmed: true,
+      parts: [{ unconfirmed: true }, { name: "Bachelorarbeit" }],
+    });
     expect(agentProgress(data, TODAY).grade.unconfirmed).toBeUndefined();
   });
 });

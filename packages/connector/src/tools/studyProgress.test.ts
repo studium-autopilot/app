@@ -180,5 +180,12 @@ describe("study_progress grade and ects", () => {
     expect(await rowOf({ current: 2.3, unconfirmed: true })).toMatchObject({ current: 2.3, estimated: true });
     expect(Object.keys((await rowOf({ current: 2.3 })) as object)).not.toContain("estimated");
     expect(Object.keys((await rowOf({ current: null, unconfirmed: true })) as object)).not.toContain("estimated");
+    const parts = [
+      { name: "A", grade: 2, ects: 6, unconfirmed: true },
+      { name: "B", grade: 2, ects: 6 },
+    ];
+    expect(await rowOf({ current: null, mixedScales: true, parts })).toMatchObject({
+      parts: [{ name: "A", grade: 2, ects: 6, estimated: true }, { name: "B" }],
+    });
   });
 });
