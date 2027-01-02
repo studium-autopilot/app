@@ -89,6 +89,13 @@ describe("the last day to withdraw from an exam that may be written or oral", ()
     expect(planned("2027-02-03", "Klausur")).toEqual({ day: "2027-01-29" });
   });
 
+  it("counts an exam that is only oral from the earlier day where the plan and Alma name two", () => {
+    const catalog = bundledCatalog("msc-management-and-economics-po2023");
+    const alma = { entry: "", on: "2027-01-18", day: "2027-02-18" };
+    const event = { source: "central", start: "2027-02-10", startMinute: 480, moduleCode: "S413", alma } as const;
+    expect(examWithdrawal(brpo, event, catalog)).toEqual({ day: "2027-02-02" });
+  });
+
   it("gives an exam whose form nobody names the earlier last day with its condition", () => {
     const catalog = bundledCatalog("bsc-medieninformatik-po2021");
     const own = { source: "own", start: "2027-02-10" } as const;

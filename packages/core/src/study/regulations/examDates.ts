@@ -97,9 +97,9 @@ export interface WithdrawalDay {
 }
 
 /**
- * The last day to withdraw from an exam (`withdrawalDeadline`), by its form and by the earlier day where Alma names another; an
- * oral exam beside the plan's written one can only be on Alma's. Null as soon as the rules leave one possible form open, since the
- * other's day could be too late.
+ * The last day to withdraw from an exam (`withdrawalDeadline`), by its form and by the earlier day where Alma names another. Of an
+ * exam that may be either the plan's day is the written one's, so if it is oral, Alma's counts. Null as soon as the rules leave
+ * one possible form open, since the other's day could be too late.
  */
 export function examWithdrawal(
   procedure: ExamProcedure,
@@ -107,9 +107,10 @@ export function examWithdrawal(
   catalog: ProgrammeCatalog,
 ): WithdrawalDay | null {
   const { alma, start } = event;
+  const forms = examFormsOf(event, catalog);
   const dayOf = (form: ExamForm) =>
-    alma && (alma.day < start || (form === "oral" && inWrittenPlan(event))) ? alma.day : start;
-  const days = examFormsOf(event, catalog).map((form) => ({
+    alma && (alma.day < start || (form === "oral" && forms.length > 1 && inWrittenPlan(event))) ? alma.day : start;
+  const days = forms.map((form) => ({
     form,
     day: withdrawalDeadline(procedure, dayOf(form), form),
   }));
