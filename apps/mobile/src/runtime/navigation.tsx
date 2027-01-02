@@ -1,5 +1,6 @@
 import { router, type Href } from "expo-router";
 import { Platform } from "react-native";
+import { overPage } from "./pages";
 
 /**
  * Opens a page from the ≡ menu. Heute is where the app starts, so it goes back there. On iOS and the web any other page moves to
@@ -28,10 +29,10 @@ export function openAgain(href: string, fromLink: boolean) {
 /**
  * Opens a ≡ page from a link inside another page (Prüfungen's "Prüfungsamt und Hörsäle" to Kontakte & Orte). On Android a plain
  * push, as every content link there: back returns to the page the link is on, not to Heute (A120). iOS and the web open it as
- * from ≡, where back leads there too. `von=link` gives its head the way back (`useOpenedOver`).
+ * from ≡, where back leads there too. Its head has the way back (`overPage`).
  */
 export function openPageLink(href: string) {
-  const link = `${href}${href.includes("?") ? "&" : "?"}von=link`;
+  const link = overPage(href);
   if (Platform.OS === "android") router.push(link as Href);
   else openPage(link);
 }
