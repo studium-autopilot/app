@@ -1,7 +1,7 @@
 /**
  * The AI connector's part of the store (`state/connector.ts`, `services/connector/`, `services/sentDecks.ts`): its actions, which
- * `createAppStore` spreads into its own, and the work the store starts itself. The snapshot the connector uploads is the one the screens show, passed in
- * by `snapshotOf`.
+ * `createAppStore` spreads into its own, and the work the store starts itself. The snapshot and the cards' states the connector
+ * uploads are those the screens show (`Shown`).
  */
 import { dismissAssistantChanges, undoAssistantChanges } from "../services/assistantChanges";
 import { answerApproval, readApproval } from "../services/connector/approval";
@@ -12,15 +12,22 @@ import * as connector from "../services/connector/link";
 import { setConnector } from "../services/connector/common";
 import { discardSentDeck, takeSentDeck } from "../services/sentDecks";
 import { applyPlanChanges, checkPlanChanges } from "../services/connector/planChanges";
-import { sendCardPack } from "../services/connector/cardPack";
+import { sendCardPack, type StatesOf } from "../services/connector/cardPack";
 import { sendDocumentText } from "../services/connector/documentText";
 import { sendSnapshot, sendWhenSpaced } from "../services/connector/send";
 import { setDevice, type Runtime } from "../services/runtime";
+import type { SnapshotBuilder } from "../services/snapshot";
 import type { AssistantChangeActions } from "./assistantChanges";
 import type { ConnectorActions } from "./connector";
 import type { DeckArrivalActions } from "./deckArrivals";
 import type { Act } from "./learningActions";
-import type { AppSnapshot } from "./store";
+
+type Shown = Pick<SnapshotBuilder, "snapshot" | "cards">;
+
+const statesIn =
+  (shown: Shown): StatesOf =>
+  (r) =>
+    shown.cards(r).states;
 
 /**
  * After a listing was heard: the decks it named come in on their own (consent 4, `deckArrivals.ts`; they go up with the next
@@ -28,15 +35,16 @@ import type { AppSnapshot } from "./store";
  * minutes (`contactPlan.ts`), so the assistant sees it soon; inside the server's minute after the last upload, as soon as that
  * minute is over (`sendWhenSpaced`), then the screens hear of it.
  */
-const afterListing = (snapshotOf: (r: Runtime) => AppSnapshot) => {
+const afterListing = (shown: Shown) => {
+  const statesOf = statesIn(shown);
   const follow = async (r: Runtime, applied?: boolean): Promise<void> => {
     await arriveDecks(r);
     if (!(applied ?? (await applyPlanChanges(r))) || !r.connector.linked) return;
-    await sendSnapshot(r, snapshotOf(r));
-    await sendCardPack(r);
+    await sendSnapshot(r, shown.snapshot(r));
+    await sendCardPack(r, statesOf);
     sendWhenSpaced(r, async (later) => {
-      await sendSnapshot(later, snapshotOf(later));
-      await sendCardPack(later);
+      await sendSnapshot(later, shown.snapshot(later));
+      await sendCardPack(later, statesOf);
       await follow(later);
       later.changed();
     });
@@ -50,20 +58,17 @@ const afterListing = (snapshotOf: (r: Runtime) => AppSnapshot) => {
  * screens; a failure is only reported. Only a linked device builds the snapshot for it, so a refresh without an assistant costs
  * nothing more.
  */
-export function connectorWork(
-  emit: () => void,
-  report: (error: unknown) => void,
-  snapshotOf: (r: Runtime) => AppSnapshot,
-) {
+export function connectorWork(emit: () => void, report: (error: unknown) => void, shown: Shown) {
   const after = (work: Promise<unknown>) => work.then(emit).catch(report);
-  const follow = afterListing(snapshotOf);
+  const statesOf = statesIn(shown);
+  const follow = afterListing(shown);
   return {
     upload: (r: Runtime) =>
       r.connector.linked
         ? after(
-            sendSnapshot(r, snapshotOf(r))
+            sendSnapshot(r, shown.snapshot(r))
               .then(() => follow(r))
-              .then(() => sendCardPack(r)),
+              .then(() => sendCardPack(r, statesOf)),
           )
         : Promise.resolve(),
     // The documents' text goes at the check-in and once the search index took new downloads (`documentText.ts`).
@@ -72,7 +77,7 @@ export function connectorWork(
         connector
           .checkIn(r)
           .then(() => follow(r))
-          .then(() => sendCardPack(r))
+          .then(() => sendCardPack(r, statesOf))
           .then(() => sendDocumentText(r)),
       ),
     text: (r: Runtime) => (r.connector.linked ? sendDocumentText(r) : Promise.resolve()),
@@ -81,9 +86,10 @@ export function connectorWork(
 
 export function connectorActions(
   act: Act,
-  snapshotOf: (r: Runtime) => AppSnapshot,
+  shown: Shown,
 ): ConnectorActions & AssistantChangeActions & DeckArrivalActions {
-  const follow = afterListing(snapshotOf);
+  const statesOf = statesIn(shown);
+  const follow = afterListing(shown);
   /** An action that hears a listing, then applies what it named. */
   const listening = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Promise<R>) =>
     act(async (r: Runtime, ...args: A) => {
@@ -93,9 +99,9 @@ export function connectorActions(
     });
   return {
     connectAssistant: act(async (r) => {
-      const outcome = await connector.connectAssistant(r, snapshotOf(r));
+      const outcome = await connector.connectAssistant(r, shown.snapshot(r));
       // The code shows at once; the cards and the documents' text follow on their own.
-      void sendCardPack(r).then(() => sendDocumentText(r));
+      void sendCardPack(r, statesOf).then(() => sendDocumentText(r));
       return outcome;
     }),
     newPairingCode: act((r) => connector.newPairingCode(r)),
@@ -112,7 +118,7 @@ export function connectorActions(
     consentNoticeSeen: listening(async (r) => {
       await setConnector(r, { consentVersion: CONSENT_VERSION });
       if (r.connector.linked) await connector.refreshConnections(r);
-      void sendCardPack(r).then(() => sendDocumentText(r));
+      void sendCardPack(r, statesOf).then(() => sendDocumentText(r));
     }),
     checkPlanChanges: act(async (r) => follow(r, await checkPlanChanges(r))),
     undoAssistantChanges: act((r) => undoAssistantChanges(r)),

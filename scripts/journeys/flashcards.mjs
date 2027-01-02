@@ -148,6 +148,68 @@ export const flashcardJourneys = [
     ],
   },
   {
+    // The exam from the central list on the deck's page; its cards passed on in all three forms.
+    id: "stapel-share",
+    area: "lernplan",
+    covers: ["deck-exam", "deck-share"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/karteikarten/demo-deck-b180",
+      ...expect("Prüfung am Sa 30.01., in 75 Tagen."),
+      ...["Datei für diese App", "Datei für Anki", "Für Quizlet kopieren"].flatMap((form) => [
+        "--tap-exact",
+        "Stapel",
+        ...tap("Weitergeben", form),
+      ]),
+      ...expect(
+        "# shared file: Jahresabschluss – Buchführung.txt",
+        "# shared file: Jahresabschluss – Buchführung (Anki).txt",
+        "# copied: Welches Konto steht im Buchungssatz zuerst?",
+        "Kopiert. Füg die Karten in Quizlet",
+      ),
+    ],
+  },
+  {
+    // After the exam the page offers to rest the deck, and takes it back.
+    id: "stapel-over",
+    area: "lernplan",
+    covers: ["deck-exam-over"],
+    args: [
+      "--date",
+      "2027-02-20",
+      "--time",
+      "14:00",
+      ...IPHONE,
+      "--route",
+      "/karteikarten/demo-deck-b180",
+      ...expect("Die Prüfung am Sa 30.01. ist vorbei."),
+      ...tap("Pausieren"),
+      ...expect("Stapel pausiert.", "PAUSIERT"),
+      ...tap("Rückgängig"),
+      ...expect("Die Prüfung am Sa 30.01. ist vorbei."),
+    ],
+  },
+  {
+    // Nothing about the schedule has to be set; Anki's options wait behind one tap.
+    id: "lernoptionen",
+    area: "lernplan",
+    covers: ["learning-options"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/karteikarten",
+      ...tap("Lernoptionen"),
+      ...expect("Vor der Prüfung alles einmal sehen", "passen sich von selbst an dein Gedächtnis an", "Mehr Optionen"),
+      "--expect-not",
+      "Abstände nach",
+      ...tap("Mehr Optionen"),
+      ...expect("Abstände nach „Nochmal“", "Zusammengehörige Karten trennen"),
+    ],
+  },
+  {
     // The search reads both sides and formulas as the rows write them.
     id: "stapel-search",
     area: "lernplan",

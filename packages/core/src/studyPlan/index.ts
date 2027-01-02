@@ -3,6 +3,7 @@ export { semesterChart } from "./chart";
 export type { ChartLane, ChartLoad, ChartModule, ChartWeek, SemesterChart } from "./chart";
 export { buildModulePlan } from "./modulePlan";
 export type { ModulePlan, ModulePlanInput } from "./modulePlan";
+export { cardExam, type CardExam } from "./cardExam";
 export { planExam, plannedModules } from "./modules";
 export type { PlanExam, PlannedModule } from "./modules";
 export type { ChapterFlags, PlanStatus, PlanStatusKind } from "./status";

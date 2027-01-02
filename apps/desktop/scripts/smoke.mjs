@@ -1,3 +1,4 @@
+import { checkDeckFile } from "./smokeDeck.mjs";
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
@@ -19,6 +20,7 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  * - Neuer Termin's Datum and Von take a click on their digits, then digits typed key by key, and the Termin is added;
  * - a module's "Datei hinzufügen" puts the file the chooser gives into the module's folder, whole and with the Mark-of-the-Web,
  *   and the module page then shows "Eigene Dateien";
+ * - a deck's "Weitergeben" saves its cards as a file under the deck's name, umlauts included;
  * - Kontakte & Orte's Alma tile hands its https link to the student's browser (the replaced `shell.openExternal`), and no window
  *   of the app opens;
  * - Einstellungen › Darstellung's Dunkel and Hell turn the page's `prefers-color-scheme` (Electron's `nativeTheme.themeSource`)
@@ -248,6 +250,8 @@ try {
   )
     fail("Datei hinzufügen");
   await page.getByText("Eigene Dateien").first().waitFor({ timeout: 30_000 });
+
+  await checkDeckFile({ app, page, profile, QUERY, step, fail });
 
   // Neuer Termin's Datum and Von take a click on their digits and then typing, key by key, as a student does (F1).
   await page.evaluate((query) => window.location.assign(`/${query}&saRoute=/termin-neu`), QUERY);

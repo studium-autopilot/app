@@ -22,9 +22,12 @@ const setCards = (rt: Runtime, patch: Partial<CardPackValues>) =>
 
 type Cards = Omit<AgentCardsInput, "leaveOut">;
 
-const cardsOf = (rt: Runtime): Cards => {
-  const { decks, notes, states, reviews, options } = rt.learning;
-  return { decks, notes, states, reviews, dayStartHour: currentOptions(options).dayStartHour };
+/** The cards' states as the screens show them (`cardFacts.ts`), so an assistant names the due days and recall the app does. */
+export type StatesOf = (rt: Runtime) => Cards["states"];
+
+const cardsOf = (rt: Runtime, statesOf: StatesOf): Cards => {
+  const { decks, notes, reviews, options } = rt.learning;
+  return { decks, notes, states: statesOf(rt), reviews, dayStartHour: currentOptions(options).dayStartHour };
 };
 
 /**
@@ -55,10 +58,10 @@ const running = new WeakMap<Runtime, Promise<void>>();
 export const runningCards = (rt: Runtime): Promise<void> | null => running.get(rt) ?? null;
 
 /** The pack, if one is due. Never rejects; the screens hear of the outcome. */
-export function sendCardPack(rt: Runtime): Promise<void> {
+export function sendCardPack(rt: Runtime, statesOf: StatesOf): Promise<void> {
   const current = running.get(rt);
   if (current) return current;
-  const run = sendCards(rt)
+  const run = sendCards(rt, statesOf)
     .catch(async (error: unknown) => {
       rt.deps.onError?.(error, "connector");
       if (rt.connector.linked) await setCards(rt, { problem: "app" }).catch(() => undefined);
@@ -71,7 +74,7 @@ export function sendCardPack(rt: Runtime): Promise<void> {
   return run;
 }
 
-async function sendCards(rt: Runtime): Promise<void> {
+async function sendCards(rt: Runtime, statesOf: StatesOf): Promise<void> {
   const deps = rt.deps.connector;
   const client = clientOf(rt);
   if (!deps || !client || !rt.connector.linked || !sawCards(rt)) return;
@@ -82,7 +85,7 @@ async function sendCards(rt: Runtime): Promise<void> {
   if (!mayPack(rt.device.connector.cards, now, today, CARD_PACK_LIMITS)) return;
   // After every await: "Alle trennen und löschen" meanwhile must not be written over with what this link heard.
   const live = sameLink(rt);
-  const cards = cardsOf(rt);
+  const cards = cardsOf(rt, statesOf);
   const hash = hex(await deps.sha256(deps.seal.utf8Encode(contentOf(cards))));
   if (!live() || rt.device.connector.cards.hash === hash) return;
   const link = await keychainOf(rt).link();

@@ -78,6 +78,16 @@ describe("TSV import and merge", () => {
     ]);
   });
 
+  it("never takes another program's guid for a note of the app", () => {
+    const own = { id: "k000001", kind: "basic", front: "Bilanz", back: "Stand", chapter: null, position: 0 } as const;
+    const file = "#separator:tab\n#guid column:1\nk000001\tMedian\tMitte";
+    const { notes } = parseTsv(file);
+    expect(notes).toMatchObject([{ id: null, sourceKey: "anki:k000001" }]);
+    const plan = planImport([{ ...own, sourceKey: null }], notes, () => "k000002");
+    expect([plan.add.length, plan.update.length]).toEqual([1, 0]);
+    expect(parseTsv(`#app:Studium Autopilot\n${file}`).notes).toMatchObject([{ id: "k000001" }]);
+  });
+
   it("tells entity names by their case, and leaves an unknown one as typed", () => {
     const html =
       "#separator:tab\n#html:true\n&Gamma;(&alpha;)\t&Sigma; &sigma;\n&Eacute;tat &AMP; &Ouml;l\tR&D; &foo; &toString;";

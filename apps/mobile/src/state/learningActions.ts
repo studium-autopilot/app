@@ -3,6 +3,7 @@
  * plan with its ticks, daily minutes and chapter lists. `createAppStore` spreads them into its actions.
  */
 import * as cards from "../services/cardActions";
+import type { CardFacts } from "../services/cardFacts";
 import { chapterSuggestions } from "../services/chapterSuggestions";
 import { cardAction } from "../services/learningLog";
 import { createLearningSession } from "../services/learningSession";
@@ -15,10 +16,12 @@ import type { AppSnapshot } from "./store";
 /** `createAppStore`'s wrapper: runs the work on the loaded runtime and publishes the new snapshot. */
 export type Act = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Promise<R>) => (...args: A) => Promise<R>;
 
+/** `facts`: the cards as the snapshot shows them (`cardFacts.ts`). */
 export function learningActions(
   act: Act,
   runtime: () => Promise<Runtime>,
   view: (r: Runtime) => Pick<AppSnapshot, "study" | "timetable">,
+  facts: (r: Runtime) => CardFacts,
 ): LearningActions {
   return {
     addDeck: act((r, input) => cards.addDeck(r, input)),
@@ -26,14 +29,14 @@ export function learningActions(
     deleteDeck: act((r, deckId) => cards.removeDeck(r, deckId)),
     discardEmptyDeck: act((r, deckId) => cards.discardEmptyDeck(r, deckId)),
     setCard: act(async (r, cardId, action) => void (await cardAction(r, cardId, action))),
-    moreNewCards: act((r, deckId) => cards.moreNewCards(r, deckId)),
+    moreNewCards: act((r, deckId) => cards.moreNewCards(r, facts(r), deckId)),
     setLearningOptions: act((r, patch) => cards.setLearningOptions(r, patch)),
     addNote: act((r, deckId, input) => cards.addNote(r, deckId, input)),
     updateNote: act((r, noteId, input, deckId) => cards.updateNote(r, noteId, input, deckId)),
     deleteNote: act((r, noteId) => cards.removeNote(r, noteId)),
     restoreNote: act((r, noteId) => cards.restoreNote(r, noteId)),
     previewImport: act((r, deckId, text) => cards.previewImport(r, deckId, text)),
-    startLearning: act(async (r, scope) => createLearningSession(r, scope)),
+    startLearning: act(async (r, scope) => createLearningSession(r, scope, () => facts(r))),
     setTick: act((r, moduleCode, chapterKey, done) => planActions.setTick(r, moduleCode, chapterKey, done)),
     setUnderstood: act((r, moduleCode, chapterKey, done) => planActions.setUnderstood(r, moduleCode, chapterKey, done)),
     setDailyMinutes: act((r, minutes) => planActions.setTodayMinutes(r, minutes)),

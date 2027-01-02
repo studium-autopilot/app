@@ -15,6 +15,8 @@ export interface ImportNote {
   id: string | null;
   sourceKey?: string | null;
   chapter: string | null;
+  /** The source says every note's chapter: null is "none", where others just don't know it. */
+  chapterStated?: boolean;
 }
 
 export type ExistingNote = Pick<Note, "id" | "kind" | "front" | "back" | "chapter" | "position"> & {
@@ -78,8 +80,9 @@ export function planImport(
         kind: note.kind,
         front: note.front,
         back: note.back,
-        chapter: note.chapter ?? target.chapter,
-        sourceKey: note.sourceKey ?? target.sourceKey,
+        chapter: note.chapterStated ? note.chapter : (note.chapter ?? target.chapter),
+        // Found by its own id it needs no other key.
+        sourceKey: target.id === id ? target.sourceKey : (note.sourceKey ?? target.sourceKey),
         position: target.position,
       };
       const same =

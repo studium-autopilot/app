@@ -65,13 +65,19 @@ export function openPracticeMenu(deckId: string, chapters: readonly string[], le
   ]);
 }
 
-/** Everything one does to a deck now and then: new card, import, rename, module, pause, delete. */
-export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: AppActions, onDeleted?: () => void) {
+/** Everything one does to a deck now and then: new card, import, pass on, rename, module, pause, delete. */
+export function openDeckMenu(
+  row: DeckRow,
+  modules: readonly string[],
+  actions: AppActions,
+  on: { share: () => void; deleted?: () => void },
+) {
   const { deck } = row;
   const choices = [...new Set([...(deck.moduleCode ? [deck.moduleCode] : []), ...modules])];
   chooseFrom(deck.title, [
     { label: "Neue Karte", onPress: () => newCard(deck.id) },
     { label: "Importieren", onPress: () => importCards(deck.id) },
+    ...(row.cardCount ? [{ label: "Weitergeben", onPress: on.share }] : []),
     {
       label: "Umbenennen",
       onPress: () =>
@@ -116,7 +122,7 @@ export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: 
             {
               text: "Löschen",
               style: "destructive",
-              onPress: () => void actions.learning.deleteDeck(deck.id).then(onDeleted),
+              onPress: () => void actions.learning.deleteDeck(deck.id).then(on.deleted),
             },
           ],
         ),

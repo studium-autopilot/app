@@ -4,19 +4,13 @@
  */
 import {
   berlinToday,
-  departmentsOf,
   examPeriodsFor,
-  followedGroups,
-  groupDepartmentsOf,
-  hasDepartmentGroups,
-  inCentralDepartment,
+  semesterModules,
   type Clock,
-  type EventTopic,
   type ModuleLiterature,
   planForStart,
   type ProgrammeCatalog,
   type SemesterCalendar,
-  type SourceGroup,
   type StudyData,
 } from "@studium-autopilot/core";
 import type { CanteenId } from "@studium-autopilot/uni";
@@ -29,6 +23,8 @@ import type { AppSnapshot, DeviceSettings, InterestsSnapshot, MensaSnapshot } fr
 import { openTimetableChanges } from "./changes";
 import { shownCanteen } from "./mensa";
 import { emptySnapshot } from "./emptySnapshot";
+import { createCardFacts, type CardFacts } from "./cardFacts";
+import { createInterestsView } from "./interestsView";
 import { createLearningView } from "./learningView";
 import { memo } from "./memo";
 import { mirrorView } from "./mirror/view";
@@ -50,6 +46,8 @@ import { createStudyView } from "./studyView";
 export interface SnapshotBuilder {
   snapshot(rt: Runtime | null): AppSnapshot;
   study(rt: Runtime): StudyData;
+  /** The cards as every screen, session and widget sees them today. */
+  cards(rt: Runtime): CardFacts;
 }
 
 export function createSnapshotBuilder(
@@ -60,48 +58,12 @@ export function createSnapshotBuilder(
   const studyView = createStudyView();
   const learningView = createLearningView(clock);
   const planView = memo(buildPlans);
+  const cardFacts = createCardFacts();
+  const modulesNow = memo(semesterModules);
   const notReady = emptySnapshot(clock, catalog, published);
 
-  const departments = memo(departmentsOf);
   const examPeriods = memo(examPeriodsFor);
-  const groupDepartments = memo(groupDepartmentsOf);
-  const followed = memo(
-    (follows: ReadonlyMap<string, boolean>, depts: ReadonlySet<string>, groups: readonly SourceGroup[]) =>
-      followedGroups(follows, depts, groups),
-  );
-  const interests = memo(
-    (
-      groups: readonly SourceGroup[],
-      following: ReadonlySet<string>,
-      hiddenTopics: ReadonlySet<EventTopic>,
-      inDepartment: boolean,
-      depts: ReadonlySet<string>,
-      groupDepts: ReadonlyMap<string, string | null>,
-      hasOwnGroups: boolean,
-    ): InterestsSnapshot => ({
-      groups,
-      followedGroups: following,
-      hiddenTopics,
-      inDepartment,
-      departments: depts,
-      groupDepartments: groupDepts,
-      hasDepartmentGroups: hasOwnGroups,
-    }),
-  );
-  const interestsOf = (rt: Runtime) => {
-    const depts = departments(rt.catalog);
-    const inDepartment = inCentralDepartment(rt.catalog);
-    const groups = rt.reference.sourceGroups;
-    return interests(
-      groups,
-      followed(rt.user.follows, depts, groups),
-      rt.user.hiddenTopics,
-      inDepartment,
-      depts,
-      groupDepartments(groups),
-      hasDepartmentGroups(groups, depts),
-    );
-  };
+  const { departments, interests: interestsOf } = createInterestsView();
 
   const ownPlan = memo(planForStart);
   const study = (rt: Runtime): StudyData =>
@@ -126,6 +88,34 @@ export function createSnapshotBuilder(
       groupChoices: rt.user.groupChoices,
       today: berlinToday(clock),
     });
+
+  const timetableOf = (rt: Runtime) =>
+    studyView.timetable(
+      study(rt),
+      rt.reference.timetables.central,
+      rt.reference.timetables.alma,
+      rt.user.hiddenSeries,
+      berlinToday(clock),
+      rt.docs.iliasGroups,
+      rt.user.groupChoices,
+    );
+
+  const cards = (rt: Runtime): CardFacts => {
+    const { decks, notes, states, reviews, options } = rt.learning;
+    const today = berlinToday(clock);
+    const studyData = study(rt);
+    return cardFacts({
+      index: learningView.index(decks, notes),
+      decks,
+      states,
+      reviews,
+      versions: options,
+      study: studyData,
+      modules: modulesNow(studyData, today, timetableOf(rt).timetable),
+      today,
+      now: clock.now(),
+    });
+  };
 
   const uniLogin = memo(uniLoginOf);
   const central = memo(centralStatusOf);
@@ -197,19 +187,12 @@ export function createSnapshotBuilder(
 
   return {
     study,
+    cards,
     snapshot(rt) {
       if (!rt) return notReady;
       const today = berlinToday(clock);
       const studyData = study(rt);
-      const { timetable, courses } = studyView.timetable(
-        studyData,
-        rt.reference.timetables.central,
-        rt.reference.timetables.alma,
-        rt.user.hiddenSeries,
-        today,
-        rt.docs.iliasGroups,
-        rt.user.groupChoices,
-      );
+      const { timetable, courses } = timetableOf(rt);
       const plan = planView(
         studyData,
         timetable,
@@ -224,7 +207,7 @@ export function createSnapshotBuilder(
       const learning = learningView.snapshot({
         decks: rt.learning.decks,
         notes: rt.learning.notes,
-        states: rt.learning.states,
+        facts: cards(rt),
         reviews: rt.learning.reviews,
         extraNew: rt.learning.extraNew,
         options: rt.learning.options,

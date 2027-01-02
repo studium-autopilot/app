@@ -1,5 +1,6 @@
 /** The flashcards the app uploads for the student's assistant (`services/connector/cardPack.ts`, consent 8). */
 import { fromBase64url, MAX_CARD_PACK_BYTES } from "@studium-autopilot/connector/client";
+import { deriveAgentCard } from "@studium-autopilot/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openCardPack } from "../../../../packages/connector/src/cards/readCardPack";
 import { TEXT_HEAD_BYTES } from "../../../../packages/connector/src/text/readTextPack";
@@ -71,6 +72,37 @@ describe("the flashcards for the assistant", () => {
       detail: "2 Stapel · gesendet heute 12:00",
       warn: false,
     });
+  });
+
+  it("name the due days the app shows, moved before an exam as there", async () => {
+    const link = await linked();
+    await sent(link, 1);
+    await answered(link);
+    const shown = () => {
+      const { learning } = link.store.getSnapshot();
+      const cards = learning.notes(WEB_DELETED_DECK).flatMap((note) => learning.noteCards(note.id));
+      return new Map(cards.map((card) => [card.cardId, card.due]));
+    };
+    const before = shown();
+    await link.store.actions.study.addOwnEvent({
+      title: "Klausur",
+      category: "exam",
+      moduleCode: "S100",
+      start: "2026-11-14",
+    });
+    link.advance(10 * MINUTE);
+    await link.store.background();
+    await sent(link, 2);
+    const after = shown();
+    expect([...after].some(([id, due]) => due !== before.get(id))).toBe(true);
+    const read = await opened(link, puts(link)[1]?.body as Uint8Array);
+    const cards = (await read?.segments(read.index.segments.map((_, i) => i)))?.flat() ?? [];
+    const ahead = [...after].filter(([, due]) => due !== null);
+    expect(ahead.length).toBeGreaterThan(0);
+    for (const [id, due] of ahead) {
+      const stats = cards.find((card) => card.id === id)!.stats;
+      expect(deriveAgentCard(stats, false, NOON + 10 * MINUTE, 4), id).toMatchObject({ due });
+    }
   });
 
   it("go again only once a card changed, and at most every 3 minutes", async () => {

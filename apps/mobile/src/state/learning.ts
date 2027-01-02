@@ -38,6 +38,7 @@ export interface DeckRow {
   learningCount: number;
   /** New cards a daily limit holds back today ("noch 10 neue" frees them). */
   heldBack: number;
+  exam: DeckExam | null;
   /** On the way to learnt; paused decks keep theirs. */
   stage: DeckStage;
   /** Its cards that are learnt. */
@@ -93,9 +94,27 @@ export interface LearningSnapshot {
   laterToday: number;
   /** The next day within a week that brings cards, new ones within the daily limits among them; null when none does. */
   nextDay(): { date: IsoDate; count: number } | null;
+  /**
+   * What the student's own answers say about their memory (`memoryFit.ts`): how many count so far, whether first repeats come
+   * sooner or later than usual, and the FSRS weights that follow.
+   */
+  memory: { answers: number; pace: "sooner" | "usual" | "later"; weights: readonly number[] };
   /** The options today's plan uses (the newest version). */
   options: LearningOptions;
 }
+
+/** The exam of a deck's module: ahead, or over (written or the module passed; `date` null when none is known). */
+export type DeckExam =
+  | {
+      over: false;
+      date: IsoDate;
+      estimated: boolean;
+      /** New cards a day where the limits alone would leave some unseen; null while they do. */
+      newPerDay: number | null;
+      /** Even at the most new cards a day some stay unseen. */
+      tooMany: boolean;
+    }
+  | { over: true; date: IsoDate | null };
 
 export interface NoteInput {
   kind: NoteKind;
