@@ -13,7 +13,6 @@ export type { CellLook } from "./CellLegend";
 export { chipText, linesHold } from "./chipText";
 export type { PinText } from "./ExamDayStrip";
 export { dayStrip, examSeason, periodStrip, type ExamSeason, type PeriodStrip, type StripPin } from "./examSeason";
-export { linesHold } from "./chipText";
 export { elasticAxis, type ElasticAxis } from "./elasticAxis";
 export { monthWeeks, type MonthEntry } from "./monthLanes";
 export type { DayPhase } from "./monthPhases";
