@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ExpoConfig } from "expo/config";
 import { withInfoPlist, withPodfile, withXcodeProject, type ConfigPlugin } from "expo/config-plugins";
@@ -125,13 +125,33 @@ const WIDGET_PRIVACY = `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `;
 
-const withWidgetPrivacyManifest: ConfigPlugin = (config) =>
+/**
+ * The display serif (`DISPLAY_FONT`) for the widgets' large line. iOS draws widgets in the extension's own process, which knows no
+ * font the app loads: without its own copy, named in its Info.plist, the line came out in a system font.
+ */
+const WIDGET_FONT = "VollkornLF-Medium.ttf";
+
+/** The extension's Info.plist, as expo-widgets wrote it or kept it from the last prebuild, with the font named in it once. */
+function nameWidgetFont(path: string): void {
+  const plist = readFileSync(path, "utf8");
+  if (plist.includes("UIAppFonts")) return;
+  const end = plist.lastIndexOf("</dict>");
+  if (end < 0) throw new Error(`${path}: no <dict> to name the widgets' font in`);
+  const fonts = `  <key>UIAppFonts</key>\n  <array><string>${WIDGET_FONT}</string></array>\n`;
+  writeFileSync(path, plist.slice(0, end) + fonts + plist.slice(end));
+}
+
+/** The files the widget extension needs besides expo-widgets' own: its privacy manifest and the display serif. */
+const withWidgetFiles: ConfigPlugin = (config) =>
   withXcodeProject(config, (config) => {
     const project = config.modResults;
     const target = project.findTargetKey(WIDGET_TARGET);
     const group = project.findPBXGroupKey({ name: WIDGET_TARGET });
-    if (!target || !group) throw new Error(`Xcode project: no ${WIDGET_TARGET} target to give its privacy manifest`);
-    writeFileSync(join(config.modRequest.platformProjectRoot, WIDGET_TARGET, "PrivacyInfo.xcprivacy"), WIDGET_PRIVACY);
+    if (!target || !group) throw new Error(`Xcode project: no ${WIDGET_TARGET} target to give its files`);
+    const folder = join(config.modRequest.platformProjectRoot, WIDGET_TARGET);
+    writeFileSync(join(folder, "PrivacyInfo.xcprivacy"), WIDGET_PRIVACY);
+    copyFileSync(join(config.modRequest.projectRoot, "assets/fonts", WIDGET_FONT), join(folder, WIDGET_FONT));
+    nameWidgetFont(join(folder, "Info.plist"));
     // The extension's own Resources phase: the library's lookup falls back to the app's, which would then copy two manifests.
     const resources: Record<string, { files: { comment?: string }[] } | string> =
       project.hash.project.objects.PBXResourcesBuildPhase ?? {};
@@ -142,9 +162,9 @@ const withWidgetPrivacyManifest: ConfigPlugin = (config) =>
         .find((phase: unknown) => typeof phase === "object");
     };
     if (!own()) project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", target);
-    if (!own()?.files.some((file) => file.comment?.startsWith("PrivacyInfo.xcprivacy"))) {
-      project.addResourceFile("PrivacyInfo.xcprivacy", { target }, group);
-    }
+    for (const file of ["PrivacyInfo.xcprivacy", WIDGET_FONT])
+      if (!own()?.files.some(({ comment }) => comment?.startsWith(file)))
+        project.addResourceFile(file, { target }, group);
     return config;
   });
 
@@ -174,7 +194,7 @@ const EXPO_PROJECT_ID = "b8789a60-eb84-427f-b9fb-a3ed6d176217";
 // was Philip's own test builds of 1.0.9, never released. Runtime 10 has runtime 8's native code: comments in the modules changed,
 // and the fingerprint reads them too. Runtime 11 adds the background-time module: time to finish a refresh after leaving the app,
 // and iOS app refresh; and the data-use module, which says whether the network costs data. Runtime 12 adds react-native-svg,
-// which draws Heute's picture.
+// which draws Heute's picture, and the display serif in the widget extension.
 const RUNTIME_VERSION = "12";
 
 const config: ExpoConfig = {
@@ -343,6 +363,6 @@ const config: ExpoConfig = {
   extra: { eas: { projectId: EXPO_PROJECT_ID } },
 };
 
-const withIosSteps = (config: ExpoConfig) => withoutFaceIdText(withWidgetPrivacyManifest(config));
+const withIosSteps = (config: ExpoConfig) => withoutFaceIdText(withWidgetFiles(config));
 
 export default debug ? withIosSteps(config) : withoutScreenshotModule(withIosSteps(config));
