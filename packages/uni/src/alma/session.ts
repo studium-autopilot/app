@@ -4,6 +4,7 @@
  * run's logout would end another run's session; every `createAlma` gets the app's one `RunQueue`. Alma brakes with 403 and 429;
  * both end a run as `unavailable`, like 5xx.
  */
+import type { RecordedDegree } from "@studium-autopilot/core";
 import { ALMA_ORIGIN, ALMA_PATHS } from "../config";
 import { isUniError } from "../errors";
 import { readFailed, type Read } from "../html/read";
@@ -13,6 +14,7 @@ import type { AbortSignalLike } from "../http/transport";
 import { resolveUrl, type FormField } from "../http/url";
 import { loggedIn, type LoginAttempt, type LoginFailed } from "../login/attempt";
 import { createLoginTrace, type Credentials, type Login, type LoginOutcome, type LoginStep } from "../login/types";
+import { degreesTabRequest, readDegrees, showsDegrees } from "./degrees";
 import { almaPageKind, almaSignature, classifyAlmaLoginFailure, readAlmaLoginForm } from "./pages";
 import { readEnrollments, type AlmaEnrollments } from "./enrollments";
 import { readTimetableFeedLink } from "./timetable";
@@ -108,8 +110,11 @@ async function logInToAlma(
 
 export type AlmaResult<T> = Read<T> | LoginFailed | Unavailable;
 
-/** A logged-in GET inside a run. */
-type AlmaFetch = (url: string) => Promise<{ kind: "page"; page: Page; root: ElementNode } | Unavailable>;
+/** A logged-in request inside a run: a GET, or with `form` the page's own form. */
+type AlmaFetch = (
+  url: string,
+  form?: readonly FormField[],
+) => Promise<{ kind: "page"; page: Page; root: ElementNode } | Unavailable>;
 
 /** Runs work one after the other, in order. */
 export type RunQueue = <T>(work: () => Promise<T>) => Promise<T>;
@@ -136,6 +141,8 @@ export interface Alma {
   timetableFeedUrl(signal?: AbortSignalLike | null): Promise<AlmaResult<string>>;
   /** Logs in, reads the page "Belegungen", logs out. */
   enrollments(signal?: AbortSignalLike | null): Promise<AlmaResult<AlmaEnrollments>>;
+  /** Logs in, reads the degrees from the page "Studienservice", opening their tab when Alma shows another one, logs out. */
+  degrees(signal?: AbortSignalLike | null): Promise<AlmaResult<RecordedDegree[]>>;
 }
 
 export function createAlma(deps: AlmaDeps): Alma {
@@ -147,8 +154,8 @@ export function createAlma(deps: AlmaDeps): Alma {
   ): Promise<AlmaResult<T>> {
     const attempt = await deps.logIn(session, signal);
     if (!loggedIn(attempt)) return { kind: "login-failed", attempt };
-    const get: AlmaFetch = async (url) => {
-      const page = await session.fetchPage({ url, signal });
+    const get: AlmaFetch = async (url, form) => {
+      const page = await session.fetchPage({ url, ...(form ? { form } : {}), signal });
       return (
         unavailableStatus(page.status, page.headers, ALMA_BRAKES) ?? { kind: "page", page, root: parseHtml(page.body) }
       );
@@ -183,6 +190,19 @@ export function createAlma(deps: AlmaDeps): Alma {
           if (fetched.kind !== "page") return fetched;
           if (fetched.page.status >= 400) return readFailed("unknown", `status=${fetched.page.status}`);
           return readEnrollments(fetched.root);
+        }, signal),
+      );
+    },
+    degrees(signal = null) {
+      return deps.runs(() =>
+        runOnce(async (get) => {
+          let fetched = await get(ALMA_ORIGIN + ALMA_PATHS.studyService);
+          if (fetched.kind !== "page") return fetched;
+          const tab = showsDegrees(fetched.root) ? null : degreesTabRequest(fetched.root, fetched.page.url);
+          if (tab) fetched = await get(tab.url, tab.form);
+          if (fetched.kind !== "page") return fetched;
+          if (fetched.page.status >= 400) return readFailed("unknown", `status=${fetched.page.status}`);
+          return readDegrees(fetched.root);
         }, signal),
       );
     },

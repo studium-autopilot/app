@@ -221,3 +221,10 @@ export {
   type UniversityProgramme,
 } from "./catalog/universityProgrammes";
 export { searchProgrammes, type ProgrammeHits } from "./catalog/programmeSearch";
+export {
+  matchRecordedDegree,
+  type DegreeMatch,
+  type RecordedDegree,
+  type RecordedSubject,
+  type SubjectMatch,
+} from "./catalog/recordedDegree";

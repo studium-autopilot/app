@@ -3,7 +3,7 @@
  * the app. Read-only, with the app's throttles: logs in, lists the memberships, reads every course and group root and every
  * folder, session, group, content page, media pool and pool folder below them (at most 400), downloads the smallest listed file
  * once (deleted at once), reads both calendar feeds and Alma's "Belegungen", and logs out of both services. For one student
- * about 150 ILIAS requests (plus one per media pool and pool folder) and 16 Alma requests (two Alma runs, as the app makes them),
+ * about 150 ILIAS requests (plus one per media pool and pool folder) and 26 Alma requests (three Alma runs, as the app makes them),
  * in two minutes; the app's own crawl reads the same pages.
  *
  * Every check that ends in a kind the app can't use (`unknown`, an unclear or interactive login, a rejected password, a page that
@@ -28,7 +28,7 @@
 import { createHash } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { addDays, berlinToday, systemClock } from "@studium-autopilot/core";
+import { addDays, berlinToday, matchRecordedDegree, systemClock } from "@studium-autopilot/core";
 import {
   INITIAL_LOGIN_STATE,
   THROTTLE,
@@ -52,6 +52,7 @@ import {
   type LoginState,
   type LoginStateStore,
   type Session,
+  type Transport,
 } from "../src/index";
 import { isKnownItemType } from "../src/ilias/objectType";
 import { createKeep } from "./keep";
@@ -261,16 +262,15 @@ async function checkIlias(): Promise<void> {
 
 async function checkAlma(): Promise<void> {
   const almaLogin = almaPasswordLogin(credentials);
-  const alma = createAlma({
-    session: createSession({
-      service: "alma",
-      transport,
-      throttle: createThrottle(THROTTLE.alma, { clock, sleep }),
-      userAgent: agent,
-    }),
-    logIn: (session) => attemptLogin({ login: almaLogin, session, store, clock, trigger: "user" }),
-    runs: createRunQueue(),
-  });
+  const throttle = createThrottle(THROTTLE.alma, { clock, sleep });
+  const runs = createRunQueue();
+  const almaOver = (over: Transport) =>
+    createAlma({
+      session: createSession({ service: "alma", transport: over, throttle, userAgent: agent }),
+      logIn: (session) => attemptLogin({ login: almaLogin, session, store, clock, trigger: "user" }),
+      runs,
+    });
+  const alma = almaOver(transport);
   keep?.label("alma timetable");
   const timetableUrl = await alma.timetableFeedUrl();
   record("alma timetable link", readResult(timetableUrl));
@@ -292,6 +292,14 @@ async function checkAlma(): Promise<void> {
   keep?.result("kanarie-alma", {
     enrollments: enrollments.kind === "ok" ? enrollments.value : readResult(enrollments),
   });
+
+  // This page carries birth data and the matriculation number, so it never goes through the keep folder's transport, and only
+  // whether the app still reads it is recorded: the account's degree must match a catalog.
+  const degrees = await almaOver(createNodeTransport()).degrees();
+  record("alma degrees", readResult(degrees));
+  if (degrees.kind === "ok" && !degrees.value.some((degree) => matchRecordedDegree(degree).prefill)) {
+    record("alma degree match", { kind: "unknown", detail: `degrees=${degrees.value.length}` });
+  }
 }
 
 for (const [name, check] of [
