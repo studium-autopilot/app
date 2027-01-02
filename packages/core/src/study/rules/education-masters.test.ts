@@ -163,6 +163,19 @@ describe("M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit
 describe("M.A. Schulforschung und Schulentwicklung", () => {
   const plan = (catalog: ProgrammeCatalog) => allPlanned(catalog, "SFSE-5b", "SFSE-6b");
 
+  it("names the Erasmus deadline a year ahead of the stay its handbook names, in the 3rd semester or the 3rd year part time", () => {
+    for (const [catalog, apply, stay] of [
+      [s25, 1, 3],
+      [s12, 1, 3],
+      [s25t, 3, 5],
+      [s12t, 3, 5],
+    ] as const) {
+      expect(studyRulesOf(catalog.id)?.abroadApplication?.studySemester, catalog.id).toBe(apply);
+      for (const rules of Object.values(catalog.rules))
+        expect(rules?.milestones, catalog.id).toEqual([{ kind: "studyAbroad", studySemester: stay }]);
+    }
+  });
+
   it("takes one level of Forschungsmethoden and one Praktikum, full and part time", () => {
     for (const catalog of [s25, s25t]) {
       expect(failing(catalog, plan(catalog)), catalog.id).toEqual([]);

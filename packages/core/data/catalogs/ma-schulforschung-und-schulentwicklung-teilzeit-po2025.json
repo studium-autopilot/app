@@ -469,6 +469,12 @@
           "ects": 18,
           "code": "SFSE-10"
         }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
       ]
     }
   },

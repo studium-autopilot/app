@@ -447,6 +447,12 @@
           "ects": 18,
           "code": "SFSE12-10"
         }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
       ]
     },
     "research": {
@@ -646,6 +652,12 @@
           "studySemester": 4,
           "ects": 18,
           "code": "SFSE12-10"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
         }
       ]
     }

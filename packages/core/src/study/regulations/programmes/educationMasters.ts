@@ -29,13 +29,15 @@ const MHB_EBWB_2012 = handbook("Modulhandbuch M.A. Erwachsenenbildung/Weiterbild
 const PLAN_FESA = handbook("Modulhandbuch M.A. Sozialpädagogik/Soziale Arbeit, PO 2025", HANDBOOKS, "modelPlan");
 const PLAN_FESA_2022 = handbook("Modulhandbuch M.A. Sozialpädagogik/Soziale Arbeit, PO 2022", HANDBOOKS, "modelPlan");
 const PLAN_SFSE_2012 = handbook("Modulhandbuch M.A. Schulforschung und Schulentwicklung, 2021", HANDBOOKS, "modelPlan");
+const MHB_SFSE_2012 = handbook("Modulhandbuch M.A. Schulforschung und Schulentwicklung, 2021", HANDBOOKS);
+const MHB_SFSE = handbook("Modulhandbuch M.A. Schulforschung und Schulentwicklung, PO 2025", HANDBOOKS);
 
-/** The Institute's Erasmus+ deadline ("vor dem 1. März"), two semesters before the one its handbook recommends. */
+/** The Institute's Erasmus+ deadline ("vor dem 1. März"), two semesters before the one its handbook names. */
 const erasmus = (studySemester: number, suits: string, recommended: RuleSource): StudyRules["abroadApplication"] => ({
   studySemester,
   months: [2],
   day: 28,
-  wording: `ERASMUS+: Bewerbung am Institut vor dem 1. März (erasmus@ife.uni-tuebingen.de); empfohlen ist ${suits}`,
+  wording: `ERASMUS+: Bewerbung am Institut vor dem 1. März (erasmus@ife.uni-tuebingen.de); laut Modulhandbuch passt ${suits}`,
   sources: [
     {
       doc: "FAQ des Instituts",
@@ -64,12 +66,13 @@ const SFSE_GRADE =
 const FESA_GRADE =
   "30 % Masterthesis, 20 % Studienprojekt, 50 % Schnitt der Module 1 bis 5.2 nach CP. Die Module 7, 8 und die staatliche Anerkennung (9.1, 9.2) zählen nicht";
 
-/** Modules 9.1 and 9.2 instead of 8: no source names a day; whether a student may is settled in a counselling after the start. */
-const recognitionChoice = (plan: RuleSource): StudyRules["trackChoice"] => ({
+/** Modules 9.1 and 9.2 instead of 8: settled in a talk in the 1st semester, so chosen by the start of the 2nd, where 9.1 begins. */
+const recognitionChoice = (talk: RuleSource, plan: RuleSource): StudyRules["trackChoice"] => ({
   studySemester: 2,
   wording:
-    "Staatliche Anerkennung: Ob du sie nachholen kannst, klärt eine Beratung nach Studienbeginn. Einen Termin nennt die Ordnung nicht; im Studienverlauf beginnt Modul 9.1 im 2. Semester",
+    "Staatliche Anerkennung: Kläre im 1. Fachsemester mit der Studienberatung, ob du sie erwirbst; sie soll dich zu einem Gespräch einladen. Im Studienverlauf beginnt Modul 9.1 im 2. Semester",
   sources: [
+    talk,
     {
       doc: "Website des Studiengangs",
       ref: "Hinweis zur staatlichen Anerkennung",
@@ -91,28 +94,32 @@ const fesa2025 = (
   procedure: "mrpo2021-uni",
   po: { name: "PO 2025", from: "WS 2025/26", until: null, sources: [FESA_2025("§ 15 S. 2", "S. 72")] },
   allExamsBy: allExamsBy(lastSemester, FESA_2025("§ 11", "S. 71 f.")),
-  trackChoice: recognitionChoice(PLAN_FESA("Studienverlauf", planPage)),
+  trackChoice: recognitionChoice(FESA_2025("§ 12", "S. 71"), PLAN_FESA("Studienverlauf", planPage)),
   thesis: thesisAfter("Module 1, 2 und 7 bestanden", null, FESA_2025("§ 10", "S. 71")),
   abroadApplication: abroad,
   grade: { wording: FESA_GRADE, decimals: 1, cut: true, sources: [FESA_2025("§ 13", "S. 71")] },
   additional: upTo30(FESA_2025("§ 3 Abs. 3", "S. 68")),
 });
 
-const sfse2025 = (catalogId: string, lastSemester: number): StudyRules => ({
+const sfse2025 = (catalogId: string, lastSemester: number, abroad: StudyRules["abroadApplication"]): StudyRules => ({
   catalogId,
   procedure: "mrpo2021-schulforschung",
   po: { name: "PO 2025", from: "WS 2025/26", until: null, sources: [SFSE_2025("§ 14 S. 2", "S. 78")] },
   allExamsBy: allExamsBy(lastSemester, SFSE_2025("§ 11", "S. 78")),
   trackChoice: null,
   thesis: thesisFrom(60, SFSE_2025("§ 10", "S. 78")),
-  // Neither its ordinance nor its handbook recommends a semester for a stay abroad.
-  abroadApplication: null,
+  abroadApplication: abroad,
   grade: masterGrade(SFSE_GRADE, SFSE_2025("§ 12", "S. 78")),
   additional: upTo30(SFSE_2025("§ 3 Abs. 3", "S. 74")),
 });
 
 /** Its students moved to the PO 2025 unless they asked to stay (BT 2025 § 14 S. 3 and 4). */
-const sfse2012 = (catalogId: string, placementSemester: number, planPage: string): StudyRules => ({
+const sfse2012 = (
+  catalogId: string,
+  placementSemester: number,
+  planPage: string,
+  abroad: StudyRules["abroadApplication"],
+): StudyRules => ({
   catalogId,
   procedure: "schulforschung-ma2012",
   po: {
@@ -129,7 +136,7 @@ const sfse2012 = (catalogId: string, placementSemester: number, planPage: string
     sources: [PLAN_SFSE_2012("Studienverlauf", planPage)],
   },
   thesis: thesisFrom(60, SFSE_2016("Art. 1 (§ 8)", "S. 58")),
-  abroadApplication: null,
+  abroadApplication: abroad,
   grade: ownGrade(
     "Mit Modul 6b: 30 % Abschlussmodul, 15 % Modul 6b, 55 % Schnitt der übrigen benoteten Module nach CP. Mit Modul 6a (unbenotet): 30 % Abschlussmodul, 70 % Schnitt der übrigen",
     SFSE_2016("Art. 1 (§ 10)", "S. 59"),
@@ -140,7 +147,11 @@ const sfse2012 = (catalogId: string, placementSemester: number, planPage: string
   additional: null,
 });
 
+const THIRD = "das 3. Fachsemester";
 const THIRD_OR_FOURTH = "das 3. oder 4. Fachsemester";
+const THIRD_YEAR = "das 3. Studienjahr";
+/** The chapter of Schulforschung's handbooks that names the time abroad. */
+const ABROAD = "Auslandsaufenthalte";
 
 export const EDUCATION_MASTER_RULES: readonly StudyRules[] = [
   {
@@ -222,7 +233,7 @@ export const EDUCATION_MASTER_RULES: readonly StudyRules[] = [
   fesa2025(
     "ma-forschung-und-entwicklung-sozialpaedagogik-soziale-arbeit-po2025",
     10,
-    erasmus(1, "das 3. Fachsemester", PLAN_FESA("Studienverlauf Vollzeit", "PDF-S. 7")),
+    erasmus(1, THIRD, PLAN_FESA("Studienverlauf Vollzeit", "PDF-S. 7")),
     "PDF-S. 7 f.",
   ),
   fesa2025(
@@ -241,14 +252,28 @@ export const EDUCATION_MASTER_RULES: readonly StudyRules[] = [
       sources: [FESA_2022("§ 15 S. 2", "S. 802"), FESA_2025("§ 15 S. 3", "S. 72")],
     },
     allExamsBy: allExamsBy(10, FESA_2022("§ 11", "S. 802")),
-    trackChoice: recognitionChoice(PLAN_FESA_2022("Studienverlauf", "PDF-S. 6 f.")),
+    trackChoice: recognitionChoice(FESA_2022("§ 12", "S. 802"), PLAN_FESA_2022("Studienverlauf", "PDF-S. 6 f.")),
     thesis: thesisAfter("Module 1, 2 und 7 bestanden", null, FESA_2022("§ 10", "S. 802")),
-    abroadApplication: erasmus(1, "das 3. Fachsemester", PLAN_FESA_2022("Studienverlauf", "PDF-S. 6")),
+    abroadApplication: erasmus(1, THIRD, PLAN_FESA_2022("Studienverlauf", "PDF-S. 6")),
     grade: { wording: FESA_GRADE, decimals: 1, cut: true, sources: [FESA_2022("§ 13", "S. 802")] },
     additional: upTo30(FESA_2022("§ 3 Abs. 3", "S. 799")),
   },
-  sfse2025("ma-schulforschung-und-schulentwicklung-po2025", 8),
-  sfse2025("ma-schulforschung-und-schulentwicklung-teilzeit-po2025", 16),
-  sfse2012("ma-schulforschung-und-schulentwicklung-po2012", 3, "PDF-S. 9"),
-  sfse2012("ma-schulforschung-und-schulentwicklung-teilzeit-po2012", 5, "PDF-S. 10"),
+  sfse2025("ma-schulforschung-und-schulentwicklung-po2025", 8, erasmus(1, THIRD, MHB_SFSE(ABROAD, "PDF-S. 5"))),
+  sfse2025(
+    "ma-schulforschung-und-schulentwicklung-teilzeit-po2025",
+    16,
+    erasmus(3, THIRD_YEAR, MHB_SFSE("Vollzeit- und Teilzeitstudium", "PDF-S. 7")),
+  ),
+  sfse2012(
+    "ma-schulforschung-und-schulentwicklung-po2012",
+    3,
+    "PDF-S. 9",
+    erasmus(1, THIRD, MHB_SFSE_2012(ABROAD, "PDF-S. 5")),
+  ),
+  sfse2012(
+    "ma-schulforschung-und-schulentwicklung-teilzeit-po2012",
+    5,
+    "PDF-S. 10",
+    erasmus(3, THIRD_YEAR, MHB_SFSE_2012(ABROAD, "PDF-S. 6")),
+  ),
 ];

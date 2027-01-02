@@ -73,7 +73,8 @@
         "summer"
       ],
       "languages": [
-        "de"
+        "de",
+        "en"
       ],
       "assessment": "Hausarbeit",
       "countsTowardDegree": true
@@ -90,7 +91,8 @@
         "summer"
       ],
       "languages": [
-        "de"
+        "de",
+        "en"
       ],
       "assessment": "Hausarbeit",
       "countsTowardDegree": true
@@ -107,7 +109,8 @@
         "summer"
       ],
       "languages": [
-        "de"
+        "de",
+        "en"
       ],
       "assessment": "Mündliche Prüfung",
       "countsTowardDegree": true
