@@ -7,6 +7,7 @@
  *   widgets.exe check        answers the cases of scripts/widgetsCheck.mjs
  */
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -43,15 +44,18 @@ static class Cards {
     } catch (IOException) { return ""; }
   }
 
-  /// <summary>The last entry whose time has come; after `until` what the widget says instead of keeping an old one.</summary>
+  /// <summary>A clock the network corrects by less leaves the first entry right.</summary>
+  const long ClockSlack = 10 * 60000;
+
+  /// <summary>The last entry whose time has come; after `until`, or with the clock set back before the first, that the app has to be opened.</summary>
   public static Card At(string json, string widget, long now) {
     JsonObject all;
     if (!JsonObject.TryParse(json, out all) || !all.ContainsKey(widget)) return None(widget);
     var one = all.GetNamedObject(widget);
     var entries = one.GetNamedArray("entries").Select(entry => entry.GetObject()).ToList();
-    // A clock set back shows the first.
+    bool right = now < (long)one.GetNamedNumber("until") && now >= (long)entries.First().GetNamedNumber("at") - ClockSlack;
     var current = entries.LastOrDefault(entry => (long)entry.GetNamedNumber("at") <= now) ?? entries.First();
-    var data = now < (long)one.GetNamedNumber("until") ? current.GetNamedObject("data") : one.GetNamedObject("outdated");
+    var data = right ? current.GetNamedObject("data") : one.GetNamedObject("outdated");
     return new Card { Template = one.GetNamedObject("template").Stringify(), Data = data.Stringify() };
   }
 }
@@ -59,15 +63,33 @@ static class Cards {
 // The class `WIDGETS_CLASS_ID` of scripts/storeExtensions.mjs.
 [ComVisible(true), ClassInterface(ClassInterfaceType.None), Guid("3E9C1F52-6B7A-4D0C-A8E4-91D5C2B7F036"), ComDefaultInterface(typeof(IWidgetProvider))]
 public sealed class Provider : IWidgetProvider {
-  static long lastCall = DateTime.UtcNow.Ticks;
-  public static TimeSpan Quiet { get { return TimeSpan.FromTicks(DateTime.UtcNow.Ticks - Interlocked.Read(ref lastCall)); } }
-  static void Called() { Interlocked.Exchange(ref lastCall, DateTime.UtcNow.Ticks); }
+  /// <summary>The widgets on an open board, by their id: which one each is.</summary>
+  static readonly Dictionary<string, string> open = new Dictionary<string, string>();
+  static DateTime lastCall = DateTime.UtcNow;
+  static void Called() { lock (open) lastCall = DateTime.UtcNow; }
+
+  /// <summary>Whether the board is open, or called within `linger`.</summary>
+  public static bool Needed(TimeSpan linger) { lock (open) return open.Count > 0 || DateTime.UtcNow - lastCall < linger; }
+
+  /// <summary>A board that stays open gets the cards as their time comes.</summary>
+  public static void Refresh() {
+    KeyValuePair<string, string>[] widgets;
+    lock (open) widgets = open.ToArray();
+    try { foreach (var widget in widgets) Show(widget.Key, widget.Value); }
+    catch (COMException) { lock (open) open.Clear(); } // The board is gone.
+  }
 
   public void CreateWidget(IWidgetContext widget) { Show(widget); }
-  public void Activate(IWidgetContext widget) { Show(widget); }
+  public void Activate(IWidgetContext widget) {
+    lock (open) open[widget.GetId()] = widget.GetDefinitionId();
+    Show(widget);
+  }
   public void OnWidgetContextChanged(IWidgetContextChangedArgs change) { Show(change.GetContext()); }
-  public void DeleteWidget(string id, string state) { Called(); }
-  public void Deactivate(string id) { Called(); }
+  public void DeleteWidget(string id, string state) { Deactivate(id); }
+  public void Deactivate(string id) {
+    Called();
+    lock (open) open.Remove(id);
+  }
 
   /// <summary>A tap opens its page through the app's own link type, and nothing else.</summary>
   public void OnActionInvoked(IWidgetActionInvokedArgs tap) {
@@ -79,8 +101,12 @@ public sealed class Provider : IWidgetProvider {
 
   static void Show(IWidgetContext widget) {
     Called();
-    var card = Cards.At(Cards.Load(), widget.GetDefinitionId(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-    Board.Show(widget.GetId(), card.Template, card.Data);
+    Show(widget.GetId(), widget.GetDefinitionId());
+  }
+
+  static void Show(string id, string widget) {
+    var card = Cards.At(Cards.Load(), widget, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+    Board.Show(id, card.Template, card.Data);
   }
 }
 
@@ -99,7 +125,10 @@ static class Program {
   static void Serve() {
     var services = new RegistrationServices();
     int cookie = services.RegisterTypeForComClients(typeof(Provider), RegistrationClassContext.LocalServer, RegistrationConnectionType.MultipleUse);
-    while (Provider.Quiet < Linger) Thread.Sleep(1000);
+    for (int second = 1; Provider.Needed(Linger); second++) {
+      Thread.Sleep(1000);
+      if (second % 60 == 0) Provider.Refresh();
+    }
     services.UnregisterTypeForComClients(cookie);
   }
 
