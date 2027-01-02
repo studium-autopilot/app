@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { composedCatalog } from "../study/catalog/compose";
+import { catalogOf } from "../study/catalog/degree";
 import { KRPO_2021 } from "../study/catalog/frames/krpo2021";
 import type { ModuleState } from "../study/plan/status";
 import type { CatalogPart, ModuleFacts, OrientationRule, ProgrammeCatalog, TrackRules } from "../study/rules/types";
@@ -195,5 +196,17 @@ describe("agent snapshot of a composed degree", () => {
         progress: { ...json.progress, milestones: [{ ...json.progress.milestones[0]!, part: 42 }] },
       }),
     ).toMatchObject({ kind: "invalid", path: "progress.milestones.0.part" });
+  });
+
+  it("says where the ordinance leaves open how the Gesamtnote is formed, and the server's parser keeps it", () => {
+    const hf = "hf-katholische-theologie-po2015";
+    const profileOf = { ...profile({ track: "standard", studyStart: "WS 2026/27" }), programme: hf, parts: [hf] };
+    const open = studyData({ catalog: catalogOf(profileOf), profile: profileOf, modules: [passed("BAOS 1", 2)] });
+    expect(agentProgress(open, TODAY).grade).toMatchObject({
+      current: 2,
+      unconfirmed: true,
+      parts: [{ unconfirmed: true }, { name: "Bachelorarbeit" }],
+    });
+    expect(agentProgress(data, TODAY).grade.unconfirmed).toBeUndefined();
   });
 });

@@ -61,4 +61,11 @@ describe("regulationLine: the Gesamtnote's weight", () => {
     expect(lineOf(jura, "JURNF-St3.2", "criminal")).toBe("Wahlpflicht: kleines Modul · 14 % der Fachnote");
     expect(lineOf(jura, "JURNF-G", "public")).toBe("Ergänzungsmodul Grundlagen des Rechts · 8 % der Fachnote");
   });
+
+  it("gives an exam its own share where every exam counts the same", () => {
+    const magister = bundledCatalog("magister-theologiae-po2015");
+    // 70 % over nineteen exams; the group's 70 % would read as the module's.
+    expect(lineOf(magister, "MGP 2", "standard")).toMatch(/4 % der Gesamtnote$/);
+    expect(lineOf(magister, "MVP 9", "standard")).toMatch(/20 % der Gesamtnote$/);
+  });
 });

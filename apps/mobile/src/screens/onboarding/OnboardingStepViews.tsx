@@ -15,7 +15,7 @@ import { useStageRoom } from "./stageRoom";
  * where the student picks their programme from the university's list: one the app doesn't have picks the app's restricted mode,
  * one it has picks its family, as a row of the list would. A row leaves out the degree every
  * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. A renamed programme has a row under
- * each name, the former one saying what it is called now (`renamedLine`); both rows are the one programme, so both carry its
+ * each name, the former one saying what it is called now (`programmeLine`); both rows are the one programme, so both carry its
  * mark, and the study start decides the PO as for any other. Also the Studiengang sheet of Einstellungen.
  */
 export { buildPoPicks, PoStep, ProgrammeStep, StartStep, type PoPick } from "./OnboardingProgrammeSteps";

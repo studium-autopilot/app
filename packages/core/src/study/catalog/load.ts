@@ -70,8 +70,16 @@ const TrackRulesSchema = v.object({
   ),
   sums: v.array(v.object({ blocks: v.array(v.string()), min: ects, max: ects })),
   grade: v.object({
-    groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })),
+    groups: v.array(
+      v.object({
+        blocks: v.array(v.string()),
+        weight: v.number(),
+        exams: v.exactOptional(count),
+        decimals: v.exactOptional(count),
+      }),
+    ),
     weighting: v.exactOptional(v.picklist(["share", "factor"])),
+    unconfirmed: v.exactOptional(v.literal(true)),
   }),
   orientation: v.exactOptional(
     v.object({
@@ -84,6 +92,7 @@ const TrackRulesSchema = v.object({
   ),
   thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
+  plansByYear: v.exactOptional(v.object({ even: v.array(PlanEntrySchema), odd: v.array(PlanEntrySchema) })),
   milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
 });
 

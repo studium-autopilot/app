@@ -6,6 +6,7 @@
 import { besideSubject } from "../catalog/beside";
 import { frameOf } from "../catalog/frames/index";
 import { asGrade } from "./gradeScale";
+import { secondYearIssues } from "./checkSecondYear";
 import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const EPSILON = 1e-9;
@@ -56,6 +57,17 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   graded
     .filter((id, index) => graded.indexOf(id) !== index)
     .forEach((id) => at(`grade: block ${id} in more than one group`));
+  for (const { blocks, exams } of rules.grade.groups) {
+    if (exams === undefined) continue;
+    const held = rules.blocks.flatMap(({ id, pool }): number[] => {
+      if (!blocks.includes(id)) return [];
+      if (pool.kind === "choose") return [pool.count ?? Number.NaN];
+      if (pool.kind !== "modules") return [Number.NaN];
+      return [pool.codes.filter((code) => catalog.modules.find((m) => m.code === code)?.graded).length];
+    });
+    const sum = held.reduce((total, n) => total + n, 0);
+    if (sum !== exams) at(`grade: ${blocks.join(", ")} hold ${sum} exams, not ${exams}`);
+  }
   // A degree made of parts weighs each part's groups within the part (`GradePart`).
   const sets = rules.grade.parts?.map((part) => ({
     groups: part.groups.map((i) => rules.grade.groups[i]),
@@ -173,7 +185,7 @@ function scaleIssues(catalog: ProgrammeCatalog): string[] {
 }
 
 export function catalogIssues(catalog: ProgrammeCatalog): string[] {
-  const issues: string[] = [...partIssues(catalog), ...scaleIssues(catalog)];
+  const issues: string[] = [...partIssues(catalog), ...scaleIssues(catalog), ...secondYearIssues(catalog)];
   const trackIds = catalog.tracks.map((t) => t.id);
   if (trackIds.length === 0) issues.push("no tracks");
   if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");

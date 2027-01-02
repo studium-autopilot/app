@@ -74,4 +74,27 @@ describe("GradeCard mixed-scale and Zielnote rendering", () => {
     expect(treeGraded.text()).toContain("1,7");
     expect(treeGraded.text()).toContain("Zielnote 2,0");
   });
+
+  it("says 'geschätzt' where the ordinance leaves open how the grade is formed, and only there", () => {
+    const shown = (id: "nf-katholische-theologie-po2015" | "magister-theologiae-po2015", code: string) =>
+      renderUi(
+        <GradeCard
+          study={studyOf(bundledCatalog(id), { track: "standard" }, [{ code, status: "passed", grade: 2 }])}
+        />,
+      ).text();
+    expect(shown("nf-katholische-theologie-po2015", "NFOS 1")).toContain("Gesamtnote (geschätzt)");
+    expect(shown("magister-theologiae-po2015", "MOP 1")).not.toContain("geschätzt");
+  });
+
+  it("says 'geschätzt' at the Fachnote where the degree has no Gesamtnote", () => {
+    const hf = "hf-katholische-theologie-po2015";
+    const degree = catalogOf({ programme: hf, parts: [hf, "nf-rechtswissenschaft-po2020"] });
+    const text = renderUi(
+      <GradeCard
+        study={studyOf(degree, { track: "standard+civil" }, [{ code: "BAOS 1", status: "passed", grade: 2 }])}
+      />,
+    ).text();
+    expect(text).toMatch(/Katholische Theologie\s·\sgeschätzt2,0/);
+    expect(text.match(/geschätzt/g)).toHaveLength(1);
+  });
 });

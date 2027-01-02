@@ -108,6 +108,7 @@ export function composedRules(catalogId: string, ruleOf: (id: string) => StudyRu
       }
     : partsAdditional(own);
   const { weights: _weights, unweighed: _unweighed, ...grade } = frame.grade;
+  const further = own.flatMap((rules) => (rules.further ?? []).map((rule) => ({ ...rule, part: rules.catalogId })));
   return {
     catalogId,
     po: head.po,
@@ -118,5 +119,6 @@ export function composedRules(catalogId: string, ruleOf: (id: string) => StudyRu
     abroadApplication: first((rules) => rules.abroadApplication),
     grade,
     additional,
+    ...(further.length > 0 ? { further } : {}),
   };
 }

@@ -1,0 +1,410 @@
+{
+  "id": "nf-religionswissenschaft-po2023",
+  "programme": "Nebenfach Religionswissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "religionswissenschaft",
+  "faculty": "phil",
+  "codePrefix": "REL-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "religionswissenschaft",
+    "name": "Religionswissenschaft",
+    "sources": [
+      {
+        "doc": "BT B.A. Religionswissenschaft (Hauptfach) 2023",
+        "ref": "§ 3",
+        "page": "S. 208",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach Religionswissenschaft (AmtlBek 2023 Nr. 14, S. 212–215)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "at",
+      "title": "Kombinationsstudiengangs-Rahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–111)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Religionswissenschaft, Nebenfach (22.06.2023)",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/altertums-und-kunstwissenschaften/institut-fuer-religionswissenschaft/studium/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "REL-GRUND-1",
+      "title": "Einführung in die Religionswissenschaft",
+      "titleEn": "Einführung in die Religionswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-GRUND-2",
+      "title": "Disziplingeschichte",
+      "titleEn": "Disziplingeschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-GRUND-3",
+      "title": "Theorien und Forschungsansätze",
+      "titleEn": "Theorien und Forschungsansätze",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-M-SB",
+      "title": "Einführung in Sprache & Begrifflichkeiten",
+      "titleEn": "Einführung in Sprache & Begrifflichkeiten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-SK",
+      "title": "Komparatistische Fragestellungen",
+      "titleEn": "Komparatistische Fragestellungen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Projektarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-RG-NF",
+      "title": "Einführung Globale Religionsgeschichte (Nebenfach)",
+      "titleEn": "Einführung Globale Religionsgeschichte (Nebenfach)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-R-GES",
+      "title": "Lokale Religionsgeschichte",
+      "titleEn": "Lokale Religionsgeschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-SYST",
+      "title": "Systematik",
+      "titleEn": "Systematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "zwei kleine Prüfungsleistungen, etwa Präsentation oder Essay (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-PB",
+      "title": "Profilbildung",
+      "titleEn": "Profilbildung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundlagen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-GRUND-1",
+              "REL-GRUND-2",
+              "REL-GRUND-3"
+            ]
+          }
+        },
+        {
+          "id": "history",
+          "name": "Religion in Geschichte und Gegenwart",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-RG-NF",
+              "REL-R-GES"
+            ]
+          }
+        },
+        {
+          "id": "further",
+          "name": "Sprachen, Systematik und Praxis",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-M-SB",
+              "REL-SK",
+              "REL-SYST",
+              "REL-PB"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basics",
+              "history",
+              "further"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "REL-GRUND-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "REL-RG-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "REL-GRUND-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "REL-RG-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "REL-GRUND-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "REL-M-SB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "REL-R-GES"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "REL-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "REL-SYST"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "REL-PB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "REL-SYST"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "sharedCode",
+      "modules": [
+        "REL-RG-NF"
+      ],
+      "note": "Printed RG in both subjects, with 9 CP here and 12 in the Hauptfach: the Nebenfach's is REL-RG-NF."
+    },
+    {
+      "id": "handbook",
+      "modules": [],
+      "note": "The examinations office still links the handbook of 16.12.2022, the department its edition of 22.06.2023: compared word by word, they differ only in the date and one hyphenation."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer. REL-R-GES names the summer alone, in which the handbook says it is offered and the plan puts all of it."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "German B2-C1 and English B2 are expected; a further source language is no duty.",
+      "source": "Modulhandbuch Religionswissenschaft, Nebenfach (22.06.2023), 1.3, PDF p. 8"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "BT Nebenfach 2023, read in full"
+    }
+  ]
+}

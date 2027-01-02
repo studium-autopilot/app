@@ -1,17 +1,19 @@
 /**
- * Contacts for the departments whose students in the app are all Lehramt students: Philologisches Seminar (Latein),
- * Katholisch-Theologische Fakultät and Zentrum für Islamische Theologie.
+ * Contacts for the Philologisches Seminar (Latein), whose students in the app are all Lehramt students, and for the
+ * Katholisch-Theologische Fakultät and the Zentrum für Islamische Theologie with all their degrees.
  */
 import type { Contact } from "../types";
 import { PHIL, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, philPruefungsamt, slots, tuebingen } from "./helpers";
 
 const CHECKED = "2026-12-29";
+/** The theologies' pages, read again for the degrees beside the Lehramt. */
+const THEOLOGIES_CHECKED = "2027-01-02";
 const KLASSPHIL = `${PHIL}/altertums-und-kunstwissenschaften/philologisches-seminar`;
 const KATHTHEOL = "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet";
 const ZITH = "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie";
 const source = (url: string) => ({ url, checked: CHECKED });
 
-/** The ZPA's one office for both theologies' Lehramt. */
+/** The ZPA's one office for both theologies. */
 const theologyPruefungsamt = (department: string): Contact => ({
   id: `${department}-pruefungsamt`,
   department,
@@ -22,7 +24,7 @@ const theologyPruefungsamt = (department: string): Contact => ({
   people: [
     {
       name: "Joel Kullen",
-      role: "Theologien (B.Ed., M.Ed.)",
+      role: "Theologien",
       email: "pa-theologien@uni-tuebingen.de",
       phone: "+49 7071 29-77936",
       room: "Raum 1.27",
@@ -141,7 +143,7 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
     id: "kaththeol-pruefungsorganisation",
     department: "kaththeol",
     name: "Prüfungsorganisation Kath. Theologie",
-    about: "Prüfungstermine, Abgabe von Hausarbeiten, Anmeldung zur Abschlussprüfung (LMS 4)",
+    about: "Prüfungstermine, Abgabe von Hausarbeiten, Sprachzeugnisse, Anmeldung zur Abschlussprüfung",
     address: tuebingen("Liebermeisterstraße 16", "72076"),
     room: "Zimmer 307",
     hours: [{ kind: "office", slots: slots([4], "14:00", "15:00") }],
@@ -196,8 +198,55 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
 
   // ── Islamische Theologie (ZITh) ────────────────────────────────────────────
   {
+    id: "zith-bachelor-studienfachberatung",
+    department: "zith",
+    for: ["bachelor", "minor"],
+    name: "Studienfachberatung B.A. Islamische Theologie",
+    about: "Haupt- und Nebenfach; Termin vorher per E-Mail vereinbaren",
+    address: tuebingen("Liebermeisterstraße 18", "72076"),
+    room: "Ebene 5, Raum 520",
+    hours: [{ kind: "appointment", slots: slots([1], "14:00", "15:00") }],
+    people: [
+      {
+        name: "Dr. Abdelaali El Maghraoui",
+        role: "B.A. Islamische Theologie",
+        email: "abdelaali.el-maghraoui@zith.uni-tuebingen.de",
+        phone: "+49 7071 29-75395",
+        room: "Ebene 5, Raum 520",
+      },
+    ],
+    email: "abdelaali.el-maghraoui@zith.uni-tuebingen.de",
+    phone: "+49 7071 29-75395",
+    web: `${ZITH}/studium/studienfachberatung/`,
+    source: { url: `${ZITH}/studium/studienfachberatung/`, checked: THEOLOGIES_CHECKED },
+  },
+  {
+    id: "zith-master-studienfachberatung",
+    department: "zith",
+    for: ["master"],
+    name: "Studienfachberatung Praktische Theologie",
+    about: "M.A. Islamische Praktische Theologie; Termine nach Vereinbarung",
+    address: tuebingen("Liebermeisterstraße 18", "72076"),
+    room: "Ebene 5, Raum 531",
+    hours: [{ kind: "appointment", slots: [] }],
+    people: [
+      {
+        name: "PD Dr. Mahmoud Abdallah",
+        role: "M.A. Islamische Praktische Theologie",
+        email: "mahmoud.abdallah@zith.uni-tuebingen.de",
+        phone: "+49 7071 29-76932",
+        room: "Ebene 5, Raum 531",
+      },
+    ],
+    email: "mahmoud.abdallah@zith.uni-tuebingen.de",
+    phone: "+49 7071 29-76932",
+    web: `${ZITH}/studium/studienfachberatung/`,
+    source: { url: `${ZITH}/studium/studienfachberatung/`, checked: THEOLOGIES_CHECKED },
+  },
+  {
     id: "zith-studienfachberatung",
     department: "zith",
+    for: ["teaching"],
     name: "Studienfachberatung Islamische Religionslehre",
     about: "Aufbau und Inhalte des Lehramtsstudiums (B.Ed./M.Ed.)",
     address: tuebingen("Liebermeisterstraße 18", "72076"),

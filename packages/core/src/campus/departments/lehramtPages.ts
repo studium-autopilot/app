@@ -1,18 +1,23 @@
 /**
  * Pages, buildings and libraries for Philologisches Seminar (Latein), Katholisch-Theologische Fakultät and Zentrum für
- * Islamische Theologie.
+ * Islamische Theologie, the two theologies with all their degrees.
  */
 import type { Place, Portal, Source } from "../types";
 import { EVTHEOL, PHIL, ZPA_PHIL, ZPA_WISO, deptLink, deptPlace, deptPortal, slots, tuebingen } from "./helpers";
 
 const CHECKED = "2026-12-29";
+/** The theologies' pages, read again for the degrees beside the Lehramt. */
+const THEOLOGIES_CHECKED = "2027-01-02";
 const KLASSPHIL = `${PHIL}/altertums-und-kunstwissenschaften/philologisches-seminar`;
 const KATHTHEOL = "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet";
 const ZITH = "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie";
 
-const readToday = <Entry extends { source: Source }>(entry: Entry): Entry => ({
+const readToday = <Entry extends { department?: string; source: Source }>(entry: Entry): Entry => ({
   ...entry,
-  source: { ...entry.source, checked: CHECKED },
+  source: {
+    ...entry.source,
+    checked: entry.department === "klassische-philologie" ? CHECKED : THEOLOGIES_CHECKED,
+  },
 });
 
 export const LEHRAMT_LINKS: readonly Portal[] = [
@@ -74,6 +79,7 @@ export const LEHRAMT_LINKS: readonly Portal[] = [
     "B.Ed. Katholische Theologie",
     "Prüfungsordnung und Modulhandbuch",
     `${KATHTHEOL}/studium/im-studium/studiengaenge/bachelor-of-education-lehramt-an-gymnasien/`,
+    ["teaching"],
   ),
   deptLink(
     "kaththeol",
@@ -81,6 +87,45 @@ export const LEHRAMT_LINKS: readonly Portal[] = [
     "M.Ed. Katholische Theologie",
     "Prüfungsordnung und Modulhandbuch",
     `${KATHTHEOL}/studium/im-studium/studiengaenge/master-of-education-lehramt-an-gymnasien/`,
+    ["teaching"],
+  ),
+  {
+    ...deptLink(
+      "kaththeol",
+      "ba-studium",
+      "B.A. Katholische Theologie",
+      "Prüfungsordnung, Haupt- und Nebenfach",
+      `${KATHTHEOL}/studium/im-studium/studiengaenge/bachelor-of-arts/`,
+    ),
+    programmes: ["hf-katholische-theologie", "nf-katholische-theologie"],
+  },
+  {
+    ...deptLink(
+      "kaththeol",
+      "magister-studium",
+      "Magister Theologiae",
+      "Prüfungsordnung und Studienführer",
+      `${KATHTHEOL}/studium/im-studium/studiengaenge/magister-magistra-theologiae/`,
+    ),
+    programmes: ["magister-theologiae"],
+  },
+  {
+    ...deptLink(
+      "kaththeol",
+      "hauptpruefung-studium",
+      "Theologische Hauptprüfung",
+      "Ordnung des kirchlichen Abschlusses der Diözese",
+      `${KATHTHEOL}/studium/im-studium/studiengaenge/magister-theologiae-theologische-hauptpruefung/`,
+    ),
+    programmes: ["theologische-hauptpruefung"],
+  },
+  deptLink(
+    "kaththeol",
+    "modulhandbuecher",
+    "Modulhandbücher Kath. Theologie",
+    "Alle Studiengänge, jeweils gültig ab dem Wintersemester",
+    `${KATHTHEOL}/studium/im-studium/studiengaenge/modulhandbuecher-der-derzeit-angebotenen-studiengaenge/`,
+    ["bachelor", "minor"],
   ),
   deptLink(
     "kaththeol",
@@ -118,6 +163,31 @@ export const LEHRAMT_LINKS: readonly Portal[] = [
     "Islamische Religionslehre (Lehramt)",
     "Inhalte, Sprachvoraussetzungen und Zulassung",
     `${ZITH}/studium/studiengaenge/islamische-religionslehre-lehramt/`,
+    ["teaching"],
+  ),
+  deptLink(
+    "zith",
+    "hauptfach-studium",
+    "B.A. Islamische Theologie",
+    "Inhalte und Einschreibung im Hauptfach",
+    `${ZITH}/studium/studiengaenge/islamische-theologie-im-hauptfach-ba-teilstudiengang/`,
+    ["bachelor"],
+  ),
+  deptLink(
+    "zith",
+    "nebenfach-studium",
+    "Nebenfach Islamische Theologie",
+    "Inhalte und Einschreibung im Nebenfach",
+    `${ZITH}/studium/studiengaenge/islamische-theologie-im-nebenfach-ba-teilstudiengang/`,
+    ["minor"],
+  ),
+  deptLink(
+    "zith",
+    "master",
+    "M.A. Islamische Praktische Theologie",
+    "Inhalte, Zulassung und Sprachkenntnisse",
+    `${ZITH}/studium/studiengaenge/islamische-praktische-theologie-fuer-seelsorge-und-soziale-arbeit/`,
+    ["master"],
   ),
   deptLink(
     "zith",

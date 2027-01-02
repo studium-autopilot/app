@@ -52,6 +52,7 @@ describe("exam dates", () => {
     );
     expect(speaksOfExam.sort()).toEqual([
       "Formative Prüfung (zwei Textanalysen und ein Essay)",
+      "Hausarbeit (15 Seiten, 70 %) und eine kleine Prüfungsleistung, etwa Präsentation oder Essay (30 %)",
       "Hausarbeit; mindestens eine Modulprüfung in DLT-MA-06 oder DLT-MA-07",
       "Kompetenzübergreifende Modulprüfung (Portfolio)",
       "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet",
@@ -63,6 +64,8 @@ describe("exam dates", () => {
       "Praktikumsbericht und Praktikumszeugnis, Anerkennung durch den Prüfungsausschuss, unbenotet",
       "Praktikumsnachweis: alle Versuche protokolliert, unbenotetes Testat",
       "Studienleistungen (Testate, Übungsblätter), unbenotet; 7 CP frei wählbare Veranstaltungen",
+      "eine kleine Prüfungsleistung, etwa Präsentation oder Essay",
+      "zwei kleine Prüfungsleistungen, etwa Präsentation oder Essay (je 50 %)",
     ]);
   });
 

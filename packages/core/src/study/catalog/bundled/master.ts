@@ -5,6 +5,7 @@ import maComputerlinguistik from "../../../../data/catalogs/ma-computerlinguisti
 import maDeutscheLiteratur from "../../../../data/catalogs/ma-deutsche-literatur-po2022.json";
 import maEkw from "../../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
 import maEnglishLiteratures from "../../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
+import maIslamPraktTheol from "../../../../data/catalogs/ma-islamische-praktische-theologie-po2020.json";
 import maLiteraturKulturtheorie from "../../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
 import maMedienwissenschaft2019 from "../../../../data/catalogs/ma-medienwissenschaft-po2019.json";
 import maMedienwissenschaft2026 from "../../../../data/catalogs/ma-medienwissenschaft-po2026.json";
@@ -39,6 +40,7 @@ export const MASTER: readonly Bundled[] = [
   programme("master", maDeutscheLiteratur),
   programme("master", maEkw),
   programme("master", maEnglishLiteratures),
+  programme("master", maIslamPraktTheol),
   programme("master", maLiteraturKulturtheorie),
   programme("master", maMedienwissenschaft2026),
   programme("master", maMedienwissenschaft2019),

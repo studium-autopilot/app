@@ -7,6 +7,7 @@ import { AOW_2012 } from "./aow2012";
 import { EKW_2018 } from "./ekw2018";
 import { GESCHICHTE_2012 } from "./geschichte2012";
 import { KRPO_2021 } from "./krpo2021";
+import { KATHTHEOL_2015 } from "./kaththeol2015";
 import { BED_2015, MED_2018 } from "./lehramt";
 import { MEW_2019 } from "./mew2019";
 import { NEUPHIL_2017 } from "./neuphil2017";
@@ -22,6 +23,7 @@ export const FRAMES: readonly Frame[] = [
   BED_2015,
   MED_2018,
   GESCHICHTE_2012,
+  KATHTHEOL_2015,
   NEUPHIL_2017,
   RHETORIK_2012,
   POL_2019,

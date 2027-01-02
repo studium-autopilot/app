@@ -62,6 +62,31 @@ describe("searchProgrammes", () => {
     );
   });
 
+  it("finds the theologies and Religionswissenschaft by the words students say, the nearest degree first", () => {
+    expect(names("katholisch").slice(0, 3)).toEqual([
+      "B.A. Katholische Theologie",
+      "Magister Theologiae Katholische Theologie",
+      "Theologische Hauptprüfung Katholische Theologie",
+    ]);
+    expect(names("Islam")).toEqual(
+      expect.arrayContaining([
+        "B.A. Islamische Theologie (Hauptfach)",
+        "M.A. Islamische Praktische Theologie für Seelsorge und Soziale Arbeit",
+        "Nebenfach Islamische Theologie (Bachelor)",
+      ]),
+    );
+    expect(names("Reli")[0]).toBe("B.A. Religionswissenschaft");
+    expect(names("Reli")).toEqual(expect.arrayContaining(["B.A. Katholische Theologie", ...names("Theologie")]));
+    // Both five-year degrees carry the title: who searches for it must see the two to tell them apart.
+    const fiveYears = ["Magister Theologiae Katholische Theologie", "Theologische Hauptprüfung Katholische Theologie"];
+    expect(names("Magister")).toEqual(fiveYears);
+    expect(names("Mag. theol.")).toEqual(fiveYears);
+    for (const own of ["Magister Theologiae (Theologische Hauptprüfung)", "Priester", "Diözese"])
+      expect(names(own), own).toEqual(fiveYears.slice(1));
+    expect(names("Theologie Nebenfach")).not.toContain("B.A. Katholische Theologie");
+    expect(names("Islamische Theologie").some((name) => name.includes("Katholische"))).toBe(false);
+  });
+
   it("wants every word typed", () => {
     expect(names("psychologie klinisch")).toEqual([
       "M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie",

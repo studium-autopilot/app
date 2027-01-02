@@ -75,11 +75,11 @@ function PartRows({
       key={part.name}
       style={styles.part}
       accessible
-      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`}
+      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}${part.unconfirmed ? " geschätzt" : ""}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`}
     >
       <View style={styles.line}>
         <Txt variant="meta" tone="text" style={styles.flex}>
-          {shares ? joinParts(part.name, percent(part.weight)) : part.name}
+          {joinParts(part.name, shares && percent(part.weight), part.unconfirmed && "geschätzt")}
         </Txt>
         <Txt variant="meta" tone={part.mean === null ? "muted" : "text"} tabular>
           {value(part) ?? "–"}
@@ -156,7 +156,7 @@ export function GradeCard({ study }: { study: StudyData }) {
   const decimals = scale.decimals;
   const average = (value: number) => averageOn(value, scale, decimals);
   const needed = outlook.kind === "needs" ? outlook.average : null;
-  const said = outlookText(outlook, scale, missing);
+  const said = outlookText(outlook, scale, missing, overall.unconfirmed);
   const weighted = parts.length > 1;
   const provisional = gradeProvisional(parts, catalog);
   const zielnote = (
@@ -186,7 +186,9 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(overall.grade !== null ? [{ value: overall.grade, kind: "overall" as const }] : []),
   ];
   const legend = [
-    ...(overall.grade !== null ? [{ kind: "overall" as const, text: "Gesamtnote" }] : []),
+    ...(overall.grade !== null
+      ? [{ kind: "overall" as const, text: overall.unconfirmed ? "Gesamtnote (geschätzt)" : "Gesamtnote" }]
+      : []),
     ...(target !== undefined ? [{ kind: "target" as const, text: `Zielnote ${typedGrade(target, scale)}` }] : []),
     ...(needed !== null ? [{ kind: "needed" as const, text: `nötig ${average(needed)}` }] : []),
     ...(marks.some((mark) => mark.kind === "part")
@@ -203,7 +205,9 @@ export function GradeCard({ study }: { study: StudyData }) {
           marks={marks}
           tickLabel={(value) => (scale.kind === "points" ? decimal(value, 0) : decimal(value, 1, true))}
           accessibilityLabel={[
-            overall.grade !== null ? `Gesamtnote ${average(overall.grade)}${provisional ? " vorläufig" : ""}` : null,
+            overall.grade !== null
+              ? `Gesamtnote ${average(overall.grade)}${provisional ? " vorläufig" : ""}${overall.unconfirmed ? " geschätzt" : ""}`
+              : null,
             ...legend.filter((item) => item.kind !== "overall").map((item) => item.text),
             outlook.kind === "none" ? null : said,
           ]

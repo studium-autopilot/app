@@ -9,7 +9,15 @@ import {
   type Programme,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
+import {
+  partInSlot,
+  partSections,
+  poLabel,
+  poMeta,
+  programmeGroups,
+  programmeLine,
+  renamedLine,
+} from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
 const programme = (
@@ -71,6 +79,18 @@ describe("programmeGroups", () => {
     expect(paedagogik && rows[0] ? poLabel(rows[0].family, paedagogik) : null).toBe("PO 2018 (M.A. Pädagogik)");
     const ethnologie = FAMILIES.find((f) => f.family === "ba-ethnologie");
     expect(ethnologie?.pos.map((p) => poLabel(ethnologie, p))).toEqual(["PO 2026", "PO 2021"]);
+  });
+
+  it("says under two degrees with the same modules whose each is", () => {
+    const rows = programmeGroups(programmeFamilies()).flatMap((group) =>
+      group.sections.flatMap((section) => section.rows),
+    );
+    const line = (family: string) => rows.filter((row) => row.family.family === family).map(programmeLine);
+    expect(line("magister-theologiae")).toEqual(["Abschluss der Universität, zehn Semester"]);
+    expect(line("theologische-hauptpruefung")).toEqual([
+      "Kirchlicher Abschluss für Priesteramtskandidaten, zehn Semester",
+    ]);
+    expect(line("hf-katholische-theologie")).toEqual([null]);
   });
 
   it("gives a tab of one faculty no heading", () => {

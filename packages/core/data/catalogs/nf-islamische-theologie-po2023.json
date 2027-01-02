@@ -1,0 +1,414 @@
+{
+  "id": "nf-islamische-theologie-po2023",
+  "programme": "Nebenfach Islamische Theologie (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "zith",
+  "faculty": "zith",
+  "codePrefix": "ISL-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "islamische-theologie",
+    "name": "Islamische Theologie",
+    "sources": [
+      {
+        "doc": "BT B.A. Islamische Theologie (Hauptfach) 2023",
+        "ref": "§ 3",
+        "page": "S. 8",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach Islamische Theologie (AmtlBek 2023 Nr. 2, S. 12–15)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    },
+    {
+      "id": "at",
+      "title": "Kombinationsstudiengangs-Rahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–111)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Islamische Theologie, Nebenfach (Februar 2022, gültig ab WS 2022/23)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISL-B.A.-NF 1",
+      "title": "Arabicum I (Arabisch I)",
+      "titleEn": "Arabicum I (Arabisch I)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 2",
+      "title": "Arabicum II (Arabisch II)",
+      "titleEn": "Arabicum II (Arabisch II)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 3",
+      "title": "Einführung in die Islamische Theologie",
+      "titleEn": "Einführung in die Islamische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 4",
+      "title": "Islamische Geschichte",
+      "titleEn": "Islamische Geschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 5",
+      "title": "Tafsīr und Koranwissenschaften",
+      "titleEn": "Tafsīr und Koranwissenschaften",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 6",
+      "title": "Islamisches Recht (Fiqh)",
+      "titleEn": "Islamisches Recht (Fiqh)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 7",
+      "title": "Prophetische Tradition (Hadith) / Mystik (Taṣawwuf)",
+      "titleEn": "Prophetische Tradition (Hadith) / Mystik (Taṣawwuf)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 8",
+      "title": "Glaubensgrundlagen / Systematische Theologie (Kalām) und Philosophie (Falsafa)",
+      "titleEn": "Glaubensgrundlagen / Systematische Theologie (Kalām) und Philosophie (Falsafa)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-NF 9",
+      "title": "Praktische Theologie",
+      "titleEn": "Praktische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Portfolio oder Hausarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "languages",
+          "name": "Arabisch",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-NF 1",
+              "ISL-B.A.-NF 2"
+            ]
+          }
+        },
+        {
+          "id": "theology",
+          "name": "Theologische Disziplinen",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-NF 3",
+              "ISL-B.A.-NF 4",
+              "ISL-B.A.-NF 5",
+              "ISL-B.A.-NF 6",
+              "ISL-B.A.-NF 7",
+              "ISL-B.A.-NF 8",
+              "ISL-B.A.-NF 9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "languages",
+              "theology"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "ISL-B.A.-NF 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "ISL-B.A.-NF 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.A.-NF 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.A.-NF 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ISL-B.A.-NF 9"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "moduleTable",
+      "modules": [],
+      "note": "The ordinance's table prints its columns shifted (S. 14); numbers, titles and CP are matched by the handbook's table (PDF p. 6)."
+    },
+    {
+      "id": "courseExams",
+      "modules": [
+        "ISL-B.A.-NF 9"
+      ],
+      "note": "The handbook says NF 9 has no module exam but graded papers in its courses (PDF p. 23), the ordinance names Klausur, Portfolio or Hausarbeit: entered as graded."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [
+        "ISL-B.A.-NF 4",
+        "ISL-B.A.-NF 6"
+      ],
+      "note": "NF 7, 8 and 9 run through a winter and a summer and name both terms. NF 4 runs over two winters and NF 6 over two summers (PDF p. 16, 18): they name the one term they are offered in."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "NF 1 comes before 2 and 5; 2 before 6, 7 and 8; 3 before 9.",
+      "source": "Modulhandbuch Islamische Theologie, Nebenfach (Februar 2022, gültig ab WS 2022/23), B.A.-NF 9, Teilnahmevoraussetzungen, PDF p. 24"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "BT Nebenfach 2023, read in full"
+    }
+  ]
+}

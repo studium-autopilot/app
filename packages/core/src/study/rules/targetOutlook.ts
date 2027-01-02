@@ -1,10 +1,10 @@
 /**
- * The Zielnote outlook: the mean the grades still to come need. On German grades the cuts are ignored, the Gesamtnote's and in a
- * degree made of parts each Fachnote's: a cut only improves the grade, so the outlook may ask for a better mean than the target
- * needs, or call it unreachable where the cuts would still reach it, but never names a mean that misses it. On the points scale a
- * cut lowers the grade, so the target is first raised to the Gesamtnote's decimals (a Zielnote of 10,05 on one decimal needs
- * 10,1) and the mean needed is raised, not cut, to them. A degree whose parts grade on different scales has no Gesamtnote
- * (`OverallGrade.mixedScales`), so none.
+ * The Zielnote outlook: the mean the grades still to come need. On German grades the cuts are ignored, the Gesamtnote's, a
+ * group's own (`GradeRuleGroup.decimals`) and in a degree made of parts each Fachnote's: a cut only improves the grade, so the
+ * outlook may ask for a better mean than the target needs, or call it unreachable where the cuts would still reach it, but
+ * never names a mean that misses it. On the points scale a cut lowers the grade, so the target is first raised to the
+ * Gesamtnote's decimals (a Zielnote of 10,05 on one decimal needs 10,1) and the mean needed is raised, not cut, to them. A
+ * degree whose parts grade on different scales has no Gesamtnote (`OverallGrade.mixedScales`), so none.
  */
 import type { ModuleState } from "../plan/status";
 import { ceilDecimals, truncateDecimals } from "../plan/gradeInput";
@@ -23,7 +23,10 @@ export type TargetOutlook =
 
 const EPSILON = 1e-9;
 
-/** A share of the grade: its weight, the ECTS it ends with, of which `graded` carry grades with `mean`. */
+/**
+ * A share of the grade: its weight, the ECTS (or exams that count the same) it ends with, of which `graded` carry grades with
+ * `mean`.
+ */
 interface Slice {
   weight: number;
   total: number;
@@ -81,8 +84,8 @@ export function targetOutlook(
   const totals = groupTotals(catalog, states, choice, courses);
   const slices = grade.groups.map((group, index) => ({
     weight: group.weight,
-    total: totals[index] ?? 0,
-    graded: group.ects,
+    total: group.exams?.total ?? totals[index] ?? 0,
+    graded: group.exams?.graded ?? group.ects,
     mean: group.mean ?? 0,
   }));
   const parts = trackRules(catalog, choice).grade.parts;

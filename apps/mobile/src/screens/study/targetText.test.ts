@@ -27,6 +27,8 @@ describe("outlookText", () => {
   it("says the Zielnote's outlook as before for a single programme or a degree with every part", () => {
     expect(outlookText({ kind: "needs", average: 1.84 }, GRADES)).toBe("Im Schnitt 1,8 in den übrigen Modulen nötig");
     expect(outlookText({ kind: "done", reached: true }, GRADES)).toBe("Erreicht");
+    expect(outlookText({ kind: "done", reached: true }, GRADES, [], true)).toMatch(/^Erreicht\s·\sgeschätzt$/);
+    expect(outlookText({ kind: "none" }, GRADES, [], true)).not.toContain("geschätzt");
     expect(outlookText({ kind: "done", reached: false }, GRADES, [])).toBe("Nicht erreicht");
     expect(outlookText({ kind: "safe" }, GRADES)).toBe("Sicher: Bestehen reicht");
   });

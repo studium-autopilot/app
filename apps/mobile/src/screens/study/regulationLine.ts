@@ -66,6 +66,9 @@ export function regulationLine(
       if (rules.grade.weighting === "factor" && !rules.grade.groups.every((g) => isCleanFactor(g.weight))) {
         const share = (module.ects * group.weight) / 100;
         if (share > 0 && share <= 1) parts.push(`${percent(share)} der ${catalog.part ? "Fachnote" : "Gesamtnote"}`);
+      } else if (group.exams !== undefined) {
+        // Every exam counts the same: the module's own share, since the group's would read as the module's or its block's.
+        parts.push(gradeWeightPart(group.weight / group.exams, undefined));
       } else {
         parts.push(gradeWeightPart(group.weight, rules.grade.weighting));
       }

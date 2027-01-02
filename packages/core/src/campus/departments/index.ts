@@ -19,6 +19,12 @@ import { PHIL_LINKS_B } from "./philLinksB";
 import { PHIL_NEUPHIL_CONTACTS } from "./philNeuphilContacts";
 import { PHIL_PHIL_HIST_CONTACTS } from "./philPhilHistContacts";
 import { PHIL_PLACES, PHIL_PORTALS } from "./philPlaces";
+import {
+  PHIL_RELIGIONSWISSENSCHAFT_CONTACTS,
+  PHIL_RELIGIONSWISSENSCHAFT_LINKS,
+  PHIL_RELIGIONSWISSENSCHAFT_PLACES,
+  PHIL_RELIGIONSWISSENSCHAFT_PORTALS,
+} from "./philReligionswissenschaft";
 import { PHIL_RHET_MEWI_CONTACTS } from "./philRhetMewiContacts";
 import { PHIL_SPRACH_NEUPHIL_CONTACTS } from "./philSprachNeuphilContacts";
 import { WISO_EZW_EKW_CONTACTS } from "./wisoEzwEkwContacts";
@@ -45,6 +51,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...PHIL_RHET_MEWI_CONTACTS,
   ...PHIL_AOI_CONTACTS,
   ...PHIL_ALTERTUM_CONTACTS,
+  ...PHIL_RELIGIONSWISSENSCHAFT_CONTACTS,
 ];
 
 export const DEPARTMENT_LINKS: readonly Portal[] = [
@@ -55,6 +62,7 @@ export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...LEHRAMT_LINKS,
   ...PHIL_LINKS_A,
   ...PHIL_LINKS_B,
+  ...PHIL_RELIGIONSWISSENSCHAFT_LINKS,
 ];
 
 export const DEPARTMENT_PLACES: readonly Place[] = [
@@ -62,6 +70,7 @@ export const DEPARTMENT_PLACES: readonly Place[] = [
   ...WISO_OTHER_PLACES,
   ...LEHRAMT_PLACES,
   ...PHIL_PLACES,
+  ...PHIL_RELIGIONSWISSENSCHAFT_PLACES,
 ];
 
 export const DEPARTMENT_PORTALS: readonly Portal[] = [
@@ -69,4 +78,5 @@ export const DEPARTMENT_PORTALS: readonly Portal[] = [
   ...WISO_OTHER_PORTALS,
   ...LEHRAMT_PORTALS,
   ...PHIL_PORTALS,
+  ...PHIL_RELIGIONSWISSENSCHAFT_PORTALS,
 ];

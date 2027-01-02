@@ -40,6 +40,8 @@ import hfGermanistik from "../../../../data/catalogs/hf-germanistik-po2022.json"
 import hfGeschichtswissenschaft2012 from "../../../../data/catalogs/hf-geschichtswissenschaft-po2012.json";
 import hfGeschichtswissenschaft from "../../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
 import hfInternationaleLiteraturen from "../../../../data/catalogs/hf-internationale-literaturen-po2022.json";
+import hfIslamTheol from "../../../../data/catalogs/hf-islamische-theologie-po2023.json";
+import hfKathTheol from "../../../../data/catalogs/hf-katholische-theologie-po2015.json";
 import hfKoreanistik2019 from "../../../../data/catalogs/hf-koreanistik-po2019.json";
 import hfKunstgeschichte2020 from "../../../../data/catalogs/hf-kunstgeschichte-po2020.json";
 import hfMedienwissenschaft2019 from "../../../../data/catalogs/hf-medienwissenschaft-po2019.json";
@@ -56,6 +58,9 @@ import hfSprachwissenschaft from "../../../../data/catalogs/hf-allgemeine-sprach
 import hfAnglistik from "../../../../data/catalogs/hf-anglistik-amerikanistik-po2016.json";
 import hfGermanistik2012 from "../../../../data/catalogs/hf-germanistik-po2012.json";
 import hfUfg2021 from "../../../../data/catalogs/hf-ufg-po2021.json";
+import hfReligionswissenschaft from "../../../../data/catalogs/hf-religionswissenschaft-po2023.json";
+import magisterTheologiae from "../../../../data/catalogs/magister-theologiae-po2015.json";
+import theologischeHauptpruefung from "../../../../data/catalogs/theologische-hauptpruefung-po2015.json";
 import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
@@ -96,6 +101,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
   programme("bachelor", bscKognitionswissenschaft),
+  programme("bachelor", hfIslamTheol),
+  programme("bachelor", hfKathTheol),
   programme("bachelor", hfKoreanistik2019),
   programme("bachelor", hfKunstgeschichte2020),
   programme("bachelor", bscMedieninformatik),
@@ -107,6 +114,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscPsy2021),
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
+  programme("bachelor", hfReligionswissenschaft),
   programme("bachelor", bscSportCoaching2026),
   programme("bachelor", bscSportGesundheit2026),
   programme("bachelor", bscSportGesundheit2018),
@@ -115,4 +123,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscSportManagement2026),
   programme("bachelor", bscSportManagement2018),
   programme("bachelor", hfUfg2021),
+  // Five years from the first semester and no Bachelor before them: with the degrees a student starts after school.
+  programme("bachelor", magisterTheologiae),
+  programme("bachelor", theologischeHauptpruefung),
 ];

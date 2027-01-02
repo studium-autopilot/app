@@ -1,0 +1,678 @@
+{
+  "id": "hf-religionswissenschaft-po2023",
+  "programme": "B.A. Religionswissenschaft",
+  "university": "Universität Tübingen",
+  "department": "religionswissenschaft",
+  "faculty": "phil",
+  "codePrefix": "REL-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "religionswissenschaft",
+    "name": "Religionswissenschaft",
+    "sources": [
+      {
+        "doc": "BT B.A. Religionswissenschaft (Hauptfach) 2023",
+        "ref": "§ 3",
+        "page": "S. 208",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Hauptfach Religionswissenschaft (AmtlBek 2023 Nr. 14, S. 206–211)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "at",
+      "title": "Kombinationsstudiengangs-Rahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–111)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Religionswissenschaft, Hauptfach (22.06.2023)",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/altertums-und-kunstwissenschaften/institut-fuer-religionswissenschaft/studium/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "REL-GRUND-1",
+      "title": "Einführung in die Religionswissenschaft",
+      "titleEn": "Einführung in die Religionswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-GRUND-2",
+      "title": "Disziplingeschichte",
+      "titleEn": "Disziplingeschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-GRUND-3",
+      "title": "Theorien und Forschungsansätze",
+      "titleEn": "Theorien und Forschungsansätze",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-M-SB",
+      "title": "Einführung in Sprache & Begrifflichkeiten",
+      "titleEn": "Einführung in Sprache & Begrifflichkeiten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-SK",
+      "title": "Komparatistische Fragestellungen",
+      "titleEn": "Komparatistische Fragestellungen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Projektarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-RG",
+      "title": "Einführung Globale Religionsgeschichte",
+      "titleEn": "Einführung Globale Religionsgeschichte",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (20 Min., 70 %) und eine kleine Prüfungsleistung (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-RGG",
+      "title": "Religion in Geschichte & Gegenwart",
+      "titleEn": "Religion in Geschichte & Gegenwart",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 Seiten, 70 %) und eine kleine Prüfungsleistung, etwa Präsentation oder Essay (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-M",
+      "title": "Methoden der Religionsforschung",
+      "titleEn": "Methoden der Religionsforschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Hausarbeit, Projektarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-S-GM",
+      "title": "Religion, Gesellschaft & Medien",
+      "titleEn": "Religion, Gesellschaft & Medien",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "zwei kleine Prüfungsleistungen, etwa Präsentation oder Essay (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-S-RW",
+      "title": "Religion, Ritual & Welt",
+      "titleEn": "Religion, Ritual & Welt",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-P",
+      "title": "Praxis",
+      "titleEn": "Praxis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "eine kleine Prüfungsleistung, etwa Präsentation oder Essay",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-P-SK",
+      "title": "Profilbildung und Religionswissenschaftliche Schlüsselkompetenzen",
+      "titleEn": "Profilbildung und Religionswissenschaftliche Schlüsselkompetenzen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Exposé (10 Seiten) und Projektarbeit (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-ÜBK",
+      "title": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "REL-BA",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (9 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundlagen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-GRUND-1",
+              "REL-GRUND-2",
+              "REL-GRUND-3"
+            ]
+          }
+        },
+        {
+          "id": "history",
+          "name": "Religion in Geschichte und Gegenwart",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-RG",
+              "REL-RGG"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Methoden und Sprachen",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-M",
+              "REL-M-SB"
+            ]
+          }
+        },
+        {
+          "id": "systematics",
+          "name": "Systematik",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-SK",
+              "REL-S-GM",
+              "REL-S-RW"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-P",
+              "REL-P-SK"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "own",
+            "module": "REL-ÜBK"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "REL-BA"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basics",
+              "history",
+              "methods",
+              "systematics",
+              "practice",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "REL-BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "REL-GRUND-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "REL-RG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "REL-M"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "REL-GRUND-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "REL-RG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "REL-M"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "REL-GRUND-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "REL-M-SB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "REL-S-GM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "REL-P"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "REL-RGG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "REL-S-GM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "REL-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "REL-P"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "REL-RGG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "REL-S-RW"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "REL-P-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "REL-S-RW"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "REL-BA"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "REL-M-SB",
+        "REL-S-GM",
+        "REL-S-RW",
+        "REL-P-SK"
+      ],
+      "note": "The handbook writes MSB, SGM, SRW and PSK, the ordinance M-SB, S-GM, S-RW and P-SK (used). REL- stands before them, since M, P, BA and RG alone name no module."
+    },
+    {
+      "id": "sharedCode",
+      "modules": [
+        "REL-RG"
+      ],
+      "note": "Printed RG in both subjects, with 12 CP here and 9 in the Nebenfach, whose module is REL-RG-NF."
+    },
+    {
+      "id": "handbook",
+      "modules": [],
+      "note": "The examinations office still links the handbook of 16.12.2022, the department its edition of 22.06.2023: compared word by word, they differ only in the date and one hyphenation."
+    },
+    {
+      "id": "languageTwice",
+      "modules": [
+        "REL-M",
+        "REL-M-SB"
+      ],
+      "note": "The handbook lets a student take M-SB a second time as part of M when the topic differs (PDF p. 17): the board decides, the app doesn't."
+    },
+    {
+      "id": "plan",
+      "modules": [],
+      "note": "The handbook's plan gives 18/21/21/21/19/20 CP; the halves of modules over two semesters follow the CP of their courses (PDF p. 15 f.)."
+    },
+    {
+      "id": "winterOnly",
+      "modules": [
+        "REL-P-SK"
+      ],
+      "note": "One of its two courses may be taken in any semester, the compulsory Seminar only in winter (PDF p. 34): the module names the winter."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "German B2-C1 and English B2 are expected; a further source language is no duty.",
+      "source": "Modulhandbuch Religionswissenschaft, Hauptfach (22.06.2023), 1.3, PDF p. 8"
+    },
+    {
+      "note": "All prerequisites are recommendations; only the thesis has hard ones.",
+      "source": "Modulhandbuch Religionswissenschaft, Hauptfach (22.06.2023), GRUND-2, Teilnahmevoraussetzungen, PDF p. 20"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "BT Hauptfach 2023, read in full"
+    }
+  ]
+}

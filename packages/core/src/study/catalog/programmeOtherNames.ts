@@ -27,7 +27,9 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   geschichtswissenschaft: "history",
   informatik: "computer science",
   "internationale literaturen": "international literatures",
+  "islamische praktische theologie": "islamic practical theology pastoral care",
   "islamische religionslehre": "islamic theology",
+  "islamische theologie": "islamic theology",
   italienisch: "italian",
   "katholische theologie": "catholic theology",
   kognitionswissenschaft: "cognitive science",
@@ -43,6 +45,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   psychologie: "psychology",
   psychotherapie: "clinical psychotherapy",
   rechtswissenschaft: "law",
+  religionswissenschaft: "religious studies",
   "soziale arbeit": "social work",
   soziologie: "sociology",
   spanisch: "spanish",
@@ -52,6 +55,11 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   "sportwissenschaft mit dem profil medien und kommunikation": "sportpublizistik media communication",
   sportwissenschaft: "sport science sports science",
   sprachwissenschaft: "linguistics",
+  // "Reli", as students say, finds them after the names that start with it.
+  theologie: "religion",
+  // The faculty's own name for it is "Magister theologiae (Theologische Hauptprüfung)".
+  "theologische hauptprüfung":
+    "magister theologiae kirchlicher abschluss diözese diözesantheologen priesteramtskandidaten",
   "ur und frühgeschichtliche archäologie": "prehistoric archaeology",
   volkswirtschaftslehre: "economics",
   // English names, and what they are called in German.

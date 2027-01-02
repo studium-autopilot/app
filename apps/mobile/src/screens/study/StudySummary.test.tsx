@@ -73,4 +73,15 @@ describe("StudySummary", () => {
     expect(text).toContain("Prognose8 Semester");
     expect(text).not.toContain("Orientierungsprüfung");
   });
+
+  it("says 'geschätzt' under a grade the ordinance leaves open, beside 'vorläufig' while parts are missing", () => {
+    const grades = (code: string): ModuleState[] => [{ code, status: "passed", grade: 2 }];
+    const minor = bundledCatalog("nf-katholische-theologie-po2015");
+    expect(summary(minor, "standard", grades("NFOS 1"))().text()).toMatch(/^Gesamtnote2,0geschätzt/);
+    const hf = "hf-katholische-theologie-po2015";
+    const degree = catalogOf({ programme: hf, parts: [hf] });
+    expect(summary(degree, "standard", grades("BAOS 1"))().text()).toMatch(/^Gesamtnote2,0vorläufig\s·\sgeschätzt/);
+    const magister = bundledCatalog("magister-theologiae-po2015");
+    expect(summary(magister, "standard", grades("MOP 1"))().text()).toMatch(/^Gesamtnote2,0vorläufigECTS/);
+  });
 });

@@ -1,0 +1,206 @@
+/**
+ * Religionswissenschaft, Islamische Theologie, the M.A. Islamische Praktische Theologie and the Katholisch-Theologische Fakultät's
+ * degrees outside the Lehramt with invented students: a complete plan passes, a typical mistake fails, a transcript gives the grade
+ * worked out by hand (the plans by study start: `catalog/catholicPlans.test.ts`).
+ */
+import { describe, expect, it } from "vitest";
+import { catalogOf, partOptions } from "../catalog/degree";
+import { KATHTHEOL_2015 } from "../catalog/frames/kaththeol2015";
+import { planForStart } from "../catalog/planForStart";
+import { bundledCatalog, type ProgrammeId } from "../catalog/registry";
+import { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline } from "../regulations/examDates";
+import { examProcedureOf, studyRulesOf } from "../regulations/registry";
+import { catalogIssues } from "./check";
+import { completePlan, outOfTerm, ownCourses, transcript, unmet, withAdditional } from "./completePlans";
+import { overallGrade } from "./grade";
+import type { ProgrammeCatalog } from "./types";
+
+const HF_REL = "hf-religionswissenschaft-po2023";
+const NF_REL = "nf-religionswissenschaft-po2023";
+const HF_ISLAM = "hf-islamische-theologie-po2023";
+const NF_ISLAM = "nf-islamische-theologie-po2023";
+const MA_IPT = "ma-islamische-praktische-theologie-po2020";
+const HF_KATH = "hf-katholische-theologie-po2015";
+const NF_KATH = "nf-katholische-theologie-po2015";
+const MAGISTER = "magister-theologiae-po2015";
+const CHURCH = "theologische-hauptpruefung-po2015";
+const CATHOLIC = [HF_KATH, NF_KATH, MAGISTER, CHURCH] as const;
+const ALL = [HF_REL, NF_REL, HF_ISLAM, NF_ISLAM, MA_IPT, ...CATHOLIC] as const;
+
+const grade = (id: ProgrammeId, states: ReturnType<typeof transcript>) =>
+  overallGrade(bundledCatalog(id), states, "standard").grade;
+const plan = (id: ProgrammeId, ...chosen: string[]) => completePlan(bundledCatalog(id), "standard", ...chosen);
+const open = (id: ProgrammeId, states: ReturnType<typeof plan>, own = ownCourses({})) =>
+  unmet(bundledCatalog(id), states, "standard", own);
+const procedure = (id: ProgrammeId) => {
+  const found = examProcedureOf(id);
+  if (!found) throw new Error(id);
+  return found;
+};
+
+it("are consistent catalogs, whose plans begin no module in a term it isn't offered in, in even and odd years", () => {
+  for (const id of ALL) {
+    expect(catalogIssues(bundledCatalog(id)), id).toEqual([]);
+    for (const studyStart of [null, "WS 2026/27", "WS 2027/28"] as const)
+      expect(outOfTerm(planForStart(bundledCatalog(id), { studyStart, leaveSemesters: [] })), id).toEqual([]);
+  }
+});
+
+describe("Religionswissenschaft", () => {
+  it("is complete with every module, and not without the Profilbildung", () => {
+    expect(open(HF_REL, plan(HF_REL))).toEqual([]);
+    expect(open(NF_REL, plan(NF_REL))).toEqual([]);
+    expect(open(NF_REL, withAdditional(plan(NF_REL), "REL-PB"))).toEqual([["further", "under"]]);
+  });
+
+  it("weighs every graded module by CP, the Bachelorarbeit too, and cuts after two decimals", () => {
+    const credits = (code: string) => bundledCatalog(HF_REL).modules.find((m) => m.code === code)?.ects;
+    expect([credits("REL-GRUND-1"), credits("REL-RG"), credits("REL-BA")]).toEqual([9, 12, 12]);
+    // (9 · 1,7 + 12 · 2,3 + 12 · 1,0) / 33 = 54,9 / 33 = 1,6636….
+    expect(grade(HF_REL, transcript(["REL-GRUND-1", 1.7], ["REL-RG", 2.3], ["REL-BA", 1.0]))).toBe(1.66);
+    // (9 · 1,7 + 9 · 2,3) / 18 = 2,0: the Nebenfach's module has 9 CP.
+    expect(grade(NF_REL, transcript(["REL-GRUND-1", 1.7], ["REL-RG-NF", 2.3]))).toBe(2);
+  });
+});
+
+describe("Islamische Theologie", () => {
+  it("is complete with every module, and not without one of the four Arabic ones", () => {
+    expect(open(HF_ISLAM, plan(HF_ISLAM))).toEqual([]);
+    expect(open(NF_ISLAM, plan(NF_ISLAM))).toEqual([]);
+    expect(open(HF_ISLAM, withAdditional(plan(HF_ISLAM), "ISL-B.A.-HF 9"))).toEqual([["languages", "under"]]);
+  });
+
+  it("weighs the Bachelorarbeit 20 % and leaves 'Islam und andere Religionen' out, though it has a grade", () => {
+    const states = transcript(["ISL-B.A.-HF 1", 2.0], ["ISL-B.A.-HF 13", 4.0], ["ISL-B.A.-HF 16", 1.0]);
+    // 0,8 · 2,0 + 0,2 · 1,0 = 1,8.
+    expect(grade(HF_ISLAM, states)).toBe(1.8);
+  });
+
+  it("gives the M.A. 20 % for the Masterarbeit and asks for 90 CP before it", () => {
+    expect(open(MA_IPT, plan(MA_IPT))).toEqual([]);
+    expect(open(MA_IPT, withAdditional(plan(MA_IPT), "IPT-P8"))).toEqual([["practice", "under"]]);
+    expect(grade(MA_IPT, transcript(["IPT-P1", 2.3], ["IPT-P12", 1.3]))).toBe(2.1);
+    expect(studyRulesOf(MA_IPT)?.thesis?.admission?.wording).toContain("90 CP");
+  });
+});
+
+describe("Katholische Theologie", () => {
+  const ELECTIVES = ["BAHS 5.1", "BAHS 5.3", "BAHS 5.6"] as const;
+
+  it("wants three of six electives in the Hauptfach, and one of two in the Nebenfach", () => {
+    const keySkills = ownCourses({ keySkills: 21 });
+    expect(open(HF_KATH, plan(HF_KATH, ...ELECTIVES), keySkills)).toEqual([]);
+    expect(open(HF_KATH, plan(HF_KATH, "BAHS 5.1", "BAHS 5.3"), keySkills)).toEqual([["electives", "under"]]);
+    expect(open(HF_KATH, plan(HF_KATH, ...ELECTIVES), ownCourses({ keySkills: 12 }))).toEqual([["keySkills", "under"]]);
+    expect(open(NF_KATH, plan(NF_KATH, "NFHS 5.2"))).toEqual([]);
+    expect(open(NF_KATH, plan(NF_KATH))).toEqual([["elective", "under"]]);
+  });
+
+  it("says that the ordinance gives the Bachelorarbeit no weight in the Gesamtnote", () => {
+    expect(KATHTHEOL_2015.grade.unconfirmed).toBe(true);
+    expect(studyRulesOf(catalogOf({ programme: HF_KATH, parts: [HF_KATH, NF_ISLAM] }).id)?.grade).toMatchObject({
+      unconfirmed: true,
+    });
+  });
+
+  it("combines the Hauptfach with any other Nebenfach, never with its own", () => {
+    const minor = KATHTHEOL_2015.slots.roles.find((slot) => slot.role === "minor");
+    if (!minor) throw new Error("no Nebenfach");
+    const offered = partOptions(KATHTHEOL_2015, minor, [HF_KATH]).map((part) => part.id);
+    expect(offered).toEqual(expect.arrayContaining([NF_REL, NF_ISLAM, "nf-philosophie-po2026"]));
+    expect(offered).not.toContain(NF_KATH);
+  });
+});
+
+describe("Magister Theologiae and Theologische Hauptprüfung", () => {
+  it("have the same modules, plans and grade, under two ordinances that name their own office", () => {
+    const shape = ({ modules, rules }: ProgrammeCatalog) => ({ modules, rules });
+    expect(shape(bundledCatalog(CHURCH))).toEqual(shape(bundledCatalog(MAGISTER)));
+    const sources = (id: ProgrammeId) => JSON.stringify([studyRulesOf(id), procedure(id)]);
+    expect(sources(MAGISTER)).not.toContain("Diözese");
+    expect(sources(CHURCH)).toContain("Prüfungsausschuss der Diözese");
+  });
+
+  it("are complete with all 23 modules, and not without an exam of the Vertiefungsphase", () => {
+    for (const id of [MAGISTER, CHURCH]) {
+      expect(plan(id)).toHaveLength(23);
+      expect(open(id, plan(id))).toEqual([]);
+      expect(open(id, withAdditional(plan(id), "MVP 6"))).toEqual([["advanced", "under"]]);
+    }
+  });
+});
+
+describe("The ordinances' days and limits", () => {
+  const days = (id: ProgrammeId, exam: string) =>
+    (["written", "oral"] as const).map((form) => withdrawalDeadline(procedure(id), exam, form));
+
+  it("ends the withdrawal twelve and four working days before a Catholic exam, Saturdays not counted", () => {
+    for (const id of CATHOLIC) {
+      // Monday 8 February 2027: twelve working days back is Thursday 21 January, four is Tuesday 2 February.
+      expect(days(id, "2027-02-08"), id).toEqual(["2027-01-21", "2027-02-02"]);
+      // Tuesday 6 April, after Good Friday 26 March and Easter Monday 29 March.
+      expect(days(id, "2027-04-06"), id).toEqual(["2027-03-17", "2027-03-31"]);
+    }
+  });
+
+  it("gives the ZITh's B.A. no day for an oral exam, where its page and the ordinance differ, and its M.A. three", () => {
+    expect(days(HF_ISLAM, "2027-02-08")).toEqual(["2027-02-05", null]);
+    expect(days(NF_ISLAM, "2027-02-08")).toEqual(["2027-02-05", null]);
+    expect(days(MA_IPT, "2027-02-08")).toEqual(["2027-02-05", "2027-02-03"]);
+    for (const id of [HF_ISLAM, NF_ISLAM, MA_IPT])
+      expect(certificateDeadline(procedure(id), "2027-02-08"), id).toBe("2027-02-09");
+    expect(days(HF_REL, "2027-02-08")).toEqual(["2027-02-05", "2027-01-29"]);
+  });
+
+  it("asks a Catholic retake already in the next semester, each counted from the exam before", () => {
+    const retakes = (id: ProgrammeId) => [1, 2, 3].map((n) => retakeDeadline(procedure(id), "WS 2026/27", n));
+    for (const id of CATHOLIC) expect(retakes(id), id).toEqual(["SS 2027", "SS 2027", null]);
+    expect(retakes(MA_IPT)).toEqual(["WS 2027/28", null, null]);
+    // The M.A. names a day for the first retake only, and still allows the second.
+    expect(procedure(MA_IPT)?.retake?.maxAttempts).toBe(3);
+  });
+
+  it("reads the standard form of a Grundlagenphase exam, and none where the module announces it", () => {
+    const form = (id: ProgrammeId) => (code: string) =>
+      examForm(bundledCatalog(id).modules.find((m) => m.code === code)?.assessment ?? "");
+    expect(["MGP 1", "MGP 3", "MGP 4", "MVP 1", "MVP 8"].map(form(MAGISTER))).toEqual([
+      "oral",
+      "written",
+      "written",
+      "other",
+      "oral",
+    ]);
+    // An oral exam with a small piece beside it stays oral, whose last day to withdraw is the earlier one.
+    expect(["REL-RG", "REL-GRUND-1", "REL-RGG", "REL-P"].map(form(HF_REL))).toEqual(["oral", "oral", "other", "other"]);
+  });
+
+  it("asks for the Orientierungsstudium by the fourth semester and for the B.A. by the twelfth", () => {
+    for (const id of CATHOLIC)
+      expect(bundledCatalog(id).rules.standard?.orientation, id).toMatchObject({
+        kind: "moduleDeadline",
+        deadlineStudySemester: 4,
+      });
+    expect(CATHOLIC.map((id) => bundledCatalog(id).rules.standard?.maxStudySemesters)).toEqual([12, 12, null, null]);
+  });
+
+  it("names the languages each ordinance makes a condition, with the semester they are due", () => {
+    const languages = (id: ProgrammeId) =>
+      studyRulesOf(id)?.further?.find((rule) => rule.title === "Sprachnachweise")?.wording;
+    for (const id of CATHOLIC) expect(languages(id), id).toContain("bis zum Ende des 2. Fachsemesters");
+    expect(languages(NF_KATH)).toContain("oder Hebräisch");
+    expect(languages(MAGISTER)).toContain("Griechisch und Hebräisch");
+    expect(languages(MA_IPT)).toContain("Arabisch auf Niveau B2");
+  });
+
+  it("gives a degree made of parts each part's own rules, with the part they are from", () => {
+    const degree = catalogOf({ programme: HF_REL, parts: [HF_REL, NF_KATH] });
+    const further = studyRulesOf(degree.id)?.further ?? [];
+    expect(further.map((rule) => [rule.title, rule.part])).toEqual([
+      ["Sprachnachweise", NF_KATH],
+      ["Orientierungsstudium", NF_KATH],
+      ["Auslandssemester", NF_KATH],
+      // The frame's rule is the KRPO's: this line says why the degree's grade is an estimate.
+      ["Abschlussnote und Notenstufe", NF_KATH],
+    ]);
+  });
+});

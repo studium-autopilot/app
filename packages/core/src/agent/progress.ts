@@ -21,7 +21,8 @@ import { semesterOfDate } from "../study/semester/semesterName";
 import { studySemesterNumber } from "../study/semester/studySemesters";
 import { studyProgress, type Milestone } from "../study/view/progress";
 import type { IsoDate } from "../time/isoDate";
-import type { AgentModule, AgentOrientationPart, AgentOutlook, AgentProfile, AgentProgress } from "./types";
+import type { AgentOutlook } from "./gradeTypes";
+import type { AgentModule, AgentOrientationPart, AgentProfile, AgentProgress } from "./types";
 
 export function agentProfile(data: StudyData, today: IsoDate): AgentProfile {
   const id = programmeOf(data.profile);
@@ -127,7 +128,13 @@ function partGrades(
         : (catalog.composition?.parts[part.part]?.name ?? catalog.programme);
     const scale = rules[index]?.scale ?? catalog.grades;
     const mean = part.mean === null ? {} : isPoints(scale) ? { points: part.mean } : { grade: part.mean };
-    return { name, ...mean, ...(withWeight ? { weight: part.weight } : {}), ects: part.ects };
+    return {
+      name,
+      ...mean,
+      ...(withWeight ? { weight: part.weight } : {}),
+      ects: part.ects,
+      ...(part.unconfirmed ? { unconfirmed: true as const } : {}),
+    };
   });
 }
 
@@ -207,6 +214,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
         ? { points: { current: grade.grade, ...(target !== undefined ? { target } : {}), ...outlookOf(data, target) } }
         : {}),
       ...(grade.mixedScales ? { mixedScales: true as const } : {}),
+      ...(grade.unconfirmed ? { unconfirmed: true as const } : {}),
       ...(grade.parts?.length ? { parts: partGrades(catalog, grade.parts, profile.track, !grade.mixedScales) } : {}),
       ...(missing.length > 0 ? { partsMissing: missing } : {}),
     },

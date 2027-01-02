@@ -183,6 +183,16 @@ export function renamedLine({ name, family }: PickerRow): string | null {
   return since ? `Heißt seit ${since} ${now}` : `Heißt jetzt ${now}`;
 }
 
+/** Two degrees with the same modules, told apart by who awards them and, in the faculty's own words, whom they are for. */
+const WHOSE_DEGREE: Readonly<Record<string, string>> = {
+  "magister-theologiae": "Abschluss der Universität, zehn Semester",
+  "theologische-hauptpruefung": "Kirchlicher Abschluss für Priesteramtskandidaten, zehn Semester",
+};
+
+/** The line under a programme in the picker: its new name under the former one, else what tells it from a degree like it. */
+export const programmeLine = (row: PickerRow): string | null =>
+  renamedLine(row) ?? WHOSE_DEGREE[row.family.family] ?? null;
+
 /**
  * A PO as the PO step and the Prüfungsordnung row name it: "PO 2018", for a renamed programme with the name it carries under
  * that PO ("PO 2018 (B.A. Erziehungswissenschaft)"), so the student sees which one was theirs.

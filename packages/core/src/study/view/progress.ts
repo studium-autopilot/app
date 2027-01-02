@@ -119,6 +119,8 @@ const MAX_EXTRA = 4;
 export interface StudyProgress {
   timeline: StudyTimeline;
   semesters: readonly ProgressSemester[];
+  /** Listed modules not in the plan whose semester isn't known for the student's start (`planForStart`): options of no semester. */
+  choosable: readonly ModuleCode[];
   afterEnd: boolean;
   ects: EctsSummary;
   milestones: readonly Milestone[];
@@ -336,6 +338,7 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   return {
     timeline,
     semesters,
+    choosable: choosable.get(0) ?? [],
     afterEnd: today > last.semester.end,
     ects,
     milestones: milestones(data, timeline, stations, ects, today).map((m) =>

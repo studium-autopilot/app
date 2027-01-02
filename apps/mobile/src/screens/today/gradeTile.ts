@@ -1,5 +1,5 @@
 import type { GradeScale, OverallGrade } from "@studium-autopilot/core";
-import { averageGrade, count, freeGrade, typedGrade } from "../../ui/text";
+import { averageGrade, count, freeGrade, joinParts, typedGrade } from "../../ui/text";
 
 export interface GradeTile {
   /** The grade, or the state in words while there is none. */
@@ -14,14 +14,16 @@ export interface GradeTile {
  * a fifth of the tile row empty (Philip's iPad, 12.11.; Obsidian's tile said "noch keine Noten eingetragen"); under it the
  * passed modules still without their grade, else the target grade. The same on the iPad and the iPhone. On the points scale (a
  * Nebenfach Rechtswissenschaft on its own) "10,33 P.", the unit as short as the tile's number needs it. A degree with a Fachnote
- * in Punkten has none (`mixedScales`): the tile says so, and Studium's card says why.
+ * in Punkten has none (`mixedScales`): the tile says so, and Studium's card says why. Where the ordinance leaves open how the grade
+ * is formed (`unconfirmed`), "geschätzt" stands under it.
  */
 export function gradeTile(grade: OverallGrade, target: number | null, scale?: GradeScale): GradeTile {
   const points = scale?.kind === "points";
   const goal = target !== null ? `Zielnote ${scale ? typedGrade(target, scale) : freeGrade(target)}` : undefined;
   // The scale's decimals, as Studium's card shows them: a Gesamtnote kept to one decimal reads "1,8", not "1,80".
   const value = grade.grade === null ? null : `${averageGrade(grade.grade, scale?.decimals)}${points ? " P." : ""}`;
-  if (value !== null) return { value, words: false, ...(goal ? { sub: goal } : {}) };
+  const sub = joinParts(grade.unconfirmed && "geschätzt", goal);
+  if (value !== null) return { value, words: false, ...(sub ? { sub } : {}) };
   const lacking = grade.missing.length ? count(grade.missing.length, "Note fehlt", "Noten fehlen") : undefined;
   // No Zielnote under it: without a Gesamtnote there is nothing it measures.
   if (grade.mixedScales) return { value: "keine Gesamtnote", words: true, ...(lacking ? { sub: lacking } : {}) };

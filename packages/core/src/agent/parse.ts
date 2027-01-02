@@ -134,6 +134,7 @@ const progress = shape({
     partsMissing: optional(list(oneOf(...PART_ROLES))),
     points: optional(shape({ current: nullable(number), target: optional(number), outlook, needs: optional(number) })),
     mixedScales: optional(yes),
+    unconfirmed: optional(yes),
     parts: optional(
       list(
         shape({
@@ -142,6 +143,7 @@ const progress = shape({
           points: optional(number),
           weight: optional(number),
           ects: number,
+          unconfirmed: optional(yes),
         }),
       ),
     ),

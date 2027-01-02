@@ -90,12 +90,15 @@ function gradeRow(grade: Grade) {
       scale: part.points === undefined ? undefined : PUNKTE,
       weight: grade.mixedScales ? undefined : part.weight,
       ects: part.ects,
+      estimated: part.unconfirmed,
     }),
   );
   const own = grade.points ?? onGermanScale(grade);
   return compact({
     scale: grade.points ? PUNKTE : undefined,
     current: own.current ?? undefined,
+    // The ordinance leaves open how it is formed: marked as every estimated value is, which an assistant has to say.
+    estimated: own.current != null && grade.unconfirmed ? true : undefined,
     target: own.target,
     outlook: own.outlook,
     needs: own.needs,
