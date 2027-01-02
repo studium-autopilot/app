@@ -36,6 +36,7 @@ import { numbersOf } from "./numberModel";
 import { PanoramaHead, usePanoramaHead } from "./PanoramaHead";
 import { PanoramaScene } from "./PanoramaScene";
 import { Ports } from "./Ports";
+import { useOutOfSight, type Scrolled } from "./useOutOfSight";
 import { useWeekScrub } from "./useWeekScrub";
 
 export interface PanoramaCardProps {
@@ -46,6 +47,8 @@ export interface PanoramaCardProps {
   width: number;
   /** The lists stand beside it and name the next dates: only a week the student looks at shows its own. */
   listed: boolean;
+  /** Called by the page as it scrolls: the picture rests once it is out of sight. */
+  scrolled: Scrolled;
 }
 
 /**
@@ -53,7 +56,7 @@ export interface PanoramaCardProps {
  * as the town is at this minute. Below stand the numbers, each under its place, then the next dates. A finger along the river
  * moves the boat to any week and shows what it holds.
  */
-export function PanoramaCard({ semester, tiles, today, width: first, listed }: PanoramaCardProps) {
+export function PanoramaCard({ semester, tiles, today, width: first, listed, scrolled }: PanoramaCardProps) {
   const study = useSnapshotSelector((s) => s.study);
   const { ms, now } = useNow();
   const { largeText } = useLayout();
@@ -86,6 +89,8 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed }: P
   const [words, setWords] = useState<number | null>(null);
   const frame = useMemo(() => frameFor(width, river, words ?? guess), [width, river, words, guess]);
 
+  const inSight = !useOutOfSight(scrolled, frame.height) && focused;
+
   const other = isOtherProgramme(study.profile);
   const desk = useDesk(other);
   const ects = other ? null : tiles.ects;
@@ -95,7 +100,7 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed }: P
   );
   // A programme without its ECTS in the app has the church as it stands in Tübingen.
   const laid = ects ? laidStones(ects.earned, ects.total, ects.complete) : STONES.length;
-  const stones = useNewStones(laid, focused, still);
+  const stones = useNewStones(laid, inSight, still);
   const waiting = useMemo(() => (other ? 0 : waitingModules(study, today)), [other, study, today]);
 
   const ports = week
@@ -156,7 +161,7 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed }: P
             stones={stones}
             hill={hill}
             done={!week && allWritten(river, position)}
-            inFront={focused}
+            inFront={inSight}
             still={still}
           />
           {river.weeks.map((entry, i) =>

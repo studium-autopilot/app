@@ -78,6 +78,7 @@ export function TodayScreen() {
   const [away, setAway] = useState(0);
   // The lists under the week hold their height across tabs; they let go once the extra lies below the screen.
   const release = useRef<((below: number) => void) | null>(null);
+  const scrolled = useRef<((offset: number) => void) | null>(null);
   const monday = addDays(week.monday, away * 7);
   // The exam season, from the plan week's emptiness: a day's "now" is enough, so it is worked out once a day.
   const planEmpty = useMemo(
@@ -177,6 +178,7 @@ export function TodayScreen() {
         today={today}
         width={leadWidth({ width, margin, gap: SPACE.m, landscape })}
         listed={landscape}
+        scrolled={scrolled}
       />
       <RegistrationDueRows today={today} />
       <DataAgeLine />
@@ -212,7 +214,10 @@ export function TodayScreen() {
         {...pull}
         gap={gap}
         onScrollBeginDrag={cardHeight.freeze}
-        onScroll={(below) => release.current?.(below)}
+        onScroll={(below, offset) => {
+          release.current?.(below);
+          scrolled.current?.(offset);
+        }}
         endInside={landscape && !listOpen ? ends.page : 0}
       >
         {landscape ? (
