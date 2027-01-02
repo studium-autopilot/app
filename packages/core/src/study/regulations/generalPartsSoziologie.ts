@@ -45,3 +45,28 @@ export const SOZ_BA_2018: ExamProcedure = {
   reconsideration: null,
   disadvantage: { weeksBefore: null, sources: [atSoz("§ 16", "S. 274")] },
 };
+
+/**
+ * The MRPO 2021 procedure for the M.A. Diversität und Gesellschaft: its BT has the second retake by the second semester after the
+ * first retake (§ 10 Abs. 2 S. 2), not by the fourth after the failed exam.
+ */
+export function withDiversityRetakes(mrpo: ExamProcedure): ExamProcedure {
+  return {
+    ...mrpo,
+    retake: {
+      ...mrpo.retake,
+      withinSemesters: [2, 2],
+      fromPrevious: true,
+      sources: [
+        ...mrpo.retake.sources,
+        {
+          doc: "BT M.A. Soziologie: Diversität und Gesellschaft 2020",
+          ref: "§ 10 Abs. 2",
+          page: "S. 244",
+          kind: "ordinance",
+          url: "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/",
+        },
+      ],
+    },
+  };
+}

@@ -1,12 +1,13 @@
 /**
  * The exam rules of the Mathematisch-Naturwissenschaftliche Fakultät's programmes that still have an Allgemeiner Teil of their
- * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), B.Sc. Biochemie (AT 2014) and
- * M.Sc. Biochemistry (AT 2012). Each with its paragraph and the page of the Amtliche Bekanntmachungen it stands on (read
+ * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), B.Sc. Biochemie (AT 2014),
+ * B.Sc. Biologie (AT 2012) and M.Sc. Biochemistry (AT 2012). Each with its paragraph and the page of the Amtliche Bekanntmachungen it stands on (read
  * 12.12.2026); what an AT doesn't say is null, never a Rahmenordnung's value. None of them has an Überdenkung, a deadline for a
  * Nachteilsausgleich (the AT lets the Prüfungsausschuss allow another form on a medical certificate) or a grace period for
  * retakes; each counts a retake's deadline in semesters after a failed attempt (which one, `fromPrevious` says).
  */
-import type { ExamProcedure, RuleSource } from "./types";
+import { BIO_CERTIFICATE } from "./generalPartBuilders";
+import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
 
 const SATZUNGEN =
   "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
@@ -30,10 +31,13 @@ interface OwnPart {
   retakes: readonly number[];
   /** Each retake's deadline counts from the failed attempt before it (`RetakeRule.fromPrevious`). */
   fromPrevious: boolean;
+  /** The department's own deadline for a medical certificate, where its FAQ names one. */
+  certificate?: IllnessRule["certificate"];
   paragraphs: Paragraphs;
 }
 
-function ownPart({
+/** An Allgemeiner Teil from before 2021: what these older texts share, with each one's days, retakes and pages. */
+export function ownPart({
   id,
   name,
   url,
@@ -41,6 +45,7 @@ function ownPart({
   oralWorkingDays,
   retakes,
   fromPrevious,
+  certificate = null,
   paragraphs,
 }: OwnPart): ExamProcedure {
   const source = ([ref, page]: [string, string]): RuleSource => ({ doc: name, ref, page, kind: "ordinance", url });
@@ -53,7 +58,7 @@ function ownPart({
       saturdayCounts: false,
       sources: [source(paragraphs.withdrawal)],
     },
-    illness: { sources: [source(paragraphs.illness)], certificate: null },
+    illness: { sources: [source(paragraphs.illness)], certificate },
     noShow: { sources: [source(paragraphs.noShow)] },
     retake: {
       maxAttempts: retakes.length + 1,
@@ -130,6 +135,26 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
       passing: ["§ 19 Abs. 3, § 23 Abs. 1", "S. 219, 222"],
       inspection: ["§ 33 Abs. 2", "S. 228"],
       disadvantage: ["§ 15 Abs. 4", "S. 217"],
+    },
+  }),
+  ownPart({
+    id: "biologie-bsc-at2012",
+    name: "AT Biologie B.Sc. 2012",
+    url: `${SATZUNGEN}biologie-bsc/`,
+    writtenWorkingDays: 1,
+    oralWorkingDays: 3,
+    // As in the Physik AT 2013, word for word.
+    retakes: [2, 2],
+    fromPrevious: true,
+    certificate: BIO_CERTIFICATE,
+    paragraphs: {
+      withdrawal: ["§ 33 Abs. 1 S. 3 und 4", "S. 1280"],
+      illness: ["§ 33 Abs. 2", "S. 1280"],
+      noShow: ["§ 33 Abs. 1 und 3", "S. 1280"],
+      retake: ["§ 27 Abs. 1, 2 und 6", "S. 1278"],
+      passing: ["§ 22 Abs. 3, § 26 Abs. 1", "S. 1275, 1277"],
+      inspection: ["§ 36 Abs. 2", "S. 1282"],
+      disadvantage: ["§ 18 Abs. 4", "S. 1272"],
     },
   }),
   ownPart({

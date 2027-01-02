@@ -1,0 +1,637 @@
+{
+  "id": "ma-demokratie-und-regieren-in-der-eu-po2024",
+  "programme": "M.A. Demokratie und Regieren in der Europäischen Union",
+  "university": "Universität Tübingen",
+  "department": "politikwissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Demokratie und Regieren in der Europäischen Union 2024 (AmtlBek 2024 Nr. 4, S. 103 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 112–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Demokratie und Regieren in der EU (gültig ab WS 2024/25)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MADRE-M1",
+      "title": "Macht und Herrschaft in politischen Systemen – theoretische und methodische Perspektiven",
+      "titleEn": "Macht und Herrschaft in politischen Systemen – theoretische und methodische Perspektiven",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M2",
+      "title": "Legitimations- und integrationstheoretische Grundlagen der EU-Governance",
+      "titleEn": "Legitimations- und integrationstheoretische Grundlagen der EU-Governance",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M3",
+      "title": "Politische Ökonomie der EU und nationale Governance",
+      "titleEn": "Politische Ökonomie der EU und nationale Governance",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M4",
+      "title": "Perspektiven der Europäischen Integration",
+      "titleEn": "Perspektiven der Europäischen Integration",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M5",
+      "title": "Die EU in der internationalen politischen Ökonomie",
+      "titleEn": "Die EU in der internationalen politischen Ökonomie",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "global"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M6",
+      "title": "Europas Rolle in den Internationalen Beziehungen",
+      "titleEn": "Europas Rolle in den Internationalen Beziehungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "global"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M7",
+      "title": "Themen internationalen Regierens",
+      "titleEn": "Themen internationalen Regierens",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "global"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M8",
+      "title": "European Social Policy in the 21st Century",
+      "titleEn": "European Social Policy in the 21st Century",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "publicPolicy"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M9",
+      "title": "Politikfelder im Mehrebenensystem",
+      "titleEn": "Politikfelder im Mehrebenensystem",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "publicPolicy"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M10",
+      "title": "Partizipation staatlicher und nicht-staatlicher Akteure in der europäischen Politik",
+      "titleEn": "Partizipation staatlicher und nicht-staatlicher Akteure in der europäischen Politik",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "publicPolicy"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M11",
+      "title": "Rechtliche Dimensionen der europäischen Integration",
+      "titleEn": "Rechtliche Dimensionen der europäischen Integration",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M12",
+      "title": "Interdisziplinäre Beiträge zur Europa-Forschung",
+      "titleEn": "Interdisziplinäre Beiträge zur Europa-Forschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M13",
+      "title": "Vertiefung sozialwissenschaftliche Forschungsmethoden",
+      "titleEn": "Vertiefung sozialwissenschaftliche Forschungsmethoden",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Modulprüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M14",
+      "title": "Überfachliche berufsqualifizierende Kompetenzen",
+      "titleEn": "Überfachliche berufsqualifizierende Kompetenzen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Modulprüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M15",
+      "title": "Exkursion",
+      "titleEn": "Exkursion",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Exkursionsbericht (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M16",
+      "title": "Berufspraxis I",
+      "titleEn": "Berufspraxis I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M17",
+      "title": "Berufspraxis II",
+      "titleEn": "Berufspraxis II",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MADRE-M18",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (18 Wochen, 80 %) und mündliche Prüfung (30 Min., 20 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "global",
+      "name": "Internationale/Globale Politik",
+      "tags": []
+    },
+    {
+      "id": "publicPolicy",
+      "name": "Public Policy",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Demokratie und Regieren in der Europäischen Union"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MADRE-M1",
+              "MADRE-M2",
+              "MADRE-M3",
+              "MADRE-M4"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierungsbereich (I Internationale/Globale Politik oder II Public Policy)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 1,
+              "max": 1
+            },
+            "perArea": {
+              "min": 24,
+              "max": 24
+            }
+          }
+        },
+        {
+          "id": "supplementary",
+          "name": "Interdisziplinärer und berufsqualifizierender Ergänzungsbereich",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MADRE-M11",
+              "MADRE-M12",
+              "MADRE-M13",
+              "MADRE-M14",
+              "MADRE-M15",
+              "MADRE-M16",
+              "MADRE-M17"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MADRE-M18"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "supplementary"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "MADRE-M18",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "MADRE-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MADRE-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "MADRE-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "MADRE-M4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "supplementary"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "MADRE-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "MADRE-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "MADRE-M4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 8,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 16,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "supplementary"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MADRE-M18"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "MADRE-M1",
+        "MADRE-M18"
+      ],
+      "note": "Codes: the handbook numbers its modules 1 to 18; MADRE-M1 to MADRE-M18 keeps them apart from other catalogs (the handbook's own short name of the programme)."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The ordinance wants both specialisation modules from one area; the handbook (p. 16) once says at least 24 CP from modules 5 to 10 and calls the specialisation possible. The ordinance is used."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "Modules 16 and 17 together are 18 CP: neither text forbids taking both."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Registration for the thesis until the end of FS 7, or the right to be examined lapses: only the handbook says so; the ordinance has the end of FS 8 for module 18.",
+      "source": "Modulhandbuch M.A. Demokratie und Regieren in der EU (gültig ab WS 2024/25), Modul 18, S. 15"
+    },
+    {
+      "note": "Modules 5 to 10, 12, 13 and 15 to 17 ask for modules 1 and 2 first.",
+      "source": "Modulhandbuch M.A. Demokratie und Regieren in der EU (gültig ab WS 2024/25), Modul 5, S. 17"
+    },
+    {
+      "note": "Students are invited to an advising talk when module 18 isn't done by the end of FS 6.",
+      "source": "Besonderer Teil M.A. Demokratie und Regieren in der Europäischen Union 2024 (AmtlBek 2024 Nr. 4, S. 103 ff.), § 12, S. 107"
+    }
+  ]
+}

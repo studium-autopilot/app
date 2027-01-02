@@ -34,6 +34,14 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
   ),
   deptLink(
     "sportwissenschaft",
+    "master",
+    "M.Sc. Sportmanagement, M.Sc. Sportwissenschaft",
+    "Ordnungen und Modulhandbücher 2026 und 2018",
+    `${SPORT}/studium/studiengaenge/`,
+    ["master"],
+  ),
+  deptLink(
+    "sportwissenschaft",
     "pruefungen",
     "Prüfungsinformationen (IfS)",
     "Prüfungsanmeldung, Testate, Hinweise",

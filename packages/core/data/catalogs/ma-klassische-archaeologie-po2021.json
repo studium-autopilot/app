@@ -1,0 +1,937 @@
+{
+  "id": "ma-klassische-archaeologie-po2021",
+  "programme": "M.A. Klassische Archäologie",
+  "university": "Universität Tübingen",
+  "department": "klassische-archaeologie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Klassische Archäologie 2021 (AmtlBek 2021 Nr. 7, S. 216–223)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 112–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Klassische Archäologie (2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbMuSa",
+      "title": "Modulhandbuch M.A. Empirische Kulturwissenschaft (Juli 2026), Masterprofillinie Museum und Sammlungen",
+      "url": "https://uni-tuebingen.de/de/243046"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KLA-MA-15",
+      "title": "Vertiefung: Griechische Archäologie",
+      "titleEn": "Vertiefung: Griechische Archäologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (70 %) und Kurzreferat (15 Min., 30 %); Referat, unbenotet; Fachdiskussion (15 Min.) in der Vorlesung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-16",
+      "title": "Vertiefung: Antike Numismatik",
+      "titleEn": "Vertiefung: Antike Numismatik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; Referat, unbenotet; Fachdiskussion (15 Min.) in der Vorlesung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-17",
+      "title": "Vertiefung: Römische Archäologie",
+      "titleEn": "Vertiefung: Römische Archäologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (70 %) und Kurzreferat (15 Min., 30 %); Referat, unbenotet; Fachdiskussion (15 Min.) in der Vorlesung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-18",
+      "title": "Vertiefung: Kulturkontakte – Kulturtransfer",
+      "titleEn": "Vertiefung: Kulturkontakte – Kulturtransfer",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; Referat, unbenotet; Fachdiskussion (15 Min.) in der Vorlesung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-19",
+      "title": "Importmodul: Alte Geschichte / Altgriechischkenntnisse",
+      "titleEn": "Importmodul: Alte Geschichte / Altgriechischkenntnisse",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Alte Geschichte: Hausarbeit; Altgriechisch: Klausur und mündliche Prüfung am Ende von Griechisch II",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-20",
+      "title": "Archäologische Praxis I – Feldprojekt",
+      "titleEn": "Archäologische Praxis I – Feldprojekt",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-21",
+      "title": "Archäologische Praxis II – Exkursion",
+      "titleEn": "Archäologische Praxis II – Exkursion",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Seminar; Kurzreferat vor Ort, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-22",
+      "title": "Kolloquium",
+      "titleEn": "Kolloquium",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung; Teilnahme und Diskussion",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-MA-23",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (80 %) und mündliche Prüfung (60 Min., 20 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-01",
+      "title": "Museumsgeschichte und -theorie",
+      "titleEn": "Museumsgeschichte und -theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %); Hausarbeit, Referat, mündliche Prüfung, Dokumentation, Portfolio oder Präsentation (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-02",
+      "title": "Studienprojekt Museum & Sammlungen",
+      "titleEn": "Studienprojekt Museum & Sammlungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-03",
+      "title": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "titleEn": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Präsentation, Essay, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Ohne Profillinie"
+    },
+    {
+      "id": "museum",
+      "name": "Profillinie Museum & Sammlungen"
+    },
+    {
+      "id": "digital",
+      "name": "Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "trackChoiceStudySemester": 1,
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "specialisation",
+          "name": "Vertiefung",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-15",
+              "KLA-MA-16",
+              "KLA-MA-17",
+              "KLA-MA-18"
+            ]
+          }
+        },
+        {
+          "id": "import",
+          "name": "Importmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-19"
+            ]
+          }
+        },
+        {
+          "id": "fieldwork",
+          "name": "Archäologische Praxis I",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-20"
+            ]
+          }
+        },
+        {
+          "id": "excursion",
+          "name": "Archäologische Praxis II",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-21"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "Kolloquium",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-22"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-23"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "specialisation",
+              "import",
+              "excursion"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "KLA-MA-23",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "KLA-MA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KLA-MA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "KLA-MA-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "KLA-MA-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KLA-MA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "KLA-MA-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "KLA-MA-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "KLA-MA-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "KLA-MA-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KLA-MA-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KLA-MA-23"
+        }
+      ]
+    },
+    "museum": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "specialisation",
+          "name": "Vertiefung",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-15",
+              "KLA-MA-16",
+              "KLA-MA-17"
+            ]
+          }
+        },
+        {
+          "id": "culturalContact",
+          "name": "Kulturkontakte oder Altgriechisch",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "KLA-MA-18",
+              "KLA-MA-19"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "museum",
+          "name": "Profillinie Museum & Sammlungen",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-MuSa-01",
+              "MA-MuSa-02",
+              "MA-MuSa-03"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "Kolloquium",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-22"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-23"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "specialisation",
+              "culturalContact",
+              "museum"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "KLA-MA-23",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "KLA-MA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KLA-MA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KLA-MA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "KLA-MA-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "culturalContact"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KLA-MA-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-MuSa-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KLA-MA-23"
+        }
+      ]
+    },
+    "digital": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "specialisation",
+          "name": "Vertiefung",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-15",
+              "KLA-MA-16",
+              "KLA-MA-17"
+            ]
+          }
+        },
+        {
+          "id": "culturalContact",
+          "name": "Kulturkontakte oder Altgriechisch",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "KLA-MA-18",
+              "KLA-MA-19"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "digital",
+          "name": "Profillinie Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "Kolloquium",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-22"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-MA-23"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "specialisation",
+              "culturalContact",
+              "digital"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "KLA-MA-23",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "KLA-MA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KLA-MA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KLA-MA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "KLA-MA-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "culturalContact"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KLA-MA-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KLA-MA-23"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "§ 13 has two paragraphs that contradict each other: the first weighs all graded modules by CP, the second gives the thesis module 25 % and the others 75 %. By CP the thesis would weigh about 28 %. The second, more specific one is used, with the first one's single decimal."
+    },
+    {
+      "id": "note4",
+      "modules": [
+        "MA-MuSa-03"
+      ],
+      "note": "The table prints 'Kontex' in MA-MuSa-03; the handbook 'Kontext'."
+    },
+    {
+      "id": "note5",
+      "modules": [],
+      "note": "Without an Exkursionsseminar its 9 CP come from KLA-MA-15-2 or 16-2 (handbook p. 8)."
+    },
+    {
+      "id": "profiles",
+      "modules": [
+        "MA-MuSa-01",
+        "MA-MuSa-02",
+        "MA-MuSa-03",
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "The museum profile's modules carry the terms and exam forms of the newest handbook that describes them (M.A. Empirische Kulturwissenschaft, July 2026), as in the other masters with this profile; its own handbook of September 2023 has fewer forms and says every semester for -01 and -03. MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and its general part allows none then (§ 2)."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Ancient Greek has to be shown before the thesis: school certificate, language exam or the Greek part of KLA-MA-19.",
+      "source": "Besonderer Teil M.A. Klassische Archäologie 2021 (AmtlBek 2021 Nr. 7, S. 216–223), § 9 Nr. 2, S. 221"
+    },
+    {
+      "note": "The 84 CP don't count KLA-MA-22; the 84 CP are therefore every module but the colloquium.",
+      "source": "Besonderer Teil M.A. Klassische Archäologie 2021 (AmtlBek 2021 Nr. 7, S. 216–223), § 9 Nr. 1, S. 221"
+    }
+  ]
+}

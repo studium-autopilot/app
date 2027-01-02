@@ -18,6 +18,7 @@ describe("programmeHits", () => {
     for (const { name } of rows) expect(names(name)).toContain(name);
     expect(names("English and American Studies")).toContain("B.A. English and American Studies");
     expect(names("Anglistik")).toContain("B.A. Anglistik / Amerikanistik");
+    expect(names("MADRE")).toEqual(["M.A. Demokratie und Regieren in der Europäischen Union"]);
   });
 
   it("finds across the degrees, by the name in the other language too", () => {

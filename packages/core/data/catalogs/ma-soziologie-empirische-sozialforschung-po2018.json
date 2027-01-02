@@ -1,0 +1,473 @@
+{
+  "id": "ma-soziologie-empirische-sozialforschung-po2018",
+  "programme": "M.A. Soziologie mit Schwerpunkt empirische Sozialforschung",
+  "university": "Universität Tübingen",
+  "department": "soziologie",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Soziologie mit Schwerpunkt empirische Sozialforschung 2018 (AmtlBek 2018 Nr. 9, S. 344–348)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil M.A. Soziologie mit Schwerpunkt empirische Sozialforschung 2018 (AmtlBek 2018 Nr. 9, S. 326–343)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Soziologie mit Schwerpunkt empirische Sozialforschung (12/2017, Korrektur 02/2019)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "So-M1",
+      "title": "Analytische und interpretative Grundlagen",
+      "titleEn": "Analytische und interpretative Grundlagen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M2",
+      "title": "Spezielle Methoden und Forschungsstile",
+      "titleEn": "Spezielle Methoden und Forschungsstile",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "2 Hausarbeiten (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M3",
+      "title": "Soziologisches Lehrforschungsprojekt",
+      "titleEn": "Soziologisches Lehrforschungsprojekt",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M4.1",
+      "title": "Migration, Bildung und Lebensverlauf",
+      "titleEn": "Migration, Bildung und Lebensverlauf",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "2 Prüfungsleistungen: Hausarbeit oder Referat (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M4.2",
+      "title": "Gender – Körper – Wissen",
+      "titleEn": "Gender – Körper – Wissen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "2 Prüfungsleistungen: Hausarbeit oder Referat (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M4.3",
+      "title": "Soziale Ungleichheit und Institutionen",
+      "titleEn": "Soziale Ungleichheit und Institutionen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "2 Prüfungsleistungen: Hausarbeit oder Referat (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M5.1",
+      "title": "Spezielle Soziologien in theoretischer Perspektive",
+      "titleEn": "Spezielle Soziologien in theoretischer Perspektive",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), Hausarbeit oder Essay",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M5.2",
+      "title": "Spezielle soziologische Forschungsinteressen",
+      "titleEn": "Spezielle soziologische Forschungsinteressen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "2 Hausarbeiten (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M6",
+      "title": "Soziologie im Spiegel anderer Fächer oder anderer Wissenschaftskulturen",
+      "titleEn": "Soziologie im Spiegel anderer Fächer oder anderer Wissenschaftskulturen",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Modulprüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-M7",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (4 Monate, 80 %) und mündliche Prüfung (60 Min., 20 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Soziologie mit Schwerpunkt empirische Sozialforschung"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 69,
+            "max": 69
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "So-M1",
+              "So-M2",
+              "So-M3",
+              "So-M5.1",
+              "So-M5.2"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Forschungsschwerpunkt (ein Modul aus M4.1 bis M4.3)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "So-M4.1",
+              "So-M4.2",
+              "So-M4.3"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "otherFields",
+          "name": "Soziologie im Spiegel anderer Fächer oder anderer Wissenschaftskulturen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own",
+            "module": "So-M6"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "So-M7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "focus"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "So-M7",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "So-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "So-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "So-M3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "So-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "So-M3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-M5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "So-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "So-M5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "So-M6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "So-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "So-M6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 26,
+          "code": "So-M7"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 4
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "So-M1",
+        "So-M7"
+      ],
+      "note": "Codes: the ordinance prints M1 to M7, the handbook So-M1 to So-M7 (its overview once So-4.1). The handbook's codes are used; none clashes with the B.A.'s So-B codes."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "So-M6 is filled with 12 CP of courses of other subjects, also languages and courses abroad; ungraded.",
+      "source": "Modulhandbuch M.A. Soziologie mit Schwerpunkt empirische Sozialforschung (12/2017, Korrektur 02/2019), So-M6, S. 21"
+    },
+    {
+      "note": "A module or course already taken in the Bachelor can't be taken again.",
+      "source": "Besonderer Teil M.A. Soziologie mit Schwerpunkt empirische Sozialforschung 2018 (AmtlBek 2018 Nr. 9, S. 344–348), § 3 Abs. 3 S. 1, S. 346"
+    },
+    {
+      "note": "So-M2 needs the block course Grundlagen avancierter Verfahren (part of So-M1, first week of the winter lecture period).",
+      "source": "Modulhandbuch M.A. Soziologie mit Schwerpunkt empirische Sozialforschung (12/2017, Korrektur 02/2019), So-M1, S. 11"
+    },
+    {
+      "note": "Mentoring: one talk per semester with a mentor chosen at the start; compulsory, no exam.",
+      "source": "Modulhandbuch M.A. Soziologie mit Schwerpunkt empirische Sozialforschung (12/2017, Korrektur 02/2019), 3.2, S. 5"
+    },
+    {
+      "note": "Every part of a module exam must be passed on its own.",
+      "source": "Allgemeiner Teil M.A. Soziologie mit Schwerpunkt empirische Sozialforschung 2018 (AmtlBek 2018 Nr. 9, S. 326–343), § 18 Abs. 1 S. 1, S. 337"
+    }
+  ]
+}

@@ -5,6 +5,12 @@
 import type { Contact, Place, Portal } from "../types";
 import { LEHRAMT_CONTACTS } from "./lehramtContacts";
 import { LEHRAMT_LINKS, LEHRAMT_PLACES, LEHRAMT_PORTALS } from "./lehramtPages";
+import {
+  MATHNAT_ARCHAEOLOGY_CONTACTS,
+  MATHNAT_ARCHAEOLOGY_LINKS,
+  MATHNAT_ARCHAEOLOGY_PLACES,
+  MATHNAT_ARCHAEOLOGY_PORTALS,
+} from "./mathnatArchaeology";
 import { MATHNAT_BIO_PHY_CONTACTS } from "./mathnatBioPhyContacts";
 import { MATHNAT_CHEM_MATH_CONTACTS } from "./mathnatChemMathContacts";
 import { MATHNAT_GEO_BIOCHEM_CONTACTS } from "./mathnatGeoBiochemContacts";
@@ -14,6 +20,12 @@ import { MATHNAT_LINKS_B } from "./mathnatLinksB";
 import { MATHNAT_PLACES, MATHNAT_PORTALS } from "./mathnatPlaces";
 import { PHIL_ALTERTUM_CONTACTS } from "./philAltertumContacts";
 import { PHIL_AOI_CONTACTS } from "./philAoiContacts";
+import {
+  PHIL_ARCH_MUSIC_CONTACTS,
+  PHIL_ARCH_MUSIC_LINKS,
+  PHIL_ARCH_MUSIC_PLACES,
+  PHIL_ARCH_MUSIC_PORTALS,
+} from "./philArchMusic";
 import { PHIL_LINKS_A } from "./philLinksA";
 import { PHIL_LINKS_B } from "./philLinksB";
 import { PHIL_NEUPHIL_CONTACTS } from "./philNeuphilContacts";
@@ -34,6 +46,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...MATHNAT_BIO_PHY_CONTACTS,
   ...MATHNAT_CHEM_MATH_CONTACTS,
   ...MATHNAT_GEO_BIOCHEM_CONTACTS,
+  ...MATHNAT_ARCHAEOLOGY_CONTACTS,
   ...WISO_POL_SOZ_CONTACTS,
   ...WISO_EZW_EKW_CONTACTS,
   ...WISO_SPORT_CONTACTS,
@@ -45,28 +58,35 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...PHIL_RHET_MEWI_CONTACTS,
   ...PHIL_AOI_CONTACTS,
   ...PHIL_ALTERTUM_CONTACTS,
+  ...PHIL_ARCH_MUSIC_CONTACTS,
 ];
 
 export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...MATHNAT_LINKS_A,
   ...MATHNAT_LINKS_B,
+  ...MATHNAT_ARCHAEOLOGY_LINKS,
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
   ...LEHRAMT_LINKS,
   ...PHIL_LINKS_A,
   ...PHIL_LINKS_B,
+  ...PHIL_ARCH_MUSIC_LINKS,
 ];
 
 export const DEPARTMENT_PLACES: readonly Place[] = [
   ...MATHNAT_PLACES,
+  ...MATHNAT_ARCHAEOLOGY_PLACES,
   ...WISO_OTHER_PLACES,
   ...LEHRAMT_PLACES,
   ...PHIL_PLACES,
+  ...PHIL_ARCH_MUSIC_PLACES,
 ];
 
 export const DEPARTMENT_PORTALS: readonly Portal[] = [
   ...MATHNAT_PORTALS,
+  ...MATHNAT_ARCHAEOLOGY_PORTALS,
   ...WISO_OTHER_PORTALS,
   ...LEHRAMT_PORTALS,
   ...PHIL_PORTALS,
+  ...PHIL_ARCH_MUSIC_PORTALS,
 ];

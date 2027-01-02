@@ -178,3 +178,19 @@ describe("studyRuleGroups: all exams by", () => {
     ]);
   });
 });
+
+describe("studyRuleGroups: Bewerbung fürs Auslandssemester", () => {
+  const abroadLine = (id: string) =>
+    plain(
+      studyRuleGroups({ ...study, catalog: { id, tracks: [] } } as unknown as StudyData, progress, (kind) => kind).find(
+        (g) => g.title === "abroadApplication",
+      )?.lines[0]?.text,
+    );
+
+  it("names the months a source names, and only the semester where it names none", () => {
+    expect(abroadLine("ecoba-po2023")).toMatch(/^Im [A-Z]\S+ des \d\. Fachsemesters\./);
+    expect(abroadLine("hf-musikwissenschaft-po2020")).toBe(
+      "Im 3. Fachsemester. Für ein Erasmus-Semester im 5. Fachsemester 9 bis 12 Monate vorher beim Erasmuskoordinator des Instituts melden",
+    );
+  });
+});

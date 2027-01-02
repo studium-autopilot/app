@@ -1,0 +1,1062 @@
+{
+  "id": "bsc-biologie-po2012",
+  "programme": "B.Sc. Biologie",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.Sc. Biologie 2012 (AmtlBek 2012 Nr. 15, S. 1283–1287)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biologie-bsc/"
+    },
+    {
+      "id": "change",
+      "title": "Besonderer Teil B.Sc. Biologie, Erste Änderungssatzung (AmtlBek 2013 Nr. 12, S. 552 f.)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biologie-bsc/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.Sc. Biologie 2012 (AmtlBek 2012 Nr. 15, S. 1264–1282)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biologie-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Biologie, PO 2012 (05.08.2022)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    },
+    {
+      "id": "info",
+      "title": "Merkblatt drittes Studienjahr Bachelor Biologie PO 2012 (07/2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    },
+    {
+      "id": "info2",
+      "title": "Merkblatt Bachelorarbeit B.Sc. Biologie PO 2012 (28.04.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    },
+    {
+      "id": "info3",
+      "title": "Äquivalenztabelle Pflichtmodule Biologie (16.04.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    },
+    {
+      "id": "successor",
+      "title": "Besonderer Teil B.Sc. Biologie 2024 (AmtlBek 2024 Nr. 3, S. 44–50)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biologie-bsc/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Bio101",
+      "title": "Biomoleküle und Zelle",
+      "titleEn": "Biomoleküle und Zelle",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio121",
+      "title": "Bau und Funktion der Pflanzen und der Tiere",
+      "titleEn": "Bau und Funktion der Pflanzen und der Tiere",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio106",
+      "title": "Chemie",
+      "titleEn": "Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio104",
+      "title": "Botanik",
+      "titleEn": "Botanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio122",
+      "title": "Zoologie",
+      "titleEn": "Zoologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio107",
+      "title": "Biochemie",
+      "titleEn": "Biochemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio123",
+      "title": "Mathematik",
+      "titleEn": "Mathematik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio124",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio111",
+      "title": "Molekulare Biologie I",
+      "titleEn": "Molekulare Biologie I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio126",
+      "title": "Molekulare Biologie II",
+      "titleEn": "Molekulare Biologie II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio115",
+      "title": "Ethik",
+      "titleEn": "Ethik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio125",
+      "title": "Tierphysiologie",
+      "titleEn": "Tierphysiologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur Vorlesung (WiSe) und Klausur Übung (SoSe), Gewichtung 2:1",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio127",
+      "title": "Ökologie und Biodiversität I",
+      "titleEn": "Ökologie und Biodiversität I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio128",
+      "title": "Ökologie und Biodiversität II",
+      "titleEn": "Ökologie und Biodiversität II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio116",
+      "title": "Mentorenprogramm",
+      "titleEn": "Mentorenprogramm",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfungsleistung (Teilnahme an Mentoringsitzungen und Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3301",
+      "title": "Schwerpunktmodul Ethik in den Biowissenschaften I",
+      "titleEn": "Advanced Bioethics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3302",
+      "title": "Schwerpunktmodul Ethik in den Biowissenschaften II",
+      "titleEn": "Advanced Bioethics II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3307",
+      "title": "Schwerpunktmodul Evolution und Ökologie I",
+      "titleEn": "Advanced Evolution & Ecology I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3308",
+      "title": "Schwerpunktmodul Evolution und Ökologie II",
+      "titleEn": "Advanced Evolution & Ecology II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3309",
+      "title": "Schwerpunktmodul Evolution und Ökologie III",
+      "titleEn": "Advanced Evolution and Ecology III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3313",
+      "title": "Schwerpunktmodul Mikrobiologie I",
+      "titleEn": "Advanced Microbiology I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3314",
+      "title": "Schwerpunktmodul Mikrobiologie II",
+      "titleEn": "Advanced Microbiology II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3315",
+      "title": "Schwerpunktmodul Mikrobiologie III",
+      "titleEn": "Advanced Microbiology III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3319",
+      "title": "Schwerpunktmodul Molekulare Zellbiologie & Immunologie I",
+      "titleEn": "Advanced Molecular Cell Biology and Immunology I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3320",
+      "title": "Schwerpunktmodul Molekulare Zellbiologie & Immunologie II",
+      "titleEn": "Advanced Molecular Cell Biology and Immunology II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3321",
+      "title": "Schwerpunktmodul Molekulare Zellbiologie und Immunologie III",
+      "titleEn": "Advanced Molecular Cell Biology & Immunology III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3325",
+      "title": "Schwerpunktmodul Neurobiologie I",
+      "titleEn": "Advanced Neurobiology I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3326",
+      "title": "Schwerpunktmodul Neurobiologie II",
+      "titleEn": "Advanced Neurobiology II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3327",
+      "title": "Schwerpunktmodul Neurobiologie III",
+      "titleEn": "Advanced Neurobiology III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3334",
+      "title": "Schwerpunktmodul Zelluläre und molekulare Biologie der Pflanzen I",
+      "titleEn": "Advanced Cellular and Molecular Biology of Plants I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3335",
+      "title": "Schwerpunktmodul Zelluläre und molekulare Biologie der Pflanzen II",
+      "titleEn": "Advanced Cellular and Molecular Biology of Plants II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3336",
+      "title": "Schwerpunktmodul Zelluläre und molekulare Biologie der Pflanzen III",
+      "titleEn": "Advanced Cellular and Molecular Biology of Plants III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Referat oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio3500",
+      "title": "Schwerpunktmodul extern",
+      "titleEn": "Advanced Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung oder Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio7000",
+      "title": "Projektmodul",
+      "titleEn": "Project module",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Exposé",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio8000",
+      "title": "Bachelorarbeit Biologie",
+      "titleEn": "Bachelorarbeit Biologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Benotete Abschlussarbeit (Thesis)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Biologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule des ersten und zweiten Studienjahres",
+          "ects": {
+            "min": 84,
+            "max": 84
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio101",
+              "Bio121",
+              "Bio104",
+              "Bio122",
+              "Bio111",
+              "Bio126",
+              "Bio115",
+              "Bio125",
+              "Bio127",
+              "Bio128",
+              "Bio116"
+            ]
+          }
+        },
+        {
+          "id": "compulsoryHalf",
+          "name": "Pflichtmodule Mathematik, Chemie, Physik, Biochemie",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio107",
+              "Bio106",
+              "Bio123",
+              "Bio124"
+            ]
+          }
+        },
+        {
+          "id": "focusModules",
+          "name": "Schwerpunktmodule (Wahlpflicht)",
+          "ects": {
+            "min": 24,
+            "max": 36
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio3301",
+              "Bio3302",
+              "Bio3307",
+              "Bio3308",
+              "Bio3309",
+              "Bio3313",
+              "Bio3314",
+              "Bio3315",
+              "Bio3319",
+              "Bio3320",
+              "Bio3321",
+              "Bio3325",
+              "Bio3326",
+              "Bio3327",
+              "Bio3334",
+              "Bio3335",
+              "Bio3336"
+            ]
+          }
+        },
+        {
+          "id": "externalFocus",
+          "name": "Schwerpunktmodul extern",
+          "ects": {
+            "min": 0,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio3500"
+            ]
+          }
+        },
+        {
+          "id": "project",
+          "name": "Projektmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio7000"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio8000"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "focusModules",
+            "externalFocus"
+          ],
+          "min": 36,
+          "max": 36
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "compulsoryHalf"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "focusModules",
+              "externalFocus",
+              "project",
+              "thesis"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "orientation": {
+        "modules": [
+          "Bio101",
+          "Bio121",
+          "Bio104",
+          "Bio122"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "Bio8000",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio121"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "Bio106"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio122"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "Bio107"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "Bio123"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "Bio124"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "Bio111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "Bio126"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio115"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio125"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio127"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio128"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "Bio116"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 30,
+          "blocks": [
+            "focusModules",
+            "externalFocus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "focusModules",
+            "externalFocus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "Bio7000"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "Bio8000"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "Bio106",
+        "Bio107",
+        "Bio123",
+        "Bio124"
+      ],
+      "note": "Codes: the handbook's overview (p. 4) prints Bio106 for both Biochemie and Chemie and Bio108/Bio109 for Mathematik/Physik; its module descriptions (p. 12, 18, 19) and the ordinance (§ 3) say Bio107, Bio123, Bio124. The Äquivalenztabelle also uses Bio108/Bio109. The descriptions win."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "Bio115"
+      ],
+      "note": "Ethik (Bio115) in the grade: BT § 12 S. 1 leaves out modules of the überfachliche Kompetenzen except where they are integrated in subject courses; the handbook (p. 7) averages all Grundmodule. Read here as counted: it has a graded Klausur and the BT itself weights the Projektmodul, 9 of whose CP are also überfachlich."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "Orientierungsprüfung: BT § 8 lists the modules, AT § 9 allows one retake (not two) for them."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: all 60 CP of the first year and at least 42 of the 60 CP of the second by the end of FS 6, otherwise the Prüfungsanspruch is lost. The shape has one Orientierungsprüfung; Everybody under this ordinance has reached FS 6.",
+      "source": "Modulhandbuch B.Sc. Biologie, PO 2012 (05.08.2022), Zwischenprüfung, S. 6"
+    },
+    {
+      "note": "Since WS 2026/27 only courses of the PO 2024 are offered; the Prüfungsamt books their CP to the matching Schwerpunktmodul.",
+      "source": "Merkblatt drittes Studienjahr Bachelor Biologie PO 2012 (07/2026), 2), S. 1"
+    },
+    {
+      "note": "Missing compulsory modules are made up in the PO 2024's modules, by the Äquivalenztabelle: Bio108 (Mathematik) = Bio-MAT + the Biostatistik part of Bio-BUB; Bio126 = Bio-MIB + Bio-PPH; Bio111 = Bio-GMB; Bio127 = Bio-ECB with 3 LP less; Bio128 = Bio-MBE + 3 LP from Bio-ECB; both = Bio-ECB + Bio-MBE.",
+      "source": "Äquivalenztabelle Pflichtmodule Biologie (16.04.2026), Fußnoten 1-3, S. 1"
+    },
+    {
+      "note": "Surplus Schwerpunktmodule: the student says at the end (Schließungserklärung) which count and where one is cut.",
+      "source": "Merkblatt drittes Studienjahr Bachelor Biologie PO 2012 (07/2026), 8), S. 4"
+    },
+    {
+      "note": "The practical of Bio125 needs the passed lecture exam.",
+      "source": "Modulhandbuch B.Sc. Biologie, PO 2012 (05.08.2022), BIO 125, S. 20"
+    },
+    {
+      "note": "21 CP überfachliche Kompetenzen are inside Ethik (6), Mentorenprogramm (6) and Projektmodul (9); nothing extra to take.",
+      "source": "Modulhandbuch B.Sc. Biologie, PO 2012 (05.08.2022), Modulübersicht, Fußnote 2, S. 5"
+    },
+    {
+      "note": "Projektmodul: in the group where the thesis is written; thesis and Projektmodul together take about four months.",
+      "source": "Merkblatt drittes Studienjahr Bachelor Biologie PO 2012 (07/2026), 11), S. 4"
+    },
+    {
+      "note": "A no-show in a third-year course with an allotted place is graded 5,0 without a medical certificate.",
+      "source": "Merkblatt drittes Studienjahr Bachelor Biologie PO 2012 (07/2026), 4), S. 2"
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "id": "msc-sportwissenschaft-po2026",
+  "programme": "M.Sc. Sportwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "sportwissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Sportwissenschaft 2026 (AmtlBek 2026 Nr. 3, S. 52–56)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 112–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Sportwissenschaft (30.01.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/studiengaenge/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPW-MS-1",
+      "title": "Qualitative und quantitative Forschungsmethoden",
+      "titleEn": "Qualitative und quantitative Forschungsmethoden",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MS-2",
+      "title": "Individuen und Gruppen im Sport",
+      "titleEn": "Individuen und Gruppen im Sport",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MS-3",
+      "title": "Sportorganisationen und Gesellschaft",
+      "titleEn": "Sportorganisationen und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-4",
+      "title": "Brennpunkte der Sportwissenschaft",
+      "titleEn": "Brennpunkte der Sportwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-5",
+      "title": "Naturwissenschaftliche Diagnostik und Förderung von sportlicher Leistung und Gesundheit",
+      "titleEn": "Naturwissenschaftliche Diagnostik und Förderung von sportlicher Leistung und Gesundheit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-6",
+      "title": "Sozialwissenschaftliche Diagnostik und Förderung von sportlicher Leistung und Gesundheit",
+      "titleEn": "Sozialwissenschaftliche Diagnostik und Förderung von sportlicher Leistung und Gesundheit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-7",
+      "title": "Sportwissenschaftliche Forschung: Leistung und Training",
+      "titleEn": "Sportwissenschaftliche Forschung: Leistung und Training",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-8",
+      "title": "Sportwissenschaftliche Forschung: Gesundheit und Prävention",
+      "titleEn": "Sportwissenschaftliche Forschung: Gesundheit und Prävention",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-9",
+      "title": "Sportmedizinische Forschung und klinische Versorgung",
+      "titleEn": "Sportmedizinische Forschung und klinische Versorgung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSW-10",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Sportwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule 1 bis 9",
+          "ects": {
+            "min": 90,
+            "max": 90
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MS-1",
+              "SPW-MS-2",
+              "SPW-MS-3",
+              "SPW-MSW-4",
+              "SPW-MSW-5",
+              "SPW-MSW-6",
+              "SPW-MSW-7",
+              "SPW-MSW-8",
+              "SPW-MSW-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MSW-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SPW-MSW-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPW-MS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SPW-MS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPW-MSW-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 7,
+          "code": "SPW-MSW-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-MS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MSW-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MSW-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-MSW-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SPW-MSW-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-MS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPW-MSW-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-MSW-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPW-MSW-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SPW-MSW-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "SPW-MS-1",
+        "SPW-MSW-4"
+      ],
+      "note": "Codes: the handbook numbers its modules 1 to 10. Modules 1 to 3 are shared with M.Sc. Sportmanagement (SPW-MS-1 to -3), the rest are SPW-MSW-4 to -10."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The length of the thesis: MRPO § 28 Abs. 3 leaves it to the special part, and the special part of 2026 names none. 24 weeks applied under the 2018 ordinance; not carried over."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "SPW-MSW-4: the two courses must come from two different fields of sport science.",
+      "source": "Modulhandbuch M.Sc. Sportwissenschaft (30.01.2026), Modul 4, S. 9"
+    }
+  ]
+}

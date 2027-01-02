@@ -67,9 +67,13 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const abroad = rules.abroadApplication;
   if (abroad) {
     const months = (abroad.months ?? []).map(monthName).join("/");
+    // An institute that only says how long before the stay (Musikwissenschaft) names no month.
+    const time = months
+      ? `${months} des ${abroad.studySemester}. Fachsemesters`
+      : `${abroad.studySemester}. Fachsemester`;
     add(
       milestoneName("abroadApplication"),
-      `Im ${months} des ${abroad.studySemester}. Fachsemesters${when(milestone("abroadApplication"), true)}. ${abroad.wording}`,
+      `Im ${time}${when(milestone("abroadApplication"), true)}. ${abroad.wording}`,
       abroad,
     );
   }

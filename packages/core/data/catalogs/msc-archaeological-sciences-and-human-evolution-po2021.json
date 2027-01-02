@@ -1,0 +1,2367 @@
+{
+  "id": "msc-archaeological-sciences-and-human-evolution-po2021",
+  "programme": "M.Sc. Archaeological Sciences and Human Evolution",
+  "university": "Universität Tübingen",
+  "department": "naturwissenschaftliche-archaeologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Archaeological Sciences and Human Evolution 2021 (AmtlBek 2021 Nr. 11, S. 377–389)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 112–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Archaeological Sciences and Human Evolution (WS 2021/22)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/studium/akademische-studiengaenge/masters/msc-ashe/information-for-students/"
+    },
+    {
+      "id": "info",
+      "title": "Prüfungsamt für Naturwissenschaftliche Archäologie (Webseite)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/ina/pruefungsamt/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ASHE-1a",
+      "title": "Perspectives in Human Evolution",
+      "titleEn": "Perspectives in Human Evolution",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-1b",
+      "title": "IASHE Colloquium",
+      "titleEn": "IASHE Colloquium",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "keine Prüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-2",
+      "title": "Theories and Methods in Archaeology",
+      "titleEn": "Theories and Methods in Archaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3a",
+      "title": "Introduction to Archaeobotany and Paleoethnobotany",
+      "titleEn": "Introduction to Archaeobotany and Paleoethnobotany",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündlich (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3b",
+      "title": "Introduction to Archaeometry",
+      "titleEn": "Introduction to Archaeometry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3c",
+      "title": "Introduction to Geoarchaeology",
+      "titleEn": "Introduction to Geoarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3d",
+      "title": "Introduction to Paleoanthropology",
+      "titleEn": "Introduction to Paleoanthropology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündlich (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3e",
+      "title": "Introduction to Paleogenetics",
+      "titleEn": "Introduction to Paleogenetics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3f",
+      "title": "Introduction to Stone Age Archaeology",
+      "titleEn": "Introduction to Stone Age Archaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 bis 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-3g",
+      "title": "Introduction to Zooarchaeology",
+      "titleEn": "Introduction to Zooarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-4",
+      "title": "Research Design: Academic Writing and Presenting",
+      "titleEn": "Research Design: Academic Writing and Presenting",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (50 %) und mündliche Prüfung (20 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-5",
+      "title": "Interdisciplinary Topics",
+      "titleEn": "Interdisciplinary Topics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach gewähltem Kurs",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6a",
+      "title": "Economic Archaeobotany: Plants & People",
+      "titleEn": "Economic Archaeobotany: Plants & People",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündlich (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6b",
+      "title": "Special Topics in Archaeometry I",
+      "titleEn": "Special Topics in Archaeometry I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6c",
+      "title": "Special Topics in Geoarchaeology",
+      "titleEn": "Special Topics in Geoarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich oder mündlich, je nach gewählten Kursen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6d",
+      "title": "Imaging and Morphometrics",
+      "titleEn": "Imaging and Morphometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündlich (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6e",
+      "title": "Advances in Archaeo- and Paleogenetics",
+      "titleEn": "Advances in Archaeo- and Paleogenetics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6f",
+      "title": "Stone Age Technology",
+      "titleEn": "Stone Age Technology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündlich (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-6g",
+      "title": "Methods in Zooarchaeology",
+      "titleEn": "Methods in Zooarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7a",
+      "title": "Paleoenvironments & Ancient Societies: Quaternary Ecology and Environmental Archaeology",
+      "titleEn": "Paleoenvironments & Ancient Societies: Quaternary Ecology and Environmental Archaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (50 %) und mündlich-praktische Prüfung (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7b",
+      "title": "Special Topics in Archaeometry II",
+      "titleEn": "Special Topics in Archaeometry II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich oder mündlich, je nach gewählten Kursen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7c",
+      "title": "Methods in Geoarchaeology I",
+      "titleEn": "Methods in Geoarchaeology I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich oder mündlich, je nach gewählten Kursen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7d",
+      "title": "Human Fossil Evolution",
+      "titleEn": "Human Fossil Evolution",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7e",
+      "title": "Laboratory Methods in Archaeo- and Paleogenetics",
+      "titleEn": "Laboratory Methods in Archaeo- and Paleogenetics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7f",
+      "title": "Cultural Evolution",
+      "titleEn": "Cultural Evolution",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (5 bis 10 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-7g",
+      "title": "Zooarchaeology and Human Evolution",
+      "titleEn": "Zooarchaeology and Human Evolution",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8a",
+      "title": "Anthracology: Humans and their environment",
+      "titleEn": "Anthracology: Humans and their environment",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (50 %) und mündlich-praktische Prüfung (30 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8b",
+      "title": "Organic Materials in Archaeological Contexts",
+      "titleEn": "Organic Materials in Archaeological Contexts",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich und mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8c",
+      "title": "Interdisciplinary Geoarchaeology",
+      "titleEn": "Interdisciplinary Geoarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach gewähltem Kurs",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8d",
+      "title": "Human Anatomy – Soft Tissue",
+      "titleEn": "Human Anatomy – Soft Tissue",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8e",
+      "title": "Interdisciplinary Paleogenetics",
+      "titleEn": "Interdisciplinary Paleogenetics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach gewähltem Kurs",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8f",
+      "title": "Stone Age Economics",
+      "titleEn": "Stone Age Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (10 bis 15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-8g",
+      "title": "Zooarchaeology and the Environment",
+      "titleEn": "Zooarchaeology and the Environment",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9a",
+      "title": "Interdisciplinary Archaeobotany",
+      "titleEn": "Interdisciplinary Archaeobotany",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach gewähltem Kurs",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9b",
+      "title": "Material Science and Archaeological Ceramics: Ceramic Petrography and Geochemistry",
+      "titleEn": "Material Science and Archaeological Ceramics: Ceramic Petrography and Geochemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (50 %) und schriftliche Prüfung (120 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9c",
+      "title": "Methods in Geoarchaeology II",
+      "titleEn": "Methods in Geoarchaeology II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich oder mündlich, je nach gewählten Kursen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9d",
+      "title": "Special Topics in Paleoanthropology",
+      "titleEn": "Special Topics in Paleoanthropology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich oder mündlich, je nach gewählten Kursen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9e",
+      "title": "Essentials in Evolutionary Biology",
+      "titleEn": "Essentials in Evolutionary Biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9f",
+      "title": "Stone Age Society & Ideology",
+      "titleEn": "Stone Age Society & Ideology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündlich (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-9g",
+      "title": "Advanced Zooarchaeology",
+      "titleEn": "Advanced Zooarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlicher Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-10",
+      "title": "Statistics",
+      "titleEn": "Statistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-11",
+      "title": "Project and Work Experience",
+      "titleEn": "Project and Work Experience",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlicher Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASHE-12",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP) und Abschlusskolloquium (30 Min., 10 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "archaeobotany",
+      "name": "Archaeobotany"
+    },
+    {
+      "id": "archaeometry",
+      "name": "Archaeometry"
+    },
+    {
+      "id": "geoarchaeology",
+      "name": "Geoarchaeology"
+    },
+    {
+      "id": "paleoanthropology",
+      "name": "Paleoanthropology"
+    },
+    {
+      "id": "paleogenetics",
+      "name": "Paleogenetics"
+    },
+    {
+      "id": "stoneAge",
+      "name": "Stone Age Archaeology"
+    },
+    {
+      "id": "zooarchaeology",
+      "name": "Zooarchaeology"
+    }
+  ],
+  "undecidedTrack": "archaeobotany",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "archaeobotany": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Archaeobotany",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-6a",
+              "ASHE-7a",
+              "ASHE-8a",
+              "ASHE-9a"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3b",
+              "ASHE-3c",
+              "ASHE-3d",
+              "ASHE-3e",
+              "ASHE-3f",
+              "ASHE-3g"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3a"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    },
+    "archaeometry": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Archaeometry",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3b",
+              "ASHE-6b",
+              "ASHE-7b",
+              "ASHE-8b",
+              "ASHE-9b"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-3c",
+              "ASHE-3d",
+              "ASHE-3e",
+              "ASHE-3f",
+              "ASHE-3g"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3b"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    },
+    "geoarchaeology": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Geoarchaeology",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3c",
+              "ASHE-6c",
+              "ASHE-7c",
+              "ASHE-8c",
+              "ASHE-9c"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-3b",
+              "ASHE-3d",
+              "ASHE-3e",
+              "ASHE-3f",
+              "ASHE-3g"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3c"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6c"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7c"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8c"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9c"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    },
+    "paleoanthropology": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Paleoanthropology",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3d",
+              "ASHE-6d",
+              "ASHE-7d",
+              "ASHE-8d",
+              "ASHE-9d"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-3b",
+              "ASHE-3c",
+              "ASHE-3e",
+              "ASHE-3f",
+              "ASHE-3g"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3d"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6d"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7d"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8d"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9d"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    },
+    "paleogenetics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Paleogenetics",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3e",
+              "ASHE-6e",
+              "ASHE-7e",
+              "ASHE-8e",
+              "ASHE-9e"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-3b",
+              "ASHE-3c",
+              "ASHE-3d",
+              "ASHE-3f",
+              "ASHE-3g"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3e"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6e"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7e"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8e"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9e"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    },
+    "stoneAge": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Stone Age Archaeology",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3f",
+              "ASHE-6f",
+              "ASHE-7f",
+              "ASHE-8f",
+              "ASHE-9f"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-3b",
+              "ASHE-3c",
+              "ASHE-3d",
+              "ASHE-3e",
+              "ASHE-3g"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3f"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6f"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7f"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8f"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9f"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    },
+    "zooarchaeology": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1a",
+              "ASHE-2",
+              "ASHE-4",
+              "ASHE-5",
+              "ASHE-10",
+              "ASHE-11"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "IASHE Colloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-1b"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung Zooarchaeology",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-3g",
+              "ASHE-6g",
+              "ASHE-7g",
+              "ASHE-8g",
+              "ASHE-9g"
+            ]
+          }
+        },
+        {
+          "id": "introductions",
+          "name": "Zwei weitere Einführungen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASHE-3a",
+              "ASHE-3b",
+              "ASHE-3c",
+              "ASHE-3d",
+              "ASHE-3e",
+              "ASHE-3f"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASHE-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "introductions",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ASHE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ASHE-1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASHE-3g"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "introductions"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-6g"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-7g"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ASHE-1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-8g"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-9g"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASHE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASHE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ASHE-12"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "Seven tracks, one per table of § 5. The department's page also mentions individual courses of study that bridge specialisations; the ordinance has no table for that, so there is no eighth track."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "ASHE-1a"
+      ],
+      "note": "ASHE-1a: the tables print P and (WP) beside it; every student needs it (the CP add up only with it)."
+    },
+    {
+      "id": "note3",
+      "modules": [
+        "ASHE-5"
+      ],
+      "note": "ASHE-5, 8c, 8e and 9a are imports and 'optionally graded'; the ordinance gives each an exam, so they count as graded."
+    },
+    {
+      "id": "note4",
+      "modules": [
+        "ASHE-8d"
+      ],
+      "note": "Terms of ASHE-8d: plan FS 3 (winter), description summer semester."
+    },
+    {
+      "id": "note5",
+      "modules": [
+        "ASHE-9e",
+        "ASHE-10"
+      ],
+      "note": "ASHE-10 and ASHE-9e are biology modules (BIO3010, BIO4009); none of the bundled biology catalogs has those codes."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "ASHE-11 is a placement outside the programme (18 CP); exceptions on application.",
+      "source": "Besonderer Teil M.Sc. Archaeological Sciences and Human Evolution 2021 (AmtlBek 2021 Nr. 11, S. 377–389), § 5 Abs. 2 S. 1, S. 387"
+    },
+    {
+      "note": "The thesis has to be written in English; other languages on application.",
+      "source": "Besonderer Teil M.Sc. Archaeological Sciences and Human Evolution 2021 (AmtlBek 2021 Nr. 11, S. 377–389), § 9 Abs. 3, S. 387"
+    },
+    {
+      "note": "The thesis is handed in by the last day of the semester (31.03. or 30.09.); the talk is usually on the Friday of the first week of the next semester and needs re-registration for it.",
+      "source": "Prüfungsamt für Naturwissenschaftliche Archäologie (Webseite), Abschlussarbeiten, S. 1"
+    }
+  ]
+}

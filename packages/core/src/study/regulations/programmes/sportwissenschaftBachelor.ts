@@ -20,7 +20,7 @@ const MHB_2018 = {
   url: "https://uni-tuebingen.de/de/12867",
 };
 /** BT 2026 § 14 S. 2 and AT 2018 § 10a S. 3: "es sei denn", the student isn't answerable for missing the deadline. */
-const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
+export const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
 const ABROAD =
   "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/auslandsstudium/europaeischer-austausch/";
 const abroadPage = (ref: string, path: string) => ({
@@ -33,7 +33,7 @@ const abroadPage = (ref: string, path: string) => ({
  * The institute takes applications from the 2nd study semester on, in January for the winter and in July for the summer: the first
  * is July of the 2nd. It dates each round anew, so the rule holds the month and only the wording the published days.
  */
-const ERASMUS = {
+export const SPORT_ERASMUS = {
   studySemester: 2,
   months: [7],
   wording:
@@ -65,7 +65,7 @@ const po2026 = (slug: string, admission: string): StudyRules => ({
     },
     allocation: null,
   },
-  abroadApplication: ERASMUS,
+  abroadApplication: SPORT_ERASMUS,
   grade: {
     wording: GRADE,
     decimals: 2,
@@ -145,7 +145,7 @@ const po2018 = (
     },
     allocation: null,
   },
-  abroadApplication: ERASMUS,
+  abroadApplication: SPORT_ERASMUS,
   grade: {
     wording: GRADE,
     decimals: 2,

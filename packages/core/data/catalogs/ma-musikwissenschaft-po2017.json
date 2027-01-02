@@ -1,0 +1,902 @@
+{
+  "id": "ma-musikwissenschaft-po2017",
+  "programme": "M.A. Musikwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "musikwissenschaft",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Musikwissenschaft 2013 (AmtlBek 2013 Nr. 4, S. 176–179), mit der Ersten Änderungssatzung (AmtlBek 2017 Nr. 14, S. 406–409)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil M.A. Altertums- und Kunstwissenschaften 2013 (AmtlBek 2013 Nr. 4, S. 143–159), mit den Änderungssatzungen von 2016, 2017 und 2019 (AmtlBek 2020 Nr. 1, S. 13–15)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Musikwissenschaft (2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbMuSa",
+      "title": "Modulhandbuch M.A. Empirische Kulturwissenschaft (Juli 2026), Masterprofillinie Museum und Sammlungen",
+      "url": "https://uni-tuebingen.de/de/243046"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MUW-MA-01",
+      "title": "Gattungen der Musik",
+      "titleEn": "Gattungen der Musik",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Hausaufgaben, Referat oder Test, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-02",
+      "title": "Spezialisierung Musikwissenschaft",
+      "titleEn": "Spezialisierung Musikwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-03",
+      "title": "Berufspraxis",
+      "titleEn": "Berufspraxis",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht oder Leistungen der gewählten Übungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-04",
+      "title": "Forschungsmodul Vertiefung Musikwissenschaft",
+      "titleEn": "Forschungsmodul Vertiefung Musikwissenschaft",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-05",
+      "title": "Interdisziplinäre Vertiefung",
+      "titleEn": "Interdisziplinäre Vertiefung",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "z. B. Hausarbeit (12 bis 15 Seiten), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-06",
+      "title": "Forschungsmodul Angewandte Musikwissenschaft",
+      "titleEn": "Forschungsmodul Angewandte Musikwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-07",
+      "title": "Musik und Kontext",
+      "titleEn": "Musik und Kontext",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-08",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio aus zwei Referaten (je etwa 25 Min.) mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-MA-09",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (etwa 60 Seiten, 2/3) und mündliche Prüfung (60 Min., 1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-01",
+      "title": "Museumsgeschichte und -theorie",
+      "titleEn": "Museumsgeschichte und -theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %); Hausarbeit, Referat, mündliche Prüfung, Dokumentation, Portfolio oder Präsentation (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-02",
+      "title": "Studienprojekt Museum & Sammlungen",
+      "titleEn": "Studienprojekt Museum & Sammlungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-03",
+      "title": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "titleEn": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Präsentation, Essay, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Ohne Profillinie"
+    },
+    {
+      "id": "museum",
+      "name": "Profillinie Museum & Sammlungen"
+    },
+    {
+      "id": "digital",
+      "name": "Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "trackChoiceStudySemester": 1,
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Musikwissenschaft",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-01",
+              "MUW-MA-02",
+              "MUW-MA-04",
+              "MUW-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "applied",
+          "name": "Forschungsmodul Angewandte Musikwissenschaft",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Berufspraxis und interdisziplinäre Vertiefung",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-03",
+              "MUW-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "colloquia",
+          "name": "Abschlussmodul (Kolloquien)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-08"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "core",
+              "applied"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "MUW-MA-09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "MUW-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MUW-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MUW-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MUW-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "MUW-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MUW-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MUW-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MUW-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MUW-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MUW-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MUW-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MUW-MA-09"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "museum": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Musikwissenschaft",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-01",
+              "MUW-MA-02",
+              "MUW-MA-04",
+              "MUW-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "museum",
+          "name": "Profillinie Museum & Sammlungen",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-MuSa-01",
+              "MA-MuSa-02",
+              "MA-MuSa-03"
+            ]
+          }
+        },
+        {
+          "id": "colloquia",
+          "name": "Abschlussmodul (Kolloquien)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-08"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "core",
+              "museum"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "MUW-MA-09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "MUW-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MUW-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "MUW-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MUW-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-MuSa-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MUW-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MUW-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MUW-MA-09"
+        }
+      ]
+    },
+    "digital": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Musikwissenschaft",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-01",
+              "MUW-MA-02",
+              "MUW-MA-04",
+              "MUW-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "digital",
+          "name": "Profillinie Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "colloquia",
+          "name": "Abschlussmodul (Kolloquien)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-08"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-MA-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "core",
+              "digital"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "MUW-MA-09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "MUW-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MUW-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "MUW-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MUW-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MUW-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MUW-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MUW-MA-09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "Module names: the ordinance calls 08 Abschlussmodul and 09 Prüfungsmodul; the handbook's descriptions Abschlussmodul I and II."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "Both profiles at once are possible on the certificate (§ 3 Abs. 2 S. 4 'und/oder'), but both replace the same three modules; the app offers one."
+    },
+    {
+      "id": "profiles",
+      "modules": [
+        "MA-MuSa-01",
+        "MA-MuSa-02",
+        "MA-MuSa-03",
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "The museum profile's modules carry the terms and exam forms of the newest handbook that describes them (M.A. Empirische Kulturwissenschaft, July 2026), as in the other masters with this profile; its own handbook of September 2023 has fewer forms and says every semester for -01 and -03. MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "English B2, Latin A2 and another modern language B1 have to be shown when registering for the thesis.",
+      "source": "Besonderer Teil M.A. Musikwissenschaft 2013 (AmtlBek 2013 Nr. 4, S. 176–179), mit der Ersten Änderungssatzung (AmtlBek 2017 Nr. 14, S. 406–409), § 2 Abs. 4 (2017), S. 406"
+    },
+    {
+      "note": "MUW-MA-08 asks for the modules of the first year.",
+      "source": "Modulhandbuch M.A. Musikwissenschaft (2020), MUW-MA-08, S. 24"
+    }
+  ]
+}
