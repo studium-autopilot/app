@@ -36,6 +36,7 @@ import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
+import { NEAR_EAST_GENERAL_PARTS } from "./generalPartsNearEast";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
 import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRhetorik";
@@ -99,6 +100,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   SOZ_BA_2018,
   ...MATHNAT_GENERAL_PARTS,
   ...ALTERTUM_GENERAL_PARTS,
+  ...NEAR_EAST_GENERAL_PARTS,
   ...EW_NF_GENERAL_PARTS,
   ...GESCHICHTE_GENERAL_PARTS,
   ...MEW_BA_GENERAL_PARTS,

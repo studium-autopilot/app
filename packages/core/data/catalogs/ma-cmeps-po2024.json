@@ -1,0 +1,833 @@
+{
+  "id": "ma-cmeps-po2024",
+  "programme": "M.A. Comparative & Middle East Politics and Society (CMEPS)",
+  "university": "Universität Tübingen",
+  "department": "politikwissenschaft",
+  "faculty": "wiso",
+  "codePrefix": "CMEPS-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Joint M.A. Comparative & Middle East Politics and Society (AmtlBek 2024 Nr. 4, S. 116–122)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook CMEPS Joint Degree (WS 2024/25)",
+      "url": "https://cmeps.eu/wp-content/uploads/2024/09/Module-Handbook-CMEPS-Joint-Degree_WS-2024-25.pdf"
+    }
+  ],
+  "modules": [
+    {
+      "code": "CMEPS-1",
+      "title": "Foundations of Political Science",
+      "titleEn": "Foundations of Political Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-2",
+      "title": "Issues in Comparative & Middle East Politics and Society I – The Modern Middle East",
+      "titleEn": "Issues in Comparative & Middle East Politics and Society I – The Modern Middle East",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-3",
+      "title": "Issues in Comparative & Middle East Politics and Society II – Political Changes and Challenges",
+      "titleEn": "Issues in Comparative & Middle East Politics and Society II – Political Changes and Challenges",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-4",
+      "title": "Issues in Comparative & Middle East Politics and Society III – Development",
+      "titleEn": "Issues in Comparative & Middle East Politics and Society III – Development",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Prüfung an der American University in Cairo (schriftlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-5a",
+      "title": "Concepts, Theories and Methods of Comparative Politics A",
+      "titleEn": "Concepts, Theories and Methods of Comparative Politics A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-5b",
+      "title": "Concepts, Theories and Methods of Comparative Politics B",
+      "titleEn": "Concepts, Theories and Methods of Comparative Politics B",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 67 %) und Hausarbeit (33 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-6a",
+      "title": "Language Acquisition Advanced Learners A",
+      "titleEn": "Language Acquisition Advanced Learners A",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "zwei mündliche Prüfungen (45 Min., je 50 %; die zweite auch schriftlich möglich) oder ein Sprachkurs mit Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-6b",
+      "title": "Language Acquisition Advanced Learners B",
+      "titleEn": "Language Acquisition Advanced Learners B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "zwei mündliche Prüfungen (45 Min., je 50 %; die zweite auch schriftlich möglich); Wahlkurse, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-7",
+      "title": "Language Acquisition I",
+      "titleEn": "Language Acquisition I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-8",
+      "title": "Language Acquisition II",
+      "titleEn": "Language Acquisition II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-9",
+      "title": "Language Acquisition III",
+      "titleEn": "Language Acquisition III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Prüfung an der American University in Cairo (schriftlich, dazu mündlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-10",
+      "title": "Professional Specialization",
+      "titleEn": "Professional Specialization",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "unbenotet (Exkursion mit Tutorium, Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-11",
+      "title": "Practical Experience",
+      "titleEn": "Practical Experience",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "unbenotet (Praktikumsbericht oder Studium Professionale)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-12",
+      "title": "Specializations in Politics and Society",
+      "titleEn": "Specializations in Politics and Society",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Prüfung an der American University in Cairo (schriftlich, dazu mündlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CMEPS-13",
+      "title": "Master-Thesis",
+      "titleEn": "Master-Thesis",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (18 Wochen, 75 %) und mündliche Prüfung (45 Min., 25 %); Kolloquium, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "arabic",
+      "name": "Profil Arabisch"
+    },
+    {
+      "id": "politics",
+      "name": "Profil Politikwissenschaft"
+    }
+  ],
+  "undecidedTrack": "arabic",
+  "trackChoiceStudySemester": 1,
+  "rules": {
+    "arabic": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Kernmodule (Tübingen)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-1",
+              "CMEPS-2",
+              "CMEPS-3"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Profilbereich Arabisch",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-7",
+              "CMEPS-8"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-10"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Practical Experience",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-11"
+            ]
+          }
+        },
+        {
+          "id": "cairo",
+          "name": "Auslandsstudium (AUC)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-4",
+              "CMEPS-9",
+              "CMEPS-12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "profile",
+              "cairo",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "CMEPS-13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "CMEPS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "CMEPS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "CMEPS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "CMEPS-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "CMEPS-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "CMEPS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "CMEPS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "CMEPS-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "CMEPS-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "CMEPS-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "CMEPS-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "CMEPS-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "CMEPS-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "CMEPS-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "CMEPS-13"
+        }
+      ]
+    },
+    "politics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Kernmodule (Tübingen)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-1",
+              "CMEPS-2",
+              "CMEPS-3"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Profil Politikwissenschaft",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CMEPS-5a",
+              "CMEPS-5b",
+              "CMEPS-6a",
+              "CMEPS-6b"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-10"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Practical Experience",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-11"
+            ]
+          }
+        },
+        {
+          "id": "cairo",
+          "name": "Auslandsstudium (AUC)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-4",
+              "CMEPS-9",
+              "CMEPS-12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CMEPS-13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "profile",
+              "cairo",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "CMEPS-13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "CMEPS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "CMEPS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "CMEPS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "CMEPS-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 10,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "CMEPS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "CMEPS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "CMEPS-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 14,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "CMEPS-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "CMEPS-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "CMEPS-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "CMEPS-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "CMEPS-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "CMEPS-13"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "Ordinance and handbook print 1, 5a and 6b; the catalog puts CMEPS- before them, since other programmes print the same."
+    },
+    {
+      "id": "cairo",
+      "modules": [
+        "CMEPS-4",
+        "CMEPS-9",
+        "CMEPS-12"
+      ],
+      "note": "Modules 4, 9 and 12 are taught and examined by the American University in Cairo under its own rules (§ 6): their wording names no day to withdraw. The app reads no timetable from Cairo."
+    },
+    {
+      "id": "startInCairo",
+      "modules": [],
+      "note": "Who starts in Cairo takes the equivalents of 1 and 2 there and 3, 6, 10 and 11 in Tübingen: only the order that starts in Tübingen is written down."
+    },
+    {
+      "id": "ects9",
+      "modules": [
+        "CMEPS-9"
+      ],
+      "note": "9 CP in the ordinance and the handbook's tables, '12' in the head of its page (p. 25): 9 is used."
+    },
+    {
+      "id": "letters",
+      "modules": [
+        "CMEPS-6a",
+        "CMEPS-6b"
+      ],
+      "note": "The page of 6b is headed 'A', that of 6a has no letter; the ordinance's A and B are used. § 8 calls the C1 course '6-2', the handbook 6a-3."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "CMEPS-5a",
+        "CMEPS-5b"
+      ],
+      "note": "The ordinance writes 'Comparative Theory: Concepts, …' for 5a and 5b; the handbook's titles are used."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "CMEPS-2",
+        "CMEPS-3",
+        "CMEPS-10",
+        "CMEPS-11",
+        "CMEPS-13"
+      ],
+      "note": "The split of 2, 3 and 10 over semesters 1 and 2 follows the CMEPS Manual 2025, which also puts 3 CP of 13 in semester 3; 11 can move there too."
+    },
+    {
+      "id": "papers",
+      "modules": [],
+      "note": "The CMEPS Manual (p. 26) lets students withdraw from a term paper until three days before it is due. The MRPO has no such sentence, so the app gives no day."
+    },
+    {
+      "id": "twoTracks",
+      "modules": [
+        "CMEPS-5a",
+        "CMEPS-5b",
+        "CMEPS-6a",
+        "CMEPS-6b"
+      ],
+      "note": "24 CP of the political-science profile can only be 5a with 6b or 5b with 6a, so the sum says the ordinance's pairing."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The profile follows from the first degree; the student picks it as the track.",
+      "source": "BT Joint M.A. Comparative & Middle East Politics and Society (AmtlBek 2024 Nr. 4, S. 116-122), § 5 Abs. 1 S. 2, S. 119"
+    },
+    {
+      "note": "6a-3 (another language) needs Arabic C1.",
+      "source": "BT Joint M.A. Comparative & Middle East Politics and Society (AmtlBek 2024 Nr. 4, S. 116-122), § 8, S. 120"
+    },
+    {
+      "note": "8 needs 7; 9 needs 6 or 8.",
+      "source": "Module Handbook CMEPS Joint Degree (WS 2024/25), 9, Prerequisites, PDF p. 25"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    },
+    {
+      "note": "The semester in Cairo is part of the degree, with the health insurance it asks for; exceptions only in hardship.",
+      "source": "BT 2024 § 5 Abs. 3, § 17, S. 119, 122"
+    },
+    {
+      "note": "Who began the older M.A. CMEPS (PO 2013) may finish under it until 30.09.2027; that version isn't in the app.",
+      "source": "AmtlBek 2024 Nr. 3, S. 42, § 1 Abs. 1 S. 2"
+    }
+  ]
+}

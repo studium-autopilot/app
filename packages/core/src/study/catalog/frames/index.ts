@@ -4,8 +4,10 @@
  */
 import { AKU_2012 } from "./aku2012";
 import { AOW_2012 } from "./aow2012";
+import { AOW_MF_2012 } from "./aowMf2012";
 import { EKW_2018 } from "./ekw2018";
 import { GESCHICHTE_2012 } from "./geschichte2012";
+import { IANES_2012 } from "./ianes2012";
 import { KRPO_2021 } from "./krpo2021";
 import { BED_2015, MED_2018 } from "./lehramt";
 import { MEW_2019 } from "./mew2019";
@@ -26,6 +28,8 @@ export const FRAMES: readonly Frame[] = [
   RHETORIK_2012,
   POL_2019,
   AOW_2012,
+  AOW_MF_2012,
+  IANES_2012,
   MEW_2019,
   AKU_2012,
   UFG_2012,

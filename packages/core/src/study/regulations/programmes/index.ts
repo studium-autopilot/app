@@ -5,6 +5,8 @@
 import type { StudyRules } from "../types";
 import { ANGLISTIK_RULES } from "./anglistik";
 import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
+import { ARCHAEOLOGY_MASTER_RULES } from "./archaeologyMasters";
+import { ART_ANTHROPOLOGY_MASTER_RULES } from "./artAnthropologyMasters";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
@@ -22,8 +24,10 @@ import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
+import { IANES_RULES } from "./ianes";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
+import { ISLAMWISSENSCHAFT_RULES } from "./islamwissenschaft";
 import { JURA_RULES } from "./jura";
 import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
@@ -39,6 +43,7 @@ import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
+import { SMALL_MASTER_RULES } from "./smallMasters";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
@@ -64,6 +69,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
   ...ETHNOLOGIE_RULES,
   ...KOREANISTIK_RULES,
+  ...ISLAMWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_PART_RULES,
   ...POLITIKWISSENSCHAFT_ALT_RULES,
@@ -82,6 +88,8 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...GESCHICHTE_RULES,
   ...JURA_RULES,
   ...KUNSTGESCHICHTE_RULES,
+  ...ART_ANTHROPOLOGY_MASTER_RULES,
+  ...IANES_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,
@@ -89,4 +97,6 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...SOZIOLOGIE_RULES,
   ...SPORTWISSENSCHAFT_RULES,
   ...UFG_RULES,
+  ...ARCHAEOLOGY_MASTER_RULES,
+  ...SMALL_MASTER_RULES,
 ];

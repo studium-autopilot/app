@@ -5,6 +5,7 @@
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
 import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
+import { ARCHAEOLOGY_NEAR_EAST_ART_SHAPES } from "./codeShapes/archaeologyNearEastArt";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
@@ -52,8 +53,9 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   {
     // 1–4 capital letters, then a digit and two more characters (digits, or X for an elective slot), optionally a capital letter
     // for a sub-module: B110, SQ100, DS320, BA302, B3X1, E371A. Every Bachelor and the Lehramt, and most Master modules.
+    // IBC101 is a module of Infection Biology and Control (archaeologyNearEastArt.ts).
     department: "wiwi",
-    pattern: "[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?",
+    pattern: "(?!IBC)[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?",
     inText: true,
     examples: ["B110", "SQ100", "DS320", "BA302", "B3X1", "E371A"],
   },
@@ -286,6 +288,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...EKW_SHAPES,
   ...EKW_2018_SHAPES,
   ...KUNSTGESCHICHTE_SHAPES,
+  ...ARCHAEOLOGY_NEAR_EAST_ART_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,

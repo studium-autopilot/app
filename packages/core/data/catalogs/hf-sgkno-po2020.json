@@ -1,0 +1,705 @@
+{
+  "id": "hf-sgkno-po2020",
+  "programme": "B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens",
+  "university": "Universität Tübingen",
+  "department": "islamwissenschaft",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow-mf2012",
+    "role": "major",
+    "subject": "sgkno",
+    "name": "Sprachen, Geschichte und Kulturen des Nahen Ostens",
+    "sources": [
+      {
+        "doc": "BT B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens, Änderungssatzung 2020",
+        "ref": "§ 3 Abs. 1 S. 1",
+        "page": "S. 65",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      },
+      {
+        "doc": "AT B.A. Asien- und Orientwissenschaften mit Flexibilitätsfenster 2012",
+        "ref": "§ 3 Abs. 2 S. 1",
+        "page": "S. 1118",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens (AmtlBek 2012 Nr. 15; geändert 2020 Nr. 3)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Asien- und Orientwissenschaften mit Flexibilitätsfenster (AmtlBek 2012 Nr. 15, S. 1116–1137; geändert 2013 Nr. 17, S. 872 und 2019 Nr. 14, S. 377–378)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens (Oktober 2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISL-BA-01",
+      "title": "Einführung in die Geschichte des islamischen Orients A",
+      "titleEn": "Einführung in die Geschichte des islamischen Orients A",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-02",
+      "title": "Einführung in die Geschichte des islamischen Orients B",
+      "titleEn": "Einführung in die Geschichte des islamischen Orients B",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-03",
+      "title": "Einführung in die Kulturen des islamischen Orients A & B",
+      "titleEn": "Einführung in die Kulturen des islamischen Orients A & B",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienleistungen, keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-04",
+      "title": "Geschichte und Kulturen des Nahen Ostens: Exemplarische und vergleichende Perspektiven",
+      "titleEn": "Geschichte und Kulturen des Nahen Ostens: Exemplarische und vergleichende Perspektiven",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "zwei Hausarbeiten, die bessere Note zählt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-05",
+      "title": "Quellenkompetenz: Geschichte des Nahen Ostens",
+      "titleEn": "Quellenkompetenz: Geschichte des Nahen Ostens",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-06",
+      "title": "Quellenkompetenz: Kulturen des Nahen Ostens",
+      "titleEn": "Quellenkompetenz: Kulturen des Nahen Ostens",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-07",
+      "title": "Arabisch Grundstufe A",
+      "titleEn": "Arabisch Grundstufe A",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-08",
+      "title": "Arabisch Grundstufe B",
+      "titleEn": "Arabisch Grundstufe B",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-09",
+      "title": "Arabisch Grundstufe Übung",
+      "titleEn": "Arabisch Grundstufe Übung",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-10",
+      "title": "Arabisch Aufbaustufe",
+      "titleEn": "Arabisch Aufbaustufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-11",
+      "title": "Weitere Kultursprache der islamischen Welt I",
+      "titleEn": "Weitere Kultursprache der islamischen Welt I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min., je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-12",
+      "title": "Weitere Kultursprache der islamischen Welt II",
+      "titleEn": "Weitere Kultursprache der islamischen Welt II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min., je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-14",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (9 Wochen, 30–35 Seiten, 10 CP) und mündliche Prüfung (30 Min., 2 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-BA-15",
+      "title": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "history",
+          "name": "Geschichte und Kulturen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-BA-01",
+              "ISL-BA-02",
+              "ISL-BA-03",
+              "ISL-BA-04"
+            ]
+          }
+        },
+        {
+          "id": "sources",
+          "name": "Quellenkompetenz",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-BA-05",
+              "ISL-BA-06"
+            ]
+          }
+        },
+        {
+          "id": "languages",
+          "name": "Arabisch und weitere Kultursprache",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-BA-07",
+              "ISL-BA-08",
+              "ISL-BA-09",
+              "ISL-BA-10",
+              "ISL-BA-11",
+              "ISL-BA-12"
+            ]
+          }
+        },
+        {
+          "id": "final",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-BA-14"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ISL-BA-15"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "final"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "history",
+              "sources",
+              "languages"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "ISL-BA-01",
+          "ISL-BA-02",
+          "ISL-BA-07",
+          "ISL-BA-08"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "ISL-BA-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ISL-BA-09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ISL-BA-09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISL-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISL-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "ISL-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "ISL-BA-11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ISL-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ISL-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "ISL-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "ISL-BA-11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ISL-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "ISL-BA-12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 1,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ISL-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "ISL-BA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "ISL-BA-14"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "ISL-BA-14",
+        "ISL-BA-15"
+      ],
+      "note": "The handbook's plan (p. 7) prints ISL-BA-15 and 16 for the Prüfungsmodul and the überfachliche Kompetenzen; ordinance and module pages say 14 and 15."
+    },
+    {
+      "id": "admission",
+      "modules": [
+        "ISL-BA-15"
+      ],
+      "note": "§ 10 Abs. 1 leaves ISL-BA-15 out of the modules before the thesis, but adds its conditions to those of the general part, which asks 21 CP of überfachliche Kompetenzen (AT § 23 Nr. 4, S. 1129), as the handbook does (p. 22): the 21 CP are named."
+    },
+    {
+      "id": "thesisGrade",
+      "modules": [
+        "ISL-BA-14"
+      ],
+      "note": "The handbook gives the thesis 100 % of the module's grade and prints no grading for the 30-minute oral exam."
+    },
+    {
+      "id": "intermediate",
+      "modules": [],
+      "note": "The handbook still asks for a Zwischenprüfung; the amendment of 2020 abolished it (§ 9, S. 68)."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "ISL-BA-01",
+        "ISL-BA-02",
+        "ISL-BA-07",
+        "ISL-BA-08"
+      ],
+      "note": "An exam of the Orientierungsprüfung can be repeated once, in the next semester (AT § 9 S. 2); the general part's two retakes are shown for it too, as for Koreanistik."
+    },
+    {
+      "id": "ungraded",
+      "modules": [
+        "ISL-BA-03",
+        "ISL-BA-09"
+      ],
+      "note": "The handbook gives these modules no exam: entered as ungraded."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note only; no sentence says so for the Fachnote, so the rules name it with an open cut, as for Koreanistik."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once, in the next semester; all others twice (gap orientationRetake of the bundled Koreanistik).",
+      "source": "AT B.A. Asien- und Orientwissenschaften mit Flexibilitätsfenster (AmtlBek 2012 Nr. 15, S. 1116-1137; geändert 2013 Nr. 17, S. 872 und 2019 Nr. 14, S. 377-378), § 9 S. 2, S. 1123"
+    },
+    {
+      "note": "A module exam of several graded parts passes only when each part passes; ISL-BA-04 says so itself (the better of two papers counts if the other isn't worse than 4,0).",
+      "source": "Modulhandbuch B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens (Oktober 2020), ISL-BA-04, Modulnote, PDF p. 12"
+    },
+    {
+      "note": "ISL-BA-05 and 06 need 01, 02, the exam Arabisch 2A and one graded paper of 04; 10 needs 07 to 09, 12 needs 11, 13 needs 10.",
+      "source": "Modulhandbuch B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens (Oktober 2020), ISL-BA-05, Teilnahmevoraussetzungen, PDF p. 13"
+    },
+    {
+      "note": "No knowledge of Arabic, Persian or Turkish is needed at the start; English for reading can be shown with the Abitur certificate.",
+      "source": "Modulhandbuch B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens (Oktober 2020), 1, PDF p. 4"
+    },
+    {
+      "note": "Who began before WS 2020/21 may still be on the version before 2020: the sentence that should name the last day has none.",
+      "source": "BT, Änderungssatzung 2020 Art. 2 S. 3, S. 68"
+    }
+  ]
+}

@@ -49,6 +49,7 @@ const SHORT_FORMS: Readonly<Record<string, readonly string[]>> = {
   madre: ["demokratie und regieren in europa"],
   powi: ["politikwissenschaft"],
   mewi: ["medienwissenschaft"],
+  sgkno: ["sprachen geschichte und kulturen des nahen ostens"],
   ufg: ["ur und frühgeschichtliche archäologie"],
   nf: ["nebenfach"],
   nebenfach: ["nf"],

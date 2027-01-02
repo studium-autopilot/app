@@ -1,0 +1,702 @@
+{
+  "id": "ma-ethnologie-po2020",
+  "programme": "M.A. Ethnologie/Social and Cultural Anthropology",
+  "university": "Universität Tübingen",
+  "department": "ethnologie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Ethnologie/Social and Cultural Anthropology (AmtlBek 2020 Nr. 5, S. 121–126)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil M.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 17, S. 1322–1341; zuletzt geändert 2019 Nr. 14, S. 382–384)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Ethnologie/Social and Cultural Anthropology (10.01.2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbMuSa",
+      "title": "Modulhandbuch M.A. Empirische Kulturwissenschaft (Juli 2026), Masterprofillinie Museum und Sammlungen",
+      "url": "https://uni-tuebingen.de/de/243046"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ETH-MA-01",
+      "title": "Theoretical foundations and new approaches in Social and Cultural Anthropology",
+      "titleEn": "Theoretical foundations and new approaches in Social and Cultural Anthropology",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (zu einem der beiden Seminare); Präsentation und Essay, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-02",
+      "title": "Methods and the practice of fieldresearch",
+      "titleEn": "Methods and the practice of fieldresearch",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit; Präsentation, Übungen und Exposé, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-03",
+      "title": "Contextualising anthropological theory and practice",
+      "titleEn": "Contextualising anthropological theory and practice",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Essay und mündliche Einzelpräsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-04",
+      "title": "Theoretical, thematic and regional debates and case-studies in anthropology",
+      "titleEn": "Theoretical, thematic and regional debates and case-studies in anthropology",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (zu einem der beiden Seminare); Präsentation und Essay, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-05",
+      "title": "Importmodule",
+      "titleEn": "Importmodule",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-06",
+      "title": "Study project/Ethnographic fieldwork or internship",
+      "titleEn": "Study project/Ethnographic fieldwork or internship",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt oder Praxissemester, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-07",
+      "title": "Writing ethnography",
+      "titleEn": "Writing ethnography",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit (30 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MA-08",
+      "title": "Thesis and oral exam",
+      "titleEn": "Thesis and oral exam",
+      "ects": 33,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (2/3) und mündliche Prüfung (30 Min., 1/3); Kolloquium, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-01",
+      "title": "Museumsgeschichte und -theorie",
+      "titleEn": "Museumsgeschichte und -theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %); Hausarbeit, Referat, mündliche Prüfung, Dokumentation, Portfolio oder Präsentation (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-02",
+      "title": "Studienprojekt Museum & Sammlungen",
+      "titleEn": "Studienprojekt Museum & Sammlungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-03",
+      "title": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "titleEn": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Präsentation, Essay, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Profillinie"
+    },
+    {
+      "id": "museum",
+      "name": "mit Profillinie Museum und Sammlungen"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Theorie und Methoden",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-01",
+              "ETH-MA-02"
+            ]
+          }
+        },
+        {
+          "id": "context",
+          "name": "Kontextualisierung",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-03"
+            ]
+          }
+        },
+        {
+          "id": "debates",
+          "name": "Debates and Case-Studies",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "import",
+          "name": "Importmodule",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ETH-MA-05"
+          }
+        },
+        {
+          "id": "project",
+          "name": "Study project",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "ethnography",
+          "name": "Writing ethnography",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Thesis and oral exam",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "foundation",
+              "debates",
+              "ethnography"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "ETH-MA-08",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "ETH-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ETH-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ETH-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ETH-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "ETH-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ETH-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "ETH-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "ETH-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 33,
+          "code": "ETH-MA-08"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "museum": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Theorie und Methoden",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-01",
+              "ETH-MA-02"
+            ]
+          }
+        },
+        {
+          "id": "museum",
+          "name": "Museum und Sammlungen",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-MuSa-01",
+              "MA-MuSa-02",
+              "MA-MuSa-03"
+            ]
+          }
+        },
+        {
+          "id": "debates",
+          "name": "Debates and Case-Studies",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "project",
+          "name": "Study project",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Thesis and oral exam",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-MA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "foundation",
+              "museum",
+              "debates"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "ETH-MA-08",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "ETH-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ETH-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "ETH-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "ETH-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-MuSa-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 33,
+          "code": "ETH-MA-08"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "thesisTime",
+      "modules": [
+        "ETH-MA-08"
+      ],
+      "note": "Four months in the general part (§ 17 Abs. 2), six in the handbook (p. 15). The ordinance is used."
+    },
+    {
+      "id": "ects",
+      "modules": [
+        "ETH-MA-01"
+      ],
+      "note": "15 CP in both tables of the ordinance and on the module page; the handbook's overview (p. 5) prints 12."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "ETH-MA-04"
+      ],
+      "note": "The ordinance recommends semester 2, the page says 'Beginn jedes Wintersemester': no term is named."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "ETH-MA-04"
+      ],
+      "note": "The ordinance writes 'thematical' in 04, the handbook 'thematic' (used); the Profillinie's codes are printed MA-MUSA-1 to 3 in one place, MA-MuSa-01 to 03 in § 3 Abs. 2 S. 3 and its own handbook (used)."
+    },
+    {
+      "id": "import",
+      "modules": [
+        "ETH-MA-05"
+      ],
+      "note": "3 + 3 CP in semester 2, one of them semester 3 in the ordinance; the plan follows the handbook's 27 CP."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "museum",
+      "modules": [
+        "MA-MuSa-01",
+        "MA-MuSa-02",
+        "MA-MuSa-03"
+      ],
+      "note": "The Profillinie's modules carry the terms and exam forms of the newest handbook that describes them (M.A. Empirische Kulturwissenschaft, July 2026, p. 8 and 23–28), which names this degree too; the Profillinie's own handbook of November 2017 has fewer forms and other terms."
+    },
+    {
+      "id": "profileDay",
+      "modules": [],
+      "note": "No source sets a day or semester by which a Profillinie is chosen, so the app names none; its first module lies in semester 1."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Admission needs English B2; the Museum profile German too.",
+      "source": "BT M.A. Ethnologie/Social and Cultural Anthropology (AmtlBek 2020 Nr. 5, S. 121-126), § 2 Abs. 5, S. 122"
+    },
+    {
+      "note": "The thesis also needs the courses of FS 1 to 3.",
+      "source": "BT M.A. Ethnologie/Social and Cultural Anthropology (AmtlBek 2020 Nr. 5, S. 121-126), § 8 Nr. 1, S. 125"
+    },
+    {
+      "note": "The profile is entered in the certificate only on written request.",
+      "source": "BT M.A. Ethnologie/Social and Cultural Anthropology (AmtlBek 2020 Nr. 5, S. 121-126), § 3 Abs. 2 S. 2, S. 123"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    }
+  ]
+}

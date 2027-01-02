@@ -152,6 +152,26 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("gives the B.A. SGKNO and the M.A. Islamwissenschaft the office of the department that runs them", () => {
+    const office = (id: Parameters<typeof campusDirectory>[0]) =>
+      campusDirectory(id)
+        .contacts.filter((c) => c.department === "islamwissenschaft" && c.id.endsWith("-studienfachberatung"))
+        .map((c) => [c.email, c.address?.street]);
+    const bachelor = [["studienberatung@sgkno.uni-tuebingen.de", "Liebermeisterstraße 12"]];
+    expect(office("hf-sgkno-po2020")).toEqual(bachelor);
+    expect(office("nf-sgkno-po2020")).toEqual(bachelor);
+    expect(office("ma-islamwissenschaft-po2020")).toEqual([
+      ["admin-middleeast@aoi.uni-tuebingen.de", "Wilhelmstraße 113"],
+    ]);
+  });
+
+  it("names the town a degree is taught in only for the one taught outside Tübingen", () => {
+    const taughtAt = PROGRAMMES.map((programme) => programme.id).filter((id) =>
+      campusDirectory(id).portals.some((portal) => portal.at !== undefined),
+    );
+    expect(taughtAt).toEqual(["msc-infection-biology-and-control-po2023"]);
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");

@@ -1,0 +1,766 @@
+{
+  "id": "ma-islamwissenschaft-po2020",
+  "programme": "M.A. Islamwissenschaft / Islamic and Middle Eastern Studies",
+  "university": "Universität Tübingen",
+  "department": "islamwissenschaft",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Islamwissenschaft (AmtlBek 2012 Nr. 17; geändert 2016 Nr. 21 und 2020 Nr. 3)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil M.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 17, S. 1322–1341; zuletzt geändert 2019 Nr. 14, S. 382–384)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Islamwissenschaft (April 2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Profillinie Digital Humanities (wie im M.A. Deutsche Literatur)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISL-MA-01",
+      "title": "Methoden und Methodik",
+      "titleEn": "Methoden und Methodik",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-02",
+      "title": "Repetitorium Arabische Schriftsprache",
+      "titleEn": "Repetitorium Arabische Schriftsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "schriftliche Ausarbeitung eines Referats oder pädagogische Handreichung; Übungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-03",
+      "title": "Schwerpunktsetzung Islamicate Intellectual History: Grundmodul",
+      "titleEn": "Schwerpunktsetzung Islamicate Intellectual History: Grundmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-04",
+      "title": "Schwerpunktsetzung Islamische Geschichte und Kultur: Grundmodul",
+      "titleEn": "Schwerpunktsetzung Islamische Geschichte und Kultur: Grundmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-05",
+      "title": "Kontextualisierungsmodul",
+      "titleEn": "Kontextualisierungsmodul",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-06",
+      "title": "Weitere Kultursprache der islamischen Welt MA Umfangreich",
+      "titleEn": "Weitere Kultursprache der islamischen Welt MA Umfangreich",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "zwei Klausuren (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-07",
+      "title": "Praktikums- oder Projektmodul",
+      "titleEn": "Praktikums- oder Projektmodul",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektseminar, Projektarbeit oder Praktikum, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-08",
+      "title": "Schwerpunktsetzung Islamicate Intellectual History: Aufbaumodul",
+      "titleEn": "Schwerpunktsetzung Islamicate Intellectual History: Aufbaumodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-09",
+      "title": "Schwerpunktsetzung Islamische Geschichte und Kultur: Aufbaumodul",
+      "titleEn": "Schwerpunktsetzung Islamische Geschichte und Kultur: Aufbaumodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-10",
+      "title": "Weitere Kultursprache der islamischen Welt MA Kompakt",
+      "titleEn": "Weitere Kultursprache der islamischen Welt MA Kompakt",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-MA-11",
+      "title": "Prüfungsmodul Master",
+      "titleEn": "Prüfungsmodul Master",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP) und mündliche Prüfung (45 Min., 10 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Profillinie"
+    },
+    {
+      "id": "digitalHumanities",
+      "name": "mit Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "subject",
+          "name": "Fachmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-MA-02",
+              "ISL-MA-03",
+              "ISL-MA-04",
+              "ISL-MA-06",
+              "ISL-MA-08",
+              "ISL-MA-09",
+              "ISL-MA-10"
+            ]
+          }
+        },
+        {
+          "id": "ungraded",
+          "name": "Methoden, Kontext und Praxis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-MA-01",
+              "ISL-MA-05",
+              "ISL-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul Master",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-MA-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "subject"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "ISL-MA-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ISL-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "ISL-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "ISL-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ISL-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ISL-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "ISL-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "ISL-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "ISL-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "ISL-MA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-MA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ISL-MA-11"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 4
+        }
+      ]
+    },
+    "digitalHumanities": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "subject",
+          "name": "Fachmodule",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-MA-02",
+              "ISL-MA-03",
+              "ISL-MA-06",
+              "ISL-MA-08",
+              "ISL-MA-10"
+            ]
+          }
+        },
+        {
+          "id": "ungraded",
+          "name": "Methoden und Kontext",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-MA-01",
+              "ISL-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "digitalHumanities",
+          "name": "Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul Master",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-MA-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "subject",
+              "digitalHumanities"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "ISL-MA-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ISL-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "ISL-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "ISL-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ISL-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ISL-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "ISL-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "ISL-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-MA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ISL-MA-11"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 4
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "terms",
+      "modules": [
+        "ISL-MA-04"
+      ],
+      "note": "The handbook says 'Beginn jedes Wintersemester' for module 04 and puts it in semester 2, a summer: no term is named."
+    },
+    {
+      "id": "summerStart",
+      "modules": [],
+      "note": "The handbook prints a second plan for a start in summer (p. 7); the app counts one plan from the first semester. The Profillinie Digital Humanities starts in winter only."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "digitalHumanities",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3, as in the other masters with this Profillinie; terms and exams are those of its own handbook, as bundled there."
+    },
+    {
+      "id": "profileDay",
+      "modules": [],
+      "note": "No source sets a day or semester by which a Profillinie is chosen, so the app names none; its first module lies in semester 1."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT M.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 17, S. 1322-1341; zuletzt geändert 2019 Nr. 14, S. 382-384), § 18 Abs. 1 S. 1 (2019), S. 383"
+    },
+    {
+      "note": "Good written Arabic (reading, at least B2) is expected at the start; the whole degree can be done in English.",
+      "source": "Modulhandbuch M.A. Islamwissenschaft (April 2022), 1, PDF p. 4"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    }
+  ]
+}

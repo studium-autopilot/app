@@ -21,6 +21,8 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "fachschaft.geographie-tuebingen.de",
   "fs-biochemie.de",
   "fs-politik.de",
+  "cmeps.eu",
+  "fs-medtech.de",
   "fachschaft-sport-tuebingen.com",
   "fachschaftgermanistiktue.wordpress.com",
   "fs-philo.de",
@@ -97,7 +99,9 @@ export function campusDirectory(programme: DirectoryInput): CampusDirectory {
   const scope = scopeOf(programme);
   const own = ofDepartments(scope.departments);
   return {
-    contacts: CONTACTS.filter(own).map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+    contacts: CONTACTS.filter(own)
+      .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
+      .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
     places: PLACES.filter(own),
     links: STUDY_LINKS.filter(own).filter((link) => shownTo(degreesFor(scope, link.department))(link)),
     portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),

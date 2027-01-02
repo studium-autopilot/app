@@ -1,0 +1,1094 @@
+{
+  "id": "msc-medizinische-strahlenwissenschaften-po2022",
+  "programme": "M.Sc. Medizinische Strahlenwissenschaften",
+  "university": "Universität Tübingen",
+  "department": "medizinische-strahlenwissenschaften",
+  "faculty": "med",
+  "codePrefix": "MRS-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Medizinische Strahlenwissenschaften (AmtlBek 2022 Nr. 7, S. 272–278)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Medizinische Strahlenwissenschaften (WS 2025/26)",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/medizinische-strahlenwissenschaft-master"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MRS-AM3",
+      "title": "Klinische Fallbesprechung",
+      "titleEn": "Klinische Fallbesprechung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM1",
+      "title": "Kern- und Teilchenphysik",
+      "titleEn": "Kern- und Teilchenphysik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM2",
+      "title": "Wechselwirkung Strahlung – Materie",
+      "titleEn": "Wechselwirkung Strahlung – Materie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM3",
+      "title": "Bestrahlungsplanung",
+      "titleEn": "Bestrahlungsplanung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM3-V",
+      "title": "Bestrahlungsplanung",
+      "titleEn": "Bestrahlungsplanung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM4",
+      "title": "Strahlenschutz",
+      "titleEn": "Strahlenschutz",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM5",
+      "title": "Physik und Technologie der medizinischen Strahlenanwendung",
+      "titleEn": "Physik und Technologie der medizinischen Strahlenanwendung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM6",
+      "title": "Dosimetrie für Medizinphysiker",
+      "titleEn": "Dosimetrie für Medizinphysiker",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM7",
+      "title": "Tumor- und Strahlenbiologie",
+      "titleEn": "Tumor- und Strahlenbiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM8",
+      "title": "Biostatistics",
+      "titleEn": "Biostatistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM9",
+      "title": "Radiopharmazie",
+      "titleEn": "Radiopharmazie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM10",
+      "title": "Tomografische Techniken in der Medizin",
+      "titleEn": "Tomografische Techniken in der Medizin",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM11",
+      "title": "Digitale Bildverarbeitung",
+      "titleEn": "Digitale Bildverarbeitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM12",
+      "title": "Nuklearmedizin, diagnostische und interventionelle Radiologie, Strahlentherapie",
+      "titleEn": "Nuklearmedizin, diagnostische und interventionelle Radiologie, Strahlentherapie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM12-V",
+      "title": "Nuklearmedizin, diagnostische und interventionelle Radiologie, Strahlentherapie",
+      "titleEn": "Nuklearmedizin, diagnostische und interventionelle Radiologie, Strahlentherapie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM13",
+      "title": "Humanbiologie I",
+      "titleEn": "Humanbiologie I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.); Referat oder Hausarbeit, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM26",
+      "title": "Humanbiologie II",
+      "titleEn": "Humanbiologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.); dazu eine Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM14",
+      "title": "Python-Kurs",
+      "titleEn": "Python-Kurs",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM15",
+      "title": "Machine Learning I and Exercises",
+      "titleEn": "Machine Learning I and Exercises",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 Min., 60 %) und drei praktische Aufgaben (40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM16",
+      "title": "Bildverarbeitung, Maschinelles Lernen, Computer Vision",
+      "titleEn": "Bildverarbeitung, Maschinelles Lernen, Computer Vision",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projekt, semesterbegleitend",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM17",
+      "title": "Machine Learning II + Exercises",
+      "titleEn": "Machine Learning II + Exercises",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM18",
+      "title": "Essentials of Scientific Writing and Presentation",
+      "titleEn": "Essentials of Scientific Writing and Presentation",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM19",
+      "title": "Data Literacy",
+      "titleEn": "Data Literacy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM20",
+      "title": "Machine Learning for Medical Image Analysis",
+      "titleEn": "Machine Learning for Medical Image Analysis",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM21",
+      "title": "TIME – praktische Anwendungen sowie ethische und rechtliche Dimensionen von KI im Gesundheitsbereich",
+      "titleEn": "TIME – praktische Anwendungen sowie ethische und rechtliche Dimensionen von KI im Gesundheitsbereich",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Referat (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM23",
+      "title": "Medical Data Science",
+      "titleEn": "Medical Data Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM24",
+      "title": "Machine Learning for Health",
+      "titleEn": "Machine Learning for Health",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projekt, semesterbegleitend",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-E2",
+      "title": "Grundlagen der Strahlentherapie",
+      "titleEn": "Grundlagen der Strahlentherapie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-AS4.1",
+      "title": "Bioimaging",
+      "titleEn": "Bioimaging",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BM25",
+      "title": "Scientific Data Visualization in R",
+      "titleEn": "Scientific Data Visualization in R",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-PM1",
+      "title": "Research Project – AI in Medical Radiation Sciences",
+      "titleEn": "Research Project – AI in Medical Radiation Sciences",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsprojekt, semesterbegleitend",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MRS-BMT13",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate) mit Vortrag (30–60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "mpe",
+      "name": "Medizin-Physik-Experte (MPE)"
+    },
+    {
+      "id": "ki",
+      "name": "Künstliche Intelligenz in den Medizinischen Strahlenwissenschaften"
+    }
+  ],
+  "undecidedTrack": "mpe",
+  "trackChoiceStudySemester": 1,
+  "rules": {
+    "mpe": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "background",
+          "name": "Wahlpflichtbereich",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MRS-BM1",
+              "MRS-BM2",
+              "MRS-BM13",
+              "MRS-BM26"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 78,
+            "max": 78
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MRS-AM3",
+              "MRS-BM3",
+              "MRS-BM4",
+              "MRS-BM5",
+              "MRS-BM6",
+              "MRS-BM7",
+              "MRS-BM8",
+              "MRS-BM9",
+              "MRS-BM10",
+              "MRS-BM11",
+              "MRS-BM12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MRS-BMT13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "background",
+              "compulsory",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MRS-BMT13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MRS-BM4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MRS-BM8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "background"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MRS-AM3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MRS-BM5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MRS-BM6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MRS-BM7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MRS-BM3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "background"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MRS-AM3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MRS-BM9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MRS-BM10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MRS-BM11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MRS-BM12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MRS-BMT13"
+        }
+      ]
+    },
+    "ki": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "electives",
+          "name": "Wahlpflichtbereich",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MRS-BM1",
+              "MRS-BM2",
+              "MRS-BM7",
+              "MRS-BM9",
+              "MRS-BM13",
+              "MRS-BM14",
+              "MRS-E2",
+              "MRS-BM16",
+              "MRS-BM17",
+              "MRS-BM21",
+              "MRS-BM23",
+              "MRS-BM24",
+              "MRS-BM25",
+              "MRS-BM26",
+              "MRS-AS4.1"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MRS-BM3-V",
+              "MRS-BM5",
+              "MRS-BM8",
+              "MRS-BM10",
+              "MRS-BM11",
+              "MRS-BM12-V",
+              "MRS-BM15",
+              "MRS-BM18",
+              "MRS-BM19"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Vertiefungsbereich",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MRS-PM1",
+              "MRS-BM16",
+              "MRS-BM20",
+              "MRS-BM21",
+              "MRS-BM23",
+              "MRS-BM25"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MRS-BMT13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "electives",
+              "compulsory",
+              "specialisation",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MRS-BMT13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM3-V"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MRS-BM15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MRS-BM11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM12-V"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MRS-BM8"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MRS-BM5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MRS-BM8"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 21,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MRS-BM10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MRS-BM18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MRS-BM19"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 15,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MRS-BMT13"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "Ordinance and handbook print AM3, BM1 or E2; the catalog puts MRS- before them, since other programmes print the same."
+    },
+    {
+      "id": "python",
+      "modules": [
+        "MRS-BM14"
+      ],
+      "note": "3 CP in the ordinance (S. 275), 6 in the handbook (p. 46). The table is 'vorbehaltlich etwaiger Änderungen, siehe Modulhandbuch': the handbook is used."
+    },
+    {
+      "id": "newModule",
+      "modules": [
+        "MRS-BM21"
+      ],
+      "note": "Only in the handbook, in both elective areas."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "MRS-BM15",
+        "MRS-BM18"
+      ],
+      "note": "18 is 'Essentials of Scientific Presentation' in the ordinance; 15 is 'Machine Learning I + Exercises' in the handbook's overview. The module pages' titles are used."
+    },
+    {
+      "id": "firstDegree",
+      "modules": [
+        "MRS-BM1",
+        "MRS-BM2",
+        "MRS-BM13",
+        "MRS-BM26"
+      ],
+      "note": "The pair of the MPE profile's Wahlpflichtbereich follows from the first degree. The ordinance gives BM13 + BM26 to physics and other natural sciences, the handbook (p. 7) BM1 + BM2 to 'Naturwissenschaften / Medizintechnik': both pairs are offered."
+    },
+    {
+      "id": "twoAreas",
+      "modules": [
+        "MRS-BM16",
+        "MRS-BM21",
+        "MRS-BM23",
+        "MRS-BM25"
+      ],
+      "note": "These four stand in both elective areas of the AI profile; one module counts in one of them."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "MRS-PM1"
+      ],
+      "note": "The handbook calls the 15 CP of semester 3 'Wahlpflichtmodule'; they are the Vertiefungsbereich here."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "MPE: the pair of Wahlpflicht modules follows from the first degree; the app can't know it.",
+      "source": "BT M.Sc. Medizinische Strahlenwissenschaften (AmtlBek 2022 Nr. 7, S. 272-278), § 5 Abs. 1 S. 5, S. 276"
+    },
+    {
+      "note": "MPE: the certificate of Fachkunde (StrlSchV) comes from the authority, not from the degree.",
+      "source": "BT M.Sc. Medizinische Strahlenwissenschaften (AmtlBek 2022 Nr. 7, S. 272-278), § 13 Abs. 1, S. 278"
+    },
+    {
+      "note": "Admission needs English B2.",
+      "source": "BT M.Sc. Medizinische Strahlenwissenschaften (AmtlBek 2022 Nr. 7, S. 272-278), § 2 Abs. 2, S. 273"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    }
+  ]
+}
