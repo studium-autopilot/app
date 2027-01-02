@@ -46,8 +46,14 @@ describe("iliasCalendar", () => {
     const long = "Beispieltext zum Ablauf des Kurses. ".repeat(12).trim();
     const feed = calendar([
       [...event("701", "20261012T101500", "Beispielkurs (Kursbeginn)", `${GOTO}/crs/7501`), `DESCRIPTION:${long}`],
-      [...event("702", "20261015T120000", "Tutorium 1 (Beginn der Anmeldung)", `${GOTO}/grp/7301`), "DESCRIPTION:Mo 10 Uhr"],
-      [...event("703", "20261020T120000", "Tutorium 1 (Ende der Anmeldung)", `${GOTO}/grp/7301`), "DESCRIPTION:Mo 10 Uhr"],
+      [
+        ...event("702", "20261015T120000", "Tutorium 1 (Beginn der Anmeldung)", `${GOTO}/grp/7301`),
+        "DESCRIPTION:Mo 10 Uhr",
+      ],
+      [
+        ...event("703", "20261020T120000", "Tutorium 1 (Ende der Anmeldung)", `${GOTO}/grp/7301`),
+        "DESCRIPTION:Mo 10 Uhr",
+      ],
       [...event("704", "20261103T235500", "Blatt 3 (Abgabetermin)", `${GOTO}/exc/9001`), "DESCRIPTION:Als PDF"],
       [...event("705", "20261012T120000", "Kurs B", `${GOTO}/crs/7502`), "DESCRIPTION:Raum 3\\nPasswort: Fuchs77"],
       event("706", "20261013T120000", "Kurs C", `${GOTO}/crs/7503`),
