@@ -15,8 +15,11 @@ const feedKey = (feed: FeedId) => `feed.${feed}`;
 
 export interface Credentials {
   userName(): Promise<string | null>;
-  /** Called only right before a login POST (see `Credentials.readPassword` in packages/uni). */
-  password(): Promise<string | null>;
+  /**
+   * The stored password, only for the user name it was stored with: null for any other, also while another account is being
+   * stored. Called only right before a login POST (see `Credentials.readPassword` in packages/uni).
+   */
+  password(userName: string): Promise<string | null>;
   save(userName: string, password: string): Promise<void>;
   feedUrl(feed: FeedId): Promise<string | null>;
   setFeedUrl(feed: FeedId, url: string | null): Promise<void>;
@@ -33,8 +36,15 @@ export interface Credentials {
 export function createCredentials(store: SecretStore): Credentials {
   return {
     userName: () => store.get(USER_NAME),
-    password: () => store.get(PASSWORD),
+    async password(userName) {
+      // The name last: `save` writes it first and `clear` deletes it first, so a password just stored is never taken for the
+      // account's before it.
+      const password = await store.get(PASSWORD);
+      return (await store.get(USER_NAME))?.trim() === userName.trim() ? password : null;
+    },
     async save(userName, password) {
+      // Another account's password goes first: an app that ends between the two writes must not find it under the new name.
+      if ((await store.get(USER_NAME))?.trim() !== userName.trim()) await store.delete(PASSWORD);
       await store.set(USER_NAME, userName);
       await store.set(PASSWORD, password);
     },

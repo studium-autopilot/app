@@ -8,6 +8,7 @@
  */
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { MAIN_PROCESS_SECRET } from "@studium-autopilot/bridge";
+import type { StoredLogin } from "../mail/line";
 
 /** `safeStorage`'s async half; tests pass their own. */
 export interface Cipher {
@@ -162,4 +163,17 @@ export function rendererSecrets(vault: Vault, placeholder: string, onPasswordSav
       if (checked === PASSWORD_KEY) await onPasswordSaved();
     },
   };
+}
+
+/** The stored login, or null without one. The name is read last, as it is written first: never the new password with the old name. */
+export async function storedLogin(vault: Vault): Promise<StoredLogin | null> {
+  const password = await vault.get(PASSWORD_KEY);
+  const username = await vault.get(USERNAME_KEY);
+  return username && password ? { username, password } : null;
+}
+
+/** The stored password for this user name; null when it was stored with another, or none is stored. */
+export async function storedPassword(vault: Vault, userName: string): Promise<string | null> {
+  const login = await storedLogin(vault);
+  return login?.username.trim() === userName.trim() ? login.password : null;
 }

@@ -163,3 +163,70 @@ describe("the result of a new Uni-Login", () => {
     expect(outcomeOf(done({ kind: "ok", passwordSent: false }))).toBe("unclear");
   });
 });
+
+describe("a refresh around a sign-in", () => {
+  /** Signed in as "zxabc01" by an earlier version; the fake university notes each login it gets and calls `before` on each request. */
+  async function signedInBefore(
+    before: (login: string | null, env: ReturnType<typeof createTestEnvironment>) => unknown,
+  ) {
+    const university = createDemoTransport({ clock: MONDAY });
+    const logins: string[] = [];
+    const env = createTestEnvironment();
+    const transport: Transport = {
+      async text(request) {
+        const form = new URLSearchParams(request.body ?? "");
+        const user = form.get("asdf") ?? form.get("j_username");
+        const login = user === null ? null : `${user} ${form.get("fdsa") ?? form.get("j_password")}`;
+        if (login) logins.push(login);
+        await before(login, env);
+        const body = request.body?.replace(/\b(j_username|asdf)=zxabc0\d/, "$1=demo") ?? null;
+        return university.text({ ...request, body });
+      },
+      download: (request) => university.download(request),
+      clearCookies: (hosts) => university.clearCookies(hosts),
+    };
+    await createAppStore({ ...env.deps(MONDAY), autoRefresh: false }).close();
+    await env.secrets.set("uni.username", "zxabc01");
+    await env.secrets.set("uni.password", "first");
+    const store = createAppStore({ ...env.deps(MONDAY), transport, autoRefresh: false });
+    stores.push(store);
+    await store.ready;
+    return { store, account: store.actions.account, logins };
+  }
+
+  it("signs in with the login an earlier version stored", async () => {
+    const { store, account, logins } = await signedInBefore(() => undefined);
+    await account.refresh();
+    expect(new Set(logins)).toEqual(new Set(["zxabc01 first"]));
+    expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "verified", userName: "zxabc01" });
+    // Its central data has no server here, hence "offline": the login itself is no problem.
+    expect(store.getSnapshot().connections.refresh.problem).toBe("offline");
+  });
+
+  it("waits while another account is checked, and then reads for that one", async () => {
+    let checking = false;
+    let askedMeanwhile = () => {};
+    const asked = new Promise<void>((resolve) => (askedMeanwhile = resolve));
+    const { store, account, logins } = await signedInBefore(async (login, env) => {
+      if (login === "zxabc02 second" && !checking) {
+        checking = true;
+        // The refresh's requests, were there any, come now; none within this time means that it waits.
+        await Promise.race([asked, new Promise((resolve) => setTimeout(resolve, 1500))]);
+        checking = false;
+      } else if (checking) {
+        askedMeanwhile();
+        await until(async () => expect(await env.secrets.get("uni.password")).toBe("second"));
+      }
+    });
+    const second = account.saveUniLogin("zxabc02", "second");
+    await until(() => expect(checking).toBe(true));
+    const refreshed = account.refresh();
+    expect(await second).toBe("verified");
+    await refreshed;
+    expect(new Set(logins)).toEqual(new Set(["zxabc02 second"]));
+    const { uniLogin, refresh } = store.getSnapshot().connections;
+    expect(uniLogin).toMatchObject({ state: "verified", userName: "zxabc02" });
+    // As after any other refresh here: the one that waited shows no error of its own.
+    expect(refresh.problem).toBe("offline");
+  });
+});
