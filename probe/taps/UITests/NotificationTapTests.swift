@@ -1,6 +1,6 @@
 import XCTest
 
-/// Taps on notifications (test build, demo student). The host script answers "<name>.req" files: push (route on line 2).
+/// Taps on notifications (test build, demo student). The host script answers "<name>.req" files: push (route on line 2), clock.
 final class NotificationTapTests: XCTestCase {
   let app = XCUIApplication(bundleIdentifier: "io.github.pdotwalt.studiumautopilot")
   let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -171,9 +171,11 @@ final class NotificationTapTests: XCTestCase {
     let written = (subject.value as? String) ?? "?"
     tapped = push(exam)
     check("mail: the exam's page over it", tapped && examPage())
-    // A page scrolled down takes the first pulls for its way up.
-    for _ in 1...4 where !hit(subject) { pullDown() }
-    shot("mail after the pulls")
+    // The page's own way back, which has to be in sight although the page opens further down.
+    let back = app.buttons.matching(like("Zurück")).firstMatch
+    check("mail: the exam's page shows its title and its way back", hit(back) && hit(text("Prüfungen")))
+    if hit(back) { back.tap() }
+    Thread.sleep(forTimeInterval: 3)
     check("mail: still there with its subject (\(written))", hit(subject) && written.contains("Klausur") && (subject.value as? String) == written)
 
     // A learning round with an answer shown.
