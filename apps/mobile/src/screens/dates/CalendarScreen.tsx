@@ -2,6 +2,7 @@ import { parseIsoDate, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shallowEqual, useActions, useSnapshotSelector, type DatesView } from "../../state/store";
 import {
   Card,
@@ -49,9 +50,10 @@ export function CalendarScreen() {
   const actions = useActions();
   const { regular, gap } = useLayout();
   const { fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
   const canvas = rest.value !== null ? Math.max(LEAST_MONTH, rest.value - DAY_ROOM) : null;
-  const focus = useWindowFocus(!regular || canvas !== null);
+  const focus = useWindowFocus({ ready: !regular || canvas !== null, covered: insets.top });
   const [width, setWidth] = useState(0);
   const refresh = useRefresh();
   const [view, setView] = useState<DatesView>(stored);
