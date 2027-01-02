@@ -40,6 +40,13 @@ static class Program {
     Try("update options", () => { var o = new WidgetUpdateRequestOptions("x"); o.Data = "{}"; });
     Try("widget manager", () => { var m = WidgetManager.GetDefault(); Say("  manager " + (m != null)); });
   }
+  // What the widget service holds for each pinned widget, and a card sent to one from outside.
+  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Infos() {
+    foreach (var i in WidgetManager.GetDefault().GetWidgetInfos()) Say("info " + i.WidgetContext.DefinitionId + " " + i.WidgetContext.Size + " active " + i.WidgetContext.IsActive + " template " + i.Template.Length + " data " + i.Data.Length + " " + i.LastUpdateTime.ToString("HH:mm:ss") + " " + i.Template.Substring(0, Math.Min(90, i.Template.Length)));
+  }
+  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Card(string id, string template, string data) {
+    foreach (var i in WidgetManager.GetDefault().GetWidgetInfos()) if (i.WidgetContext.DefinitionId == id) { WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(i.WidgetContext.Id) { Template = File.ReadAllText(template), Data = File.ReadAllText(data) }); Say("sent " + template + " to " + id); }
+  }
   static void Try(string what, Action run) { try { run(); Say(what + ": ok"); } catch (Exception e) { Say(what + ": " + e.GetType().Name + " " + e.Message.Trim()); } }
   public static readonly string Entries = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Widget Probe", "widgets.json");
   const string Log = @"C:\ProgramData\sa-probe\provider.log";
@@ -48,6 +55,8 @@ static class Program {
     try {
       if (a.Length == 2 && a[0] == "write") { Directory.CreateDirectory(Path.GetDirectoryName(Entries)); File.Copy(a[1], Entries, true); Say("app wrote " + Entries); return 0; }
       if (a.Length == 1 && a[0] == "check") { Check(); return 0; }
+      if (a.Length == 1 && a[0] == "infos") { Infos(); return 0; }
+      if (a.Length == 4 && a[0] == "card") { Card(a[1], a[2], a[3]); return 0; }
       if (a.Length == 0 || a[0] != "-Embedding") { Say("app started: " + string.Join(" ", a)); return 0; }
       Serve(); return 0;
     } catch (Exception e) { Say("failed: " + e); return 1; }
