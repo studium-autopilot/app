@@ -25,8 +25,8 @@ export interface StudyTimeline {
   studyStartAssumed: boolean;
 }
 
-/** Ten years; a longer list only happens with wrong input. */
-const MAX_ENTRIES = 20;
+/** A century: every study start a student can have, and a stop for wrong input or a pace of a few ECTS. */
+const MAX_ENTRIES = 200;
 
 export function studyStartOf(profile: StudyProfile, today: IsoDate): SemesterName {
   return profile.studyStart ?? semesterOfDate(today);
@@ -74,7 +74,7 @@ export function studySemesterNumber(profile: StudyProfile, today: IsoDate, name:
   if (compareSemesters(name, start) < 0) return null;
   let count = 0;
   let current = start;
-  for (let i = 0; i < MAX_ENTRIES * 2 && compareSemesters(current, name) <= 0; i++) {
+  for (let i = 0; i < MAX_ENTRIES && compareSemesters(current, name) <= 0; i++) {
     if (!isLeave(profile, start, current)) count++;
     current = nextSemester(current);
   }
@@ -91,7 +91,7 @@ export function nthStudySemester(
   const start = studyStartOf(profile, today);
   let name = start;
   let count = 1;
-  for (let i = 0; count < n && i < MAX_ENTRIES * 2; i++) {
+  for (let i = 0; count < n && i < MAX_ENTRIES; i++) {
     name = nextSemester(name);
     if (!isLeave(profile, start, name)) count++;
   }

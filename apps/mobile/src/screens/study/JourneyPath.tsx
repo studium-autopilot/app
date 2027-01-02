@@ -5,7 +5,7 @@ import { RADIUS, Txt, useLayout, useTheme } from "../../ui";
 import { journeyLayout } from "./journeyGeometry";
 import { JourneyList } from "./JourneyList";
 import { Diamond, Goal, HERE, Label, Pin, Station, Stroke } from "./JourneyMarks";
-import type { JourneyView } from "./journeyModel";
+import { spokenDetail, type JourneyView } from "./journeyModel";
 
 const DOT = 3;
 
@@ -126,7 +126,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
                   key={milestone.kind}
                   onPress={() => openMilestone(milestone.kind, milestone.semester)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${milestone.title}, ${milestone.detail}`}
+                  accessibilityLabel={`${milestone.title}, ${spokenDetail(milestone)}`}
                   style={[styles.diamondHit, { left: spot.x - 22, top: spot.y - 22 }]}
                 >
                   <Diamond state={milestone.state} open={bubble === milestone.kind} />
@@ -217,7 +217,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
                 {opened.title}
               </Txt>
               <Txt variant="small" tone="muted">
-                {opened.detail}
+                {spokenDetail(opened)}
               </Txt>
             </Pressable>
           ) : null}
@@ -228,7 +228,14 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
 }
 
 const ALIGN = { left: "flex-start", center: "center", right: "flex-end" } as const;
-const DIAMOND_TONE = { done: "good", open: "accentText", missed: "bad", option: "muted", passed: "muted" } as const;
+const DIAMOND_TONE = {
+  done: "good",
+  open: "accentText",
+  missed: "bad",
+  unentered: "muted",
+  option: "muted",
+  passed: "muted",
+} as const;
 
 const styles = StyleSheet.create({
   abs: { position: "absolute" },

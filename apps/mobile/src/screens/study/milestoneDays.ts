@@ -19,7 +19,8 @@ export function onePerDay(milestones: readonly Milestone[]): DayMilestone[] {
     const same = milestones.filter((other) => sameDay(other, m));
     if (same.length < 2) return [m];
     if (milestones.findIndex((other) => sameDay(other, m)) !== index) return [];
-    const { part: _part, reached: _reached, rule: _rule, ...rest } = m;
+    const { part: _part, reached: _reached, late: _late, rule: _rule, ...rest } = m;
+    const late = same.find((other) => other.late === "missed")?.late ?? same.find((other) => other.late)?.late;
     const done = same.every((other) => other.done === null) ? null : same.every((other) => other.done === true);
     const reached =
       done === true
@@ -35,6 +36,7 @@ export function onePerDay(milestones: readonly Milestone[]): DayMilestone[] {
         ...rest,
         done,
         ...(reached ? { reached } : {}),
+        ...(late ? { late } : {}),
         ...(parts.length > 0 ? { parts } : {}),
         ...(rules.length === 1 ? { rule: rules[0] } : rules.length > 1 ? { rules } : {}),
       },

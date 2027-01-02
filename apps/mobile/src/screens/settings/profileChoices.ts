@@ -3,6 +3,7 @@ import {
   compareText,
   nextSemester,
   partSlot,
+  precedesPos,
   programmeFamilies,
   PROGRAMMES,
   semesterOfDate,
@@ -28,15 +29,27 @@ export function defaultStudyStart(today: IsoDate): SemesterName {
 }
 
 /**
- * Study starts to choose from: the last six years up to the coming semester, newest first, plus the chosen one if it lies
- * outside, so the menu still shows it.
+ * Study starts to choose from: the last six years up to the coming semester, newest first, and six more at a time until every
+ * semester of `reach` is among them (the chosen start, and how far back the student opened the list).
  */
-export function studyStartChoices(today: IsoDate, chosen: SemesterName | null = null): SemesterName[] {
+export function studyStartChoices(today: IsoDate, reach: readonly SemesterName[] = []): SemesterName[] {
   const latest = nextSemester(semesterOfDate(today), 1);
-  const choices = Array.from({ length: 13 }, (_, i) => nextSemester(latest, -i));
-  return chosen === null || choices.includes(chosen)
-    ? choices
-    : [...choices, chosen].sort((a, b) => compareSemesters(b, a));
+  let last = nextSemester(latest, -12);
+  while (reach.some((name) => compareSemesters(name, last) < 0)) last = nextSemester(last, -12);
+  const choices: SemesterName[] = [];
+  for (let name = latest; compareSemesters(name, last) >= 0; name = nextSemester(name, -1)) choices.push(name);
+  return choices;
+}
+
+/**
+ * For a study start before the first semester of every PO the app has of a programme: that it has none for it and which one it
+ * counts by, so a newer PO never passes for the student's own. Null where the start falls under one.
+ */
+export function olderPoNote(id: ProgrammeId, start: SemesterName): string | null {
+  const used = PROGRAMMES.find((programme) => programme.id === id);
+  if (!used || !precedesPos(id, start)) return null;
+  const since = used.po.from ? ` (seit ${used.po.from})` : "";
+  return `Für ${used.part?.name ?? used.name} mit Studienbeginn ${start} hat die App keine Prüfungsordnung. Sie rechnet nach der ${used.po.name}${since}. Gilt für dich eine ältere, können Module, ECTS, Note und Fristen abweichen.`;
 }
 
 /** The programme's Varianten and "noch offen"; none where it has a single Variante, which is chosen from the start. */
