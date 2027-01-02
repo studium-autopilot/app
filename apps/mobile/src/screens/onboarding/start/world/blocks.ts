@@ -1,9 +1,10 @@
 import type { SkCanvas } from "@shopify/react-native-skia";
-import type { Block, Face, WeekArt } from "./art";
+import type { Block, Face, Skin, WeekArt } from "./art";
 import { depthOf, PER_UNIT } from "./camera";
 import type { WorldPaints } from "./paints";
 import { STANDS } from "./roadModel";
-import { BOX_HEIGHT, DAY_HEIGHT, layersOf, NEAREST, plane, ramp, risen, waveAt, type WorldView } from "./view";
+import { drawSide, drawTop, farAt, FARTHEST, type Far, type Lies } from "./sides";
+import { BOX_HEIGHT, DAY_HEIGHT, NEAREST, plane, ramp, risen, waveAt, type WorldView } from "./view";
 
 /** How long a tile takes to turn over, and how high it is lifted for it. */
 const TURN = 0.46;
@@ -11,21 +12,51 @@ const LIFTED = 0.42;
 /** From how high a tile comes down. */
 const DROP = 0.9;
 
-/** One side of a tile on its plane, by day and by night. */
-function drawFace(canvas: SkCanvas, face: Face, paints: WorldPaints, lit: number, near: boolean): void {
+/** One skin of a tile as it lies. */
+function drawSkin(
+  canvas: SkCanvas,
+  skin: Skin,
+  paints: WorldPaints,
+  view: WorldView,
+  lies: Lies,
+  far: Far,
+  near: boolean,
+): void {
   "worklet";
-  const { top, lit: night } = near && face.near ? face.near : face;
-  canvas.drawPicture(top);
-  if (!night || lit < 0.01) return;
-  if (lit > 0.99) {
-    canvas.drawPicture(night);
-    return;
+  for (const { shape, paint } of far === FARTHEST ? skin.plain : skin.plates)
+    drawTop(canvas, paints.pen, paint, view, shape[far], lies);
+  const words = skin.words ?? (near ? skin.near : null);
+  if (!words) return;
+  const { bent } = lies;
+  plane(canvas, view, lies.z, lies.x, lies.y);
+  if (bent) {
+    canvas.translate(bent.to.x, bent.to.y);
+    canvas.scale(bent.wide, bent.tall);
+    canvas.translate(-bent.from.x, -bent.from.y);
   }
+  canvas.drawPicture(words);
+  canvas.restore();
+}
+
+/** One side of a tile, by day and by night. */
+function drawFace(
+  canvas: SkCanvas,
+  face: Face,
+  paints: WorldPaints,
+  view: WorldView,
+  lies: Lies,
+  { lit, near, far }: { lit: number; near: boolean; far: Far },
+): void {
+  "worklet";
+  const night = lit < 0.01 ? null : face.night;
+  if (!night || lit <= 0.99) drawSkin(canvas, face.day, paints, view, lies, far, near);
+  if (!night) return;
+  if (lit > 0.99) return drawSkin(canvas, night, paints, view, lies, far, near);
   paints.sky.setAlphaf(lit);
   canvas.saveLayer(paints.sky);
-  canvas.drawPicture(night);
-  canvas.restore();
   paints.sky.setAlphaf(1);
+  drawSkin(canvas, night, paints, view, lies, far, near);
+  canvas.restore();
 }
 
 /** A tile turning about its middle line, up from the ground and down again; half way it is edge on, and there it changes its face. */
@@ -34,23 +65,18 @@ function drawTurning(
   block: Block,
   paints: WorldPaints,
   view: WorldView,
-  at: { x: number; y: number; z: number; t: number; lit: number; near: boolean },
+  { x, y, z }: Lies,
+  { t, ...how }: { t: number; lit: number; near: boolean; far: Far },
 ): void {
   "worklet";
   const { first, second } = block;
-  const p = at.t * at.t * (3 - 2 * at.t);
+  const p = t * t * (3 - 2 * t);
   const face = p < 0.5 ? first : second;
   if (!face) return;
-  const open = Math.max(0.02, Math.abs(Math.cos(Math.PI * p)));
-  const to = second ?? first;
-  const x = first.x + (to.x - first.x) * p;
-  const y = first.y + (to.y - first.y) * p;
-  plane(canvas, view, at.z + Math.sin(Math.PI * p) * LIFTED, at.x, at.y);
-  canvas.translate(x, y);
-  canvas.scale(1, open);
-  canvas.translate(-face.x, -face.y);
-  drawFace(canvas, face, paints, at.lit, at.near);
-  canvas.restore();
+  const end = second ?? first;
+  const to = { x: first.x + (end.x - first.x) * p, y: first.y + (end.y - first.y) * p };
+  const bent = { from: face, to, wide: 1, tall: Math.max(0.02, Math.abs(Math.cos(Math.PI * p))) };
+  drawFace(canvas, face, paints, view, { x, y, z: z + Math.sin(Math.PI * p) * LIFTED, bent }, how);
 }
 
 /** Whether a tile lies between the camera and the one it is close to: it would fill the picture, and that one stands behind it. */
@@ -74,7 +100,7 @@ export function drawBlocks(
   if (alive < 0.02) return;
   const ground = DAY_HEIGHT * 0.3 * view.haze;
   const passing = depthOf(cam, y) < NEAREST;
-  const layers = passing ? 18 : layersOf(cam, y, BOX_HEIGHT * view.haze);
+  const far = farAt(cam, y);
   // On its way into Heute a block gives up its night light and takes Heute's own colour.
   const lit = ramp(view.haze, 0.05, 0.9);
   if (alive < 0.98) {
@@ -94,7 +120,7 @@ export function drawBlocks(
       stood && spot && inTheWay({ x: x + stood.x / PER_UNIT, y: y - stood.y / PER_UNIT }, spot) ? cleared : 0;
     if (turned > 0 && turned < 1) {
       if (yields > 0.5) continue;
-      drawTurning(canvas, block, paints, view, { x, y, z: base + lift, t: turned, lit, near });
+      drawTurning(canvas, block, paints, view, { x, y, z: base + lift }, { t: turned, lit, near, far });
       continue;
     }
     const face = turned >= 1 ? block.second : block.first;
@@ -106,24 +132,12 @@ export function drawBlocks(
     if (before < 0.02) continue;
     const small = block.comes === STANDS ? before : Math.min(before, since / 0.16);
     const over = base + (1 - down) * DROP * view.haze;
-    for (let layer = 0; layer < layers; layer++) {
-      plane(canvas, view, over + (lift * layer) / layers, x, y);
-      if (small < 1) {
-        canvas.translate(face.x, face.y);
-        canvas.scale(small, small);
-        canvas.translate(-face.x, -face.y);
-      }
-      canvas.drawPicture(face.side);
-      canvas.restore();
-    }
-    plane(canvas, view, over + lift, x, y);
-    if (small < 1) {
-      canvas.translate(face.x, face.y);
-      canvas.scale(small, small);
-      canvas.translate(-face.x, -face.y);
-    }
-    drawFace(canvas, face, paints, lit, near);
-    canvas.restore();
+    const bent = small < 1 ? { from: face, to: face, wide: small, tall: small } : undefined;
+    const top = over + lift;
+    if (lift > 0.001)
+      for (const { shape, paint } of face.sides)
+        drawSide(canvas, paints.pen, paint, view, shape[far], { x, y, z: over, bent }, top);
+    drawFace(canvas, face, paints, view, { x, y, z: top, bent }, { lit, near, far });
   }
   if (alive < 0.98) canvas.restore();
 }

@@ -53,7 +53,7 @@ export type RoadKind = "lecture" | "break" | "exam" | "free";
 
 export interface RoadWeek {
   monday: IsoDate;
-  /** Weeks from the one on the ground before us: 0 is this week. */
+  /** Weeks from the one at the student's feet (`roadBegins`). */
   index: number;
   kind: RoadKind;
   days: readonly RoadDay[];

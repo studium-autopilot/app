@@ -13,7 +13,7 @@ import type { Road } from "../world/roadModel";
 import { closeShot, landed, shotOf, type Frame } from "../world/shots";
 import type { World } from "../world/useWorld";
 import { calm } from "./calm";
-import { NEWS } from "./completing";
+import { NEWS } from "../world/moments";
 import { clear, pauses, weekSaid } from "./ending";
 import { heuteRoad } from "./ownRoad";
 import type { Look } from "./useLook";

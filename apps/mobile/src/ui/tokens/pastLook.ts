@@ -1,5 +1,5 @@
 /** How a week draws the sessions of the days gone by. */
-import { mix } from "../tokens/colour";
+import { mix } from "./colour";
 
 /**
  * A box's fill and edge in paler colours, solid as before: see-through, the hour lines would cross its words. Its text steps
