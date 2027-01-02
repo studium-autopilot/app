@@ -122,11 +122,16 @@ export function ModuleFiles({
           {note}
         </Txt>
       ) : null}
+      {ilias && !folder && elsewhere ? <ElsewhereNote place="documents" /> : null}
       {ilias && lock ? (
         <LockCard
           lock={lock}
           title="Unterlagen aus ILIAS"
-          text={`Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`}
+          text={
+            elsewhere
+              ? "Hat ein Kurs doch Unterlagen in ILIAS, kommen sie mit deinem Uni-Login dazu."
+              : `Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`
+          }
         />
       ) : null}
       {/* A module without a course in ILIAS and without own files (a passed one from before the app): the empty state and the way to add one. */}
