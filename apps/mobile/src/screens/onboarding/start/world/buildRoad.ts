@@ -1,10 +1,6 @@
 import {
   addDays,
   teachingDays,
-  nextSemester,
-  planWeek,
-  semesterOfDate,
-  semesterWeeks,
   weekGrid,
   type IsoDate,
   type ProgrammeCatalog,
@@ -16,6 +12,7 @@ import type { Road, RoadDay, RoadFlag, RoadKind, RoadWeek } from "./roadModel";
 import type { LaneModule } from "./lanes";
 import { sampleBoxes, sampleFlags } from "./sample";
 import { layoutOf } from "./weekLayout";
+import { kindOf, roadBegins, weeksOf } from "./weeks";
 
 const DAY = ["Mo", "Di", "Mi", "Do", "Fr"];
 /** How far ahead the ground is drawn; what lies further is in the haze. */
@@ -51,11 +48,6 @@ export interface RoadInput {
   flags?: readonly { date: IsoDate; kind: RoadFlag["kind"]; minute: number }[];
 }
 
-function kindOf(week: SemesterWeek): RoadKind {
-  if (week.examPeriod) return "exam";
-  return week.kind === "lecture" ? "lecture" : week.kind === "break" ? "break" : "free";
-}
-
 const BREAK = { christmas: "Weihnachtspause", whitsun: "Pfingstpause", other: "Pause" } as const;
 
 /** What stands on the ground where a time without lectures begins. */
@@ -68,12 +60,8 @@ function wordOf(week: SemesterWeek, kind: RoadKind, before: RoadKind | null): st
 /** The semester as it lies ahead: every week with its real days, and the student's own sessions once the programme is known. */
 export function buildRoad(input: RoadInput): Road {
   const { calendar, today, timetable, catalog } = input;
-  const now = planWeek(today).monday;
-  const name = semesterOfDate(addDays(now, 4));
-  const own = semesterWeeks(calendar, name).weeks;
-  const weeks = [...own, ...semesterWeeks(calendar, nextSemester(name, 1)).weeks];
-  const seen = new Map(weeks.map((week) => [week.monday, week]));
-  const all = [...seen.values()];
+  const now = roadBegins(calendar, today);
+  const { own, weeks: all } = weeksOf(calendar, today);
   const at = all.findIndex((week) => week.monday === now);
   const teaching = teachingDays(calendar);
   const gridOf = (of: Timetable) => weekGrid(of, calendar, now, { date: today, minute: input.minute });
@@ -81,21 +69,22 @@ export function buildRoad(input: RoadInput): Road {
   const layout = layoutOf(grid, input, input.measure ? gridOf(input.measure) : grid);
   const out: RoadWeek[] = [];
   let before: RoadKind | null = null;
-  all.slice(0, Math.max(at + AHEAD, own.length)).forEach((week, i) => {
+  all.slice(0, Math.max(at + AHEAD, own)).forEach((week, i) => {
     const kind = kindOf(week);
     const index = i - at;
+    const days = daysOf(week, kind, today, teaching);
     out.push({
       monday: week.monday,
       index,
       kind,
-      days: daysOf(week, kind, today, teaching),
+      days,
       boxes: input.sample
-        ? sampleBoxes(kind, index, daysOf(week, kind, today, teaching), input.column, input.hour, input.sample)
+        ? sampleBoxes(kind, index, days, input.column, input.hour, input.sample)
         : kind === "lecture" && index >= 0
           ? layout.boxes(week.monday, index === 0 ? grid : null)
           : [],
       word: wordOf(week, kind, before),
-      flags: input.sample === "said" ? sampleFlags(kind, index) : flagsOf(week.monday, index, layout, input),
+      flags: input.sample === "said" ? sampleFlags(kind, index, days) : flagsOf(week.monday, index, layout, input),
     });
     before = kind;
   });
@@ -105,7 +94,7 @@ export function buildRoad(input: RoadInput): Road {
       out.filter((week) => week.index === 0 || week.index === 1).map((week) => week.boxes),
     ]),
     weeks: out,
-    semester: own.length,
+    semester: own,
     depth: layout.height / input.column,
     hours: layout.hours,
     boxed: layout.boxed,

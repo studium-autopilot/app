@@ -74,7 +74,7 @@ export function drawBlocks(
   if (alive < 0.02) return;
   const ground = DAY_HEIGHT * 0.3 * view.haze;
   const passing = depthOf(cam, y) < NEAREST;
-  const layers = passing ? 18 : layersOf(cam, y, BOX_HEIGHT * view.haze);
+  const layers = passing ? 18 : layersOf(cam, x, y, BOX_HEIGHT * view.haze);
   // On its way into Heute a block gives up its night light and takes Heute's own colour.
   const lit = ramp(view.haze, 0.05, 0.9);
   if (alive < 0.98) {

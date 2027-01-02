@@ -43,7 +43,7 @@ function drawRow(
   const held = press && press.on === "row" && press.at === row.rank ? down : 0;
   const lift = ROW_HEIGHT * there * (1 - 0.78 * held);
   const key = paints.key.plain;
-  const layers = there > 0.5 ? layersOf(view.cam, y, lift) : 1;
+  const layers = there > 0.5 ? layersOf(view.cam, x, y, lift) : 1;
   if (there > 0.6) {
     plane(canvas, view, 0, x, y);
     drawWide(canvas, paints, "plain", "shadow", deep);
