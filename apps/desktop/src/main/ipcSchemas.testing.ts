@@ -55,6 +55,7 @@ export function setupHarness() {
       readBytes: rejectTouch,
       writeBytes: rejectTouch,
       ensureLocal: rejectTouch,
+      pageTexts: rejectTouch,
       removeTree: rejectTouch,
       openWriter: rejectTouch,
       writeChunk: rejectTouch,

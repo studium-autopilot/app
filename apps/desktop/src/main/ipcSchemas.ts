@@ -87,6 +87,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.fileReadBytes]: onePath,
   [CHANNELS.fileWriteBytes]: args(appPathSchema, bytesSchema),
   [CHANNELS.fileEnsureLocal]: onePath,
+  [CHANNELS.filePageTexts]: onePath,
   [CHANNELS.fileRemoveTree]: onePath,
   [CHANNELS.fileOpenWriter]: onePath,
   [CHANNELS.fileWriteChunk]: args(positiveIdSchema, bytesSchema),
@@ -160,6 +161,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.fileReadBytes]: Awaited<ReturnType<DesktopFiles["readBytes"]>>;
   [CHANNELS.fileWriteBytes]: void;
   [CHANNELS.fileEnsureLocal]: Awaited<ReturnType<DesktopFiles["ensureLocal"]>>;
+  [CHANNELS.filePageTexts]: Awaited<ReturnType<DesktopFiles["pageTexts"]>>;
   [CHANNELS.fileRemoveTree]: void;
   [CHANNELS.fileOpenWriter]: number;
   [CHANNELS.fileWriteChunk]: void;
