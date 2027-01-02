@@ -28,7 +28,7 @@ const since = (from) => { const f = heard.slice(from).filter((l) => l.startsWith
 let app, page;
 const launch = async () => { app = await _electron.launch({ executablePath: require("electron"), args: [join(process.cwd(), "apps/desktop"), `--sa-profile=${profile}`, "--sa-query=?saDemo=1&saDate=2026-11-16&saRoute=/einstellungen/daten"], env }); app.process().stderr?.on("data", (d) => /could not be moved/.test(String(d)) && say(`[app] ${String(d).trim()}`)); page = await app.firstWindow(); await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 }); };
 const shows = (text, ms = 60_000) => page.waitForFunction((t) => document.body.innerText.includes(t), text, { timeout: ms }).then(() => true, () => false);
-const row = () => page.evaluate(() => document.body.innerText.split("\n").filter((l) => /^(In |Die App erreicht|Dort|Das Verschieben|Verschiebe)/.test(l)).join(" | "));
+const row = () => page.evaluate(() => document.body.innerText.split("\n").filter((l) => /^(In |Die App erreicht|Dort|Deine Unterlagen|Das Verschieben|Verschiebe)/.test(l)).join(" | "));
 const pick = async (folder) => { await app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, folder); await page.getByText("Auf diesem PC").first().click(); };
 const settled = async (gone) => { for (let i = 0; i < 600 && (existsSync(gone) || journal()?.move); i++) await sleep(200); };
 try {
@@ -51,6 +51,7 @@ try {
 
   await tell("offline"); from = heard.length; await pick(join(profile, "Documents")); await sleep(1500); for (let i = 0; i < 300 && (await row()).startsWith("Verschiebe"); i++) await sleep(200);
   f = since(from); say(`moving away without internet: the row says "${await row()}"; ${f.refused} refused; journal move ${JSON.stringify(journal()?.move !== null)}`); shot("cloud-offline");
+  check("the row names the cloud and the internet", /nur in der Cloud.*Verbinde dich mit dem Internet/.test(await row()));
   check("without internet nothing moves and nothing is gone", names(target).join() === listed.join() && walk(home).length === 0 && journal()?.folder === target);
 
   await tell("online"); from = heard.length; const t0 = Date.now(); await pick(join(profile, "Documents")); check("with internet it moves", await shows("In Dokumente › Studium Autopilot", 180_000)); await settled(target);
