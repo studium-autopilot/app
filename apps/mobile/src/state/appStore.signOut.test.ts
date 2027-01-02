@@ -40,13 +40,14 @@ async function student(before: Before) {
   const university = createDemoTransport({ clock, writeFile: (to, bytes) => deps.files.writeBytes(to, bytes) });
   const central = JSON.stringify({ schema: 1, erstellt: "2026-11-09", dateien: {}, pause: false });
   let filesLoad = false;
+  const cleared: string[] = [];
   const store = createAppStore({
     ...deps,
     sleep: async () => undefined,
     centralGet: async () => ({ status: 200, bytes: new TextEncoder().encode(central) }),
     transport: {
       // The work that began meanwhile has a session of its own: the sign-out's end of it doesn't stop the files.
-      clearCookies: async () => undefined,
+      clearCookies: async (hosts) => void cleared.push(...hosts),
       text: async (request) => {
         await before.page(request);
         return university.text(request);
@@ -76,7 +77,7 @@ async function student(before: Before) {
       : work === "a tapped file"
         ? actions.downloadDocument(file.id)
         : actions.visitFolders([folder.id]);
-  return { env, store, begin };
+  return { env, store, begin, cleared };
 }
 
 /** The documents the database knows, and the files of the account, finished or not. */
@@ -140,4 +141,11 @@ it.each(WORKS)("stops %s that runs, its half file too, and then signs out withou
   expect([files.length, posts]).toEqual([asked, []]);
   expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, problem: null, lastSuccessAt: null });
   expect(await left(env)).toEqual([0, []]);
+});
+
+it("ends Alma's session too, which a login cut short leaves behind (bug: the next account read this one's pages)", async () => {
+  const { store, cleared } = await student({ page: async () => undefined, file: async () => undefined });
+  cleared.length = 0;
+  await store.actions.account.removeUniLogin();
+  expect(cleared).toEqual(expect.arrayContaining(["ovidius.uni-tuebingen.de", "alma.uni-tuebingen.de"]));
 });
