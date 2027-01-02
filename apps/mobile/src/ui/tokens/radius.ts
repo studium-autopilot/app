@@ -23,6 +23,8 @@ export const RADIUS = {
   card: 10,
   /** The flashcard of a learning session. */
   flashcard: 14,
+  /** A key of the first start's road, and the controls made of the same stuff. */
+  key: 15,
   /** The app icon at 96 pt, as the home screen rounds it. */
   appIcon: 22,
   /** Android's action sheet (its top corners) and text prompt, the app's own, as Material 3 rounds a bottom sheet and a dialog. */

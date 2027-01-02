@@ -23,6 +23,11 @@ describe("the debug start URL", () => {
     });
   });
 
+  it("shows the new first start with start=1 only", () => {
+    expect(launchUrlArgs("studiumautopilot://sa-debug?start=1")?.start).toBe(true);
+    expect(launchUrlArgs("studiumautopilot://sa-debug?start=b")?.start).toBeUndefined();
+  });
+
   it("reads the forms expo-router hands over, without the scheme too", () => {
     for (const path of ["studiumautopilot:///sa-debug?demo=1", "/sa-debug?demo=1", "sa-debug/?demo=1"]) {
       expect(launchUrlArgs(path)?.demo, path).toBe(true);

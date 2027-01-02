@@ -17,6 +17,8 @@ export interface LaunchArgs {
    * KI-Assistent guide's pages after a link can be shot on a simulator, which has no App Attest. iOS screenshot builds only.
    */
   connector?: string;
+  /** `-saStart 1`: the new first start (`screens/onboarding/start`), until it is the app's. */
+  start?: boolean;
 }
 
 /**
@@ -29,12 +31,14 @@ export function readLaunchArgs(): LaunchArgs {
     const route = Settings.get("saRoute") as unknown;
     const date = Settings.get("saDate") as unknown;
     const connector = Settings.get("saConnector") as unknown;
+    const start = Settings.get("saStart") as unknown;
     return {
       demo: demo === 1 || demo === "1" || demo === true || demo === "YES",
       route: typeof route === "string" && route.startsWith("/") ? route : null,
       date: isIsoDate(date) ? date : null,
       network: launchNetwork(Settings.get("saNetwork") as unknown),
       ...(typeof connector === "string" ? { connector } : {}),
+      ...(start === 1 || start === "1" ? { start: true } : {}),
     };
   }
   return { demo: false, route: null, date: null, network: null };
