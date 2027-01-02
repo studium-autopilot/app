@@ -14,6 +14,7 @@ but no Windows-only features.
   Electron writes a Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
 - **AI connector:** the page hands the main process a path below `/v1/`, never an address; it goes to `CONNECTOR_ORIGIN` alone, and
   never below `/v1/sync/`. The link's secrets lie in the vault, and the page reads them for the request that needs them.
+  A PC links through `open` (`LINK_OPEN` on the server, `docs/connector.md`) and by code only: no link opens the app.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands
