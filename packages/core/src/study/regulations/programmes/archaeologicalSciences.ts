@@ -16,13 +16,20 @@ const AT_NWA = ordinance("AT Nebenfach Naturwissenschaftliche Archäologie 2015"
 const BT_PAL = ordinance("BT Nebenfach Paläoanthropologie 2015", 2015);
 const AT_PAL = ordinance("AT Nebenfach Paläoanthropologie 2015", 2015);
 const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
-const CP_MEAN = "Schnitt aller benoteten Module nach CP, auf eine Nachkommastelle abgeschnitten";
+const CP_MEAN = "Schnitt aller benoteten Module nach CP";
 
 const INA_EXAM_OFFICE = {
   doc: "Website des Prüfungsamts für Naturwissenschaftliche Archäologie",
   ref: "Abschlussarbeiten",
   kind: "website" as const,
   url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/ina/pruefungsamt/",
+};
+
+const NWA_PAGE = {
+  doc: "Website des Instituts für Naturwissenschaftliche Archäologie",
+  ref: "Nebenfach Naturwissenschaftliche Archäologie",
+  kind: "website" as const,
+  url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/ina/studium/akademische-studiengaenge/bachelors/bachelor-teilstudiengang-nebenfach-nwa/",
 };
 
 /** The two Nebenfächer's ordinances are one text with other module tables. */
@@ -33,6 +40,7 @@ const minor = (
   at: typeof AT_NWA,
   pages: { po: string; grade: string; at: string },
   grade: string,
+  gradePages: readonly (typeof NWA_PAGE)[] = [],
 ): StudyRules => ({
   catalogId,
   po: { name: "PO 2015", from: "WS 2015/16", until: null, sources: [{ ...bt, ref: "§ 11 S. 2", page: pages.po }] },
@@ -48,6 +56,7 @@ const minor = (
     sources: [
       { ...bt, ref: "§ 10", page: pages.grade },
       { ...at, ref: "§ 23 Abs. 2 S. 2 mit § 18 Abs. 3 S. 2", page: pages.at },
+      ...gradePages,
     ],
   },
   additional: null,
@@ -66,13 +75,13 @@ export const ARCHAEOLOGICAL_SCIENCES_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 7, wording: NO_FAULT, sources: [{ ...BT_ASHE, ref: "§ 11", page: "S. 388" }] },
     trackChoice: {
       studySemester: 2,
-      wording: "eine von sieben Spezialisierungen; im 1. Fachsemester belegst du ihre Einführung und zwei weitere",
+      wording: "Eine von sieben Spezialisierungen; im 1. Fachsemester belegst du ihre Einführung und zwei weitere",
       sources: [{ ...BT_ASHE, ref: "§ 5 Abs. 1, Tabellen a bis g", page: "S. 379 ff." }],
     },
     thesis: {
       admission: {
         wording:
-          "laut Prüfungsamt nach allen anderen Modulen anmelden, zu Beginn des letzten Semesters; Abgabe bis 31. März oder 30. September",
+          "Laut Prüfungsamt nach allen anderen Modulen anmelden, zu Beginn des letzten Semesters; Abgabe bis 31. März oder 30. September",
         ects: null,
         sources: [INA_EXAM_OFFICE],
       },
@@ -120,7 +129,8 @@ export const ARCHAEOLOGICAL_SCIENCES_RULES: readonly StudyRules[] = [
     BT_NWA,
     AT_NWA,
     { po: "S. 745", grade: "S. 745", at: "S. 737, 735" },
-    "Fachnote: Schnitt der benoteten Module nach CP; das fächerübergreifende Modul (6 CP) zählt nicht",
+    "Fachnote: Schnitt der benoteten Module nach CP; laut Institut zählt ein bestandenes Modul mit 6 CP nicht, ohne zu sagen, welches: die App lässt das fächerübergreifende (BNWA-10) weg",
+    [NWA_PAGE],
   ),
   minor(
     "nf-palaeoanthropologie-po2015",

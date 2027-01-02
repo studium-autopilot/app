@@ -19,6 +19,11 @@
       "id": "mhb",
       "title": "Modulhandbuch M.A. Musikwissenschaft (2020)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbMuSa",
+      "title": "Modulhandbuch M.A. Empirische Kulturwissenschaft (Juli 2026), Masterprofillinie Museum und Sammlungen",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
   "modules": [
@@ -149,7 +154,7 @@
         "de",
         "en"
       ],
-      "assessment": "Hausarbeit (20 bis 25 Seiten)",
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Referat mit Thesenblatt, unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -206,7 +211,7 @@
         "de",
         "en"
       ],
-      "assessment": "Klausur (90 Min., 50 %); weitere Leistung nach Modulhandbuch „Museum & Sammlungen“ (50 %)",
+      "assessment": "Klausur (90 Min., 50 %); Hausarbeit, Referat, mündliche Prüfung, Dokumentation, Portfolio oder Präsentation (50 %)",
       "countsTowardDegree": true
     },
     {
@@ -225,7 +230,7 @@
         "de",
         "en"
       ],
-      "assessment": "siehe Modulhandbuch „Museum & Sammlungen“",
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
       "countsTowardDegree": true
     },
     {
@@ -243,7 +248,7 @@
         "de",
         "en"
       ],
-      "assessment": "siehe Modulhandbuch „Museum & Sammlungen“",
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Präsentation, Essay, Dokumentation oder multimediale Prüfung",
       "countsTowardDegree": true
     },
     {
@@ -663,12 +668,6 @@
           "ects": 30,
           "code": "MUW-MA-09"
         }
-      ],
-      "milestones": [
-        {
-          "kind": "studyAbroad",
-          "studySemester": 3
-        }
       ]
     },
     "digital": {
@@ -831,12 +830,6 @@
           "ects": 30,
           "code": "MUW-MA-09"
         }
-      ],
-      "milestones": [
-        {
-          "kind": "studyAbroad",
-          "studySemester": 3
-        }
       ]
     }
   },
@@ -878,7 +871,7 @@
         "MA-DiHu-02",
         "MA-DiHu-03"
       ],
-      "note": "The profiles' modules carry the terms and exams of the profiles' own handbooks, as in the other masters with them; MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3."
+      "note": "The museum profile's modules carry the terms and exam forms of the newest handbook that describes them (M.A. Empirische Kulturwissenschaft, July 2026), as in the other masters with this profile; its own handbook of April 2020 has fewer forms and says every semester for -01 and -03. MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3."
     },
     {
       "id": "allExamsBy",

@@ -122,7 +122,7 @@ export const EVTHEOL_RULES: readonly StudyRules[] = [
     trackChoice: {
       studySemester: 2,
       wording:
-        "einer von sechs Bereichen, dazu Veranstaltungen aus mindestens drei weiteren; nachzuweisen sind Hebraicum (Altes Testament, Biblische Archäologie), Graecum (Neues Testament), Latinum (Kirchengeschichte, Systematische Theologie) oder eines der letzten beiden (Praktische Theologie)",
+        "Einer von sechs Bereichen, dazu Veranstaltungen aus mindestens drei weiteren; nachzuweisen sind Hebraicum (Altes Testament, Biblische Archäologie), Graecum (Neues Testament), Latinum (Kirchengeschichte, Systematische Theologie) oder eines der letzten beiden (Praktische Theologie)",
       sources: [
         { ...BT_NF, ref: "§ 2 Abs. 1 und 3", page: "S. 352" },
         { ...BT_NF, ref: "§ 3 Abs. 2", page: "S. 352 f." },

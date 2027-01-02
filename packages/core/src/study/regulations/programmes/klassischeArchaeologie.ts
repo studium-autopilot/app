@@ -37,7 +37,7 @@ const VERSIONS: readonly Version[] = [
       sources: [{ ...BT_2021, ref: "Art. 2 S. 2", page: "S. 215" }],
     },
     admission:
-      "Orientierungsprüfung bestanden, regelmäßige Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, Lateinkenntnisse",
+      "Orientierungsprüfung bestanden, regelmäßige Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, Lateinkenntnisse, 15 CP überfachliche berufsfeldorientierte Kompetenzen",
     admissionSource: { ...BT_2021, ref: "§ 10 Abs. 1", page: "S. 214" },
   },
   {
@@ -52,7 +52,7 @@ const VERSIONS: readonly Version[] = [
       ],
     },
     admission:
-      "Orientierungs- und Zwischenprüfung bestanden, regelmäßige Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, Latinum",
+      "Orientierungs- und Zwischenprüfung bestanden, regelmäßige Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, Latinum, 15 CP überfachliche berufsfeldorientierte Kompetenzen",
     admissionSource: { ...BT, ref: "§ 10 Abs. 1", page: "S. 1042" },
   },
 ];
@@ -72,7 +72,7 @@ const major = ({ year, po, admission, admissionSource }: Version): StudyRules =>
     admission: {
       wording: admission,
       ects: null,
-      sources: [admissionSource, { ...AT, ref: "§ 23 Nr. 2", page: "S. 999" }],
+      sources: [admissionSource, { ...AT, ref: "§ 23 Nr. 2 bis 4", page: "S. 999" }],
     },
     allocation: null,
   },
@@ -115,7 +115,7 @@ export const KLASSISCHE_ARCHAEOLOGIE_RULES: readonly StudyRules[] = [
     allExamsBy: null,
     trackChoice: {
       studySemester: 1,
-      wording: "eine Profillinie ist freiwillig; ihre Module beginnen im 1. Fachsemester",
+      wording: "Eine Profillinie ist freiwillig; ihre Module beginnen im 1. Fachsemester",
       sources: [
         { ...BT_MA, ref: "§ 3 Abs. 1 S. 4", page: "S. 217" },
         { ...BT_MA, ref: "§ 5, Tabellen A bis C", page: "S. 217 ff." },

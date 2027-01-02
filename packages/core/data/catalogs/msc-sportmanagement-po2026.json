@@ -206,7 +206,7 @@
         "de",
         "en"
       ],
-      "assessment": "3 Klausuren (je 60 Min.), nur zusammen zu bestehen",
+      "assessment": "3 Klausuren (je 60 Min.), zusammen bewertet",
       "countsTowardDegree": true
     },
     {
@@ -1039,6 +1039,20 @@
         "B451A"
       ],
       "note": "The sport handbook prints B330, B430a, B432a, B451 and E450a where Wirtschaftswissenschaft's handbooks (Bachelor 24.03.2026, Master 2025) have B330A, B430A, B432A, B451A and E450A with the same titles and 6 CP; the department's codes are used. B301, B303, B315, B360 and B361 are in neither of them any more, so the list leaves them out and a student who passed one enters it by hand."
+    },
+    {
+      "id": "sportScience2",
+      "modules": [
+        "SPW-MSM-9S2"
+      ],
+      "note": "The handbook (S. 19) adds the points of the three exams and lets the sum decide; the general part asks for a pass in every part. The app says they are marked together."
+    },
+    {
+      "id": "s310",
+      "modules": [
+        "S310"
+      ],
+      "note": "The sport handbook (S. 16) prints S310 as Financial Market Microstructure; the code is Econometric Analysis of Financial Data in the current handbook of Wirtschaftswissenschaft, whose facts it carries here."
     }
   ],
   "unchecked": [

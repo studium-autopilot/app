@@ -35,7 +35,6 @@
         "summer"
       ],
       "languages": [
-        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.)",
@@ -290,8 +289,7 @@
         "summer"
       ],
       "languages": [
-        "de",
-        "en"
+        "de"
       ],
       "assessment": "keine Modulprüfung (unbenotet)",
       "countsTowardDegree": true
@@ -628,7 +626,7 @@
       "source": "Modulhandbuch M.A. Demokratie und Regieren in der EU (gültig ab WS 2024/25), Modul 18, S. 15"
     },
     {
-      "note": "Modules 5 to 10 and 12 to 17 ask for modules 1 and 2 first.",
+      "note": "Modules 5 to 10, 12, 13 and 15 to 17 ask for modules 1 and 2 first.",
       "source": "Modulhandbuch M.A. Demokratie und Regieren in der EU (gültig ab WS 2024/25), Modul 5, S. 17"
     },
     {

@@ -46,7 +46,7 @@ const SHORT_FORMS: Readonly<Record<string, readonly string[]>> = {
   pir: ["peace research and international relations"],
   klipp: ["klinische psychologie und psychotherapie"],
   mppsc: ["public policy and social change"],
-  madre: ["demokratie und regieren in europa"],
+  madre: ["demokratie und regieren in europa", "demokratie und regieren in der europäischen union"],
   powi: ["politikwissenschaft"],
   mewi: ["medienwissenschaft"],
   ufg: ["ur und frühgeschichtliche archäologie"],

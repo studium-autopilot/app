@@ -216,7 +216,7 @@
         "de",
         "en"
       ],
-      "assessment": "3 Klausuren (je 60 Min.), nur zusammen zu bestehen",
+      "assessment": "3 Klausuren (je 60 Min.), zusammen bewertet",
       "countsTowardDegree": true
     },
     {
@@ -888,6 +888,13 @@
       "id": "additional",
       "modules": [],
       "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "sportScience2",
+      "modules": [
+        "SPW-MSM-9S2"
+      ],
+      "note": "The handbook (S. 19) adds the points of the three exams and lets the sum decide; the general part asks for a pass in every part. The app says they are marked together."
     }
   ],
   "unchecked": [

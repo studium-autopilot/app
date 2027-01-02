@@ -34,9 +34,9 @@ const ERASMUS = {
   url: "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/altertums-und-kunstwissenschaften/musikwissenschaftliches-institut/studium/erasmus/",
 };
 /** The institute names no date: its coordinator wants to hear of a stay nine to twelve months before it, so two semesters earlier. */
-const erasmusBefore = (semester: number) => ({
+const erasmusBefore = (semester: number, advice = "") => ({
   studySemester: semester - 2,
-  wording: `Erasmus+ beim Institut: 9 bis 12 Monate vor dem Aufenthalt beim Erasmuskoordinator melden; fürs ${semester}. Fachsemester also im ${semester - 2}.`,
+  wording: `Für ein Erasmus-Semester im ${semester}. Fachsemester 9 bis 12 Monate vorher beim Erasmuskoordinator des Instituts melden${advice}`,
   sources: [ERASMUS],
 });
 
@@ -50,9 +50,12 @@ export const MUSIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Module MUW-BA-01 bis MUW-BA-06 bestanden",
+        wording: "Module MUW-BA-01 bis MUW-BA-06 bestanden, 15 CP überfachliche berufsfeldorientierte Kompetenzen",
         ects: 60,
-        sources: [{ ...BT_2017, ref: "§ 10", page: "S. 445" }],
+        sources: [
+          { ...BT_2017, ref: "§ 10", page: "S. 445" },
+          { ...AT, ref: "§ 23 Nr. 4", page: "S. 999" },
+        ],
       },
       allocation: null,
     },
@@ -96,7 +99,7 @@ export const MUSIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
     trackChoice: {
       studySemester: 1,
       wording:
-        "eine Profillinie ist freiwillig; ihre Module beginnen im 1. Fachsemester, ins Zeugnis kommt sie auf schriftlichen Antrag beim Prüfungsamt",
+        "Eine Profillinie ist freiwillig; ihre Module beginnen im 1. Fachsemester, ins Zeugnis kommt sie auf schriftlichen Antrag beim Prüfungsamt",
       sources: [
         { ...BT_MA, ref: "§ 2 Abs. 1 S. 11", page: "S. 406" },
         { ...BT_MA, ref: "§ 3 Abs. 2 S. 2 bis 4", page: "S. 407 f." },
@@ -114,7 +117,7 @@ export const MUSIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
       },
       allocation: null,
     },
-    abroadApplication: erasmusBefore(3),
+    abroadApplication: erasmusBefore(3, "; empfohlen ohne Profillinie"),
     grade: {
       wording:
         "50 % Prüfungsmodul (Masterarbeit und mündliche Prüfung), 50 % Schnitt der übrigen benoteten Module nach CP",
