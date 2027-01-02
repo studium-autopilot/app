@@ -27,13 +27,14 @@ try {
   await page.getByLabel("Passwort").first().fill("Geheim-4711");
   await page.getByRole("button", { name: "Verbinden", exact: true }).click();
   const button = page.getByRole("button", { name: "Aktualisieren", exact: true }); await button.waitFor({ timeout: 120_000 });
-  const idle = async () => { await sleep(2500); for (let quiet = 0, i = 0; quiet < 3 && i < 600; i++) { quiet = (await button.locator('[role="progressbar"]').count()) ? 0 : quiet + 1; await sleep(500); } };
+  // Done when the invented university hasn't been asked for 7 s: a click while a refresh still runs only joins it.
+  const idle = async () => { await sleep(4000); while (await app.evaluate(() => Date.now() - globalThis.saUni.last < 7000)) await sleep(500); await button.waitFor({ timeout: 30_000 }); };
   const uni = (mode, forget) => app.evaluate(async (_e, a) => { if (a.forget) await globalThis.saForget(); if (a.mode) globalThis.saUni.mode = a.mode; return globalThis.saUni.passwords.filter((p) => p.startsWith("idp.")).length; }, { mode, forget });
   const at = async () => { const b = await button.boundingBox(); const c = await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setAlwaysOnTop(true); w.focus(); return w.getContentBounds(); }); return [Math.round(c.x + b.x + b.width / 2), Math.round(c.y + b.y + b.height / 2)]; };
   const input = async (what, times = 1) => { const [x, y] = await at(); return ps("-File", "probe/input.ps1", "-What", what, "-X", String(x), "-Y", String(y), "-Times", String(times)); };
   const pageClick = () => button.evaluate((b) => b.click());
-  const sent = async (what, act, wanted) => { const before = await uni(); const said = await act(); await idle(); const now = (await uni()) - before; check(`${what}${said ? ` (${String(said).split(/\s+/).join(" ")})` : ""}: ${now} login(s), wanted ${wanted}`, now === wanted); };
-  await idle(); say(`signed in, ${await uni()} login(s)`); shot("1-signed-in");
+  const sent = async (what, act, wanted) => { const before = await uni(); const said = await act(); await idle(); const now = (await uni()) - before; const trace = await app.evaluate(() => globalThis.saUni.trace.splice(0)); if (now !== wanted) say(`  asked: ${trace.join(" · ") || "nothing"}`);  check(`${what}${said ? ` (${String(said).split(/\s+/).join(" ")})` : ""}: ${now} login(s), wanted ${wanted}`, now === wanted); };
+  await idle(); await app.evaluate(() => void globalThis.saUni.trace.splice(0)); say(`signed in, ${await uni()} login(s)`); shot("1-signed-in");
 
   await uni("consent", true);
   await sent("ILIAS wants a consent", pageClick, 1); shot("2-consent");
