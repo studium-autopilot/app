@@ -13,6 +13,7 @@ import type { MonthEntry } from "./monthLanes";
 import { phaseNameDays, type DayPhase } from "./monthPhases";
 import { PhaseGround, usePhaseInk } from "./PhaseGround";
 import { leadOf, plannerDays } from "./plannerDays";
+import { useCodeReader } from "./useCodeReader";
 
 const ROWS = 31;
 const GAP = 3;
@@ -66,6 +67,7 @@ export function SemesterPlanner({
   const { fontScale } = useWindowDimensions();
   const column = columnOf(width);
   const named = plannerNames(width);
+  const codeOf = useCodeReader(entries);
   const room = named ? column - BESIDE : null;
   const line = { width: column - BESIDE, size: TYPE.small * textScale("small", fontScale) };
   const last = months[months.length - 1] ?? today;
@@ -112,6 +114,7 @@ export function SemesterPlanner({
                     today={day === today}
                     room={room}
                     column={column}
+                    codeOf={codeOf}
                   />
                 </Pressable>
               ))}
@@ -145,6 +148,7 @@ function DayLine({
   today,
   room,
   column,
+  codeOf,
 }: {
   day: IsoDate;
   dates: readonly MonthEntry[];
@@ -157,6 +161,8 @@ function DayLine({
   /** For a date's name; null where only a code fits. */
   room: number | null;
   column: number;
+  /** What a chip of a width says of a date's code. */
+  codeOf: (entry: MonthEntry, width: number) => string | null;
 }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -198,7 +204,7 @@ function DayLine({
       ) : null}
       <View style={styles.dates}>
         {first ? (
-          <CodeChip entry={first} width={column - beside} {...(name ? { name } : {})} />
+          <CodeChip entry={first} code={codeOf(first, column - beside)} {...(name ? { name } : {})} />
         ) : phase && phaseName && room !== null ? (
           <Txt variant="small" numberOfLines={1} style={{ color: phaseInk(phase) }}>
             {phaseName}
