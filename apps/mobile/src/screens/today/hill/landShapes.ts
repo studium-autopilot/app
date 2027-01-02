@@ -29,6 +29,9 @@ export function grassOf(month: number): string {
   return mix(RIVER.snow, green, snow * 0.9);
 }
 
+/** A roof in a month: its tiles show through the snow. */
+export const roofOf = (colour: string, month: number): string => mix(RIVER.snow, colour, seasonOf(month).snow * 0.9);
+
 /** A round fruit tree on its foot; in blossom in spring, its twigs under snow in winter. */
 export function tree(
   frame: SceneFrame,

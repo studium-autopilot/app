@@ -1,9 +1,9 @@
-/** What Heute says about Lernen, and what lies beside the student in its picture. */
+/** What Heute says about Lernen, and what the boat carries of it in its picture. */
 import type { ModuleCode, TodayPick } from "@studium-autopilot/core";
 import { count, joinParts, minutes } from "../../../ui/text";
 import type { PlanTotals } from "../../learning/todayModel";
 import { NOT_LOADED } from "../emptyTiles";
-import type { Book } from "./pileShapes";
+import type { Book, Cargo } from "../river/art/Cargo";
 
 export interface DeskInput {
   plan: PlanTotals;
@@ -26,10 +26,6 @@ export interface DeskView {
   cardsLine: string | null;
   /** The whole for a screen reader. */
   label: string;
-  /** Nothing is planned, and that is known. */
-  idle: boolean;
-  /** Something is left for today. */
-  working: boolean;
 }
 
 /** A number stays with its unit: "2 Std." and "35 Min." each keep to one line. */
@@ -49,18 +45,16 @@ export function deskView({ plan, cards, unloaded, asks, cardsOnly }: DeskInput):
     line,
     cardsLine: null,
     label: joinParts(cardsOnly ? "Karteikarten" : "Lernen", joinParts(title, line, more.cardsLine)),
-    idle: false,
-    working: open > 0 || cards > 0,
     ...more,
   });
   const left = spent > 0 ? "heute noch" : "heute lernen";
   if (open > 0) return say(minutes(open), left, { cardsLine: due });
   if (due) return say(due, left);
-  if (cardsOnly) return say("keine Karten", "heute fällig", { idle: true });
+  if (cardsOnly) return say("keine Karten", "heute fällig");
   if (spent > 0) return say("geschafft", `${minutes(spent)} gelernt`);
   if (unloaded) return say(NOT_LOADED, null);
-  if (asks) return say("Wo stehst du?", "Lernplan einrichten", { idle: true });
-  return say("nichts eingeplant", "heute im Lernplan", { idle: true });
+  if (asks) return say("Wo stehst du?", "Lernplan einrichten");
+  return say("nichts eingeplant", "heute im Lernplan");
 }
 
 /** Today's rows as books: the open ones first, each in its module's colour; a to-do is a plain notebook. */
@@ -74,4 +68,13 @@ export function booksOf(
     done,
   });
   return [...plan.today.map((pick) => book(pick, false)), ...plan.done.map((pick) => book(pick, true))];
+}
+
+/** The books while one is open, then the cards that are due; when all is done, pennants in the books' colours. */
+export function cargoOf(books: readonly Book[], cardsDue: boolean): Cargo {
+  if (books.some((book) => !book.done)) return { kind: "books", books };
+  if (cardsDue) return { kind: "cards" };
+  return books.length
+    ? { kind: "pennants", colours: [...new Set(books.map(({ colour }) => colour))] }
+    : { kind: "nothing" };
 }

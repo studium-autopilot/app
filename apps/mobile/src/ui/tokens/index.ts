@@ -25,7 +25,7 @@ export {
   type PartHold,
 } from "./layout";
 export { maturityColours, type MaturityKind } from "./maturityColours";
-export { EVENING_SKY, MORNING_SKY, RIVER, TREE_YEAR, type SkyFrame, type TreePaint } from "./riverPalette";
+export { EVENING_SKY, FRONT, MORNING_SKY, RIVER, TREE_YEAR, type SkyFrame, type TreePaint } from "./riverPalette";
 export { RADIUS, SYSTEM_RADIUS, appIconRadius, concentric, enclosing } from "./radius";
 export {
   CATEGORY_COLOURS,

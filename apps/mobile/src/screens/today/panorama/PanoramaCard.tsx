@@ -150,8 +150,9 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
             sky={sky}
             today={today}
             looked={week?.monday ?? null}
-            desk={desk}
-            church={{ waiting, minute: now.minute }}
+            cargo={desk.cargo}
+            waiting={waiting}
+            minute={now.minute}
             stones={stones}
             hill={hill}
             done={!week && allWritten(river, position)}

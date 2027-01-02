@@ -1,9 +1,9 @@
 import { bundledCatalog, publishedCalendar, type ModuleState, type StudyData } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { lightAt } from "../scene/light";
-import { townShapes } from "./backdrop";
 import { layersOf } from "../scene/drawing";
 import { churchShapes } from "./churchShapes";
+import { pile } from "./yardShapes";
 import { isBuilt, laidStones, PARTS, STONES, wallOf } from "./stones";
 import { newStones } from "./useNewStones";
 import { waitingModules } from "./waiting";
@@ -17,8 +17,8 @@ const SIZES = [
   { width: 912, height: 164, s: 0.86, ground: 164, left: 365 },
 ] as const;
 const [frame] = SIZES;
-const draw = (laid: number, waiting = 0) => churchShapes(frame, noon, { laid, waiting, minute: 745 });
-const keys = (laid: number, waiting = 0) => draw(laid, waiting).map(({ key }) => key);
+const draw = (laid: number, month = 11) => churchShapes(frame, noon, { laid, minute: 745, month });
+const keys = (laid: number) => draw(laid).map(({ key }) => key);
 
 describe("the stones", () => {
   it("are 180, one for each credit of a bachelor's degree", () => {
@@ -81,7 +81,7 @@ describe("the picture", () => {
     for (const size of SIZES)
       for (const light of [noon, night])
         for (let laid = 0; laid <= 180; laid += 1) {
-          const shapes = churchShapes(size, light, { laid, waiting: 6, minute: 700 });
+          const shapes = churchShapes(size, light, { laid, minute: 700, month: 1 });
           expect(new Set(shapes.map(({ key }) => key)).size).toBe(shapes.length);
           for (const { key, d } of shapes)
             expect(d, `${key} at ${laid}`).toMatch(/^M[^a-z]*[\d.]+(?!.*(NaN|undefined|Infinity))/);
@@ -98,20 +98,21 @@ describe("the picture", () => {
 
   it("lays a hewn block for every module of the semester, six at most", () => {
     const blocks = (waiting: number) =>
-      draw(51, waiting)
+      pile(frame, noon, waiting)
         .find(({ key }) => key === "pile")
         ?.d.match(/M/g)?.length ?? 0;
     expect([0, 1, 5, 6, 9].map(blocks)).toEqual([0, 1, 5, 6, 6]);
   });
 
   it("parts the drawing only where something moves", () => {
-    const layers = layersOf([...townShapes(frame, noon), ...draw(51, 5)]);
-    expect(layers.map(({ move }) => move?.kind)).toEqual([undefined, "rope", undefined, "arm", undefined]);
+    const layers = layersOf(draw(51));
+    expect(layers.map(({ move }) => move?.kind)).toEqual([undefined, "rope", undefined, "arm"]);
     expect(layersOf(draw(180))).toHaveLength(1);
   });
 
-  it("draws nothing endless for a page out of sight", () => {
-    expect(townShapes({ width: 0, height: 0, s: 1, ground: 0, left: 98 }, noon).length).toBeGreaterThan(0);
+  it("has snow on its roof in winter", () => {
+    const roof = (month: number) => draw(180, month).find(({ key }) => key === "naveRoof")?.fill;
+    expect(roof(1)).not.toBe(roof(11));
   });
 });
 
