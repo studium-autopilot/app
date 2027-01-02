@@ -17,6 +17,9 @@ const desktopPlace = (folder: string) => `In ${folder}, zu öffnen im Explorer u
 
 const PICK_PROBLEM: Readonly<Record<Exclude<PickProblem, "notLocal">, string>> = {
   refused: "Dorthin können die Unterlagen nicht. Wähl einen anderen Ordner.",
+  cloud:
+    "Deine Unterlagen liegen zum Teil nur in der Cloud, etwa in OneDrive, und bleiben, wo sie sind. Verbinde dich mit dem Internet und " +
+    "wähl den Ordner noch einmal.",
   full: "Dort ist nicht genug Platz. Deine Unterlagen bleiben, wo sie sind.",
   failed:
     "Das Verschieben hat nicht geklappt, deine Unterlagen bleiben, wo sie sind. Schließ offene Dateien und versuch es noch einmal.",

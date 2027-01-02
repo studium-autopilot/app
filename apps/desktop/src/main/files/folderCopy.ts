@@ -34,6 +34,11 @@ export class NoRoom extends Error {
   override name = "NoRoom";
 }
 
+/** Windows has a file only in the cloud (OneDrive's "Speicherplatz freigeben") and couldn't fetch it. */
+export class InCloud extends Error {
+  override name = "InCloud";
+}
+
 const codeOf = (error: unknown) => (error as NodeJS.ErrnoException | null)?.code;
 
 async function statOrNull(full: string) {
@@ -114,6 +119,12 @@ async function place(io: CopyIo, source: string, folder: string): Promise<string
   }
 }
 
+/** Such a file takes no room on the disk, and Node has no name for Windows' error. A tiny file takes none either: then the error decides. */
+const isInCloud = async (source: string, error: unknown): Promise<boolean> => {
+  const info = codeOf(error) === "UNKNOWN" ? await statOrNull(source).catch(() => null) : null;
+  return info !== null && info.size > 0 && info.blocks === 0;
+};
+
 /** The entries a move takes along: files and folders, without the app's own staging files, links and junctions. */
 const moved = (entries: readonly Dirent[]) =>
   entries.filter((entry) => entry.isDirectory() || (entry.isFile() && !isStagingName(entry.name)));
@@ -145,7 +156,7 @@ export async function isSameFolder(a: string, b: string): Promise<boolean> {
 
 /**
  * Brings a copy of everything in `from` to `to`, which exists and is another folder. When it fails, what this call made there is deleted
- * again, unless the student edited it meanwhile, and the error thrown (`NoRoom` when the disk is too small): `from` was not touched.
+ * again, unless the student edited it meanwhile, and the error thrown (`NoRoom` when the disk is too small, `InCloud`): `from` was not touched.
  */
 export async function copyTree(io: CopyIo, from: string, to: string): Promise<void> {
   if ((await bytesToCopy(from, to)) > (await io.freeBytes(to))) throw new NoRoom();
@@ -159,7 +170,9 @@ export async function copyTree(io: CopyIo, from: string, to: string): Promise<vo
         if (await mkdir(folder, { recursive: true })) folders.push(folder);
         await copy(full, folder);
       } else {
-        const made = await place(io, full, target);
+        const made = await place(io, full, target).catch(async (error: unknown) => {
+          throw (await isInCloud(full, error)) ? new InCloud() : error;
+        });
         if (made) files.set(made, await stampOf(made));
       }
     }
