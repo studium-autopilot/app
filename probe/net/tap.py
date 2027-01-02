@@ -1,6 +1,6 @@
 # Stands between the virtual Windows and the internet: writes every request, readable, and marks the ones that carry a word from the cards. What can't be opened is listed as unread.
 import base64, gzip, json, os, re, time, urllib.parse, zlib
-WORDS = ['quarzlibelle', 'nebelkrokodil', 'zimtfagott', 'tintenwombat', 'mondgurke', '7731998244', 'probe.real', 'studiumautopilot', 'studium autopilot', '3e9c1f52']
+WORDS = ['quarzlibelle', 'nebelkrokodil', 'zimtfagott', 'studiumautopilot', 'studium autopilot', 'reading list', 'course outline', 'e230']
 out = open(os.environ['FLOWS'], 'a', encoding='utf-8'); closed = set()
 def log(**k): out.write(json.dumps({'t': round(time.time(), 1), **k}) + '\n'); out.flush()
 def texts(b, deep=2):
