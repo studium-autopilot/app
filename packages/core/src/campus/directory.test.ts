@@ -172,6 +172,41 @@ describe("campusDirectory", () => {
     expect(nwtLinks("bed-physik-po2015")).toEqual([]);
   });
 
+  it("shows a Romance or classical student the adviser of their own degree and language only", () => {
+    const advisers = (id: string, department: string) =>
+      campusDirectory(id)
+        .contacts.filter((c) => c.department === department && c.id.endsWith("-studienfachberatung"))
+        .map((c) => c.id.slice(department.length + 1, -"-studienfachberatung".length));
+    for (const id of ["hf-franzoesisch-po2022", "nf-italienisch-po2016"])
+      expect(advisers(id, "romanistik"), id).toEqual(["ba"]);
+    expect(advisers("ba-lateinamerikastudien-po2022", "romanistik")).toEqual(["lateinamerika"]);
+    expect(advisers("ma-cultures-of-the-global-south-po2022", "romanistik")).toEqual(["cgs"]);
+    expect(advisers("ma-romanische-sprachwissenschaft-po2022", "romanistik")).toEqual(["sprachwissenschaft"]);
+    const teaching = campusDirectory("bed-spanisch-po2022").contacts.filter((c) => c.department === "romanistik");
+    expect(ids(teaching)).toContain("romanistik-studienfachberatung");
+    expect(ids(teaching)).not.toContain("romanistik-ba-studienfachberatung");
+    expect(advisers("hf-griechisch-po2020", "klassische-philologie")).toEqual(["griechisch"]);
+    expect(advisers("med-latein-po2018", "klassische-philologie")).not.toContain("griechisch");
+  });
+
+  it("names the one person of the exam office who is responsible for the programme", () => {
+    const office = (id: string, contact: string) =>
+      campusDirectory(id)
+        .contacts.find((c) => c.id === contact)
+        ?.people?.map((p) => p.name);
+    for (const id of ["ba-lateinamerikastudien-po2022", "ma-cultures-of-the-global-south-po2022"])
+      expect(office(id, "romanistik-pruefungsamt"), id).toEqual(["Höbel"]);
+    for (const id of ["hf-spanisch-po2022", "bed-italienisch-po2022", "ma-romanische-sprachwissenschaft-po2022"])
+      expect(office(id, "romanistik-pruefungsamt"), id).toEqual(["Nguyen"]);
+  });
+
+  it("leaves no office whose people are all for other programmes without a way to reach it", () => {
+    for (const { id } of PROGRAMMES)
+      for (const c of campusDirectory(id).contacts)
+        if (c.people?.length === 0)
+          expect(c.hours.length > 0 || Boolean(c.email) || Boolean(c.phone), `${id}: ${c.id}`).toBe(true);
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");

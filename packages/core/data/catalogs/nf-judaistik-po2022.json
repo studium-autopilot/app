@@ -1,0 +1,362 @@
+{
+  "id": "nf-judaistik-po2022",
+  "programme": "Nebenfach Judaistik (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "judaistik",
+  "faculty": "evtheol",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "judaistik",
+    "name": "Judaistik",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Judaistik 2022",
+        "ref": "§ 1",
+        "page": "S. 247",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Nebenfach Judaistik 2022",
+        "ref": "§ 2 Abs. 2 S. 2",
+        "page": "S. 247",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Judaistik 2022",
+        "ref": "§ 3",
+        "page": "S. 243",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach Judaistik (AmtlBek 2022 Nr. 7, S. 247–249)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "at",
+      "title": "Kombirahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–112; geändert 2021 Nr. 21, S. 573)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Nebenfach Judaistik (17.01.2022)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "major",
+      "title": "Besonderer Teil Hauptfach Judaistik (AmtlBek 2022 Nr. 7, S. 242–246)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BN-Jud 1",
+      "title": "Hebräisch",
+      "titleEn": "Hebräisch",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hebraicum: Klausur (4 Std.) und mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BN-Jud 2",
+      "title": "Einführung in die Judaistik",
+      "titleEn": "Einführung in die Judaistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Essay, Portfolio, Klausur oder Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BN-Jud 3",
+      "title": "Vertiefung Sprachen",
+      "titleEn": "Vertiefung Sprachen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BN-Jud 4",
+      "title": "Jüdische Religion, Kultur und Geschichte",
+      "titleEn": "Jüdische Religion, Kultur und Geschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Essay, Portfolio, Klausur oder Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BN-Jud 5",
+      "title": "Jüdische Literaturen und Denktraditionen",
+      "titleEn": "Jüdische Literaturen und Denktraditionen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Essay, Portfolio, Klausur oder Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BN-Jud 6",
+      "title": "Vertiefungsmodul I: Jüdische Religion, Kultur und Geschichte",
+      "titleEn": "Vertiefungsmodul I: Jüdische Religion, Kultur und Geschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Essay, Portfolio, Klausur oder Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BN-Jud 7",
+      "title": "Vertiefungsmodul II: Jüdische Literaturen und Denktraditionen",
+      "titleEn": "Vertiefungsmodul II: Jüdische Literaturen und Denktraditionen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Essay, Portfolio, Klausur oder Seminararbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BN-Jud 1",
+              "BN-Jud 2",
+              "BN-Jud 3",
+              "BN-Jud 4",
+              "BN-Jud 5",
+              "BN-Jud 6",
+              "BN-Jud 7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "BN-Jud 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BN-Jud 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BN-Jud 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BN-Jud 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BN-Jud 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "BN-Jud 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "BN-Jud 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "BN-Jud 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BN-Jud 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "BN-Jud 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "BN-Jud 7"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The ordinance's sentences call the modules BH-Jud 2 and BH-Jud 6-7 (the Hauptfach's codes) where BN-Jud is meant; the handbook has them right."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 Abs. 3 S. 2 applies § 19 Abs. 2 and 3 S. 2 to the Fachgesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "BN-Jud 2",
+        "BN-Jud 3",
+        "BN-Jud 4",
+        "BN-Jud 5",
+        "BN-Jud 6",
+        "BN-Jud 7"
+      ],
+      "note": "The handbook says \"every second semester\" without the term: `offered` is the term of the plan's semester for a start in winter."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "One of BN-Jud 2, 4 and 5 ends with a term paper, the other two with an exam; of BN-Jud 6 and 7 one with a term paper and one with an exam.",
+      "source": "Modulhandbuch Nebenfach Judaistik (17.01.2022), Fußnote 1, S. 7"
+    },
+    {
+      "note": "Good German and English (B2) are needed; another Romance, Semitic or Slavic language or Turkish is welcome.",
+      "source": "Modulhandbuch Nebenfach Judaistik (17.01.2022), 2, S. 5"
+    },
+    {
+      "note": "BN-Jud 4 has to cover two of the three fields religion, culture and history.",
+      "source": "Modulhandbuch Nebenfach Judaistik (17.01.2022), BN-Jud 4, S. 7"
+    }
+  ]
+}

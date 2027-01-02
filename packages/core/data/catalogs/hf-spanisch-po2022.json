@@ -1,0 +1,620 @@
+{
+  "id": "hf-spanisch-po2022",
+  "programme": "B.A. Spanisch",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "spanisch",
+    "name": "Spanisch",
+    "sources": [
+      {
+        "doc": "BT Hauptfach Spanisch 2022",
+        "ref": "§ 1",
+        "page": "S. 357",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Spanisch 2022",
+        "ref": "§ 2 Abs. 2 S. 2",
+        "page": "S. 358",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Spanisch 2022",
+        "ref": "§ 3",
+        "page": "S. 358",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Hauptfach Spanisch (AmtlBek 2022 Nr. 9, S. 357–362)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Kombirahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–112; geändert 2021 Nr. 21, S. 573)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Spanisch, Haupt- und Nebenfach (gültig ab WS 2022/23, Datei vom 31.05.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPA_BA_FWE",
+      "title": "Fachwissenschaftlicher Einstieg",
+      "titleEn": "Fachwissenschaftlicher Einstieg",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung aus drei unbenoteten schriftlichen Teilen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_L I",
+      "title": "Literatur- und Kulturwissenschaft I",
+      "titleEn": "Literatur- und Kulturwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_L II",
+      "title": "Literatur- und Kulturwissenschaft II",
+      "titleEn": "Literatur- und Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Formative Prüfung (zwei Textanalysen und ein Essay)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_L III",
+      "title": "Literatur- und Kulturwissenschaft III",
+      "titleEn": "Literatur- und Kulturwissenschaft III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_S I",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_S II",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Hausarbeit (ca. 15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_S III",
+      "title": "Sprachwissenschaft III",
+      "titleEn": "Sprachwissenschaft III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_P I",
+      "title": "Sprachpraxis I",
+      "titleEn": "Sprachpraxis I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_P II",
+      "title": "Sprachpraxis II",
+      "titleEn": "Sprachpraxis II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_P III",
+      "title": "Sprachpraxis III",
+      "titleEn": "Sprachpraxis III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_PS",
+      "title": "Praxis- und Projektstudien",
+      "titleEn": "Praxis- und Projektstudien",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Praktikums- oder Projektbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_TCP",
+      "title": "Transdisciplinary Course Program",
+      "titleEn": "Transdisciplinary Course Program",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BA_BA",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "es"
+      ],
+      "assessment": "Bachelorarbeit (25 bis 30 Seiten) und Portfolio (unbenotet)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BA_L I",
+              "SPA_BA_L II",
+              "SPA_BA_L III",
+              "SPA_BA_S I",
+              "SPA_BA_S II",
+              "SPA_BA_S III",
+              "SPA_BA_P I",
+              "SPA_BA_P II",
+              "SPA_BA_P III"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Fachwissenschaftlicher Einstieg und Praxisstudien",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BA_FWE",
+              "SPA_BA_PS"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SPA_BA_TCP"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BA_BA"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "SPA_BA_BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPA_BA_S I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPA_BA_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPA_BA_FWE"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPA_BA_L I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPA_BA_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPA_BA_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPA_BA_FWE"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPA_BA_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPA_BA_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SPA_BA_P II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPA_BA_PS"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPA_BA_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "SPA_BA_S III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPA_BA_P II"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "SPA_BA_L III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SPA_BA_S III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "SPA_BA_P III"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SPA_BA_L III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "SPA_BA_P III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "SPA_BA_BA"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "The overviews of ordinance and handbook put PS in FS 2, the handbook's plan in FS 3; the plan is used."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 Abs. 3 S. 2 applies § 19 Abs. 2 and 3 S. 2 to the Fachgesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "L I, P I and S I need Spanisch at B1; the Übung Einführung in die Kulturwissenschaft in P I needs B2. Who has less starts with the Propädeutikum in FS 1.",
+      "source": "Besonderer Teil Hauptfach Spanisch (AmtlBek 2022 Nr. 9, S. 357–362), § 8 S. 1, S. 360"
+    },
+    {
+      "note": "A stay of at least three months in a country of the language is compulsory; the Prüfungsausschuss can allow exceptions. Its work can count in SPA_BA_TCP.",
+      "source": "Besonderer Teil Hauptfach Spanisch (AmtlBek 2022 Nr. 9, S. 357–362), § 5 Abs. 3 S. 1, S. 359"
+    },
+    {
+      "note": "The Propädeutikum counts 9 CP of the ÜbK.",
+      "source": "Besonderer Teil Hauptfach Spanisch (AmtlBek 2022 Nr. 9, S. 357–362), § 5 Abs. 2 S. 2, S. 359"
+    },
+    {
+      "note": "The Bachelorarbeit is written in German or Spanisch; another language on application.",
+      "source": "Besonderer Teil Hauptfach Spanisch (AmtlBek 2022 Nr. 9, S. 357–362), § 11 Abs. 3, S. 361"
+    }
+  ]
+}

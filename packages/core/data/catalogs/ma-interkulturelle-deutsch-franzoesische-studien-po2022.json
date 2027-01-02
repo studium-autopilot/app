@@ -1,0 +1,572 @@
+{
+  "id": "ma-interkulturelle-deutsch-franzoesische-studien-po2022",
+  "programme": "M.A. Interkulturelle deutsch-französische Studien",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Interkulturelle deutsch-französische Studien (AmtlBek 2022 Nr. 5, S. 154–160)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–134)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Interkulturelle deutsch-französische Studien (Oktober 2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EIFA-AIX-1",
+      "title": "Kulturtransfer / Interkulturelle Prozesse I",
+      "titleEn": "Kulturtransfer / Interkulturelle Prozesse I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "Hausarbeit; contrôle continu oder mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-2",
+      "title": "Kulturtransfer / Interkulturelle Prozesse II",
+      "titleEn": "Kulturtransfer / Interkulturelle Prozesse II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "contrôle continu, mündliche Prüfung (20 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-3",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "contrôle continu oder Klausur (180 Min.); mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-4",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "contrôle continu, Klausur (180 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-5",
+      "title": "Optionskurs I-III",
+      "titleEn": "Optionskurs I-III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr"
+      ],
+      "assessment": "zwei von drei Kursen: Hausarbeit, Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-6",
+      "title": "Regards croisés (Geschichte, Medien, Management)",
+      "titleEn": "Regards croisés (Geschichte, Medien, Management)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "contrôle continu, mündliche Prüfung (20 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-7",
+      "title": "Praktikum und Praktikumsbericht",
+      "titleEn": "Praktikum und Praktikumsbericht",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "Praktikumsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-AIX-8",
+      "title": "Abschlussarbeit (Mémoire I)",
+      "titleEn": "Abschlussarbeit (Mémoire I)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "de"
+      ],
+      "assessment": "Abschlussarbeit, etwa 30 Seiten",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-TÜ-1",
+      "title": "Kulturtransfer / Interkulturelle Prozesse III",
+      "titleEn": "Kulturtransfer / Interkulturelle Prozesse III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "schriftlich oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-TÜ-2",
+      "title": "Kulturtransfer / Interkulturelle Prozesse IV",
+      "titleEn": "Kulturtransfer / Interkulturelle Prozesse IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftlich oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-TÜ-3",
+      "title": "Sprachwissenschaft III",
+      "titleEn": "Sprachwissenschaft III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-TÜ-4",
+      "title": "Sprachwissenschaft IV",
+      "titleEn": "Sprachwissenschaft IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "schriftlich oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-TÜ-5",
+      "title": "Optionskurs IV",
+      "titleEn": "Optionskurs IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftlich oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EIFA-TÜ-6",
+      "title": "Masterarbeit / Mémoire II",
+      "titleEn": "Masterarbeit / Mémoire II",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Masterarbeit und mündliche Prüfung (60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Interkulturelle deutsch-französische Studien"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "aix",
+          "name": "Module an der Aix-Marseille Université",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EIFA-AIX-1",
+              "EIFA-AIX-2",
+              "EIFA-AIX-3",
+              "EIFA-AIX-4",
+              "EIFA-AIX-5",
+              "EIFA-AIX-6",
+              "EIFA-AIX-7",
+              "EIFA-AIX-8"
+            ]
+          }
+        },
+        {
+          "id": "tuebingen",
+          "name": "Module an der Universität Tübingen",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EIFA-TÜ-1",
+              "EIFA-TÜ-2",
+              "EIFA-TÜ-3",
+              "EIFA-TÜ-4",
+              "EIFA-TÜ-5"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EIFA-TÜ-6"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.6
+          },
+          {
+            "blocks": [
+              "aix",
+              "tuebingen"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "thesis": "EIFA-TÜ-6",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EIFA-AIX-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EIFA-AIX-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EIFA-AIX-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EIFA-AIX-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EIFA-AIX-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EIFA-AIX-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EIFA-AIX-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EIFA-AIX-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "EIFA-AIX-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EIFA-TÜ-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EIFA-TÜ-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EIFA-TÜ-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EIFA-TÜ-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EIFA-TÜ-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "EIFA-TÜ-6"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 1
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The handbook is older than the ordinance (2022), which cites it as it stands; codes, titles and CP agree."
+    },
+    {
+      "id": "note4",
+      "modules": [],
+      "note": "Whether the exam office enters the eight modules of Aix one by one or as one block of 60 CP can't be seen from the sources."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "MRPO § 35 Abs. 2 S. 2 applies § 19 Abs. 3 S. 2 to the Gesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "EIFA-TÜ-6"
+      ],
+      "note": "The handbook names no term (\"once a year\" or nothing), so none is given; the plan is the handbook's. EIFA-TÜ-6 is offered \"every second semester\", which can't bind a thesis."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "EIFA-AIX-1",
+        "EIFA-AIX-2",
+        "EIFA-AIX-3",
+        "EIFA-AIX-4",
+        "EIFA-AIX-5",
+        "EIFA-AIX-6",
+        "EIFA-AIX-7",
+        "EIFA-AIX-8"
+      ],
+      "note": "The ordinance calls the modules in Tübingen EIFA-TÜ-1 to 6 and gives those in Aix no code; the handbook numbers all 1 to 14. EIFA-AIX-1 to 8 stand for its bare numbers 1 to 8."
+    },
+    {
+      "id": "split",
+      "modules": [
+        "EIFA-AIX-5"
+      ],
+      "note": "The handbook puts module 5 (12 CP) across FS 1 and 2 without a split; 9 and 3 give its 30 CP each."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The ordinance allows additional CP from the modules of the programme without a number, so there is no limit here."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An exam in Aix is passed from 10.0 on; Aix's own rules decide repeats, registration and dates.",
+      "source": "Besonderer Teil M.A. Interkulturelle deutsch-französische Studien (AmtlBek 2022 Nr. 5, S. 154–160), § 12 Abs. 3 S. 1, S. 159"
+    },
+    {
+      "note": "The French grades are converted by Anlage 1.",
+      "source": "Besonderer Teil M.A. Interkulturelle deutsch-französische Studien (AmtlBek 2022 Nr. 5, S. 154–160), § 13, S. 159"
+    },
+    {
+      "note": "The thesis is written in German or French, has a summary of 1 to 2 pages in the other language and one supervisor at each university.",
+      "source": "Besonderer Teil M.A. Interkulturelle deutsch-französische Studien (AmtlBek 2022 Nr. 5, S. 154–160), § 8 Abs. 3 S. 2, S. 157"
+    },
+    {
+      "note": "Of the three option courses in Aix two are taken.",
+      "source": "Modulhandbuch M.A. Interkulturelle deutsch-französische Studien (Oktober 2020), 5, S. 12"
+    },
+    {
+      "note": "Graduates get a certificate of the Deutsch-Französische Hochschule too.",
+      "source": "Besonderer Teil M.A. Interkulturelle deutsch-französische Studien (AmtlBek 2022 Nr. 5, S. 154–160), § 10 Abs. 1, S. 158"
+    }
+  ]
+}

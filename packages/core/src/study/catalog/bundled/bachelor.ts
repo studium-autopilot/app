@@ -4,6 +4,14 @@
  */
 import baComputerlinguistik from "../../../../data/catalogs/ba-computerlinguistik-po2014.json";
 import baErziehungswissenschaft from "../../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
+import baLateinamerikastudien from "../../../../data/catalogs/ba-lateinamerikastudien-po2022.json";
+import hfDeutschAlsZweitsprache from "../../../../data/catalogs/hf-deutsch-als-zweitsprache-po2022.json";
+import hfFranzoesisch2016 from "../../../../data/catalogs/hf-franzoesisch-po2016.json";
+import hfFranzoesisch2022 from "../../../../data/catalogs/hf-franzoesisch-po2022.json";
+import hfGriechisch from "../../../../data/catalogs/hf-griechisch-po2020.json";
+import hfItalienisch2016 from "../../../../data/catalogs/hf-italienisch-po2016.json";
+import hfItalienisch2022 from "../../../../data/catalogs/hf-italienisch-po2022.json";
+import hfLatein from "../../../../data/catalogs/hf-latein-po2020.json";
 import hfPhil2021 from "../../../../data/catalogs/hf-philosophie-po2021.json";
 import hfPhil2026 from "../../../../data/catalogs/hf-philosophie-po2026.json";
 import baSozialeArbeit from "../../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
@@ -48,6 +56,8 @@ import hfSoziologie from "../../../../data/catalogs/hf-soziologie-po2023.json";
 import hfSprachwissenschaft from "../../../../data/catalogs/hf-allgemeine-sprachwissenschaft-po2013.json";
 import hfAnglistik from "../../../../data/catalogs/hf-anglistik-amerikanistik-po2016.json";
 import hfGermanistik2012 from "../../../../data/catalogs/hf-germanistik-po2012.json";
+import hfSpanisch2016 from "../../../../data/catalogs/hf-spanisch-po2016.json";
+import hfSpanisch2022 from "../../../../data/catalogs/hf-spanisch-po2022.json";
 import hfUfg2021 from "../../../../data/catalogs/hf-ufg-po2021.json";
 import { programme, type Bundled } from "./entry";
 
@@ -59,17 +69,24 @@ export const BACHELOR: readonly Bundled[] = [
   // Renamed English and American Studies with PO 2022, which keeps its students under PO 2016 until 31.03.2028 (BT § 15 S. 3).
   programme("bachelor", hfAnglistik, "hf-english-and-american-studies"),
   programme("bachelor", baComputerlinguistik),
+  programme("bachelor", hfDeutschAlsZweitsprache),
   programme("bachelor", hfEas),
   programme("bachelor", hfEkw),
   programme("bachelor", hfEkw2018),
   // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", hfEthnologie),
+  programme("bachelor", hfFranzoesisch2022),
+  programme("bachelor", hfFranzoesisch2016),
   programme("bachelor", hfGermanistik),
   programme("bachelor", hfGermanistik2012),
   programme("bachelor", hfGeschichtswissenschaft),
   programme("bachelor", hfGeschichtswissenschaft2012),
+  programme("bachelor", hfGriechisch),
   programme("bachelor", hfInternationaleLiteraturen),
+  programme("bachelor", hfItalienisch2022),
+  programme("bachelor", hfItalienisch2016),
+  programme("bachelor", hfLatein),
   programme("bachelor", hfPhil2026),
   programme("bachelor", hfPhil2021),
   programme("bachelor", hfPolitik),
@@ -78,6 +95,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", hfSoziologie),
   programme("bachelor", hfSoziologie2018),
+  programme("bachelor", hfSpanisch2022),
+  programme("bachelor", hfSpanisch2016),
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBioinformatik),
   programme("bachelor", bscBiologie),
@@ -92,6 +111,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", hfKoreanistik2019),
   programme("bachelor", hfKunstgeschichte2020),
   programme("bachelor", bscMedieninformatik),
+  programme("bachelor", baLateinamerikastudien),
   programme("bachelor", hfMedienwissenschaft2026),
   programme("bachelor", hfMedienwissenschaft2019),
   programme("bachelor", bscPhysik2022),

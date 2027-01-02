@@ -1,0 +1,625 @@
+{
+  "id": "hf-deutsch-als-zweitsprache-po2022",
+  "programme": "B.A. Deutsch als Zweitsprache: Sprachdiagnostik und Sprachförderung",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "deutsch-als-zweitsprache",
+    "name": "Deutsch als Zweitsprache",
+    "sources": [
+      {
+        "doc": "BT Hauptfach Deutsch als Zweitsprache – Sprachdiagnostik und Sprachförderung 2022",
+        "ref": "§ 1",
+        "page": "S. 133",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Deutsch als Zweitsprache – Sprachdiagnostik und Sprachförderung 2022",
+        "ref": "§ 2 Abs. 2 S. 2",
+        "page": "S. 134",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Hauptfach Deutsch als Zweitsprache – Sprachdiagnostik und Sprachförderung (AmtlBek 2022 Nr. 4, S. 133–138)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Kombirahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–112; geändert 2021 Nr. 21, S. 573)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Deutsch als Zweitsprache (gültig ab WS 2026/27, Stand 13.10.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "DaZ-BA-01",
+      "title": "Grundlagen der Germanistischen Linguistik",
+      "titleEn": "Grundlagen der Germanistischen Linguistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-02",
+      "title": "Sprachwissenschaft: Syntax des Deutschen",
+      "titleEn": "Sprachwissenschaft: Syntax des Deutschen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-03",
+      "title": "Sprachentwicklung I: Erstspracherwerb des Deutschen",
+      "titleEn": "Sprachentwicklung I: Erstspracherwerb des Deutschen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-04",
+      "title": "Sprachentwicklung II: Zweitspracherwerb des Deutschen",
+      "titleEn": "Sprachentwicklung II: Zweitspracherwerb des Deutschen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-05",
+      "title": "Sprachdiagnostik und Sprachförderung I: Elementarbereich",
+      "titleEn": "Sprachdiagnostik und Sprachförderung I: Elementarbereich",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-06",
+      "title": "Sprachdiagnostik und Sprachförderung II: Schule",
+      "titleEn": "Sprachdiagnostik und Sprachförderung II: Schule",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-07",
+      "title": "Sprachdiagnostik und Sprachförderung III: Erwachsenenbildung",
+      "titleEn": "Sprachdiagnostik und Sprachförderung III: Erwachsenenbildung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-08",
+      "title": "Psychologische und erziehungswissenschaftliche Grundlagen",
+      "titleEn": "Psychologische und erziehungswissenschaftliche Grundlagen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren; zählt nicht zur Fachnote",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-09",
+      "title": "Interdisziplinäre Schnittstellen",
+      "titleEn": "Interdisziplinäre Schnittstellen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-10",
+      "title": "Kontrastive Sprachbetrachtung / Sprachtypologie",
+      "titleEn": "Kontrastive Sprachbetrachtung / Sprachtypologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-11",
+      "title": "Sprachlehrmethoden",
+      "titleEn": "Sprachlehrmethoden",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-12",
+      "title": "Sprachentwicklung III: Sprachentwicklungsstörungen",
+      "titleEn": "Sprachentwicklung III: Sprachentwicklungsstörungen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-13",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbuch",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DaZ-BA-14",
+      "title": "Forschungsprojekt",
+      "titleEn": "Forschungsprojekt",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "linguistics",
+          "name": "Linguistik, Sprachentwicklung",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DaZ-BA-01",
+              "DaZ-BA-02",
+              "DaZ-BA-03",
+              "DaZ-BA-04",
+              "DaZ-BA-10",
+              "DaZ-BA-12"
+            ]
+          }
+        },
+        {
+          "id": "languageSupport",
+          "name": "Sprachdiagnostik und Sprachförderung, Praktikum",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DaZ-BA-05",
+              "DaZ-BA-06",
+              "DaZ-BA-07",
+              "DaZ-BA-13"
+            ]
+          }
+        },
+        {
+          "id": "foundations",
+          "name": "Interdisziplinäre Grundlagen und Sprachlehrmethoden",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DaZ-BA-08",
+              "DaZ-BA-09",
+              "DaZ-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Forschungsprojekt (Abschlussmodul)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DaZ-BA-14"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "linguistics"
+            ],
+            "weight": 0.2418604651162791
+          },
+          {
+            "blocks": [
+              "languageSupport"
+            ],
+            "weight": 0.5581395348837209
+          }
+        ]
+      },
+      "thesis": "DaZ-BA-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DaZ-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "DaZ-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DaZ-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DaZ-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DaZ-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "DaZ-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "DaZ-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "DaZ-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "DaZ-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "DaZ-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "DaZ-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "DaZ-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DaZ-BA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DaZ-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DaZ-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DaZ-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 16,
+          "code": "DaZ-BA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "DaZ-BA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 8,
+          "code": "DaZ-BA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "DaZ-BA-14"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "DaZ-BA-02"
+      ],
+      "note": "DaZ-BA-02 is 'Grammatik des Deutschen' in the ordinance of 2022 and 'Sprachwissenschaft: Syntax des Deutschen' in both handbooks (2022, 2026); the handbook's title is used."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "DaZ-BA-01"
+      ],
+      "note": "§ 7 asks DaZ-BA-01 to 04 for the Praktikum; the handbook of 2026 asks 01 to 07 and 10. The ordinance rules; the note names both."
+    },
+    {
+      "id": "note3",
+      "modules": [
+        "DaZ-BA-01"
+      ],
+      "note": "§ 10 asks DaZ-BA-01 to 06 and 10 for the thesis; the handbook asks 07, 11 and 12 too."
+    },
+    {
+      "id": "note4",
+      "modules": [
+        "DaZ-BA-08"
+      ],
+      "note": "§ 12 S. 2 says Bachelorgesamtnote where the Fachgesamtnote is meant: DaZ-BA-08 is graded and counts nowhere."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 Abs. 3 S. 2 applies § 19 Abs. 2 and 3 S. 2 to the Fachgesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The ordinance allows additional CP from the modules of the programme without a number, so there is no limit here."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    },
+    {
+      "id": "planSplit",
+      "modules": [
+        "DaZ-BA-08"
+      ],
+      "note": "The handbook leaves the CP of DaZ-BA-08 and 09 open within FS 2 to 4 (S. 9) and starts both in summer: 3 and 3 each, which gives 21, 21, 18, 18, 19 and 23 CP."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Praktikum (DaZ-BA-13) has 25 places and needs DaZ-BA-01 to 04; the handbook also asks 05, 06, 07 and 10.",
+      "source": "Besonderer Teil Hauptfach Deutsch als Zweitsprache – Sprachdiagnostik und Sprachförderung (AmtlBek 2022 Nr. 4, S. 133–138), § 7, S. 136"
+    },
+    {
+      "note": "The handbook's longer list for the Praktikum.",
+      "source": "Modulhandbuch B.A. Deutsch als Zweitsprache (gültig ab WS 2026/27, Stand 13.10.2026), DaZ-BA-13, S. 23"
+    },
+    {
+      "note": "With the Nebenfach Germanistik GER-BA-02 and GER-BA-05 count as DaZ-BA-01 and 02: they are not taken twice, and other courses of the same size are recommended.",
+      "source": "Modulhandbuch B.A. Deutsch als Zweitsprache (gültig ab WS 2026/27, Stand 13.10.2026), 3.4.1, S. 7"
+    },
+    {
+      "note": "With the Nebenfach Erziehungswissenschaft the lecture in DaZ-BA-08 is the one of that Nebenfach and is recognised.",
+      "source": "Modulhandbuch B.A. Deutsch als Zweitsprache (gültig ab WS 2026/27, Stand 13.10.2026), 3.4.2, S. 7"
+    },
+    {
+      "note": "Who has fewer than 21 CP after FS 2 or 42 CP after FS 4 is invited to an advice talk.",
+      "source": "Besonderer Teil Hauptfach Deutsch als Zweitsprache – Sprachdiagnostik und Sprachförderung (AmtlBek 2022 Nr. 4, S. 133–138), § 11, S. 137"
+    },
+    {
+      "note": "The Bachelorarbeit is written in German; another language on application.",
+      "source": "Besonderer Teil Hauptfach Deutsch als Zweitsprache – Sprachdiagnostik und Sprachförderung (AmtlBek 2022 Nr. 4, S. 133–138), § 9 Abs. 3, S. 136"
+    }
+  ]
+}

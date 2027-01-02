@@ -16,6 +16,7 @@ import bedFranzoesisch2015 from "../../../../data/catalogs/bed-franzoesisch-po20
 import bedFranzoesisch2022 from "../../../../data/catalogs/bed-franzoesisch-po2022.json";
 import bedGeographie2021 from "../../../../data/catalogs/bed-geographie-po2021.json";
 import bedGeschichte from "../../../../data/catalogs/bed-geschichte-po2015.json";
+import bedGriechisch from "../../../../data/catalogs/bed-griechisch-po2015.json";
 import bedInformatik2021 from "../../../../data/catalogs/bed-informatik-po2021.json";
 import bedIslam2020 from "../../../../data/catalogs/bed-islamische-religionslehre-po2020.json";
 import bedItalienisch2015 from "../../../../data/catalogs/bed-italienisch-po2015.json";
@@ -80,6 +81,7 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedFranzoesisch2015),
   programme("teaching", bedGeographie2021),
   programme("teaching", bedGeschichte),
+  programme("teaching", bedGriechisch),
   programme("teaching", bedInformatik2021),
   programme("teaching", bedIslam2020),
   programme("teaching", bedItalienisch2022),

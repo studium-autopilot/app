@@ -1,0 +1,529 @@
+{
+  "id": "nf-italienisch-po2022",
+  "programme": "Nebenfach Italienisch (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "italienisch",
+    "name": "Italienisch",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Italienisch 2022",
+        "ref": "§ 1",
+        "page": "S. 352",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Nebenfach Italienisch 2022",
+        "ref": "§ 2 Abs. 2 S. 2",
+        "page": "S. 353",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Italienisch 2022",
+        "ref": "§ 3",
+        "page": "S. 347",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Hauptfach Italienisch (AmtlBek 2022 Nr. 9, S. 346–351)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2",
+      "title": "Besonderer Teil Nebenfach Italienisch (AmtlBek 2022 Nr. 9, S. 352–356)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Kombirahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–112; geändert 2021 Nr. 21, S. 573)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Italienisch, Haupt- und Nebenfach (gültig ab WS 2022/23, Datei vom 23.05.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ITA_BA_FWE",
+      "title": "Fachwissenschaftlicher Einstieg",
+      "titleEn": "Fachwissenschaftlicher Einstieg",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung aus drei unbenoteten schriftlichen Teilen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_L I",
+      "title": "Literatur- und Kulturwissenschaft I",
+      "titleEn": "Literatur- und Kulturwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_L II",
+      "title": "Literatur- und Kulturwissenschaft II",
+      "titleEn": "Literatur- und Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Formative Prüfung (zwei Textanalysen und ein Essay)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_S I",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_S II",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Hausarbeit (ca. 15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_P I",
+      "title": "Sprachpraxis I",
+      "titleEn": "Sprachpraxis I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_P II",
+      "title": "Sprachpraxis II",
+      "titleEn": "Sprachpraxis II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_P III",
+      "title": "Sprachpraxis III",
+      "titleEn": "Sprachpraxis III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_VT_L",
+      "title": "Vertiefungsmodul Literatur- und Kulturwissenschaft",
+      "titleEn": "Vertiefungsmodul Literatur- und Kulturwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ITA_BA_VT_S",
+      "title": "Vertiefungsmodul Sprachwissenschaft",
+      "titleEn": "Vertiefungsmodul Sprachwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "it"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ITA_BA_L I",
+              "ITA_BA_L II",
+              "ITA_BA_S I",
+              "ITA_BA_S II",
+              "ITA_BA_P I",
+              "ITA_BA_P II",
+              "ITA_BA_P III"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Fachwissenschaftlicher Einstieg und Individuelle Vertiefung",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BA_FWE",
+              "ITA_BA_VT_L",
+              "ITA_BA_VT_S"
+            ]
+          },
+          "beside": [
+            {
+              "subjects": [
+                "franzoesisch",
+                "spanisch"
+              ],
+              "blocks": [
+                {
+                  "id": "electives",
+                  "name": "Individuelle Vertiefung: beide Module",
+                  "ects": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "ITA_BA_VT_L",
+                      "ITA_BA_VT_S"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "ITA_BA_FWE"
+                    ]
+                  }
+                },
+                {
+                  "id": "electives",
+                  "name": "Individuelle Vertiefung: eins aus zwei",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "ITA_BA_VT_L",
+                      "ITA_BA_VT_S"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "electives"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ITA_BA_S I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "ITA_BA_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "ITA_BA_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ITA_BA_L I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "ITA_BA_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "ITA_BA_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ITA_BA_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ITA_BA_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "ITA_BA_P II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ITA_BA_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ITA_BA_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "ITA_BA_P II"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "ITA_BA_P III"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "ITA_BA_P III"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note2",
+      "modules": [
+        "ITA_BA_VT_S"
+      ],
+      "note": "The handbook prints 'ITA_BA_ VT_S' with a space on p. 24; elsewhere and in the ordinance ITA_BA_VT_S."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "The ordinance names P I for FS 2, the handbook for FS 1-2; the plan follows the handbook."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 Abs. 3 S. 2 applies § 19 Abs. 2 and 3 S. 2 to the Fachgesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "L I, P I and S I need Italienisch at B1; the Übung Einführung in die Kulturwissenschaft in P I needs B2. Who has less starts with the Propädeutikum in FS 1.",
+      "source": "Besonderer Teil Nebenfach Italienisch (AmtlBek 2022 Nr. 9, S. 352–356), § 6 S. 1, S. 354"
+    }
+  ]
+}

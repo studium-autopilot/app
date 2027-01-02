@@ -1,0 +1,737 @@
+{
+  "id": "bed-griechisch-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Griechisch",
+  "university": "Universität Tübingen",
+  "department": "klassische-philologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "griechisch",
+    "name": "Griechisch",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 10",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil II 10 B.Ed. Griechisch (AmtlBek 2015 Nr. 14, S. 531–534; geändert 2020 Nr. 19, S. 336–337)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.Ed. Lehramt Gymnasium (AmtlBek 2015 Nr. 14, S. 470–492; geändert 2018, 2019 und 2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Griechisch (31.01.2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "LAT-GRI-BE-1",
+      "title": "Einführungsmodul",
+      "titleEn": "Einführungsmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-2",
+      "title": "Griechische Sprache I",
+      "titleEn": "Griechische Sprache I",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-3",
+      "title": "Griechische Literatur I",
+      "titleEn": "Griechische Literatur I",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat und Hausarbeit, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-4",
+      "title": "Griechische Sprache II",
+      "titleEn": "Griechische Sprache II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-5",
+      "title": "Griechische Literatur II",
+      "titleEn": "Griechische Literatur II",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat und Hausarbeit, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-6",
+      "title": "Griechische Sprache III",
+      "titleEn": "Griechische Sprache III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-7",
+      "title": "Griechische Literatur III",
+      "titleEn": "Griechische Literatur III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-8",
+      "title": "Altertumswissenschaft / Kulturgeschichte / Landeskunde",
+      "titleEn": "Altertumswissenschaft / Kulturgeschichte / Landeskunde",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat zur Exkursion; Referat, Hausarbeit, Klausur oder mündliche Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-FD-1",
+      "title": "Fachdidaktik I",
+      "titleEn": "Fachdidaktik I",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Referat; Klausur (90 Min.) oder mündliche Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BE-9",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit; zählt nicht zur Fachnote",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Griechisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Einführungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-GRI-BE-1"
+            ]
+          },
+          "beside": [
+            {
+              "subjects": [
+                "latein"
+              ],
+              "blocks": [
+                {
+                  "id": "introduction",
+                  "name": "Altertumswissenschaften statt des Einführungsmoduls",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "own"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "foundation",
+          "name": "Aufbaumodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-2",
+              "GRI-BE-3",
+              "GRI-BE-5",
+              "GRI-BE-8"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Griechische Sprache II und III, Griechische Literatur III",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-4",
+              "GRI-BE-6",
+              "GRI-BE-7"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Griechisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-FD-1"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "LAT-GRI-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "GRI-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "GRI-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "GRI-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "GRI-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "GRI-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GRI-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "GRI-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "GRI-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "GRI-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "GRI-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "GRI-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "GRI-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "GRI-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "GRI-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "GRI-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "GRI-BE-7"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Einführungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-GRI-BE-1"
+            ]
+          },
+          "beside": [
+            {
+              "subjects": [
+                "latein"
+              ],
+              "blocks": [
+                {
+                  "id": "introduction",
+                  "name": "Altertumswissenschaften statt des Einführungsmoduls",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "own"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "foundation",
+          "name": "Aufbaumodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-2",
+              "GRI-BE-3",
+              "GRI-BE-5",
+              "GRI-BE-8"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Griechische Sprache II und III, Griechische Literatur III",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-4",
+              "GRI-BE-6",
+              "GRI-BE-7"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Griechisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-FD-1"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BE-9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "GRI-BE-9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "LAT-GRI-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "GRI-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "GRI-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "GRI-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "GRI-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "GRI-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GRI-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "GRI-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "GRI-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "GRI-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "GRI-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "GRI-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "GRI-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "GRI-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "GRI-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "GRI-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "GRI-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "GRI-BE-9"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "The ordinance's table prints code, title and CP in other lines than its rows; the handbook's table has the same sums."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The ordinance says 'Fachdidaktik', the handbook 'Fachdidaktik I'; the handbook's title is used, as for LAT-BE-FD-1."
+    },
+    {
+      "id": "note3",
+      "modules": [
+        "GRI-BE-8"
+      ],
+      "note": "GRI-BE-8 is 'Pflicht / Wahlpflicht' in the handbook and part of the 81 CP in the ordinance: compulsory."
+    },
+    {
+      "id": "note5",
+      "modules": [
+        "GRI-BE-5",
+        "GRI-BE-8"
+      ],
+      "note": "The handbook's page of GRI-BE-8 prints the conditions for the Bachelorarbeit (GRI-BE-5, English B2) as its own; § 6 has them for the thesis."
+    },
+    {
+      "id": "onDemand",
+      "modules": [
+        "GRI-BE-8"
+      ],
+      "note": "The handbook offers GRI-BE-8 \"nach Bedarf\": no term is given."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "LAT-GRI-BE-1",
+        "GRI-BE-2",
+        "GRI-BE-4",
+        "GRI-BE-5",
+        "GRI-BE-6",
+        "GRI-BE-FD-1"
+      ],
+      "note": "The handbook says \"at least once a year\" for these, without a term: `offered` is the term of the plan's semester for a start in winter, for a module over two semesters the one it starts in."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "GRI-BE-2 and GRI-BE-3 need the Graecum, the exam of GRI-BE-7 the Latinum, the Bachelorarbeit English at B2.",
+      "source": "Besonderer Teil II 10 B.Ed. Griechisch (AmtlBek 2015 Nr. 14, S. 531–534; geändert 2020 Nr. 19, S. 336–337), § 5a, S. 533"
+    },
+    {
+      "note": "LAT-GRI-BE-1 is needed for every module from GRI-BE-5 on.",
+      "source": "Modulhandbuch B.Ed. Griechisch (31.01.2020), LAT-GRI-BE-1, S. 8"
+    },
+    {
+      "note": "Who has fewer than 42 CP after FS 4 is invited to an advice talk.",
+      "source": "Besonderer Teil II 10 B.Ed. Griechisch (AmtlBek 2015 Nr. 14, S. 531–534; geändert 2020 Nr. 19, S. 336–337), § 5c, S. 533"
+    }
+  ]
+}

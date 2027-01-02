@@ -15,6 +15,8 @@ import { ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES } from "./codeShapes/erziehungswi
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
+import { KLASSISCHE_PHILOLOGIE_SHAPES } from "./codeShapes/klassischePhilologie";
+import { KLEINE_SPRACHFAECHER_SHAPES } from "./codeShapes/kleineSprachfaecher";
 import { KOREANISTIK_SHAPES } from "./codeShapes/koreanistik";
 import { KUNSTGESCHICHTE_SHAPES } from "./codeShapes/kunstgeschichte";
 import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
@@ -36,6 +38,8 @@ import { POLITIK_2018_SHAPES } from "./codeShapes/politik2018";
 import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
+import { ROMANISTIK_BACHELOR_SHAPES } from "./codeShapes/romanistikBachelor";
+import { ROMANISTIK_STUDIES_SHAPES } from "./codeShapes/romanistikStudies";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
 import { UFG_SHAPES } from "./codeShapes/ufg";
@@ -302,10 +306,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...MEDIENWISSENSCHAFT_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,
+  ...KLASSISCHE_PHILOLOGIE_SHAPES,
+  ...KLEINE_SPRACHFAECHER_SHAPES,
   ...KOREANISTIK_SHAPES,
   ...POLITIK_SHAPES,
   ...POLITIK_2019_SHAPES,
   ...POLITIK_2018_SHAPES,
+  ...ROMANISTIK_BACHELOR_SHAPES,
+  ...ROMANISTIK_STUDIES_SHAPES,
   ...SOZIOLOGIE_SHAPES,
   ...SOZIOLOGIE_2018_SHAPES,
   ...UFG_SHAPES,

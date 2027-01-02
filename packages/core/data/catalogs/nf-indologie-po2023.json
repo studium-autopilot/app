@@ -1,0 +1,1797 @@
+{
+  "id": "nf-indologie-po2023",
+  "programme": "Nebenfach Indologie/South Asian Studies (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "indologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "indologie",
+    "name": "Indologie/South Asian Studies",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Indologie/South Asian Studies 2023",
+        "ref": "§ 1",
+        "page": "S. 242",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      },
+      {
+        "doc": "BT Nebenfach Indologie/South Asian Studies 2023",
+        "ref": "§ 2 Abs. 2 S. 2",
+        "page": "S. 243",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      },
+      {
+        "doc": "BT Hauptfach Indologie/South Asian Studies 2023",
+        "ref": "§ 3",
+        "page": "S. 217",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach Indologie / South Asian Studies (AmtlBek 2023 Nr. 15, S. 242–246)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "at",
+      "title": "Kombirahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–112; geändert 2021 Nr. 21, S. 573)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Nebenfach Indologie/South Asian Studies (12.04.2023)",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/asien-orient-wissenschaften/indologie/studium/studiengaenge/"
+    },
+    {
+      "id": "major",
+      "title": "Besonderer Teil Hauptfach Indologie/South Asian Studies (AmtlBek 2023 Nr. 14, S. 216–220)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "IND-NF-01",
+      "title": "Sanskrit Grundstufe I",
+      "titleEn": "Sanskrit Grundstufe I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-02",
+      "title": "Sanskrit Grundstufe II",
+      "titleEn": "Sanskrit Grundstufe II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-03",
+      "title": "Sanskrit Aufbaustufe",
+      "titleEn": "Sanskrit Aufbaustufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "zwei Prüfungen, je Klausur oder formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-04",
+      "title": "Sanskrit Vertiefung",
+      "titleEn": "Sanskrit Vertiefung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-05",
+      "title": "Sanskrit Lektüre",
+      "titleEn": "Sanskrit Lektüre",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-06",
+      "title": "Hindi Grundstufe I",
+      "titleEn": "Hindi Grundstufe I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-07",
+      "title": "Hindi Grundstufe II",
+      "titleEn": "Hindi Grundstufe II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-08",
+      "title": "Hindi Aufbaustufe",
+      "titleEn": "Hindi Aufbaustufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-09",
+      "title": "Hindi Vertiefung",
+      "titleEn": "Hindi Vertiefung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-10",
+      "title": "Hindi Lektüre und Konversation",
+      "titleEn": "Hindi Lektüre und Konversation",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-11",
+      "title": "Malayalam Grundstufe I",
+      "titleEn": "Malayalam Grundstufe I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-12",
+      "title": "Malayalam Grundstufe II",
+      "titleEn": "Malayalam Grundstufe II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-13",
+      "title": "Malayalam Aufbaustufe",
+      "titleEn": "Malayalam Aufbaustufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-14",
+      "title": "Malayalam Vertiefung",
+      "titleEn": "Malayalam Vertiefung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-15",
+      "title": "Malayalam Lektüre und Konversation",
+      "titleEn": "Malayalam Lektüre und Konversation",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "formative Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-16",
+      "title": "Grundlagen Indologie/South Asian Studies",
+      "titleEn": "Grundlagen Indologie/South Asian Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-17",
+      "title": "Indien in der Geschichte",
+      "titleEn": "Indien in der Geschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Essay oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-18",
+      "title": "Indien in der Gegenwart I",
+      "titleEn": "Indien in der Gegenwart I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Essay oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-19",
+      "title": "Vertiefungsmodul Indologie/South Asian Studies",
+      "titleEn": "Vertiefungsmodul Indologie/South Asian Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-20",
+      "title": "Indien in der Gegenwart II",
+      "titleEn": "Indien in der Gegenwart II",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IND-NF-21",
+      "title": "Forschungs- und Berufsfelder",
+      "titleEn": "Forschungs- und Berufsfelder",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "sanskrit",
+      "name": "Sanskrit"
+    },
+    {
+      "id": "hindi",
+      "name": "Hindi"
+    },
+    {
+      "id": "malayalam",
+      "name": "Malayalam"
+    },
+    {
+      "id": "sanskritHindi",
+      "name": "Sanskrit, ab dem 5. Semester Hindi"
+    },
+    {
+      "id": "sanskritMalayalam",
+      "name": "Sanskrit, ab dem 5. Semester Malayalam"
+    },
+    {
+      "id": "hindiSanskrit",
+      "name": "Hindi, ab dem 5. Semester Sanskrit"
+    },
+    {
+      "id": "hindiMalayalam",
+      "name": "Hindi, ab dem 5. Semester Malayalam"
+    },
+    {
+      "id": "malayalamSanskrit",
+      "name": "Malayalam, ab dem 5. Semester Sanskrit"
+    },
+    {
+      "id": "malayalamHindi",
+      "name": "Malayalam, ab dem 5. Semester Hindi"
+    }
+  ],
+  "undecidedTrack": "sanskrit",
+  "trackChoiceStudySemester": 1,
+  "rules": {
+    "sanskrit": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Sprache: Sanskrit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-01",
+              "IND-NF-02",
+              "IND-NF-03",
+              "IND-NF-04",
+              "IND-NF-05"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19",
+              "IND-NF-20"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "IND-NF-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "hindi": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Sprache: Hindi",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-06",
+              "IND-NF-07",
+              "IND-NF-08",
+              "IND-NF-09",
+              "IND-NF-10"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19",
+              "IND-NF-20"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "IND-NF-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "malayalam": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Sprache: Malayalam",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-11",
+              "IND-NF-12",
+              "IND-NF-13",
+              "IND-NF-14",
+              "IND-NF-15"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19",
+              "IND-NF-20"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "IND-NF-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "sanskritHindi": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Zwei Sprachen: Sanskrit und Hindi",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-01",
+              "IND-NF-02",
+              "IND-NF-03",
+              "IND-NF-06",
+              "IND-NF-07"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "IND-NF-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "sanskritMalayalam": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Zwei Sprachen: Sanskrit und Malayalam",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-01",
+              "IND-NF-02",
+              "IND-NF-03",
+              "IND-NF-11",
+              "IND-NF-12"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "IND-NF-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "hindiSanskrit": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Zwei Sprachen: Hindi und Sanskrit",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-06",
+              "IND-NF-07",
+              "IND-NF-08",
+              "IND-NF-01",
+              "IND-NF-02"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "IND-NF-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "hindiMalayalam": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Zwei Sprachen: Hindi und Malayalam",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-06",
+              "IND-NF-07",
+              "IND-NF-08",
+              "IND-NF-11",
+              "IND-NF-12"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "IND-NF-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "malayalamSanskrit": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Zwei Sprachen: Malayalam und Sanskrit",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-11",
+              "IND-NF-12",
+              "IND-NF-13",
+              "IND-NF-01",
+              "IND-NF-02"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "IND-NF-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    },
+    "malayalamHindi": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Zwei Sprachen: Malayalam und Hindi",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-11",
+              "IND-NF-12",
+              "IND-NF-13",
+              "IND-NF-06",
+              "IND-NF-07"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Indologie / South Asian Studies",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-16",
+              "IND-NF-17",
+              "IND-NF-18",
+              "IND-NF-19"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Forschungs- und Berufsfelder",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IND-NF-21"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IND-NF-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IND-NF-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4.5,
+          "code": "IND-NF-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IND-NF-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "IND-NF-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IND-NF-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "IND-NF-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "IND-NF-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "IND-NF-21"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "The exam office's page (29.12.2026) links the PO of 2012 for the Nebenfach; the department's page and the bulletin have this one, and the department takes no new students under the older rules."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "Option A's plan table and the department's two PDF tables are swapped in their file names; their headings are right."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 Abs. 3 S. 2 applies § 19 Abs. 2 and 3 S. 2 to the Fachgesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    },
+    {
+      "id": "tracks",
+      "modules": [],
+      "note": "The ordinance has Option A (one language) and Option B (a second one from FS 5 on). Each language and each ordered pair is a track, as only a Hauptfach has areas."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Option B: Grundstufe I, II and Aufbaustufe of the first language (21 CP), then Grundstufe I and II of a second one (12 CP).",
+      "source": "Besonderer Teil Nebenfach Indologie / South Asian Studies (AmtlBek 2023 Nr. 15, S. 242–246), § 3, Option B, S. 244"
+    },
+    {
+      "note": "Another modern South Asian language can replace Hindi or Malayalam if it is offered through all six semesters.",
+      "source": "Modulhandbuch Nebenfach Indologie/South Asian Studies (12.04.2023), IND-NF-11, S. 30"
+    },
+    {
+      "note": "Good to very good English is needed.",
+      "source": "Modulhandbuch Nebenfach Indologie/South Asian Studies (12.04.2023), Voraussetzungen, S. 7"
+    },
+    {
+      "note": "The mark of IND-NF-03 is the mean of its two exams.",
+      "source": "Besonderer Teil Nebenfach Indologie / South Asian Studies (AmtlBek 2023 Nr. 15, S. 242–246), § 7 S. 1, S. 245"
+    }
+  ]
+}
