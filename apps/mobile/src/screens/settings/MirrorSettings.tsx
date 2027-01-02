@@ -70,7 +70,7 @@ export function MirrorSettings() {
           chevron={false}
         />
         <SettingRow
-          symbol="pencil.tip.crop.circle"
+          symbol="pencil.line"
           title="Kopien mit Notizen bleiben dort"
           detail="Auch wenn du die Datei hier verschiebst, umbenennst oder löschst, bis du sie auf dem Server löschst"
           active={false}
