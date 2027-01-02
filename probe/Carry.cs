@@ -17,6 +17,6 @@ static class Carry { static string log; static void Say(string s) { File.AppendA
     f.Shown += delegate { try { if (a[0] == "glass") { var m = new M { L = -1, R = -1, T = -1, B = -1 }; DwmExtendFrameIntoClientArea(f.Handle, ref m); } if (a[0] == "cloak") { int on = 1; Say("cloak " + DwmSetWindowAttribute(f.Handle, 13, ref on, 4)); }
       keybd_event(0x87, 0, 0, IntPtr.Zero); keybd_event(0x87, 0, 2, IntPtr.Zero); SetForegroundWindow(f.Handle); f.Activate(); Say("in front " + (GetForegroundWindow() == f.Handle));
       var w = (IInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager)); var mgr = w.GetForWindow(f.Handle, ref id);
-      mgr.DataRequested += (s, e) => { Say("data requested"); var d = e.Request.Data; d.Properties.Title = "carrier"; d.SetStorageItems(files); d.ShareCompleted += delegate { Say("completed"); }; d.ShareCanceled += delegate { Say("canceled"); }; };
+      mgr.DataRequested += (s, e) => { Say("data requested"); var d = e.Request.Data; d.Properties.Title = "carrier"; d.SetStorageItems(files); d.ShareCompleted += delegate { Say("completed"); f.BeginInvoke(new Action(f.Close)); }; d.ShareCanceled += delegate { Say("canceled"); f.BeginInvoke(new Action(f.Close)); }; };
       mgr.TargetApplicationChosen += (s, e) => Say("chosen " + e.ApplicationName); w.ShowShareUIForWindow(f.Handle); Say("shown"); } catch (Exception e) { Say("failed " + e); } };
-    Application.Run(f); } }
+    Application.Run(f); Say("gone"); } }
