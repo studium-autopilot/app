@@ -45,11 +45,10 @@ export function examForm(assessment: string): ExamForm {
 
 /**
  * What still leads to an exam among the wordings `examForm` calls "other": an exam named beside another form ("Hausarbeit oder
- * mündliche Prüfung"), a test or an exam whose kind isn't said ("Test (90 Min.)", "Prüfung auf dem Niveau HSK 4"), or a form the
- * handbook leaves open ("je nach Veranstaltung", "Wird noch bekannt gegeben").
+ * mündliche Prüfung"), or a form the handbook leaves open ("je nach Veranstaltung", "Wird noch bekannt gegeben").
  */
 const EXAM_POSSIBLE =
-  /\btests?\b|^prüfung\b|mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|praktische\s+prüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrproben?\b|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
+  /mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|praktische\s+prüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrproben?\b|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
 
 /** Whether the module can get an exam date. In doubt yes: a row too many costs a student less than an exam they never see. */
 export function mayHaveExamDate(assessment: string): boolean {
