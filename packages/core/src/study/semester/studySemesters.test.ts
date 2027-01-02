@@ -31,6 +31,14 @@ describe("study timeline and leave semesters", () => {
     );
   });
 
+  it("counts a study of more than ten years up to today", () => {
+    const long = profile({ studyStart: "WS 2003/04", leaveSemesters: ["SS 2010"] });
+    const { semesters, current } = studyTimeline(long, calendar, "2026-11-09", 12);
+    expect([semesters.length, current.semester.name, current.studySemester]).toEqual([47, "WS 2026/27", 46]);
+    expect(studySemesterNumber(long, "2026-11-09", "WS 2026/27")).toBe(46);
+    expect(nthStudySemester(long, calendar, "2026-11-09", 46).name).toBe("WS 2026/27");
+  });
+
   it("computes nthStudySemester and studySemesterNumber across leave semesters", () => {
     expect(nthStudySemester(profile({ leaveSemesters: ["SS 2027"] }), calendar, "2026-10-15", 4).end).toBe(
       "2029-03-31",
