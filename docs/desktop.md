@@ -20,8 +20,8 @@ but no Windows-only features.
   never below `/v1/sync/`. The link's secrets lie in the vault, and the page reads them for the request that needs them.
   A PC links through `open` (`LINK_OPEN` on the server, `docs/connector.md`).
 - **Own server:** the page asks for a request, the main process sends it by the phones' rules (`packages/bridge/src/mirror/mirrorHttp.ts`), only to an
-  address the student confirmed in its own window, and puts the stored password in, which the page never gets. Certificates are checked
-  against Node's bundled Mozilla roots, never Windows' store: one of the student's own authority isn't trusted.
+  address the student confirmed in its own window, and puts the stored password in, which the page never gets. Here alone
+  Windows' authorities count beside Node's (`ownServerFetch.ts`): a home server's own works once Windows trusts it, from the app's next start.
 - **Links** (`studiumautopilot://termine`): the Store package and the installer register them, a start from source doesn't. Any website
   can send one, so the main process takes only the pages and parameters `linkedPage` names (`packages/bridge/src/appLink.ts`), alone on the
   command line, and refuses to start on any other. A new page that links should open gets its line there.

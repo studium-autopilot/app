@@ -139,6 +139,8 @@ it("says that a file is only in the cloud when Windows can't fetch it, and moves
   const freed = join(old, "B110 Marketing/Folien/02 Preise.pdf");
   writeFileSync(freed, "");
   truncateSync(freed, 6);
+  // Long enough that it takes room on the disk: NTFS keeps a tiny file without any.
+  writeFileSync(join(old, "Eigene Notizen.docx"), "mine ".repeat(2000));
   const before = filesIn(old);
   let offline = true;
   const unread =

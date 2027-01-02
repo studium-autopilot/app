@@ -38,6 +38,7 @@ import { openStudentFolder } from "./files/studentFolder";
 import { CHANNELS } from "../channels";
 import { registerIpc } from "./ipc";
 import { createOwnServer, ownServerQuestion } from "./ownServer";
+import { ownServerFetch, windowsAuthorities } from "./ownServerFetch";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
 import { createNotifier, planFile } from "./notifier";
@@ -52,7 +53,7 @@ import { APP_ORIGIN, APP_SCHEME, serveExport } from "./protocol";
 import { startWhenSetUp } from "./sessions";
 import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
-import { PASSWORD_KEY, USERNAME_KEY, createVault, rendererSecrets } from "./store/secrets";
+import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
 import { createSuggestionPost } from "./suggestion";
 import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
@@ -136,16 +137,13 @@ function start(profileFolder: string | null, query: string, link: string | null)
       return { write: (bytes) => files.writeChunk(writer, bytes), close: () => files.closeWriter(writer) };
     },
     placeholder,
-    readStoredPassword: () => vault.get(PASSWORD_KEY),
+    readStoredPassword: (userName) => storedPassword(vault, userName),
     watch,
   });
   const mail = createMailGate({
     net: { dial: (host, port) => connectTcp({ host, port }) },
     placeholder,
-    readStoredLogin: async () => {
-      const [username, password] = [await vault.get(USERNAME_KEY), await vault.get(PASSWORD_KEY)];
-      return username && password ? { username, password } : null;
-    },
+    readStoredLogin: () => storedLogin(vault),
     claimStored: () => watch.mailClaim(),
   });
   const relay = createMainRelay({
@@ -198,7 +196,7 @@ function start(profileFolder: string | null, query: string, link: string | null)
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
     connector: mainConnectorHttp((url, init) => fetch(url, init)),
     ownServer: createOwnServer({
-      fetch: (url, init) => fetch(url, init),
+      fetch: ownServerFetch(windowsAuthorities),
       vault,
       placeholder,
       ask: async (address) => (await dialog.showMessageBox(window, ownServerQuestion(address))).response === 1,

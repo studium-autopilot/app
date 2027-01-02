@@ -55,6 +55,13 @@ export async function openSearchIndex(db: Db): Promise<AppSearchIndex> {
           await tx.run("INSERT INTO page (rowid, text) VALUES (?, ?)", [number * PAGES + index + 1, text]);
         }
       }),
+    async withoutText() {
+      const rows = await db.all<{ id: string }>(
+        "SELECT id FROM document WHERE NOT EXISTS (SELECT 1 FROM page WHERE page.rowid = document.number * ? + 1)",
+        [PAGES],
+      );
+      return new Set(rows.map((row) => row.id));
+    },
     remove: (id) =>
       db.transaction(async (tx) => {
         const number = await numberOf(tx, id);

@@ -27,16 +27,17 @@ const shownPath = (path: string) => path.replace(/^Documents\//, "");
 
 /**
  * The downloaded ILIAS files the search index has text of, newest download first (the pack keeps the newest when it must leave
- * some out), and their content hash: whatever changes the pack changes it (a new version, a file renamed or moved in ILIAS). The
- * student's own files aren't among them (`mirrorCandidates` reads the sync's rows only).
+ * some out), and their content hash: whatever changes the pack changes it (a new version, a file renamed or moved in ILIAS, a PDF
+ * whose text came with the second try). The student's own files aren't among them (`mirrorCandidates` reads the sync's rows only).
  */
 async function indexedDocuments(
   rt: Runtime,
   sha256: (bytes: Uint8Array) => Promise<Uint8Array>,
 ): Promise<{ documents: MirrorCandidate[]; hash: string }> {
-  const versions = await rt.docs.search.versions();
+  const { search } = rt.docs;
+  const [versions, withoutText] = await Promise.all([search.versions(), search.withoutText()]);
   const documents = (await mirrorCandidates(rt.docs.store))
-    .filter((candidate) => versions.has(candidate.id))
+    .filter((candidate) => versions.has(candidate.id) && !withoutText.has(candidate.id))
     .sort((a, b) => b.downloadedAt - a.downloadedAt || (a.id < b.id ? -1 : 1));
   const content = JSON.stringify(
     documents.map((document) => [
