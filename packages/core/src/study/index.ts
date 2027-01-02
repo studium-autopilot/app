@@ -13,6 +13,7 @@ export {
   type ProgrammeId,
 } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
+export { planForStart } from "./catalog/planForStart";
 export {
   catalogOf,
   choosesThesisPart,
@@ -199,6 +200,7 @@ export {
   type ModelPlanColumn,
   type OpenEcts,
 } from "./view/modelPlan";
+export { latestRetake } from "./view/latestRetake";
 export { attemptsExhausted } from "./view/resitDue";
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export {
@@ -209,6 +211,7 @@ export {
   retakeDeadline,
   withdrawalDeadline,
   type ExamForm,
+  type WithdrawalDay,
 } from "./regulations/examDates";
 export { examProcedureOf, generalPart, studyRulesOf } from "./regulations/registry";
 export {
@@ -220,6 +223,7 @@ export {
 } from "./regulations/partRules";
 export type {
   ExamProcedure,
+  OpenRetake,
   PartAdditional,
   PartAllExamsBy,
   PoValidity,

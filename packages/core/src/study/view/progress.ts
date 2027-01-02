@@ -11,7 +11,8 @@ import { isDone, stateOf, type ModuleStatus } from "../plan/status";
 
 import type { Sourced } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
-import { assignment, inPlan, placement, trackRules } from "../rules/track";
+import { assignment, inPlan, isTaken, placement, trackRules } from "../rules/track";
+import type { BlockId } from "../rules/types";
 import { semesterDates, type SemesterDates } from "../semester/calendar";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
 import {
@@ -74,8 +75,8 @@ export interface Milestone {
   /** Behind today: a deadline's day, a span's last month. */
   past: boolean;
   /**
-   * Where a done step was reached, as far as the app can tell: the Orientierungsprüfung at the end of the semester of its last
-   * module, else its own date; never after today. Absent while it isn't done.
+   * Where a done step was reached, as far as the app can tell: the Orientierungsprüfung at the end of the semester that
+   * first met its rule, else its own date; never after today. Absent while it isn't done.
    */
   reached?: IsoDate;
   estimated: boolean;
@@ -168,6 +169,8 @@ function forecast(
   for (const module of catalog.modules) {
     const state = stateOf(data.modules, module.code);
     if (!inPlan(catalog, module, state, profile.track) || (state && isDone(state.status))) continue;
+    // A stored module no block takes (the second subject ruled it out) is none the student still needs.
+    if (!isTaken(catalog, module, state, profile.track)) continue;
     const place = placement(catalog, timeline, module, state, profile.track);
     const at = place ? number(place.semester) : 0;
     if (state?.status === "failed") retake = Math.max(retake, at > now ? at : now + 1);
@@ -210,17 +213,29 @@ function journeyStations(data: StudyData, today: IsoDate, regular: number, progn
   });
 }
 
-/** The end of the semester the last module of the Orientierungsprüfung (of one part, where given) was passed in, at the latest today. */
+/**
+ * The end of the first semester whose modules, with those before, meet the Orientierungsprüfung (of one part, where given), at the
+ * latest today: another of its modules passed later moves nothing. A module spread over semesters is passed in its last one.
+ */
 function orientationReached(
+  data: StudyData,
   semesters: readonly ProgressSemester[],
   ects: EctsSummary,
   today: IsoDate,
   part: number | undefined,
 ): IsoDate {
-  const status = part === undefined ? ects.orientation : ects.parts?.[part]?.orientation;
-  const passed = new Set(status?.passed ?? []);
-  const last = semesters.filter((s) => s.modules.some((m) => passed.has(m.code))).pop()?.entry.semester.end ?? today;
-  return last < today ? last : today;
+  const of = (summary: EctsSummary) => (part === undefined ? summary.orientation : summary.parts?.[part]?.orientation);
+  const passed = of(ects)?.passed ?? [];
+  const has = (s: ProgressSemester) => s.modules.some((m) => passed.includes(m.code));
+  const met = semesters.filter(has).find((semester) => {
+    const later = new Set(
+      semesters.slice(semesters.indexOf(semester) + 1).flatMap((s) => s.modules.map((m) => m.code)),
+    );
+    const modules = data.modules.filter((state) => !passed.includes(state.code) || !later.has(state.code));
+    return of(ectsSummary({ ...data, modules }, today))?.met;
+  });
+  const end = met?.entry.semester.end ?? today;
+  return end < today ? end : today;
 }
 
 export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
@@ -240,11 +255,16 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   );
   const placed = new Map<SemesterName, PlacedModule[]>();
   const choosable = new Map<number, ModuleCode[]>();
+  // Taken in a semester nobody knows, as the plan names none for the student's start (`planForStart`): no open ECTS all the same.
+  const unplaced: { block: BlockId; ects: number }[] = [];
   for (const module of catalog.modules) {
     const state = stateOf(data.modules, module.code);
     const planned = inPlan(catalog, module, state, profile.track);
     const place = placement(catalog, timeline, module, state, profile.track);
     if (!place) {
+      const taken = module.everySecondYear && state && state.status !== "open";
+      const block = taken ? assignment(catalog, module, state, profile.track)?.block.id : undefined;
+      if (block !== undefined) unplaced.push({ block, ects: module.ects });
       if (!planned && listed.has(module.code) && module.countsTowardDegree) {
         choosable.set(module.recommendedSemester, [...(choosable.get(module.recommendedSemester) ?? []), module.code]);
       }
@@ -293,7 +313,10 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     compareSemesters(a.semester.name, b.semester.name),
   );
   // The student's own choices (modules and passed own courses) fill the model plan's block entries; modules the plan names don't.
-  const courseChoices = ects.courses.filter((c) => c.counted > 0).map((c) => ({ block: c.block, ects: c.counted }));
+  const courseChoices = [
+    ...ects.courses.filter((c) => c.counted > 0).map((c) => ({ block: c.block, ects: c.counted })),
+    ...unplaced,
+  ];
   const open = openEcts(entries, [
     ...columns.map(({ semester, studySemester }) => ({
       studySemester,
@@ -328,7 +351,9 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     afterEnd: today > last.semester.end,
     ects,
     milestones: milestones(data, timeline, stations, ects, today).map((m) =>
-      m.kind === "orientation" && m.done ? { ...m, reached: orientationReached(semesters, ects, today, m.part) } : m,
+      m.kind === "orientation" && m.done
+        ? { ...m, reached: orientationReached(data, semesters, ects, today, m.part) }
+        : m,
     ),
     journey: {
       day: Math.max(0, Math.min(totalDays, daysBetween(first.semester.start, today) + 1)),

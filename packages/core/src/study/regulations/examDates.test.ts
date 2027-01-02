@@ -3,7 +3,7 @@ import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import {
   certificateDeadline,
   examForm,
-  examFormOf,
+  examFormsOf,
   mayHaveExamDate,
   namesExam,
   retakeDeadline,
@@ -96,10 +96,12 @@ describe("exam dates", () => {
 
   it("takes the form Alma names before the catalog's, the catalog's where Alma names none, and no day for a word it doesn't know", () => {
     const catalog = bundledCatalog("bsc-medieninformatik-po2021");
-    const moduleCode = catalog.modules.find((m) => m.assessment !== "" && examForm(m.assessment) === "written")!.code;
+    const moduleCode = catalog.modules.find(
+      (m) => /^klausur/i.test(m.assessment) && !/mündlich/i.test(m.assessment),
+    )!.code;
     const as = (form?: string) => {
       const alma = { entry: "", on: "2027-01-18", day: "2027-02-01", ...(form === undefined ? {} : { form }) };
-      return examFormOf({ moduleCode, alma }, catalog);
+      return examFormsOf({ moduleCode, alma, source: "alma", start: alma.day }, catalog).join(" or ");
     };
     expect(as("Mündliche Prüfung")).toBe("oral");
     expect(as("Hausarbeit")).toBe("other");
@@ -114,6 +116,11 @@ describe("exam dates", () => {
     ];
     for (const form of [undefined, ...open]) expect(as(form), form).toBe("written");
     for (const form of open) expect(namesExam(form), form).toBeNull();
+    for (const both of ["Klausur oder mündliche Prüfung", "schriftlich/mündlich"])
+      expect(as(both), both).toBe("written or oral");
+    // Only the topic is open.
+    for (const paper of ["Hausarbeit, Thema wird noch bekannt gegeben", "Hausarbeit (Thema wird noch bekannt gegeben)"])
+      expect([as(paper), namesExam(paper)], paper).toEqual(["other", false]);
     // A form of its own that the app can't place may have an earlier day than the catalog's.
     for (const strange of ["Lehrprobe", "praktische Prüfung", "Kolloquium"]) expect(as(strange), strange).toBe("other");
   });
@@ -146,6 +153,12 @@ describe("exam dates", () => {
     expect(withdrawalDeadline(part("med2018"), "2027-02-01", "written")).toBe("2027-01-29");
   });
 
+  it("gives the written exam's day but no oral one where only the oral one is in doubt (M.Ed. at the ZITh)", () => {
+    expect(withdrawalDeadline(part("med2018-zith"), "2027-02-01", "written")).toBe("2027-01-29");
+    expect(withdrawalDeadline(part("med2018-zith"), "2027-02-01", "oral")).toBeNull();
+    expect(withdrawalDeadline(part("med2018"), "2027-02-01", "oral")).toBe("2027-01-22");
+  });
+
   it("gives the certificate three working days only where an FAQ says so, none in the Lehramt", () => {
     expect(certificateDeadline(brpo, "2027-02-04")).toBe("2027-02-09");
     expect(certificateDeadline(part("krpo2021"), "2027-02-04")).toBe("2027-02-09");
@@ -175,7 +188,7 @@ describe("exam dates", () => {
       ["mrpo2021-informatik", "mrpo2021-uni", "website"],
       ["brpo2021-biologie", "brpo2021-uni", "office"],
       ["mrpo2021-biologie", "mrpo2021-uni", "office"],
-      ["bed2015-biologie", "bed2015", "office"],
+      ["bed2015-biologie", "bed2015-mnf", "office"],
       ["med2018-biologie", "med2018", "office"],
     ];
     for (const [id, baseId, kind] of cases) {

@@ -5,6 +5,7 @@
  * source says is null.
  */
 import { atBed, atMed } from "../lehramtSources";
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 import { AT_CHEMIE_2014, BRPO, BT_CHEMIE_2014, BT_CHEMIE_2025 } from "./mathnatSources";
 
@@ -78,6 +79,11 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "chemie-bsc-at2014",
+    orientationRetake: orientationRetake(["CHE-AL"], ONCE_NEXT_SEMESTER, [
+      { ...AT_CHEMIE_2014, ref: "§ 9 S. 2", page: "S. 56" },
+      { ...AT_CHEMIE_2014, ref: "§ 24 Abs. 1 S. 1", page: "S. 64" },
+      { ...BT_CHEMIE_2014, ref: "§ 8 Abs. 1", page: "S. 74" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -112,7 +118,7 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 2", page: "S. 12" }],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
@@ -154,7 +160,7 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
         { ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 3", page: "S. 12" },
       ],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {

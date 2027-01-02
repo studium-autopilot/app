@@ -15,7 +15,10 @@ vi.mock("../../state/store", () => ({
   shallowEqual: Object.is,
   useActions: () => ({}),
   useSnapshotSelector: <T,>(select: (s: unknown) => T) =>
-    select({ study: { events: [{ id: "own:klausur", category: "exam" }] } }),
+    select({
+      study: { events: [{ id: "own:klausur", category: "exam" }], eventStates: [] },
+      interests: { groupDepartments: new Map() },
+    }),
 }));
 vi.mock("../model/useNow", () => ({ useNow: () => ({ today: "2026-11-16", ms: 0 }) }));
 vi.mock("./datesModel", async (original) => ({

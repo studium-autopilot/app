@@ -24,6 +24,7 @@ import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/doc
 import { fileLimit } from "./dataUse";
 import { outcomeOfDownload } from "./problems";
 import { setDevice, sleepFor, type Runtime } from "./runtime";
+import { settleMirrorFolder } from "./mirror/push";
 import { adoptDatabase, containerMarked } from "./sync/deviceId";
 
 import { buildDocumentsSnapshot, pageTextsOf } from "./documentsView";
@@ -59,6 +60,7 @@ export function indexForSearch(rt: Runtime): Promise<void> {
           pageTexts: pageTextsOf(rt),
           clock: rt.deps.clock,
           budgetMs: INDEX_SLICE_MS,
+          tried: rt.docs.indexTried,
         };
         if ((await updateSearchIndex(deps)).pending === 0) break;
       }
@@ -164,6 +166,7 @@ export async function settleContainer(rt: Runtime): Promise<boolean> {
     await setDevice(rt, "checkedFolder", folder);
     checked = true;
   }
+  await settleMirrorFolder(rt);
   if (checked) {
     await refreshDocumentsView(rt);
     rt.changed();

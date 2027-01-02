@@ -3,6 +3,7 @@
  * Soziologie, under the KRPO 2021 from 2023 and under the B.A. Soziologie's own general part of 2018 before. Each rule with its paragraph and the page of the Amtliche Bekanntmachungen (read
  * 13.12.2026); what no source says is null, never another programme's value.
  */
+import { orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
@@ -13,6 +14,19 @@ const BT_NF = { doc: "BT Nebenfach Soziologie 2023", kind: "ordinance" as const,
 const AT_18 = { doc: "AT B.A. Soziologie 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 const BT_18 = { doc: "BT B.A. Soziologie 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 const NO_ADDITIONAL = "Zusätzliche CP nur, wo der Besondere Teil sie zulässt; dieser sieht keine vor";
+/** One of So-B1's two Klausuren is the Orientierungsprüfung, so the module has no one number of attempts. */
+const ORIENTATION_18 = orientationRetake(
+  ["SOZ18-So-B1"],
+  {
+    maxAttempts: 3,
+    withinSemesters: [],
+    open: { kind: "oneExamOfModule", exam: "Einführung in die Soziologie" },
+  },
+  [
+    { ...BT_18, ref: "§ 8 Abs. 1 und 4", page: "S. 291 f." },
+    { ...AT_18, ref: "§ 24 Abs. 1", page: "S. 278" },
+  ],
+);
 
 export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
   {
@@ -73,6 +87,7 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "soz-ba2018",
+    orientationRetake: ORIENTATION_18,
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -109,6 +124,7 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "soz-ba2018",
+    orientationRetake: ORIENTATION_18,
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

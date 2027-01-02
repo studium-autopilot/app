@@ -64,7 +64,7 @@ const rhetorikBa = (ref: string, page: string): RuleSource => ({
 export const RHETORIK_GENERAL_PARTS: readonly ExamProcedure[] = [
   // Allgemeine Rhetorik's B.A. general part of 2012 (BT 2019): two retakes, each by the semester after next counted from the attempt
   // before it, one working day's withdrawal before a written exam and three before an oral one. The Orientierungsprüfung's exams have
-  // one retake only (§ 9), which the part's catalog notes.
+  // one retake only (§ 9), which the programmes' rules hold (`orientationRetake`).
   {
     id: "rhetorik-ba2012",
     name: "AT B.A. Allgemeine Rhetorik 2012",

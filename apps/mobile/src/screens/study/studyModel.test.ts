@@ -10,7 +10,7 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { gradeParts } from "./gradeParts";
-import { attemptChoices, orientationSlots } from "./studyModel";
+import { attemptChoices, byBlock, moduleItems, orientationSlots, timelineOf } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
@@ -139,6 +139,29 @@ describe("orientationSlots", () => {
       orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 }),
     ).toEqual(["B110", null]);
   });
+
+  it("gives each module one slot where all are needed, so none stays empty once they are passed", () => {
+    // 12, 9 and 9 ECTS: four slots of the smallest would fill only three.
+    const study = studyOf(bundledCatalog("hf-politikwissenschaft-po2019"), "standard");
+    expect(orientationSlots(study, [])).toEqual([null, null, null]);
+    expect(orientationSlots(study, ["APOL-M1"])).toEqual(["APOL-M1", null, null]);
+    expect(orientationSlots(study, ["APOL-M1", "POL-M2", "POL-M3"])).toEqual(["APOL-M1", "POL-M2", "POL-M3"]);
+  });
+});
+
+describe("orientationSlots where one module of each group is needed", () => {
+  it("gives each group one slot, filled by any of its modules and by one only", () => {
+    // 12 and 9 ECTS: three slots of the smallest would leave one empty once both are passed.
+    const study = studyOf(bundledCatalog("bsc-physik-po2013"), "standard");
+    expect(orientationSlots(study, [])).toEqual([null, null]);
+    expect(orientationSlots(study, ["PGK1", "PGK2"])).toEqual(["PGK1", null]);
+    expect(orientationSlots(study, ["MP2", "PGK2"])).toEqual(["PGK2", "MP2"]);
+  });
+
+  it("does so for one fixed module and one of three (Geschichtswissenschaft 2012)", () => {
+    const study = studyOf(bundledCatalog("hf-geschichtswissenschaft-po2012"), "standard");
+    expect(orientationSlots(study, ["Gesch_BA_GM_3"])).toEqual([null, "Gesch_BA_GM_3"]);
+  });
 });
 
 describe("attemptChoices", () => {
@@ -167,5 +190,28 @@ describe("attemptChoices", () => {
 
   it("keeps an attempt stored beyond the limit, so the row still shows it", () => {
     expect(attemptChoices(degree, "ISCL-BA-01", 3)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("a module the second subject rules out", () => {
+  const parts = ["bed-nwt-po2025", "bed-physik-po2025"];
+  const nwt = (modules: ModuleState[]) =>
+    ({
+      catalog: catalogOf({ programme: "bed-nwt-po2025", parts }),
+      modules,
+      courses: [],
+      calendar: { semesters: [] },
+      profile: { studyStart: "WS 2026/27", track: "open", leaveSemesters: [] },
+    }) as unknown as StudyData;
+  const groups = (study: StudyData) => byBlock(study, moduleItems(study, timelineOf(study, "2026-12-14")));
+
+  it("stays in the list with its grade once the student stored one, under 'Weitere', and is no row without", () => {
+    const stored = groups(nwt([{ code: "BNWT02", status: "passed", grade: 1.3 }]));
+    expect(stored.find((g) => g.label === "Weitere")?.items.map((i) => [i.module.code, i.state?.grade])).toEqual([
+      ["BNWT02", 1.3],
+    ]);
+    const codes = groups(nwt([])).flatMap((g) => g.items.map((i) => i.module.code));
+    expect(codes).toEqual(expect.arrayContaining(["BNWTE1", "BNWTE2"]));
+    for (const code of ["BNWT02", "BNWT03", "BNWTE3"]) expect(codes).not.toContain(code);
   });
 });

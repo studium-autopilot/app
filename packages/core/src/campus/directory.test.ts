@@ -152,6 +152,26 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("gives each Lehramt student their own subject's adviser and pages, and NwT's only to NwT", () => {
+    const advisers = (id: Parameters<typeof campusDirectory>[0], department: string) =>
+      campusDirectory(id)
+        .contacts.filter((c) => c.department === department && c.id.endsWith("-studienfachberatung"))
+        .map((c) => `${c.email ?? ""}, ${c.address.street}`);
+    const nwt = "johannes.bleibel@uni-tuebingen.de, Auf der Morgenstelle 14";
+    expect(advisers("bed-informatik-po2021", "informatik")).toEqual(["lehramt@inf.uni-tuebingen.de, Sand 14"]);
+    expect(advisers("bsc-informatik-po2021", "informatik")).toEqual([
+      "studienfachberatung@cs.uni-tuebingen.de, Sand 14",
+    ]);
+    expect(advisers("bed-nwt-po2015", "physik")).toContain(nwt);
+    expect(advisers("med-nwt-po2025", "physik")).toContain(nwt);
+    expect(advisers("bed-physik-po2015", "physik")).not.toContain(nwt);
+    const nwtLinks = (id: Parameters<typeof campusDirectory>[0]) =>
+      ids(campusDirectory(id).links).filter((link) => link.startsWith("physik-nwt"));
+    expect(nwtLinks("bed-nwt-po2025")).toEqual(["physik-nwt-bachelor"]);
+    expect(nwtLinks("med-nwt-po2018")).toEqual(["physik-nwt-master"]);
+    expect(nwtLinks("bed-physik-po2015")).toEqual([]);
+  });
+
   it("gives a B.Sc. Sportwissenschaft student only their own Profil's adviser, a Lehramt student theirs", () => {
     const sportFor = (id: Parameters<typeof campusDirectory>[0]) => {
       const contacts = campusDirectory(id).contacts.filter((c) => c.department === "sportwissenschaft");

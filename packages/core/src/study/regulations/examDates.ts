@@ -13,20 +13,30 @@ import { workingDaysFrom } from "./workingDays";
 
 export type ExamForm = "written" | "oral" | "other";
 
+/** The short forms Alma and the handbooks write, spelled out for the patterns below ("Klausur oder mündl. Prüfung", "schriftl."). */
+const spelledOut = (text: string) =>
+  text
+    .replace(/\b(?:mündl|münd|mdl)\b\.?\s*/gi, "mündlich ")
+    .replace(/\b(?:schriftl|schr)\b\.?\s*/gi, "schriftlich ")
+    .trim();
+
 const WRITTEN =
   /^(?:schriftlich|written)$|klausur|take-home|written\s+exam|written\s*(?:\/|\s+(?:and\/or|or|and)\s+)\s*oral|oral\s*(?:\/|\s+(?:and\/or|or|and)\s+)\s*written|schriftlich(?:e[nr]?)?\s+(?:(?:modul|abschluss|teil|artenkenntnis)?prüfung|prüfungsleistung)|schriftlich(?:e[nr]?)?\s*(?:\/|\s+(?:und\/oder|oder|und)\s+)\s*mündlich|mündlich(?:e[nr]?)?\s*(?:\/|\s+(?:und\/oder|oder|und)\s+)\s*schriftlich/i;
-const ORAL = /oral|mündlich|\bmdl\b/i;
-const NON_ORAL =
-  /hausarbeit|essay|portfolio|referat|term\s*paper|assignment|presentation|präsentation|vortrag|projekt|bericht|protokoll|bachelorarbeit|masterarbeit|abschlussarbeit|thesis|exposé|werkstück|dokumentation|keine/i;
+const ORAL = /oral|mündlich/i;
+const WORK =
+  /hausarbeit|essay|portfolio|referat|term\s*paper|assignment|presentation|präsentation|vortrag|projekt|bericht|protokoll|bachelorarbeit|masterarbeit|abschlussarbeit|thesis|exposé|werkstück|dokumentation/i;
+const NON_ORAL = new RegExp(`${WORK.source}|keine`, "i");
+/** An oral exam, not a course or a talk ("Oral Communication", "mündliche Präsentation"). */
+const ORAL_EXAM = /oral(?!\s+(?:communication|presentation))|mündlich(?!\S*\s+(?:präsentation|\S*vortr))/i;
 
 /**
- * Classifies an assessment as `"written"`, `"oral"`, or `"other"`: written when it allows a written exam (the exam plan lists
- * written exams, and an empty assessment falls back to `"written"` for exams without catalog text), oral only when it names an
- * oral exam without other non-oral forms (so "Hausarbeit oder mündliche Prüfung" stays `"other"`), and `"other"` for non-exam
- * forms like Hausarbeit, Portfolio or "keine".
+ * Classifies an assessment as `"written"`, `"oral"`, or `"other"`: written when it allows a written exam, also beside an oral one
+ * (`examFormsOf` names both) and for an empty assessment, where nothing rules an exam out; oral only when it names an oral exam
+ * without other non-oral forms (so "Hausarbeit oder mündliche Prüfung" stays `"other"`), and `"other"` for non-exam forms like
+ * Hausarbeit, Portfolio or "keine".
  */
 export function examForm(assessment: string): ExamForm {
-  const text = assessment.trim();
+  const text = spelledOut(assessment);
   if (text === "") return "written";
   if (WRITTEN.test(text)) return "written";
   if (ORAL.test(text) && !NON_ORAL.test(text)) return "oral";
@@ -42,7 +52,7 @@ const EXAM_POSSIBLE =
 
 /** Whether the module can get an exam date. In doubt yes: a row too many costs a student less than an exam they never see. */
 export function mayHaveExamDate(assessment: string): boolean {
-  return examForm(assessment) !== "other" || EXAM_POSSIBLE.test(assessment.trim());
+  return examForm(assessment) !== "other" || EXAM_POSSIBLE.test(spelledOut(assessment));
 }
 
 /** What Alma writes where it names no form: that it isn't known, or only that it is an exam ("Modulprüfung"). */
@@ -50,33 +60,63 @@ const NO_FORM =
   /unbekannt|bekannt\s?gegeben|festgelegt|^(?:tbd|n\.\s?n\.|k\.\s?a\.|offen|(?:elektronische\s+)?(?:modul|abschluss|teil)?prüfung(?:sleistung)?)$/i;
 
 /** A form the app knows counts whatever else is said beside it ("Mündliche Prüfung, Termin wird noch bekannt gegeben"). */
-const namesNoForm = (form: string) => examForm(form) === "other" && NO_FORM.test(form.trim());
+const namesNoForm = (form: string) => examForm(form) === "other" && NO_FORM.test(form.trim()) && !WORK.test(form);
 
 /** Whether the form Alma names for one exam is an exam; null for a word the app doesn't know, where the module's catalog decides. */
 export function namesExam(form: string): boolean | null {
   if (namesNoForm(form)) return null;
-  return mayHaveExamDate(form) || (NON_ORAL.test(form) ? false : null);
+  // What is still open beside a form is its topic or day: "Hausarbeit, Thema wird noch bekannt gegeben" is a Hausarbeit.
+  return mayHaveExamDate(form.replace(/bekannt\s?gegeben/i, "")) || (NON_ORAL.test(form) ? false : null);
+}
+
+type DatedExam = Pick<StudyEvent, "alma" | "moduleCode" | "source" | "start" | "startMinute">;
+
+/** The central exam plan's exams are written, except the chairs', for which it names neither a time nor a form. */
+const inWrittenPlan = ({ source, startMinute }: DatedExam) => source === "central" && startMinute !== undefined;
+
+/**
+ * The forms an exam can be taken in: the one Alma names for it, else what the module's catalog says. Two where that names a
+ * written and an oral exam, as a choice or as two parts, or where neither names any (a module outside the catalog), and nothing
+ * says which one the date is for: the plan does, unless Alma books the student for another day. A word the app doesn't know is
+ * "other": no last day to withdraw is better than one too late.
+ */
+export function examFormsOf(event: DatedExam, catalog: ProgrammeCatalog): readonly ExamForm[] {
+  const module = event.moduleCode === undefined ? undefined : catalogModule(catalog, event.moduleCode);
+  const named = event.alma?.form;
+  const text = spelledOut(named === undefined || namesNoForm(named) ? (module?.assessment ?? "") : named);
+  const form = examForm(text);
+  const planned = inWrittenPlan(event) && (!event.alma || event.alma.day === event.start);
+  return form === "written" && (text === "" || ORAL_EXAM.test(text)) && !planned ? ["written", "oral"] : [form];
+}
+
+/** The last day to withdraw from an exam. Where it may be written or oral: the earlier day, the form it holds for, the other's day. */
+export interface WithdrawalDay {
+  day: IsoDate;
+  onlyIf?: ExamForm;
+  later?: IsoDate;
 }
 
 /**
- * The form an exam is taken in: the one Alma names for it, since a module that allows a written and an oral exam has another last
- * day to withdraw for each; else what the module's catalog says. A word the app doesn't know is "other": no last day to withdraw
- * is better than one too late.
+ * The last day to withdraw from an exam (`withdrawalDeadline`), by its form and by the earlier day where Alma names another. Of an
+ * exam that may be either the plan's day is the written one's, so if it is oral, Alma's counts. Null as soon as the rules leave
+ * one possible form open, since the other's day could be too late.
  */
-export function examFormOf(event: Pick<StudyEvent, "alma" | "moduleCode">, catalog: ProgrammeCatalog): ExamForm {
-  const module = event.moduleCode === undefined ? undefined : catalogModule(catalog, event.moduleCode);
-  const named = event.alma?.form;
-  return examForm(named === undefined || namesNoForm(named) ? (module?.assessment ?? "") : named);
-}
-
-/** The last day to withdraw from an exam (`withdrawalDeadline`), by Alma's form and by the earlier day where Alma names another. */
 export function examWithdrawal(
   procedure: ExamProcedure,
-  event: Pick<StudyEvent, "alma" | "moduleCode" | "start">,
+  event: DatedExam,
   catalog: ProgrammeCatalog,
-): IsoDate | null {
+): WithdrawalDay | null {
   const { alma, start } = event;
-  return withdrawalDeadline(procedure, alma && alma.day < start ? alma.day : start, examFormOf(event, catalog));
+  const forms = examFormsOf(event, catalog);
+  const dayOf = (form: ExamForm) =>
+    alma && (alma.day < start || (form === "oral" && forms.length > 1 && inWrittenPlan(event))) ? alma.day : start;
+  const days = forms.map((form) => ({
+    form,
+    day: withdrawalDeadline(procedure, dayOf(form), form),
+  }));
+  const [first, second = first] = days.sort((a, b) => ((a.day ?? "") < (b.day ?? "") ? -1 : 1));
+  if (!first?.day || !second?.day) return null;
+  return first.day === second.day ? { day: first.day } : { day: first.day, onlyIf: first.form, later: second.day };
 }
 
 /**
@@ -84,8 +124,8 @@ export function examWithdrawal(
  * where the rule has no number for the form, the form is `"other"`, or the rule isn't confirmed for the student's exams.
  */
 export function withdrawalDeadline(procedure: ExamProcedure, date: IsoDate, form: ExamForm): IsoDate | null {
-  if (procedure.withdrawal.unconfirmed || form === "other") return null;
-  const { writtenWorkingDays, oralWorkingDays, saturdayCounts } = procedure.withdrawal;
+  const { writtenWorkingDays, oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed } = procedure.withdrawal;
+  if (unconfirmed || form === "other" || (form === "oral" && oralUnconfirmed)) return null;
   const days = form === "oral" ? oralWorkingDays : writtenWorkingDays;
   return days === null ? null : workingDaysFrom(date, days, saturdayCounts);
 }

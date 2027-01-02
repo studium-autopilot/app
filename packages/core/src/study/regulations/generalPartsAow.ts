@@ -2,7 +2,8 @@
  * The FB Asien- und Orientwissenschaften' B.A. general part without Flexibilitätsfenster (AmtlBek 2012 Nr. 15 S. 1088-1108, amended
  * AmtlBek 2019 Nr. 14 S. 374-376 for Koreanistik, Ethnologie and Indologie): three working days' withdrawal before an oral exam,
  * each retake by the semester after next counted from the failed one, no Überdenkung, no grace weeks, no deadline for a
- * Nachteilsausgleich. The Orientierungsprüfung's exams have one retake only (§ 9), which the part's catalog notes.
+ * Nachteilsausgleich. The Orientierungsprüfung's exams have one retake only (§ 9), which the
+ * programmes' rules hold (`orientationRetake`).
  */
 import type { ExamProcedure, RuleSource } from "./types";
 

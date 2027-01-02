@@ -139,7 +139,7 @@ export interface AgentDate {
     registered: boolean;
   };
   exam?: { sitting: "main" | "resit"; interimTest: boolean };
-  /** At most `AGENT_INFO_CHARS` characters. */
+  /** At most `AGENT_INFO_CHARS` characters, per subject for a window several share (`StudyEvent.sharedBy`). */
   info?: string;
   link?: string;
 }

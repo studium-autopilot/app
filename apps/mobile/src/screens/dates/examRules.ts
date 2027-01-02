@@ -5,6 +5,7 @@
  */
 import {
   generalPart,
+  orientationRuleOf,
   rulesUnder,
   type ExamProcedure,
   type ModuleCode,
@@ -14,6 +15,7 @@ import {
 import { count, grade, joinParts } from "../../ui/text";
 import { moduleShort } from "../model/moduleNames";
 import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine } from "../model/rules";
+import { openRetakeText } from "./orientationRetakeText";
 
 /** "innerhalb von 3 Werktagen" (dative); `before`: "6 Werktage vorher". */
 const days = (n: number) => count(n, "Werktag", "Werktagen");
@@ -135,11 +137,38 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
 }
 
 /** "schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht". */
-function withdrawalText({ withdrawal }: ExamProcedure): string {
+function withdrawalText(withdrawal: ExamProcedure["withdrawal"]): string {
   const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
   const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
   return `schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`;
 }
+
+/**
+ * The last day to withdraw without a reason. Where it isn't certain (the B.Ed., or only its oral exams) the line says so with the
+ * ordinance's word, and that the university's website names later days only where an office the exams belong to does.
+ */
+function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
+  const { oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed } = withdrawal;
+  const saturday = saturdayCounts ? "" : ", Samstage zählen nicht";
+  const doubt = withdrawal.sources.some((source) => source.kind !== "ordinance")
+    ? "Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt"
+    : "Frag dein Prüfungsamt, ob das für dich gilt";
+  const unsure = (exams: string, until: string) =>
+    line(`${exams}: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}. ${doubt}`, null, withdrawal);
+  if (unconfirmed) return [unsure("Ohne Grund abmelden", withdrawalText(withdrawal))];
+  if (oralUnconfirmed && oralWorkingDays !== null)
+    return [
+      line(`Ohne Grund abmelden: ${withdrawalText({ ...withdrawal, oralWorkingDays: null })}`, withdrawal),
+      unsure("Ohne Grund von mündlichen Prüfungen abmelden", `bis ${before(oralWorkingDays)}${saturday}`),
+    ];
+  return [line(`Ohne Grund abmelden: ${withdrawalText(withdrawal)}`, withdrawal)];
+}
+
+/** The rule of the Orientierungsprüfung made of these modules, the same in every track. */
+const orientationRule = (catalog: ProgrammeCatalog, [code]: readonly ModuleCode[]) =>
+  code === undefined
+    ? undefined
+    : Object.values(catalog.rules).flatMap((rules) => orientationRuleOf(rules, code) ?? [])[0];
 
 /** The exams the ordinance sets apart from its general part, by name, for the groups they belong to (`moduleProcedureOf`). */
 function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
@@ -148,15 +177,26 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
   const imported = rules.flatMap(({ importedExams: exams }) => {
     const home = exams && generalPart(exams.procedure);
     if (!home) return [];
-    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${withdrawalText(home)}`;
+    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${withdrawalText(home.withdrawal)}`;
     return [line(text, exams, merged(exams, home.withdrawal))];
   });
   const orientation = rules.flatMap(({ orientationRetake: retake }) => {
-    const first = retake?.withinSemesters[0];
-    if (!retake || first === undefined) return [];
+    if (!retake) return [];
+    const exams = `Orientierungsprüfung (${names(retake.modules)})`;
+    const rule = orientationRule(catalog, retake.modules);
+    const passed = rule
+      ? `. Bestanden sein muss die Orientierungsprüfung bis zum Ende des ${rule.deadlineStudySemester}. Fachsemesters`
+      : "";
+    if (retake.open) return [line(`${exams}: ${openRetakeText(retake.open, rule)}${passed}`, retake)];
+    const [first] = retake.withinSemesters;
+    if (first === undefined) return [];
     const attempts = count(retake.maxAttempts, "Versuch", "Versuche");
-    const text = `Orientierungsprüfung (${names(retake.modules)}): höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung`;
-    return [line(text, retake)];
+    return [
+      line(
+        `${exams}: höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung${passed}`,
+        retake,
+      ),
+    ];
   });
   return { imported, orientation };
 }
@@ -169,7 +209,7 @@ export function examRuleGroups(procedure: ExamProcedure, catalog: ProgrammeCatal
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        line(`Ohne Grund abmelden: ${withdrawalText(procedure)}`, withdrawal),
+        ...withdrawalLines(withdrawal),
         illnessLine(procedure),
         line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
         ...imported,

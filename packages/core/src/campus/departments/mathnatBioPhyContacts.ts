@@ -6,6 +6,10 @@ import { CHECKED, MNF, ZPA, ZPA_COUNTER_HOURS, ZPA_MNF, slots, tuebingen } from 
 
 const BIO = `${MNF}/biologie`;
 const PHY = `${MNF}/physik`;
+/** The programmes' families: NwT belongs to the Fachbereich Physik, whose other students have advisers of their own. */
+const NWT = ["bed-nwt", "med-nwt"];
+const NWT_PAGE = `${PHY}/studium/studiengaenge/bed-naturwissenschaft-und-technik-lehramt-gymnasium/`;
+const READ_NWT = "2026-12-29";
 
 export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
   // ── Biologie ───────────────────────────────────────────────────────────────
@@ -101,6 +105,29 @@ export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
 
   // ── Physik ─────────────────────────────────────────────────────────────────
   {
+    id: "physik-nwt-studienfachberatung",
+    department: "physik",
+    programmes: NWT,
+    name: "Studienfachberatung NwT",
+    about: "Fragen zum Studiengang, Anerkennung (B.Ed./M.Ed.)",
+    address: tuebingen("Auf der Morgenstelle 14", "72076"),
+    room: "Raum D7 P16",
+    hours: [{ kind: "mail", slots: [] }],
+    people: [
+      {
+        name: "PD Dr. Johannes Bleibel",
+        role: "Studiendekan NwT",
+        email: "johannes.bleibel@uni-tuebingen.de",
+        phone: "+49 7071 29-76362",
+        room: "Raum D7 P16",
+      },
+    ],
+    email: "johannes.bleibel@uni-tuebingen.de",
+    phone: "+49 7071 29-76362",
+    web: NWT_PAGE,
+    source: { url: NWT_PAGE, checked: READ_NWT },
+  },
+  {
     id: "physik-studienfachberatung",
     department: "physik",
     name: "Studienfachberatung Physik",
@@ -148,7 +175,7 @@ export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
       },
       {
         name: "Tanja Mader",
-        role: "B.Ed. & M.Ed. Physik",
+        role: "B.Ed. & M.Ed. Physik, NwT",
         email: "pruefungsamt.lehramt@mnf.uni-tuebingen.de",
         phone: "+49 7071 29-76167",
         room: "Raum 1.15",
@@ -157,6 +184,18 @@ export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
     ],
     web: `${ZPA_MNF}/zustaendigkeiten/`,
     source: { url: `${ZPA}/kontakt/`, checked: CHECKED },
+  },
+  {
+    id: "physik-nwt-fachschaft",
+    department: "physik",
+    programmes: NWT,
+    name: "Fachschaft NwT",
+    about: "Ersti-Buddys, Stundenplan bei Überschneidungen, Lernhilfen auf ILIAS",
+    address: tuebingen("Auf der Morgenstelle 14", "72076"),
+    hours: [],
+    email: "fs-nwt@mnf.uni-tuebingen.de",
+    web: NWT_PAGE,
+    source: { url: NWT_PAGE, checked: READ_NWT },
   },
   {
     id: "physik-fachschaft",

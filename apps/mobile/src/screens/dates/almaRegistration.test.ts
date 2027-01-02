@@ -49,7 +49,9 @@ const b180 = (patch: Partial<ModuleState> = {}): ModuleState => ({ code: "B180",
 
 describe("almaRegistration state transitions", () => {
   it("computes withdrawal deadline and refuses registration for passed, interim-test or 3rd-failed modules", () => {
-    expect(almaRegistration(exam(), study([b180({ status: "registered" })]), TODAY)?.withdrawBy).toBe("2027-01-29");
+    expect(almaRegistration(exam(), study([b180({ status: "registered" })]), TODAY)?.withdrawBy).toEqual({
+      day: "2027-01-29",
+    });
     expect(
       almaRegistration(exam({ estimated: true }), study([b180({ status: "registered" })]), TODAY)?.withdrawBy,
     ).toBeNull();
@@ -99,8 +101,8 @@ describe("almaRegistration for exams the ordinance sets apart (B.Sc. Sportwissen
   });
 
   it("gives another programme's exam that programme's last day to withdraw, its own exams theirs", () => {
-    expect(offer("B180", { status: "registered" })?.withdrawBy).toBe("2027-02-04");
-    expect(offer("SPW-BS18-8", { status: "registered" })?.withdrawBy).toBe("2027-01-29");
+    expect(offer("B180", { status: "registered" })?.withdrawBy).toEqual({ day: "2027-02-04" });
+    expect(offer("SPW-BS18-8", { status: "registered" })?.withdrawBy).toEqual({ day: "2027-01-29" });
   });
 });
 
