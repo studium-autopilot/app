@@ -1,7 +1,7 @@
-import { planWeek, weekGrid, withShortCodes, type GridItem, type IsoDate } from "@studium-autopilot/core";
+import { weekGrid, withShortCodes, type GridItem, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
   Button,
@@ -12,9 +12,7 @@ import {
   SPACE,
   styleLegend,
   StyleLegend,
-  textScale,
   Txt,
-  useLayout,
   useTheme,
   WeekGridView,
 } from "../../ui";
@@ -22,8 +20,7 @@ import { useMissingGroups } from "../dates/useMissingGroups";
 import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { QuietWeek } from "./QuietWeek";
-import { MISSING_LINE, weekFill } from "./weekFill";
-import { groupsInHead } from "./weekHead";
+import { weekFill } from "./weekFill";
 
 /**
  * The hours grow, all alike, until every box names its module (`crowdedScale`; the Thursday box of three sessions in two hours
@@ -32,9 +29,16 @@ import { groupsInHead } from "./weekHead";
  */
 const GROW_CROWDED_HOURS = true;
 
+/** The title line's height until it is measured. */
+const HEAD = 34;
+
+/** From this width on an iPad's title line has room for the legend and the button for a missing group beside ‹ ›. */
+const ONE_LINE = 780;
+
 export interface WeekCardProps {
   monday: IsoDate;
   label: string;
+  /** ‹ › at the end of the title line. */
   accessory?: ReactNode;
   hourHeight: number;
   /** Height of the whole card (Heute in iPad landscape: the card reaches the bottom of the screen); a week without sessions is as
@@ -50,13 +54,12 @@ export interface WeekCardProps {
 }
 
 /**
- * The week grid in its card, every box naming its module (no legend of the modules, Philip 16.11.); a tap on a box opens the
- * session sheet. Above the grid, while there are any, this semester's courses whose exercise or tutorial group isn't known yet,
- * each opening the group picker: the grid shows every parallel group of those until one is chosen. On an iPhone (`compact`) that
- * is a button in the card's header, "Übungsgruppe wählen (5)" (on a line of its own where the header has no room,
- * `groupsInHead`), which opens the courses right under it (under the grid they opened off the screen, UI review 22.12.), and the
- * boxes carry the module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed
- * boxes mean (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and over the grid on a phone.
+ * The week under one line of title and one of days, every box naming its module (no legend of the modules, Philip 16.11.); a tap
+ * on a box opens the session sheet. Which exercise group is the student's, Alma and ILIAS say (`courseGroups`). Only for a course
+ * neither names one for, its classes would be missing here, and "Gruppe wählen" opens the picker, or with several such courses
+ * their buttons right under it (`useMissingGroups`). It shares a line with what filled, outlined and dashed boxes mean
+ * (`StyleLegend`): the title's on a wide card, else one under the hours, so neither costs the hours a line of their own. On an
+ * iPhone (`compact`) the boxes carry the module's short name and room instead of its code, as Obsidian's week does.
  */
 export function WeekCard({
   monday,
@@ -84,32 +87,29 @@ export function WeekCard({
   // In a week without sessions the groups don't matter: its card leads to the next week with sessions, where they do (buttons
   // "Übungsgruppe fehlt" stood over "Vorlesungsfrei", re-review 18.11.).
   const asked = useMissingGroups(today);
-  const missing = useMemo(() => (grid.empty ? [] : asked), [grid, asked]);
+  const missing = grid.empty ? [] : asked;
   const [missingOpen, setMissingOpen] = useState(false);
-  const [missingHeight, setMissingHeight] = useState(MISSING_LINE);
+  const [headHeight, setHeadHeight] = useState(HEAD);
   const { colors } = useTheme();
   const boxStyles = useMemo(() => styleLegend(grid.items), [grid.items]);
+  const oneLine = !compact && gridWidth !== undefined && gridWidth >= ONE_LINE;
   // The hours fill the card where each keeps its usual height at least, else the page scrolls (`weekFill`).
   const room = weekFill({
     cardHeight,
     hours: (grid.endMinute - grid.startMinute) / 60,
     hourHeight,
-    missing: missing.length > 0 ? missingHeight : 0,
+    head: headHeight,
+    foot: !oneLine,
   });
   const nameOf = (item: GridItem) => (item.moduleCode ? moduleShort(study.catalog, item.moduleCode) : item.title);
   // A course as the week's boxes name its module: "Jahresabschluss Tutorium" on an iPhone, "B180 Jahresabschluss Tutorium"
   // on an iPad.
   const courseName = (course: (typeof missing)[number]) =>
     `${weekModuleName(study.catalog, course.moduleCode, !compact)} ${COURSE_KIND_LABEL[course.kind]}`;
-  // Above the grid; on an iPhone once opened from the header.
-  const missingView =
-    missing.length && (!compact || missingOpen) ? (
-      <View style={styles.missing} onLayout={(e) => setMissingHeight(e.nativeEvent.layout.height)}>
-        {compact ? null : (
-          <Txt variant="label" tone="muted">
-            Übungsgruppe fehlt
-          </Txt>
-        )}
+  // The last course left is the button's own: listed under it as well, it stood there twice.
+  const choices =
+    missingOpen && missing.length > 1 ? (
+      <View style={styles.missing}>
         {missing.map((course) => (
           <Button
             key={course.key}
@@ -121,79 +121,63 @@ export function WeekCard({
       </View>
     ) : null;
   // Its name starts with the words shown, so Voice Control finds it by what it reads; a lone course follows them.
-  const missingWords = missing.length > 1 ? `Übungsgruppe wählen (${missing.length})` : "Übungsgruppe wählen";
-  const missingChip =
-    compact && missing.length ? (
-      <Pressable
-        onPress={() =>
-          missing.length === 1 && missing[0]
-            ? router.push({ pathname: "/gruppe", params: { kurs: missing[0].key } })
-            : setMissingOpen(!missingOpen)
-        }
-        accessibilityRole="button"
-        accessibilityLabel={
-          missing.length === 1 && missing[0] ? `${missingWords}: ${courseName(missing[0])}` : missingWords
-        }
-        accessibilityState={missing.length > 1 ? { expanded: missingOpen } : undefined}
-        hitSlop={8}
-        style={styles.missingChip}
-      >
-        <Txt variant="meta" tone="accentText" weight="semibold" numberOfLines={1}>
-          {missingWords}
-        </Txt>
-        <Icon
-          name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"}
-          size={ICON.inline}
-          color={colors.accentText}
-          weight="semibold"
-        />
-      </Pressable>
-    ) : null;
-  const { width, margin, pad } = useLayout();
-  const { fontScale } = useWindowDimensions();
-  const chipInHead = groupsInHead({
-    label,
-    words: missingWords,
-    away: monday !== planWeek(today).monday,
-    room: width - 2 * margin - 2 * pad,
-    scale: (variant) => textScale(variant, fontScale),
-  });
-  const switches =
-    missingChip && chipInHead ? (
-      <>
-        {missingChip}
-        {accessory}
-      </>
-    ) : (
-      accessory
-    );
-  // An iPad's head has room beside the label: the legend follows it, as the semester strip's does above.
-  const head = compact ? null : (
-    <View style={styles.head}>
-      <Txt variant="caps" tone="muted">
-        {label}
+  const missingWords = missing.length > 1 ? `Gruppe wählen (${missing.length})` : "Gruppe wählen";
+  const missingChip = missing.length ? (
+    <Pressable
+      onPress={() =>
+        missing.length === 1 && missing[0]
+          ? router.push({ pathname: "/gruppe", params: { kurs: missing[0].key } })
+          : setMissingOpen(!missingOpen)
+      }
+      accessibilityRole="button"
+      accessibilityLabel={
+        missing.length === 1 && missing[0] ? `${missingWords}: ${courseName(missing[0])}` : missingWords
+      }
+      accessibilityState={missing.length > 1 ? { expanded: missingOpen } : undefined}
+      hitSlop={8}
+      style={styles.missingChip}
+    >
+      <Txt variant="meta" tone="accentText" weight="semibold" numberOfLines={1}>
+        {missingWords}
       </Txt>
-      <View style={styles.grow}>{grid.empty ? null : <StyleLegend entries={boxStyles} />}</View>
-      {switches}
-    </View>
+      <Icon
+        name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"}
+        size={ICON.inline}
+        color={colors.accentText}
+        weight="semibold"
+      />
+    </Pressable>
+  ) : null;
+  const about = grid.empty ? null : (
+    <>
+      <View style={oneLine ? styles.grow : styles.title}>
+        <StyleLegend entries={boxStyles} />
+      </View>
+      {missingChip}
+    </>
   );
   return (
     <Card
-      label={compact ? label : undefined}
-      accessory={compact ? switches : undefined}
       style={[cardHeight !== undefined && !grid.empty ? { minHeight: cardHeight } : null, fill ? styles.fill : null]}
     >
-      {head}
-      {chipInHead ? null : missingChip}
-      {missingView}
+      <View style={styles.block} onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
+        <View style={styles.line}>
+          <Txt variant="metric" style={styles.title}>
+            {label}
+          </Txt>
+          {oneLine && about ? about : <View style={styles.grow} />}
+          {accessory}
+        </View>
+        {oneLine ? choices : null}
+      </View>
       {grid.empty ? (
         <QuietWeek key={monday} monday={monday} empty={grid.empty} today={today} onShowWeek={onShowWeek} />
       ) : (
         <>
-          {compact ? <StyleLegend entries={boxStyles} /> : null}
           <WeekGridView
             grid={grid}
             today={today}
+            minute={now.minute}
             nameOf={nameOf}
             hourHeight={hourHeight}
             fillHeight={room}
@@ -228,6 +212,12 @@ export function WeekCard({
                 });
             }}
           />
+          {oneLine ? null : (
+            <View style={styles.block}>
+              <View style={[styles.line, styles.foot]}>{about}</View>
+              {choices}
+            </View>
+          )}
         </>
       )}
     </Card>
@@ -235,11 +225,14 @@ export function WeekCard({
 }
 
 const styles = StyleSheet.create({
-  // As `Card`'s own label line, with the legend between the label and the switches.
-  head: { flexDirection: "row", alignItems: "center", minHeight: 20, gap: SPACE.l },
-  grow: { flex: 1, minWidth: 0 },
   fill: { flexGrow: 1 },
+  block: { gap: SPACE.s },
+  line: { flexDirection: "row", alignItems: "center", columnGap: SPACE.l },
+  title: { flexShrink: 1 },
+  // A phone's button for a missing group goes under the legend where one line can't hold both.
+  foot: { flexWrap: "wrap", rowGap: SPACE.xs },
+  grow: { flex: 1, minWidth: 0 },
   missing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   // The whole line is the button, 44 pt high, without making the card taller than its text.
-  missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, marginLeft: "auto" },
 });
