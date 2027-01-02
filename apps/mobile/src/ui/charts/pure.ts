@@ -10,6 +10,7 @@ export const COLUMN_GAP = SPACE.xs;
 export { boxContent } from "./boxContent";
 export { MIN_PIECE, boxLines, linesFit, nameForms, nameHead, roomForm, roomForms } from "./boxLines";
 export type { CellLook } from "./CellLegend";
+export { chipText, linesHold } from "./chipText";
 export type { PinText } from "./ExamDayStrip";
 export { dayStrip, examSeason, periodStrip, type ExamSeason, type PeriodStrip, type StripPin } from "./examSeason";
 export { linesHold } from "./chipText";

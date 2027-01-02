@@ -1,5 +1,5 @@
 /**
- * The central data (`ecoba-daten` v1) for the public tools: the timetable of every series and the central dates, read with the
+ * The central data (`ecoba-daten` v1) for the public tools: the timetable of every series, the central dates and their groups, read with the
  * app's own fetcher and readers. Kept 15 minutes per isolate; a file that didn't change since is not fetched again (its checksum
  * is passed as applied). When a fetch fails, the last data read is served with its time; only without any is it unavailable.
  * The Worker passes a GET that reaches only the central data's host; dev mode and tests pass the demo's files instead.
@@ -8,6 +8,8 @@
  */
 import {
   fetchCentralData,
+  groupDepartmentsOf,
+  isCentralDepartmentDate,
   publishedCalendar,
   readCentralFile,
   teachingDays,
@@ -20,7 +22,7 @@ import {
 
 export const CENTRAL_MAX_AGE_MS = 15 * 60_000;
 const RETRY_MS = 60_000;
-/** Past the manifest's and both files' time limits one after another (10 s each in the Worker, `outbound.ts`). */
+/** Past the manifest's and the files' time limits one after another (10 s each in the Worker, `outbound.ts`). */
 export const CENTRAL_RUNNING_MS = 60_000;
 
 export interface CentralView {
@@ -35,23 +37,37 @@ export interface CentralSource {
   load(): Promise<CentralLoad>;
 }
 
-/** The two files the public tools read, as parsed JSON; null when one doesn't pass its reader. */
-function readFiles(veranstaltungen: unknown, termine: unknown, fetchedAt: number): CentralView | null {
+const FILES = ["veranstaltungen.json", "termine.json", "quellen.json"] as const;
+type FileName = (typeof FILES)[number];
+
+/**
+ * The files the public tools read, as parsed JSON; null when the timetable or the dates don't pass their reader. The dates are
+ * Wirtschaftswissenschaft's and the whole university's, as the tools' texts say, by the groups of `quellen.json`; without that
+ * file by the groups the app knows (`isCentralDepartmentDate`).
+ */
+function readFiles(json: Partial<Record<FileName, unknown>>, fetchedAt: number): CentralView | null {
   const isTeachingDay = teachingDays(publishedCalendar());
-  const timetable = readCentralFile("veranstaltungen.json", veranstaltungen, isTeachingDay);
-  const events = readCentralFile("termine.json", termine, isTeachingDay);
-  return timetable.ok && events.ok ? { timetable: timetable.data, events: events.data, fetchedAt } : null;
+  const timetable = readCentralFile("veranstaltungen.json", json["veranstaltungen.json"], isTeachingDay);
+  const events = readCentralFile("termine.json", json["termine.json"], isTeachingDay);
+  if (!timetable.ok || !events.ok) return null;
+  const groups = readCentralFile("quellen.json", json["quellen.json"], isTeachingDay);
+  const departments = groups.ok ? groupDepartmentsOf(groups.data) : undefined;
+  return {
+    timetable: timetable.data,
+    events: events.data.filter((event) => isCentralDepartmentDate(event, departments)),
+    fetchedAt,
+  };
 }
 
 /** Fixed files (the demo's in dev mode and tests), read once. */
 export function centralFromFiles(
-  files: { "veranstaltungen.json": unknown; "termine.json": unknown },
+  files: { "veranstaltungen.json": unknown; "termine.json": unknown; "quellen.json"?: unknown },
   clock: Clock,
 ): CentralSource {
   let view: CentralView | null | undefined;
   return {
     async load() {
-      if (view === undefined) view = readFiles(files["veranstaltungen.json"], files["termine.json"], clock.now());
+      if (view === undefined) view = readFiles(files, clock.now());
       return view ? { kind: "ok", data: view } : { kind: "unavailable" };
     },
   };
@@ -65,7 +81,7 @@ export function centralFromFetch(
 ): CentralSource {
   let kept: CentralView | null = null;
   let checked = -Infinity;
-  const json: Partial<Record<"veranstaltungen.json" | "termine.json", unknown>> = {};
+  const json: Partial<Record<FileName, unknown>> = {};
   const applied: AppliedChecksums = {};
   let running: { startedAt: number; load: Promise<CentralLoad> } | null = null;
 
@@ -78,12 +94,13 @@ export function centralFromFetch(
       const read: Partial<AppliedChecksums> = {};
       for (const [name, outcome] of Object.entries(result.files)) {
         if (outcome.status !== "updated") continue;
-        if (name === "veranstaltungen.json" || name === "termine.json") {
-          json[name] = outcome.json;
-          read[name] = outcome.sha256;
+        const file = FILES.find((one) => one === name);
+        if (file) {
+          json[file] = outcome.json;
+          read[file] = outcome.sha256;
         } else applied[name as keyof AppliedChecksums] = outcome.sha256;
       }
-      const view = readFiles(json["veranstaltungen.json"], json["termine.json"], now);
+      const view = readFiles(json, now);
       // A file counts as applied only once it read, so a rejected one is fetched again.
       if (view) {
         kept = view;

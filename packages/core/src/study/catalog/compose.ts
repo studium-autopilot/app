@@ -21,6 +21,7 @@ import type {
   TrackPart,
   TrackRules,
 } from "../rules/types";
+import { besideSubject } from "./beside";
 import { composedTracks, type ComposedTrack } from "./composeTracks";
 import type { Frame } from "./frames/types";
 import { forTrack } from "./lookup";
@@ -200,9 +201,12 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
 /** The catalog of a degree from its parts' catalogs, in the frame's order; `missing`: the slots the app has no catalog for. */
 export function composedCatalog(
   frame: Frame,
-  parts: readonly ProgrammeCatalog[],
+  given: readonly ProgrammeCatalog[],
   missing: readonly PartRole[],
 ): ProgrammeCatalog {
+  const parts = given.map((own) =>
+    besideSubject(own, given.find(({ id, part }) => id !== own.id && part?.role === own.part?.role)?.part?.subject),
+  );
   const [head] = parts;
   if (!head) throw new Error("A degree needs a part");
   const modules = new Map<ModuleCode, ProgrammeCatalog["modules"][number]>();

@@ -14,7 +14,16 @@ import {
 import { eventTitle, openEnded, REGISTRATION } from "../model/events";
 import { dateKey, type CalendarDate } from "./calendarDates";
 import type { DayPhase, MonthEntry } from "../../ui/charts/pure";
-import { count as countOf, dayOfMonth, EVENT_KIND_LABEL, eventKindOf, isPhaseKind, weekdayShort } from "../../ui/text";
+import {
+  count as countOf,
+  dayOfMonth,
+  EVENT_KIND_LABEL,
+  eventKindOf,
+  guessState,
+  isPhaseKind,
+  sharedRegistration,
+  weekdayShort,
+} from "../../ui/text";
 
 /** A deadline or a registration window: what matters is its opening and closing day, not the days between. */
 function isWindow(event: StudyEvent): boolean {
@@ -38,7 +47,7 @@ export function daysOf(event: StudyEvent): IsoDate[] {
  * a chip on its closing day, and one on its opening day while that lies ahead: a window of six weeks as a bar covered the events
  * (Obsidian took the windows out of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
  * either, `doneWithTwin`) and registrations the student is in, and so are the phases, an exam period and a lecture-free entry,
- * which lie under the days as bands (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
+ * which are the ground of their days (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
  */
 export function monthEntries(events: readonly CalendarDate[], study: StudyData, today: IsoDate): MonthEntry[] {
   const entries: MonthEntry[] = [];
@@ -47,7 +56,13 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
     const kind = eventKindOf(event);
     if (isPhaseKind(kind) || done(event) || event.window?.registered) continue;
     const code = event.moduleCode && (moduleShortCode(study.catalog, event.moduleCode) ?? event.moduleCode);
-    const named = { kind, label: chipLabel(event), short: chipLabel(event, true), ...(code ? { code } : {}) };
+    const named = {
+      kind,
+      label: chipLabel(event),
+      short: chipLabel(event, true),
+      ...(code ? { code } : {}),
+      ...(guessState(event) ? { unsure: true } : {}),
+    };
     const end = lastDay(event);
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });
     else
@@ -74,11 +89,12 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
  * The code alone ("12:00 S100") didn't say what was due (iPad, 11.11.). `short`: the title's name without its subtitle
  * (`shortTitle`), for a chip too narrow for the whole title in two lines; a course's registration names its module last there
  * ("Anmeldung B180"): a code stays with the word after it (`typeset`), and "B180 Anmeldung" ran out of an upright iPad's cell
- * at large text.
+ * at large text. A window several subjects share gives their number there, the names stand in the day's list.
  */
 export function chipLabel(event: StudyEvent, short = false): string {
   if (short && event.moduleCode && event.title.startsWith(`${REGISTRATION}: `))
     return `${REGISTRATION} ${event.moduleCode}`;
+  if (short && event.sharedBy) return sharedRegistration(event.sharedBy.length);
   const title = short ? shortTitle(eventTitle(event)) : eventTitle(event);
   return event.moduleCode && !title.includes(event.moduleCode) ? `${event.moduleCode} ${title}` : title;
 }
@@ -169,7 +185,7 @@ export function eventsOn<T extends StudyEvent>(events: readonly T[], day: IsoDat
 /**
  * VoiceOver's name for a day of the month ("Mi 28., 1 Termin"): what the day's list under the month names (`eventsOn`), which
  * includes a short window's middle days and a ticked deadline the month doesn't draw; the drawn count said 0 for a day that
- * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
+ * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its ground shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
  * `name`: the day with its month, where six months stand side by side.
  */
 export function dayLabel(
