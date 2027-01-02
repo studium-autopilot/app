@@ -29,6 +29,11 @@ export function joinParts(...parts: readonly Part[]): string {
   return parts.filter((part): part is string => Boolean(part)).join(SEPARATOR);
 }
 
+/** "Deutsch", "Deutsch und Spanisch", "Deutsch, Spanisch und Portugiesisch"; empty for none. */
+export function listed(names: readonly string[]): string {
+  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} und ${names.at(-1)}`;
+}
+
 /** A joined line without its first part, null when it doesn't begin with it: ("Mo 19.10. · 10:00–12:00", "Mo 19.10.") → "10:00–12:00". */
 export function partAfter(line: string, first: string): string | null {
   return line.startsWith(`${first}${SEPARATOR}`) ? line.slice(first.length + SEPARATOR.length) : null;

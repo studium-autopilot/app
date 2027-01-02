@@ -337,4 +337,4 @@ export function progressText(done: number, total: number): string {
 export { pad as twoDigits };
 
 export { breakJoints, keepParts, keepRoom, keepsWhole, wholeWords } from "./keep";
-export { count, joinParts, partAfter, partRuns, plural, type Part } from "./words";
+export { count, joinParts, listed, partAfter, partRuns, plural, type Part } from "./words";

@@ -106,6 +106,10 @@ export type Term = "winter" | "summer";
 export type BlockId = string;
 export type AreaId = string;
 
+/** The languages handbooks name for teaching: French, Spanish, Italian and Portuguese in Romance studies. */
+export const TEACHING_LANGUAGES = ["de", "en", "fr", "es", "it", "pt"] as const;
+export type TeachingLanguage = (typeof TEACHING_LANGUAGES)[number];
+
 export interface ModuleFacts {
   code: ModuleCode;
   title: string;
@@ -119,7 +123,8 @@ export interface ModuleFacts {
   /** The study semester the handbook suggests; placement falls back to it once the student chooses the module. */
   recommendedSemester: number;
   offered: readonly Term[];
-  languages: readonly ("de" | "en")[];
+  /** The languages it may be taught in, in the handbook's order; empty where it names none or leaves them to the students' choice. */
+  languages: readonly TeachingLanguage[];
   /** Form of assessment as the handbook words it (German). */
   assessment: string;
   /** False for courses outside the regulations (a preparatory course): never in a plan, ECTS or grade. */

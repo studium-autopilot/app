@@ -7,6 +7,7 @@ import {
   type ProgrammeCatalog,
   type StudyData,
 } from "@studium-autopilot/core";
+import { listed } from "../../ui/text";
 
 export interface GradePart {
   /** The blocks of the group as the regulations name them: "Schwerpunktbereiche und Bachelorarbeit". */
@@ -51,10 +52,7 @@ export function gradeParts(study: StudyData): GradePart[] {
     });
   }
   const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
-  const names = (ids: readonly string[]) => {
-    const all = ids.map(blockName);
-    return all.length > 1 ? `${all.slice(0, -1).join(", ")} und ${all[all.length - 1]}` : (all[0] ?? "");
-  };
+  const names = (ids: readonly string[]) => listed(ids.map(blockName));
   // A group that ends with no ECTS and has no grade weighs nothing: a Wahlpflicht alternative not chosen (Nebenfach
   // Rechtswissenschaft's large module, or the small one with Grundlagen des Rechts) would read "0 %, 0 / 0 ECTS benotet".
   return gradeGroups(study.catalog, study.modules, study.profile.track, study.courses)
