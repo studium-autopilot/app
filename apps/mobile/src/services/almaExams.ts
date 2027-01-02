@@ -139,6 +139,9 @@ const SEPARATOR = /(?<!\d)[^\p{L}\p{N}]+|[^\p{L}\p{N}]+(?![^\p{L}])/gu;
 /** A word of an exam's title that names no subject. */
 const EXAM_WORD = /^(?:mündliche|schriftliche|\p{L}*(?:klausur|prüfung)|in|im|zu|zur|zum|der|die|das|des|und|für|am)$/u;
 
+/** A word of an exam's title, not as a piece of a longer number ("GEO 4", "GEO 1" in GEO 14); zeros may go before it ("MA 1" is MA-01). */
+const wholeNumbers = (word: string) => new RegExp(String.raw`(?<![1-9]\d*(?=\d))${word}(?<!\d(?=\d))`, "u");
+
 /**
  * Whether a date can be the exam of an entry: one of its module in the same sitting. The student's own date without a module is the
  * exam of the only module Alma lists that day, unless its title names something else ("Klausur Spanisch").
@@ -155,11 +158,11 @@ function standsFor(
   if (date.moduleCode !== undefined) return date.moduleCode === code && sameSitting(date.start, day, periods);
   const module = code === null ? undefined : catalogModule(catalog, code);
   if (date.source !== "own" || day !== date.start || !module) return false;
-  const names = `${entry.title}${module.title}${module.titleEn}`.toLowerCase().replace(SEPARATOR, "");
+  const names = `${entry.title} ${module.title} ${module.titleEn}`.toLowerCase().replace(SEPARATOR, "");
   const words = date.title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   return (
     entries.every((other) => other.code === code || !other.entry.dates.includes(day)) &&
-    words.every((word) => EXAM_WORD.test(word) || new RegExp(`${word}(?<!\\d(?=\\d))`, "u").test(names))
+    words.every((word) => EXAM_WORD.test(word) || wholeNumbers(word).test(names))
   );
 }
 

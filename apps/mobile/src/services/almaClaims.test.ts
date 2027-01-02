@@ -153,15 +153,26 @@ describe("the cases by name", () => {
       ).toEqual(["2027-02-02"]);
       expect(titles(data, check), title).toEqual([]);
     }
-    const numbered = study({
-      catalog: bundledCatalog("ba-erziehungswissenschaft-po2018"),
-      enrollments: page([entry({ title: "EWSA-14.7 Politikwissenschaft" })]),
-      own: own("Klausur EWSA 14.7"),
-    });
-    expect(numbered.events.map((event) => [event.source, event.moduleCode])).toEqual([["own", "EWSA-14.7"]]);
-    for (const title of ["Klausur Spanisch", "Klausur GEO1", "Klausur GEO 1"])
+    for (const [id, code, title] of [
+      ["ba-erziehungswissenschaft-po2018", "EWSA-14.7", "Klausur EWSA 14.7"],
+      // Typed without the code's leading zero.
+      ["ba-computerlinguistik-po2014", "ISCL-BA-01", "Klausur ISCL-BA-1"],
+      ["ma-literatur-und-kulturtheorie-po2022", "LKT-MA-01", "Klausur MA 1"],
+    ] as const) {
+      const enrollments = page([entry({ title: `${code} Modul` })]);
+      const { events } = study({ catalog: bundledCatalog(id), enrollments, own: own(title) });
+      expect(events.map((event) => [event.source, event.moduleCode])).toEqual([["own", code]]);
+    }
+    // The module's title begins with a number where Alma's ends with one.
+    const modules = geographie.modules.map((one) => (one.code === "GEO 14" ? { ...one, title: "3D-Karten" } : one));
+    const mathematik = {
+      catalog: { ...geographie, modules },
+      enrollments: page([entry({ title: "GEO 14 Mathematik 12" })]),
+    };
+    expect(study({ ...mathematik, own: own("Mathematik 12") }).events).toMatchObject([{ moduleCode: "GEO 14" }]);
+    for (const title of ["Klausur Spanisch", "Klausur GEO1", "Klausur GEO 1", "Klausur GEO 4", "Mathematik 2"])
       expect(
-        study({ enrollments: check, own: own(title) }).events.map((event) => [event.source, event.moduleCode]),
+        study({ ...mathematik, own: own(title) }).events.map((event) => [event.source, event.moduleCode]),
         title,
       ).toEqual([
         ["own", undefined],
