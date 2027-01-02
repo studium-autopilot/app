@@ -1,5 +1,5 @@
 /**
- * Contacts for Sportwissenschaft (B.Sc. with its four Profile, and Lehramt Sport). The advisers' rooms and hours are those of the
+ * Contacts for Sportwissenschaft (B.Sc. with its four Profile, the two M.Sc. and Lehramt Sport). The advisers' rooms and hours are those of the
  * institute's list for WS 2026/27 (12.10.2026 to 06.02.2027), linked as "Sprechzeiten (PDF)" from each adviser's page.
  */
 import type { Contact, OfficeHours, Person } from "../types";
@@ -96,6 +96,36 @@ const ADVISERS: readonly Contact[] = [
     },
   ),
   adviser(
+    "msc-sportmanagement",
+    { programmes: ["msc-sportmanagement"] },
+    {
+      address: WAECHTERSTRASSE,
+      room: "Raum 301",
+      hours: { kind: "appointment", slots: slots([1, 3], "11:00", "12:00"), online: true },
+      person: {
+        name: "PD Dr. Marcel Fahrner",
+        role: "M.Sc. Sportmanagement",
+        email: "marcel.fahrner@uni-tuebingen.de",
+        phone: "+49 7071 29-72632",
+      },
+    },
+  ),
+  adviser(
+    "msc-sportwissenschaft",
+    { programmes: ["msc-sportwissenschaft"] },
+    {
+      address: tuebingen("Sand 14", "72076"),
+      room: "2. Stock, Raum C320",
+      hours: { kind: "walkIn", slots: slots([2], "13:30", "14:30") },
+      person: {
+        name: "Dr. Alexander Schurr",
+        role: "M.Sc. Sportwissenschaft",
+        email: "alexander.schurr@uni-tuebingen.de",
+        phone: "+49 7071 29-72680",
+      },
+    },
+  ),
+  adviser(
     "lehramt",
     { for: ["teaching"] },
     {
@@ -131,7 +161,7 @@ export const WISO_SPORT_CONTACTS: readonly Contact[] = [
         email: "pa-sport@wiso.uni-tuebingen.de",
         phone: "+49 7071 29-72629",
         room: "Raum 1.26",
-        for: ["bachelor"],
+        for: ["bachelor", "master"],
       },
       {
         name: "Bianca Idler",
