@@ -2,7 +2,7 @@ import type { SkCanvas } from "@shopify/react-native-skia";
 import type { RoadArt, WeekArt } from "./art";
 import { PER_UNIT, planeMatrix, project } from "./camera";
 import type { WorldPaints } from "./paints";
-import { DAY_DEPTH, drawDate, drawKey, drawKeySide, drawWide, kindOfDay } from "./slabs";
+import { DAY_DEPTH, drawDate, drawKey, drawKeys, drawKeyShadow, drawWideShadow, kindOfDay } from "./slabs";
 import { DAY_HEIGHT, NEAREST, plane, ramp, waveAt, type WorldView } from "./view";
 
 /** The light of today's key on the ground, under everything else. */
@@ -46,30 +46,28 @@ export function drawLoose(
   const { press, down } = view;
   const held = press && press.on === "day" && press.at === week.index ? press.column : -1;
   plane(canvas, view, 0, x, y);
-  if (join > 0.5) drawWide(canvas, paints, "plain", "shadow", deep);
-  else for (const day of week.days) drawKey(canvas, paints, "plain", "shadow", day.x / PER_UNIT, deep, join);
+  if (join > 0.5) drawWideShadow(canvas, paints, deep);
+  else for (const day of week.days) drawKeyShadow(canvas, paints, day.x / PER_UNIT, deep, join);
   canvas.restore();
   // A programme's key is five days wide, also where a week has only two: the others come up beside them.
   if (at.full > 0.02)
     for (let column = 0; column < 5; column++) {
       if (week.days.some((day) => day.x === column * PER_UNIT)) continue;
       fade(at.full * there);
-      plane(canvas, view, 0, x, y);
-      drawKey(canvas, paints, "plain", "side", column, deep, join);
-      canvas.restore();
-      plane(canvas, view, lift * at.full, x, y);
-      drawKey(canvas, paints, "plain", "top", column, deep, join);
-      canvas.restore();
+      drawKey(canvas, paints, "plain", view, { column, deep, join, x, y, from: 0, to: lift * at.full });
       fade(there);
     }
-  for (const day of week.days) {
+  const keys = week.days.map((day) => {
     const column = day.x / PER_UNIT;
-    const mine = column === held ? lift * (1 - 0.72 * down) : lift;
-    const kind = kindOfDay(week, day.today, bare && join < 0.5);
-    drawKeySide(canvas, paints, kind, view, { column, deep, join, x, y, from: 0, to: mine });
-    plane(canvas, view, mine, x, y);
-    drawKey(canvas, paints, kind, "top", column, deep, join);
-    if (bare) drawDate(canvas, week, day, paints, alpha * there);
+    const to = column === held ? lift * (1 - 0.72 * down) : lift;
+    return { day, kind: kindOfDay(week, day.today, bare && join < 0.5), at: { column, deep, join, x, y, to } };
+  });
+  for (const { kind, at: key } of keys) drawKey(canvas, paints, kind, view, { ...key, from: 0, open: true });
+  for (const { day, kind, at: key } of keys) {
+    drawKey(canvas, paints, kind, view, { ...key, from: null });
+    if (!bare) continue;
+    plane(canvas, view, key.to, x, y);
+    drawDate(canvas, week, day, paints, alpha * there);
     canvas.restore();
   }
   if (there < 1) fade(1);
@@ -120,12 +118,11 @@ export function drawDays(
   plane(canvas, view, 0, x, y);
   canvas.drawPicture(ready.shadow);
   canvas.restore();
-  for (const day of week.days) {
-    const kind = kindOfDay(week, day.today, open < 0.5);
-    drawKeySide(canvas, paints, kind, view, { column: day.x / PER_UNIT, deep, join: 0, x, y, from: 0, to: lift });
-  }
+  const kinds = week.days.map((day) => kindOfDay(week, day.today, open < 0.5));
+  drawKeys(canvas, ready.keys, kinds, paints, view, { x, y, to: lift });
+  if (!ready.dates) return;
   plane(canvas, view, lift, x, y);
-  canvas.drawPicture(ready.top);
+  canvas.drawPicture(ready.dates);
   canvas.restore();
 }
 

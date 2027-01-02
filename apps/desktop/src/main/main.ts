@@ -95,7 +95,8 @@ function start(profileFolder: string | null, query: string): void {
     // One still open in another program: the next start takes it.
   }
   mkdirSync(attachments, { recursive: true });
-  protocol.handle(APP_SCHEME, serveExport(join(__dirname, "web"), net, switches));
+  const systemFonts = join(process.env["SystemRoot"] ?? "C:\\Windows", "Fonts");
+  protocol.handle(APP_SCHEME, serveExport(join(__dirname, "web"), systemFonts, net, switches));
 
   const placeholder = `sa-stored-password-${randomBytes(24).toString("hex")}`;
   const vault = createVault(join(profile.data, "secrets.json"), {

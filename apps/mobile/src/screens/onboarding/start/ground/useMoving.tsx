@@ -13,7 +13,7 @@ import { barPlace, headTop, titleLine } from "../parts/place";
 import { Show } from "../parts/Show";
 import { fly, flyIn, wait } from "../world/flights";
 import { Ground } from "../world/Ground";
-import { FIRST } from "../world/rehearsal";
+import { FIRST } from "../world/rehearsed";
 import { before, shotOf, type Place, type Step } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
@@ -46,7 +46,7 @@ const ANSWERED = { mass: 1, stiffness: 44, damping: 13 } as const;
  * "Vor dir": the semester lies on the ground before the student, and at its end lies Tübingen. One camera from the first picture to
  * the last, never a cut. The page is there long before it, so wherever the student has got to, the road comes to them.
  */
-export function useScene(input: SceneInput): Scene {
+export function useMoving(input: SceneInput): Scene & { never: boolean } {
   const {
     frame,
     still,
@@ -94,15 +94,14 @@ export function useScene(input: SceneInput): Scene {
   const reads = useScreenReader();
   const plain = frame.large || reads === true;
   const dawn = useDawn({
-    ...{ art: roads.first, paints: look.paints, frame, cam: begins, today: column, still },
-    hidden: listed,
+    ...{ art: roads.first, look, frame, cam: begins, today: column, still },
+    hidden: listed && (plain || !moves),
   });
   const names = useNames({
     ...{ list, world, look, frame, still, lane },
     moves: moves && !plain,
     early: moves && !plain && !still && place === "start",
-    onLaid: (first, far) =>
-      roads.first ? warmRest(roads.first, look.paints(), frame, column, first, far) : Promise.resolve(),
+    onLaid: (first, far) => (roads.first ? warmRest(roads.first, look, frame, column, first, far) : Promise.resolve()),
   });
   const now = useRef({ place, shot, lift: dawn.lift, leave: names.leave });
   useEffect(() => {
@@ -158,7 +157,7 @@ export function useScene(input: SceneInput): Scene {
   }, [place, still, world]);
 
   const ending = useEnding({
-    ...{ on: arriving, still, moves, frame, world, look, roads, own, lane, column, signed, onLanded },
+    ...{ on: arriving && !dawn.never, still, moves, frame, world, look, roads, own, lane, column, signed, onLanded },
   });
 
   const touched = useRef(false);
@@ -190,7 +189,7 @@ export function useScene(input: SceneInput): Scene {
           <Show on={!(listed && plain)} atOnce early still style={StyleSheet.absoluteFill}>
             <Ground
               world={world}
-              paints={look.paints()}
+              look={look}
               width={frame.width}
               height={frame.height}
               under={frame.names - 14}
@@ -243,6 +242,7 @@ export function useScene(input: SceneInput): Scene {
     ),
     travelled: weeks && { ahead: world.ahead, week: roads.week, weeks },
     said: ending.said,
+    never: dawn.never,
   };
 }
 

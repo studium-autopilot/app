@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { groundAt, project } from "../world/camera";
+import { ROW_TYPE } from "../world/fonts";
 import { join, part, relay, unjoin } from "../world/listing";
 import { anchored, layNames, reach, ROW_DEEP, type NameList, type NameRow } from "../world/names";
 import { rehearse } from "../world/rehearsal";
@@ -25,11 +26,6 @@ const EARLY = 3200;
 const APART = 78;
 /** How high a row's words stand over the ground. */
 const WORDS = 0.13;
-/** The sizes of the faces a name is set in (`worldPaints`), in hundredths of a unit. */
-const SIZES = { name: 32, small: 27, fine: 22 } as const;
-
-const sizeOf = (font: string) => (font in SIZES ? SIZES[font as keyof typeof SIZES] : SIZES.fine);
-
 /** The list on the ground: laid out, moved, found under the finger. */
 export function useNames(input: {
   list: ListInput;
@@ -144,7 +140,7 @@ export function useNames(input: {
       const first = row.lines[0];
       if (!first || row.kind !== "name") return null;
       const at = project(camera(rolled), lane + first.x / 100, row.to.y + first.y / 100, WORDS);
-      return { x: at.x, base: at.y, size: (sizeOf(first.font) * at.scale) / 100 };
+      return { x: at.x, base: at.y, size: (ROW_TYPE[first.font].size * at.scale) / 100 };
     },
   };
 }

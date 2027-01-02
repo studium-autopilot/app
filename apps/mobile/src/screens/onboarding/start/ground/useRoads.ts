@@ -3,13 +3,13 @@ import { PixelRatio } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../../../state/store";
 import { useNow } from "../../../model/useNow";
 import type { Own } from "../model/useOwn";
-import type { RoadArt, When } from "../world/art";
+import type { RoadArt } from "../world/art";
 import { buildRoad } from "../world/buildRoad";
 import { lay } from "../world/laying";
+import type { When } from "../world/moments";
 import { STANDS, unturned, type Road } from "../world/roadModel";
 import type { Lane, World } from "../world/useWorld";
 import { weekStart } from "../world/view";
-import { completing, LATE } from "./completing";
 import { emptyRoad, ownRoad } from "./ownRoad";
 import type { Look } from "./useLook";
 
@@ -27,8 +27,6 @@ const FLAGS = 0.55;
 const FLAGGED = 1.5;
 /** A turn of the tiles waits this long, in ms: the page has begun to go by then. */
 const TURNS = 60;
-/** The answer runs down the road from the town to the student's feet, as the mark flies. */
-const ANSWER: When = (box, week) => Math.max(0, 2 - week) * 0.2 + box.x / 900 + ((box.y * 7) % 10) / 160;
 
 interface How {
   x: number;
@@ -144,7 +142,7 @@ export function useRoads(input: {
     if (at.current !== x) last.current = roads.get(own.semester) ?? bare;
     at.current = x;
     const after = Math.max(40, due.current - Date.now());
-    const art = put(road, key, { x, after, beside, flags: null, when: ANSWER });
+    const art = put(road, key, { x, after, beside, flags: null, when: { kind: "answer" } });
     if (art) roads.set(own.semester, art);
   }, [own, choice, sample, published, calendar, measures, heute, look, put]);
   return {
@@ -165,7 +163,7 @@ export function useRoads(input: {
       put(road, `heute ${road.key}`, {
         ...{ x: at.current, after: 0, flags: gone > 0 ? STANDS : FLAGGED },
         ...(before && gone > 0 && !late ? { from: unturned(before) } : {}),
-        when: late ? LATE : completing(news, gone),
+        when: late ? { kind: "late" } : { kind: "completing", news, gone },
       });
       return before?.key !== road.key;
     },

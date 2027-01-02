@@ -1,8 +1,19 @@
-import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
+import type { SkCanvas } from "@shopify/react-native-skia";
 import type { WeekArt } from "./art";
 import { PER_UNIT } from "./camera";
 import type { WorldPaints } from "./paints";
-import { drawSide, outlineOf, type Side } from "./sides";
+import {
+  drawSide,
+  drawTop,
+  farAt,
+  FARTHEST,
+  outlineOf,
+  shapeOf,
+  type Corners,
+  type Far,
+  type Outline,
+  type Shape,
+} from "./sides";
 import type { WorldView } from "./view";
 
 /** A day's key in the bare calendar is this deep. */
@@ -13,8 +24,6 @@ const ROUND = 10;
 /** The light comes from the upper left: a key's shadow lies to the right of it and before it. */
 const SHADOW = { x: 2.5, y: 7 };
 
-/** The parts of a key, from the ground up. */
-export type SlabPart = "shadow" | "side" | "top";
 export type SlabKind = "plain" | "exam" | "today";
 
 /** Where a key lies in its row and how it is cut; `join` closes the gaps of a week's five days until they are one wide key. */
@@ -45,88 +54,113 @@ function cutOf(column: number, deep: number, join: number): Cut {
   };
 }
 
-function shape(canvas: SkCanvas, cut: Cut, paint: SkPaint, grow: number, dx: number, dy: number, near: number): void {
+/** A key at rest: what its side is drawn with, its near edge, which catches the light and makes it a thing with a corner, and its top. */
+export interface KeyShape {
+  /** The day's column. */
+  column: number;
+  body: Shape;
+  top: Shape;
+}
+
+/** The key's outline, and its top's, which leaves the edge free. */
+function cornersOf(cut: Cut, top: boolean): Corners {
   "worklet";
-  const l = { x: Math.max(0, cut.roundLeft + grow), y: Math.max(0, cut.roundLeft + grow) };
-  const r = { x: Math.max(0, cut.roundRight + grow), y: Math.max(0, cut.roundRight + grow) };
-  canvas.drawRRect(
+  const less = top ? 0.9 : 0;
+  return {
+    x: cut.x + cut.left + less,
+    y: -cut.deep + less - (top ? 0.35 : 0),
+    width: cut.width - cut.left - cut.right - 2 * less,
+    height: cut.deep - 3 * less,
+    left: Math.max(0, cut.roundLeft - less),
+    right: Math.max(0, cut.roundRight - less),
+  };
+}
+
+export const keyShape = (column: number, deep: number): KeyShape => {
+  const cut = cutOf(column, deep, 0);
+  return { column, body: shapeOf(cornersOf(cut, false)), top: shapeOf(cornersOf(cut, true)) };
+};
+
+/** One soft picture stretched to every key: a blur of its own for each would cost more than the whole ground. */
+function drawShadow(canvas: SkCanvas, { shade, shadow }: WorldPaints, cut: Cut): void {
+  "worklet";
+  const { image, edge, centre } = shade;
+  canvas.drawImageNine(
+    image,
+    centre,
     {
-      rect: {
-        x: cut.x + cut.left - grow + dx,
-        y: -cut.deep - grow + dy,
-        width: cut.width - cut.left - cut.right + 2 * grow,
-        height: cut.deep + 2 * grow - near,
-      },
-      topLeft: l,
-      bottomLeft: l,
-      topRight: r,
-      bottomRight: r,
+      x: cut.x + cut.left - edge + SHADOW.x,
+      y: -cut.deep - edge + SHADOW.y,
+      width: cut.width - cut.left - cut.right + 2 * edge,
+      height: cut.deep + 2 * edge,
     },
-    paint,
+    1,
+    shadow,
   );
 }
 
-function drawPart(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, part: SlabPart, cut: Cut): void {
-  "worklet";
-  if (part === "shadow") {
-    // One soft picture stretched to every key: a blur of its own for each would cost more than the whole ground.
-    const { image, edge, centre } = paints.shade;
-    canvas.drawImageNine(
-      image,
-      centre,
-      {
-        x: cut.x + cut.left - edge + SHADOW.x,
-        y: -cut.deep - edge + SHADOW.y,
-        width: cut.width - cut.left - cut.right + 2 * edge,
-        height: cut.deep + 2 * edge,
-      },
-      1,
-      paints.shadow,
-    );
-    return;
-  }
-  const { top, side, rim } = paints.key[kind];
-  if (part === "side") {
-    shape(canvas, cut, side, 0, 0, 0, 0);
-    return;
-  }
-  // The near edge catches the light: that line makes it a thing with a corner.
-  shape(canvas, cut, rim, 0, 0, 0, 0);
-  shape(canvas, cut, top, -0.9, 0, -0.35, 0.9);
+/** Where a key stands: between two heights, or as a top alone where `from` is null, or (`open`) without its top. */
+interface Stands {
+  x: number;
+  y: number;
+  from: number | null;
+  to: number;
+  open?: boolean;
 }
 
-/** One key: a day's column, or (`join` 1) the whole row as one. */
-export function drawKey(
+/** A key's side and its top, its outlines given for how far off it is. */
+function drawSolid(
   canvas: SkCanvas,
   paints: WorldPaints,
   kind: SlabKind,
-  part: SlabPart,
-  column: number,
-  deep: number,
-  join: number,
+  view: WorldView,
+  { body, top }: { body: Outline; top: Outline },
+  { x, y, from, to, open }: Stands,
+  far: Far,
 ): void {
   "worklet";
-  drawPart(canvas, paints, kind, part, cutOf(column, deep, join));
+  const { side, rim, top: over } = paints.key[kind];
+  const { pen } = paints;
+  if (from !== null) drawSide(canvas, pen, side, view, body, { x, y, z: from }, to);
+  if (open) return;
+  const lies = { x, y, z: to };
+  // Far off the light on its edge is less than a pixel.
+  if (far === FARTHEST) return drawTop(canvas, pen, over, view, body, lies);
+  drawTop(canvas, pen, rim, view, body, lies);
+  drawTop(canvas, pen, over, view, top, lies);
 }
 
-/** What a key stands on between two heights. */
-type Stands = Omit<Side, "outline" | "grown">;
+/** The keys of a week at rest: first every side, for seen from the middle one leans over its neighbour's top. */
+export function drawKeys(
+  canvas: SkCanvas,
+  keys: readonly KeyShape[],
+  kindOf: readonly SlabKind[],
+  paints: WorldPaints,
+  view: WorldView,
+  at: { x: number; y: number; to: number },
+): void {
+  "worklet";
+  const far = farAt(view.cam, at.y);
+  for (const part of [
+    { from: 0, open: true },
+    { from: null, open: false },
+  ])
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const outlines = key && { body: key.body[far], top: key.top[far] };
+      if (outlines) drawSolid(canvas, paints, kindOf[i] ?? "plain", view, outlines, { ...at, ...part }, far);
+    }
+}
 
 function drawCut(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, view: WorldView, cut: Cut, at: Stands): void {
   "worklet";
-  const outline = outlineOf({
-    x: cut.x + cut.left,
-    y: -cut.deep,
-    width: cut.width - cut.left - cut.right,
-    height: cut.deep,
-    left: cut.roundLeft,
-    right: cut.roundRight,
-  });
-  drawSide(canvas, paints.pen, paints.key[kind].side, view, { ...at, outline });
+  const far = farAt(view.cam, at.y);
+  const outlines = { body: outlineOf(cornersOf(cut, false), far), top: outlineOf(cornersOf(cut, true), far) };
+  drawSolid(canvas, paints, kind, view, outlines, at, far);
 }
 
-/** One key's side, before its top is laid on it. */
-export function drawKeySide(
+/** One key while it moves: a day's column, or (`join` 1) the whole row as one. */
+export function drawKey(
   canvas: SkCanvas,
   paints: WorldPaints,
   kind: SlabKind,
@@ -135,6 +169,11 @@ export function drawKeySide(
 ): void {
   "worklet";
   drawCut(canvas, paints, kind, view, cutOf(key.column, key.deep, key.join), key);
+}
+
+export function drawKeyShadow(canvas: SkCanvas, paints: WorldPaints, column: number, deep: number, join: number): void {
+  "worklet";
+  drawShadow(canvas, paints, cutOf(column, deep, join));
 }
 
 const wideCut = (deep: number): Cut => {
@@ -150,14 +189,21 @@ const wideCut = (deep: number): Cut => {
   };
 };
 
-export function drawWideSide(canvas: SkCanvas, paints: WorldPaints, view: WorldView, deep: number, at: Stands): void {
+export function drawWide(
+  canvas: SkCanvas,
+  paints: WorldPaints,
+  kind: SlabKind,
+  view: WorldView,
+  deep: number,
+  at: Stands,
+): void {
   "worklet";
-  drawCut(canvas, paints, "plain", view, wideCut(deep), at);
+  drawCut(canvas, paints, kind, view, wideCut(deep), at);
 }
 
-export function drawWide(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, part: SlabPart, deep: number): void {
+export function drawWideShadow(canvas: SkCanvas, paints: WorldPaints, deep: number): void {
   "worklet";
-  drawPart(canvas, paints, kind, part, wideCut(deep));
+  drawShadow(canvas, paints, wideCut(deep));
 }
 
 type Row = Pick<WeekArt, "days" | "kind" | "index">;
@@ -186,20 +232,4 @@ export function drawDate(
   name.setAlphaf(alpha);
   canvas.drawText(day.name, day.x + 14, -70, name, paints.nameFont);
   name.setAlphaf(1);
-}
-
-/** One layer of a week's days, `deep` hundredths long; `bare` is the open calendar, where today is blue and days have numbers. */
-export function drawSlabs(
-  canvas: SkCanvas,
-  week: Row,
-  part: SlabPart,
-  deep: number,
-  bare: boolean,
-  paints: WorldPaints,
-): void {
-  "worklet";
-  for (const day of week.days)
-    drawKey(canvas, paints, kindOfDay(week, day.today, bare), part, day.x / PER_UNIT, deep, 0);
-  if (part !== "top" || !bare) return;
-  for (const day of week.days) drawDate(canvas, week, day, paints, 1);
 }

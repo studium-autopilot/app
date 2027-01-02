@@ -11,7 +11,7 @@ import { textScale, Txt } from "../primitives/Text";
 import { SHRINK } from "../text/textWidth";
 import { SPACE, TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
-import { pastLook } from "./pastLook";
+import { pastLook } from "../tokens/pastLook";
 import { boxFrame, gridBoxContent } from "./weekBoxes";
 import { TINY } from "./weekPlacement";
 import { exceptionText, struckRuns, type UsualSlot } from "./exceptionLines";
