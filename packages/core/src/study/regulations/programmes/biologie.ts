@@ -1,6 +1,6 @@
 /**
- * The rules of the Fachbereich Biologie's programmes over the whole study, next to their catalogs: the B.Sc. Biologie and the three
- * English-taught Masters of the 2024 reform (CIB, MIB, BEE), and the Lehramt subject Biologie (B.Ed. PO 2024 and PO 2015, M.Ed.
+ * The rules of the Fachbereich Biologie's programmes over the whole study, next to their catalogs: the B.Sc. Biologie and the four
+ * English-taught Masters of the 2024 reform (CIB, MIB, BEE, Neurobiology), and the Lehramt subject Biologie (B.Ed. PO 2024 and PO 2015, M.Ed.
  * PO 2024, each under the general part of its degree with the department's certificate deadline `-biologie`: three working days,
  * from its FAQ Studium allgemein). Taken from the Besondere Teile (AmtlBek 2024 Nr. 3) and the Rahmenordnungen 2021, each with its
  * paragraph and page; what no source says is null, never another programme's value. No department page sets a thesis topic round or
@@ -52,7 +52,13 @@ const BT_BEE = {
   url: `${SATZUNGEN_EN}biodiversity-ecology-and-evolution-msc/`,
 };
 
-/** The three Masters share their Besondere Teil's wording paragraph for paragraph; only the pages and the thesis admission differ. */
+const BT_NEU = {
+  doc: "BT M.Sc. Neurobiology 2024",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2024/`,
+};
+
+/** The four Masters share their Besondere Teil's wording paragraph for paragraph; only the pages and the thesis admission differ. */
 interface MasterPages {
   additional: string;
   thesis: string;
@@ -165,6 +171,13 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
     "msc-biodiversity-ecology-and-evolution-po2024",
     BT_BEE,
     { additional: "S. 56", thesis: "S. 58", deadline: "S. 58", grade: "S. 58", po: "S. 58" },
+    { wording: "Mindestens 60 CP", ects: 60 },
+    "Schnitt aller benoteten Module nach CP gewichtet; die Master's Thesis zählt doppelt",
+  ),
+  bioMaster(
+    "msc-neurobiology-po2024",
+    BT_NEU,
+    { additional: "S. 73", thesis: "S. 76", deadline: "S. 76", grade: "S. 76", po: "S. 76" },
     { wording: "Mindestens 60 CP", ects: 60 },
     "Schnitt aller benoteten Module nach CP gewichtet; die Master's Thesis zählt doppelt",
   ),

@@ -1,0 +1,780 @@
+{
+  "id": "msc-biomedical-technologies-po2024",
+  "programme": "M.Sc. Biomedical Technologies",
+  "university": "Universität Tübingen",
+  "department": "biomedical-technologies",
+  "faculty": "med",
+  "codePrefix": "BMT-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Biomedical Technologies, Besonderer Teil (AmtlBek 2023 Nr. 30, S. 483)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Description M.Sc. Biomedical Technologies (2026)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/biomedical-technologies-master/"
+    },
+    {
+      "id": "web",
+      "title": "Faculty of Medicine: Biomedical Technologies M.Sc.",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/biomedical-technologies"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BMT-M1",
+      "title": "Biomedical Technologies in Diagnostic and Therapy",
+      "titleEn": "Biomedical Technologies in Diagnostic and Therapy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-M2",
+      "title": "Laboratory Techniques and Methods",
+      "titleEn": "Laboratory Techniques and Methods",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-M3",
+      "title": "Regulatory Affairs of Medical Devices",
+      "titleEn": "Regulatory Affairs of Medical Devices",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written mid-term test (50 %) and final written exam (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-M4",
+      "title": "Clinical Cases and Consequences for Medical Devices",
+      "titleEn": "Clinical Cases and Consequences for Medical Devices",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S1V",
+      "title": "Bioimaging – Lecture and Seminar",
+      "titleEn": "Bioimaging – Lecture and Seminar",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "bioimaging"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written or oral exam (2/3), written lab book (1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S1P",
+      "title": "Bioimaging – Labwork",
+      "titleEn": "Bioimaging – Labwork",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "bioimaging"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio of 6 protocols",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S1PWE",
+      "title": "Bioimaging – Practical Work Experience",
+      "titleEn": "Bioimaging – Practical Work Experience",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "bioimaging"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S2V",
+      "title": "NanoBioAnalytics – Lecture and Seminar",
+      "titleEn": "NanoBioAnalytics – Lecture and Seminar",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "nanoBioAnalytics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (50 %), oral presentation (30 min, 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S2P",
+      "title": "NanoBioAnalytics – Labwork",
+      "titleEn": "NanoBioAnalytics – Labwork",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "nanoBioAnalytics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio of 4 written protocols",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S2PWE",
+      "title": "NanoBioAnalytics – Practical Work Experience",
+      "titleEn": "NanoBioAnalytics – Practical Work Experience",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "nanoBioAnalytics"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S3V",
+      "title": "Biomedical Engineering – Lecture and Seminar",
+      "titleEn": "Biomedical Engineering – Lecture and Seminar",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "biomedicalEngineering"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written or oral exam (50 %), oral presentation (30 min and 15 min discussion, 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S3P",
+      "title": "Biomedical Engineering – Labwork",
+      "titleEn": "Biomedical Engineering – Labwork",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "biomedicalEngineering"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio of 4 experimental protocols",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-S3PWE",
+      "title": "Biomedical Engineering – Practical Work Experience",
+      "titleEn": "Biomedical Engineering – Practical Work Experience",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "biomedicalEngineering"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E1",
+      "title": "NanoBioPhysics and Scanning Probe Microscopy",
+      "titleEn": "NanoBioPhysics and Scanning Probe Microscopy",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Written exam (ca. 90 min) or oral exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E4ST",
+      "title": "Aktorik in der Gerätetechnik",
+      "titleEn": "Aktorik in der Gerätetechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung an der Universität Stuttgart (mündlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E6ST",
+      "title": "Interface-Design",
+      "titleEn": "Interface-Design",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung an der Universität Stuttgart (schriftlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E7ST",
+      "title": "Grundlagen der Keramik und Verbundwerkstoffe",
+      "titleEn": "Grundlagen der Keramik und Verbundwerkstoffe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung an der Universität Stuttgart (schriftlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E10ST",
+      "title": "Optische Systeme in der Medizintechnik",
+      "titleEn": "Optische Systeme in der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung an der Universität Stuttgart (schriftlich): hier keine Abmeldefrist, es gelten deren Regeln",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-BM8",
+      "title": "Biostatistics",
+      "titleEn": "Biostatistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam and 80 % attendance (Statistics 1); 80 % attendance of the tutorial (Analysis of Variance)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E13",
+      "title": "Ethical and Social Aspects of Biomedical Technologies",
+      "titleEn": "Ethical and Social Aspects of Biomedical Technologies",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Presentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E14",
+      "title": "MEDTEC Innovation",
+      "titleEn": "MEDTEC Innovation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Presentation (3 ECTS, winter) and concept with demonstrator (6 ECTS, summer)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E15",
+      "title": "MRI-applications for neuroscientific and clinical research",
+      "titleEn": "MRI-applications for neuroscientific and clinical research",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Final report, 8-15 pages (passed/failed)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E16",
+      "title": "Medical Technology Aspects of Cardio-Vascular Medicine",
+      "titleEn": "Medical Technology Aspects of Cardio-Vascular Medicine",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-E17",
+      "title": "Biostatistics of Clinical Studies",
+      "titleEn": "Biostatistics of Clinical Studies",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral exam (passed/failed)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMT-MT",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Master's thesis (24 ECTS, 80 %) and oral exam on it (6 ECTS, 20 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "bioimaging",
+      "name": "Bioimaging",
+      "tags": []
+    },
+    {
+      "id": "nanoBioAnalytics",
+      "name": "NanoBioAnalytics",
+      "tags": []
+    },
+    {
+      "id": "biomedicalEngineering",
+      "name": "Biomedical Engineering",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Biomedical Technologies"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "mandatory",
+          "name": "Mandatory Modules",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BMT-M1",
+              "BMT-M2",
+              "BMT-M3",
+              "BMT-M4"
+            ]
+          }
+        },
+        {
+          "id": "specialization",
+          "name": "Specialization Areas",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 2,
+              "max": 2
+            },
+            "perArea": {
+              "min": 30,
+              "max": 30
+            }
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Elective Modules",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "BMT-S1V",
+              "BMT-S2V",
+              "BMT-S3V",
+              "BMT-E1",
+              "BMT-E4ST",
+              "BMT-E6ST",
+              "BMT-E7ST",
+              "BMT-E10ST",
+              "BMT-BM8",
+              "BMT-E13",
+              "BMT-E14",
+              "BMT-E15",
+              "BMT-E16",
+              "BMT-E17"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BMT-MT"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "mandatory",
+              "specialization",
+              "electives",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "BMT-MT",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BMT-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BMT-M2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 15,
+          "blocks": [
+            "specialization"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BMT-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BMT-M4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 15,
+          "blocks": [
+            "specialization"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "specialization"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "BMT-MT"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "The ordinance and the handbook print M1, S1V, E13; the catalog puts BMT- before it (codePrefix), since other programmes print the same numbers."
+    },
+    {
+      "id": "noEnglishTitle",
+      "modules": [],
+      "note": "The university prints no English title for these modules, so titleEn repeats the German one."
+    },
+    {
+      "id": "stuttgart",
+      "modules": [
+        "BMT-E4ST",
+        "BMT-E6ST",
+        "BMT-E7ST",
+        "BMT-E10ST"
+      ],
+      "note": "Modules of the University of Stuttgart follow the rules of the programme they come from (§ 5 Abs. 3 S. 4), so their wording gives no day to withdraw."
+    },
+    {
+      "id": "plan",
+      "modules": [],
+      "note": "The plan shows 12 elective CP across the first year; the catalog puts 6 into each semester."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "BMT-BM8",
+        "BMT-E17"
+      ],
+      "note": "'Annual', without a term: the catalog names none."
+    },
+    {
+      "id": "e13",
+      "modules": [
+        "BMT-E13"
+      ],
+      "note": "Recommended for semester 1 but offered only in summer: semester 2 here."
+    },
+    {
+      "id": "hours",
+      "modules": [
+        "BMT-E14",
+        "BMT-E15"
+      ],
+      "note": "The CP are printed twice each, the hours don't fit them; the CP are used."
+    },
+    {
+      "id": "imageFile",
+      "modules": [],
+      "note": "The handbook is a PDF of images; its text was read by OCR in two resolutions, and every module's head was compared by eye."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "As an elective only the Lecture and Seminar of the area not chosen counts.",
+      "source": "BT 2023 § 5 Abs. 3 S. 1, S. 486"
+    },
+    {
+      "note": "The practical work experiences need the first two semesters passed; S1P needs S1V, S3P the exam of S3V.",
+      "source": "MHB 2026 S1PWE, S. 17; MHB 2026 S1P, S. 16; MHB 2026 S3P, S. 27"
+    },
+    {
+      "note": "A practical work experience outside the university needs the Prüfungsausschuss' approval.",
+      "source": "BT 2023 § 5 Abs. 2 S. 3, S. 485"
+    },
+    {
+      "note": "Stuttgart modules (E…ST) follow the rules of the programme they come from.",
+      "source": "BT 2023 § 5 Abs. 3 S. 4, S. 486"
+    },
+    {
+      "note": "E15 can't be combined with Biomedical Engineering in the timetable.",
+      "source": "MHB 2026 BM21, S. 41"
+    },
+    {
+      "note": "Neither part of the ordinance sets an Orientierungsprüfung for this degree.",
+      "source": "BT 2023 §§ 10–12, AmtlBek S. 487"
+    },
+    {
+      "note": "At most 12 CP may come from the University of Stuttgart.",
+      "source": "BT 2023 § 5 Abs. 3, AmtlBek S. 486"
+    }
+  ]
+}

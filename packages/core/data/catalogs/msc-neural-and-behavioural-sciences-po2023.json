@@ -1,0 +1,513 @@
+{
+  "id": "msc-neural-and-behavioural-sciences-po2023",
+  "programme": "M.Sc. Neural and Behavioural Sciences",
+  "university": "Universität Tübingen",
+  "department": "neurowissenschaften",
+  "faculty": "med",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Neural and Behavioural Sciences, Besonderer Teil (AmtlBek 2023 Nr. 6, S. 70)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module handbook M.Sc. Neural and Behavioural Sciences (2026)",
+      "url": "https://www.neuroschool-tuebingen.de/master/neural-and-behavioral-sciences/courses-regulations-downloads/"
+    },
+    {
+      "id": "office",
+      "title": "Graduate Training Centre of Neuroscience: Management & Program Coordination",
+      "url": "https://www.neuroschool-tuebingen.de/about-gtc/people/management-program-coordination/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "NB01",
+      "title": "Neuroanatomy and Neurophysiology",
+      "titleEn": "Neuroanatomy and Neurophysiology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam in Neurophysiology (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB02",
+      "title": "Sensorimotor Systems",
+      "titleEn": "Sensorimotor Systems",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Sensory Systems 1: written exam (90 min, 30 %) and homework (20 %); Sensory Systems 2: written exam (90 min, 50 %); Motor Systems: no exam weight",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB03",
+      "title": "Cognitive Neuroscience",
+      "titleEn": "Cognitive Neuroscience",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB04",
+      "title": "Neuropsychology",
+      "titleEn": "Neuropsychology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB05",
+      "title": "Data Analysis",
+      "titleEn": "Data Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Statistics course: homework and exam (100 %); programming or mathematics course: ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB06",
+      "title": "Advanced Methods",
+      "titleEn": "Advanced Methods",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on the chosen courses (1 to 3); at least 3 CP must be graded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB07",
+      "title": "Advanced Neuroscience",
+      "titleEn": "Advanced Neuroscience",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on the chosen courses (1 to 3); at least 3 CP must be graded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB08",
+      "title": "Free Electives",
+      "titleEn": "Free Electives",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on the chosen courses",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB09",
+      "title": "Current Research and Responsible Conduct of Research",
+      "titleEn": "Current Research and Responsible Conduct of Research",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "No examination",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB10",
+      "title": "Laboratory Rotations",
+      "titleEn": "Laboratory Rotations",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Two lab reports and presentations, 50 % each",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NB11",
+      "title": "Master’s Thesis",
+      "titleEn": "Master’s Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Master's thesis (6 months)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Neural and Behavioural Sciences"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "foundations",
+          "name": "Foundations",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NB01",
+              "NB02",
+              "NB03",
+              "NB04",
+              "NB05"
+            ]
+          }
+        },
+        {
+          "id": "specialisations",
+          "name": "Advanced Specialisations",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NB06",
+              "NB07"
+            ]
+          }
+        },
+        {
+          "id": "perspectives",
+          "name": "Individual Perspectives",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NB08"
+            ]
+          }
+        },
+        {
+          "id": "research",
+          "name": "Research Practise",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NB09",
+              "NB10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master’s Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NB11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "foundations",
+              "specialisations",
+              "research"
+            ],
+            "weight": 0.75
+          }
+        ],
+        "weighting": "share"
+      },
+      "thesis": "NB11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "NB01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "NB02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NB04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NB05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NB06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NB07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NB08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0.5,
+          "code": "NB09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NB02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "NB03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NB04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NB05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "NB06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "NB07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NB08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0.5,
+          "code": "NB09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "NB09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 27,
+          "code": "NB10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "NB11"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "plan",
+      "modules": [],
+      "note": "The plan follows the handbook's timeline course by course (30.5 + 30.5 + 29 + 30 CP). Where the timeline leaves a course's module open, the split is the catalog's."
+    },
+    {
+      "id": "thesisBlock",
+      "modules": [
+        "NB11"
+      ],
+      "note": "The handbook counts the thesis in Research Practise; it has a block of its own here, because it makes 25 % of the grade."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "NB08",
+        "NB09"
+      ],
+      "note": "The ordinance says Electives and Current Research and RCR, the handbook Free Electives and Current Research and Responsible Conduct of Research; the handbook's titles are used."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "In NB06 and NB07 students choose 1 to 3 courses of 9 CP in all from the handbook's list, at least 3 CP of them graded; the list changes every semester.",
+      "source": "MHB 2026 NB07, S. 17"
+    },
+    {
+      "note": "NB08 takes any course of a master's programme at the university except sports; its grades don't count.",
+      "source": "MHB 2026 2.1, S. 4"
+    },
+    {
+      "note": "The laboratory rotations need at least 51 of the 60 CP of NB01 to NB08.",
+      "source": "MHB 2026 2.2, S. 5"
+    },
+    {
+      "note": "The handbook advises at most 36 CP per semester.",
+      "source": "MHB 2026 2.2, S. 5"
+    }
+  ]
+}

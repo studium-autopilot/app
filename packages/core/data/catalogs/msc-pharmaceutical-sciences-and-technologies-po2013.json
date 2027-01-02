@@ -1,0 +1,600 @@
+{
+  "id": "msc-pharmaceutical-sciences-and-technologies-po2013",
+  "programme": "M.Sc. Pharmaceutical Sciences and Technologies",
+  "university": "Universität Tübingen",
+  "department": "pharmazie",
+  "faculty": "mathnat",
+  "codePrefix": "PST-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Pharmaceutical Sciences and Technologies, Besonderer Teil, Lesefassung (AmtlBek 2013 Nr. 14, 2019 Nr. 17)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/pharmaceutical-science-and-technologies/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Sc. Pharmaceutical Sciences and Technologies, Allgemeiner Teil, Lesefassung (AmtlBek 2013 Nr. 14, 2019 Nr. 17)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/pharmaceutical-science-and-technologies/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Pharmaceutical Sciences and Technologies (2. Ausgabe 2019)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/master-pharmaceutical-sciences-and-technologies/"
+    },
+    {
+      "id": "offer",
+      "title": "Übersicht der Vertiefungsmodule im WiSe 2026/27 (Stand 07.09.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/master-pharmaceutical-sciences-and-technologies/aktuelles/"
+    },
+    {
+      "id": "thesis",
+      "title": "Hinweise zum Verfassen der Masterarbeit (17.05.2024)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/master-pharmaceutical-sciences-and-technologies/studienverlauf/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PST-M1",
+      "title": "Grundlagen I: Pharmazeutische und Medizinische Chemie",
+      "titleEn": "Grundlagen I: Pharmazeutische und Medizinische Chemie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Modulabschlussprüfung am Ende des 2. Semesters",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M2",
+      "title": "Grundlagen II: Pharmazeutische Biologie",
+      "titleEn": "Grundlagen II: Pharmazeutische Biologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Modulabschlussprüfung am Ende des 2. Semesters; Praktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M3",
+      "title": "Grundlagen III: Pharmazeutische Technologie",
+      "titleEn": "Grundlagen III: Pharmazeutische Technologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Modulabschlussprüfung am Ende des 2. Semesters",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M4",
+      "title": "Grundlagen IV: Pharmakologie, Toxikologie und Klinische Pharmazie",
+      "titleEn": "Grundlagen IV: Pharmakologie, Toxikologie und Klinische Pharmazie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Modulabschlussprüfung am Ende des 2. Semesters",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M5",
+      "title": "Drug Discovery and Development – Chemicals",
+      "titleEn": "Drug Discovery and Development – Chemicals",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen (mündliche Prüfung, Hausarbeit oder Abschlussbericht mit Präsentation)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M6",
+      "title": "Drug Discovery and Development – Biologicals",
+      "titleEn": "Drug Discovery and Development – Biologicals",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Präsentation mit Diskussion oder Abschlussbericht mit Präsentation, je nach Praktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M7",
+      "title": "Drug Action",
+      "titleEn": "Drug Action",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen (Hausarbeit, Präsentation, Abschlussbericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M8",
+      "title": "Drugs: Therapeutics, Application and Marketing",
+      "titleEn": "Drugs: Therapeutics, Application and Marketing",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen bis zu drei Prüfungsleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M9",
+      "title": "Biopharmaceutics and Pharmacokinetics",
+      "titleEn": "Biopharmaceutics and Pharmacokinetics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Modulabschlussprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M10",
+      "title": "Drug Discovery Technologies",
+      "titleEn": "Drug Discovery Technologies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen (mündliche Prüfung, Abschlussbericht mit Präsentation, Referat)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M11",
+      "title": "Analytical Technologies",
+      "titleEn": "Analytical Technologies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen bis zu drei Prüfungsleistungen (Hausarbeit, Abschlussbericht mit Präsentation)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M12",
+      "title": "Drug Production",
+      "titleEn": "Drug Production",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Modulabschlussprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M13",
+      "title": "Wahlmodul 1",
+      "titleEn": "Wahlmodul 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen, mindestens eine mit Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M14",
+      "title": "Pharmacy in Global Health",
+      "titleEn": "Pharmacy in Global Health",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Projektarbeit und mündliche Präsentation mit Diskussion",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M15",
+      "title": "Regulatory Affairs",
+      "titleEn": "Regulatory Affairs",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat mit Präsentation und Diskussion",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M16",
+      "title": "Wahlmodul 2",
+      "titleEn": "Wahlmodul 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewählten Veranstaltungen, mindestens eine mit Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PST-M17",
+      "title": "Masterarbeit und Verteidigung",
+      "titleEn": "Masterarbeit und Verteidigung",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate), Präsentation mit Diskussion (unbenotet)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Pharmaceutical Sciences and Technologies"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grundstudium",
+          "name": "Grundstudium",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PST-M1",
+              "PST-M2",
+              "PST-M3",
+              "PST-M4"
+            ]
+          }
+        },
+        {
+          "id": "vertiefung",
+          "name": "Vertiefungsstudium",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PST-M5",
+              "PST-M6",
+              "PST-M7",
+              "PST-M8",
+              "PST-M9",
+              "PST-M10",
+              "PST-M11",
+              "PST-M12",
+              "PST-M13",
+              "PST-M14",
+              "PST-M15",
+              "PST-M16"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PST-M17"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "grundstudium",
+              "vertiefung"
+            ],
+            "weight": 0.6
+          }
+        ],
+        "weighting": "share"
+      },
+      "thesis": "PST-M17",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 7.5,
+          "code": "PST-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 7.5,
+          "code": "PST-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 7.5,
+          "code": "PST-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 7.5,
+          "code": "PST-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7.5,
+          "code": "PST-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7.5,
+          "code": "PST-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7.5,
+          "code": "PST-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7.5,
+          "code": "PST-M4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "vertiefung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "PST-M17"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "The ordinance and the handbook print M1 to M17; the catalog puts PST- before it (codePrefix), since other programmes print the same numbers."
+    },
+    {
+      "id": "noEnglishTitle",
+      "modules": [],
+      "note": "The university prints no English title for these modules, so titleEn repeats the German one."
+    },
+    {
+      "id": "grundstudium",
+      "modules": [
+        "PST-M1",
+        "PST-M2",
+        "PST-M3",
+        "PST-M4"
+      ],
+      "note": "Each of the four runs over semesters 1 and 2 with its oral exam at the end of the second; the plan gives each semester half of the 15 CP."
+    },
+    {
+      "id": "summerStart",
+      "modules": [],
+      "note": "The degree also starts in summer, with the same plan: M1 to M4 run through both semesters in either order."
+    },
+    {
+      "id": "m14Term",
+      "modules": [
+        "PST-M14"
+      ],
+      "note": "Offered every second semester; the handbook doesn't say which, so the catalog names no term."
+    },
+    {
+      "id": "m15",
+      "modules": [
+        "PST-M15"
+      ],
+      "note": "The handbook of 2019 says M15 isn't offered; the department's overview for WiSe 2026/27 offers it."
+    },
+    {
+      "id": "turns",
+      "modules": [],
+      "note": "The handbook calls nearly every elective 'every semester'; what really runs stands in the department's overview for the semester."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "M13 and M16 take single courses of M5 to M15 or from outside; a course outside the handbook needs the Prüfungsausschuss' consent beforehand. At least one course in each must end with an exam.",
+      "source": "MHB 2019 2.4, S. 7; MHB 2019 M13, S. 43"
+    },
+    {
+      "note": "M9 and M11 ask for M1 first.",
+      "source": "MHB 2019 M9, S. 30; MHB 2019 M11, S. 37"
+    },
+    {
+      "note": "Which Vertiefungsmodule run changes each semester and most need a minimum number of students (WiSe 2026/27: M12 doesn't run).",
+      "source": "MHB 2019 2.5 Anmerkung 2, S. 8; Vertiefungsmodule WiSe 2026/27 M12, S. 3"
+    },
+    {
+      "note": "The thesis can be repeated once.",
+      "source": "AT 2019 § 20 Abs. 1 S. 1, S. 14"
+    },
+    {
+      "note": "An imported exam follows the programme it comes from, its last day to withdraw included: 'Werden Prüfungsleistungen aus anderen Studiengängen importiert, so gelten für die Abmeldung, Versäumnis, Rücktritt, Täuschung und Ordnungsverstoß hinsichtlich dieser Prüfungsleistungen die Bestimmungen des Studienganges, aus dem die Prüfung stammt.' M13 and M16 may hold single courses from outside; their wording names no form, so no day is dated for them.",
+      "source": "AT 2019 § 25 Abs. 5, S. 16"
+    },
+    {
+      "note": "Neither part of the ordinance sets an Orientierungsprüfung for this degree.",
+      "source": "AT and BT 2019"
+    }
+  ]
+}

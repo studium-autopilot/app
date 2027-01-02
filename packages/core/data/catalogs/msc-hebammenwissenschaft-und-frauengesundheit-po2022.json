@@ -1,0 +1,643 @@
+{
+  "id": "msc-hebammenwissenschaft-und-frauengesundheit-po2022",
+  "programme": "M.Sc. Hebammenwissenschaft und Frauengesundheit",
+  "university": "Universität Tübingen",
+  "department": "hebammenwissenschaft",
+  "faculty": "med",
+  "codePrefix": "HWFG-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Hebammenwissenschaft und Frauengesundheit, Besonderer Teil (AmtlBek 2022 Nr. 3, S. 79)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Hebammenwissenschaft und Frauengesundheit (Stand 29.09.2026)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/hebammenwissenschaft-und-frauengesundheit-master/"
+    },
+    {
+      "id": "web",
+      "title": "Medizinische Fakultät: Hebammenwissenschaft und Frauengesundheit M.Sc.",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/hebammenwissenschaft-master"
+    }
+  ],
+  "modules": [
+    {
+      "code": "HWFG-M1",
+      "title": "Einführung und Grundzüge",
+      "titleEn": "Einführung und Grundzüge",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Reflexionsbericht (Lernportfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-M2",
+      "title": "Persönlichkeitsentwicklung",
+      "titleEn": "Persönlichkeitsentwicklung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektbericht; Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-M3",
+      "title": "Steuerung von Betriebsabläufen",
+      "titleEn": "Steuerung von Betriebsabläufen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-H1",
+      "title": "Hebammentheorie - Innovative Handlungskonzepte",
+      "titleEn": "Hebammentheorie - Innovative Handlungskonzepte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit in der Gruppe; Gruppenreferat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-H2a",
+      "title": "Lehren und Lernen im Praxisumfeld von Hebammen",
+      "titleEn": "Lehren und Lernen im Praxisumfeld von Hebammen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Benotetes Lehrportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-H3",
+      "title": "Angewandte Physiologie: Vertiefte Kenntnisse",
+      "titleEn": "Angewandte Physiologie: Vertiefte Kenntnisse",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.); Referat und Protokoll (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-FG1",
+      "title": "Frauengesundheit im Kontext der Hebammentätigkeit",
+      "titleEn": "Frauengesundheit im Kontext der Hebammentätigkeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit; Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-FG2",
+      "title": "Frauengesundheit im nationalen und internationalen Dialog",
+      "titleEn": "Frauengesundheit im nationalen und internationalen Dialog",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit und Praktikumsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-F1",
+      "title": "Wissenschaftstheorien und -methoden",
+      "titleEn": "Wissenschaftstheorien und -methoden",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (180 Min.) und wissenschaftliches Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-F2",
+      "title": "Masterarbeit und Kolloquium",
+      "titleEn": "Masterarbeit und Kolloquium",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (21 CP) und mündliche Prüfung (3 CP, min. 15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HWFG-H2b",
+      "title": "Angewandtes Lehren und Lernen im Praxisumfeld von Hebammen",
+      "titleEn": "Angewandtes Lehren und Lernen im Praxisumfeld von Hebammen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praxisbericht (unbenotet)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "winter",
+      "name": "Start im Wintersemester"
+    },
+    {
+      "id": "sommer",
+      "name": "Start im Sommersemester"
+    }
+  ],
+  "undecidedTrack": "winter",
+  "rules": {
+    "winter": {
+      "totalEcts": 90,
+      "regularStudySemesters": 3,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 6,
+      "blocks": [
+        {
+          "id": "management",
+          "name": "Management & Führung",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-M1",
+              "HWFG-M2",
+              "HWFG-M3"
+            ]
+          }
+        },
+        {
+          "id": "hebammenkompetenz",
+          "name": "Vertiefte Hebammenkompetenz",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-H1",
+              "HWFG-H2a",
+              "HWFG-H3"
+            ]
+          }
+        },
+        {
+          "id": "frauengesundheit",
+          "name": "Frauengesundheit",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-FG1",
+              "HWFG-FG2"
+            ]
+          }
+        },
+        {
+          "id": "forschung",
+          "name": "Vertiefte Forschungskompetenz",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-F1",
+              "HWFG-F2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "management",
+              "hebammenkompetenz",
+              "frauengesundheit",
+              "forschung"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "HWFG-F2",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "HWFG-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "HWFG-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "HWFG-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "HWFG-H2a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "HWFG-FG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "HWFG-H1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "HWFG-H3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "HWFG-FG1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "HWFG-FG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "HWFG-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "HWFG-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 24,
+          "code": "HWFG-F2"
+        }
+      ]
+    },
+    "sommer": {
+      "totalEcts": 90,
+      "regularStudySemesters": 3,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 6,
+      "blocks": [
+        {
+          "id": "management",
+          "name": "Management & Führung",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-M1",
+              "HWFG-M2",
+              "HWFG-M3"
+            ]
+          }
+        },
+        {
+          "id": "hebammenkompetenz",
+          "name": "Vertiefte Hebammenkompetenz",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-H1",
+              "HWFG-H2a",
+              "HWFG-H3"
+            ]
+          }
+        },
+        {
+          "id": "frauengesundheit",
+          "name": "Frauengesundheit",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-FG1",
+              "HWFG-FG2"
+            ]
+          }
+        },
+        {
+          "id": "forschung",
+          "name": "Vertiefte Forschungskompetenz",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HWFG-F1",
+              "HWFG-F2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "management",
+              "hebammenkompetenz",
+              "frauengesundheit",
+              "forschung"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "HWFG-F2",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "HWFG-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "HWFG-H1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "HWFG-H3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "HWFG-FG1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "HWFG-FG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "HWFG-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "HWFG-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "HWFG-H2a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "HWFG-FG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "HWFG-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "HWFG-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 24,
+          "code": "HWFG-F2"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "The ordinance and the handbook print M1, H2a, FG1, F2; the catalog puts HWFG- before it (codePrefix), since other programmes print the same numbers."
+    },
+    {
+      "id": "noEnglishTitle",
+      "modules": [],
+      "note": "The university prints no English title for these modules, so titleEn repeats the German one."
+    },
+    {
+      "id": "startSemester",
+      "modules": [],
+      "note": "The degree starts in both terms, and the handbook has a plan for each: the two tracks differ only in the plan."
+    },
+    {
+      "id": "internship",
+      "modules": [
+        "HWFG-FG2"
+      ],
+      "note": "The 9 CP internship of FG2 lies in semester 1 or 2 or between them; the split 6 + 3 (winter) and 3 + 6 (summer) gives 30 CP each. Its lecture runs in winter only, the internship any time."
+    },
+    {
+      "id": "m2Exam",
+      "modules": [
+        "HWFG-M2"
+      ],
+      "note": "§ 9 of the ordinance speaks of an oral exam in M2; its table and the handbook ask for a report."
+    },
+    {
+      "id": "m1Exam",
+      "modules": [
+        "HWFG-M1"
+      ],
+      "note": "The ordinance's table says project report, the handbook a reflective report (learning portfolio); the handbook's word is used."
+    },
+    {
+      "id": "h2b",
+      "modules": [
+        "HWFG-H2b"
+      ],
+      "note": "Voluntary and beyond the 90 CP, so it stands in no block: it can only be an additional module."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "H2b is voluntary and counts beyond the 90 CP; with 300 hours it gives the Praxisanleitung qualification on the transcript.",
+      "source": "BT 2022 § 14, S. 84"
+    },
+    {
+      "note": "The internship in FG2 is registered with the Prüfungsamt beforehand.",
+      "source": "Studiengangsseite Bewerbung und Anrechnung"
+    },
+    {
+      "note": "Neither part of the ordinance sets an Orientierungsprüfung for this degree.",
+      "source": "BT 2022 §§ 11–13, AmtlBek S. 83 f."
+    }
+  ]
+}

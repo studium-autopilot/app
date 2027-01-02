@@ -118,6 +118,18 @@ describe("searchProgrammes", () => {
     );
     expect(names("Psychology")).toEqual(expect.arrayContaining(["B.Sc. Psychologie", "M.Sc. Psychologie"]));
     expect(names("bachelor physics")[0]).toBe("B.Sc. Physik");
+    expect(names("Midwifery")).toEqual(
+      expect.arrayContaining(["B.Sc. Hebammenwissenschaft", "M.Sc. Hebammenwissenschaft und Frauengesundheit"]),
+    );
+    expect(names("Molecular Medicine")).toEqual(["B.Sc. Molekulare Medizin", "M.Sc. Molekulare Medizin"]);
+    expect(names("Neurowissenschaften")).toEqual(
+      expect.arrayContaining([
+        "M.Sc. Cellular and Molecular Neuroscience",
+        "M.Sc. Computational Neuroscience",
+        "M.Sc. Neural and Behavioural Sciences",
+      ]),
+    );
+    expect(names("Pharmazie")).toContain("M.Sc. Pharmaceutical Sciences and Technologies");
     expect(names("Betriebswirtschaftslehre")).toContain("B.Sc. International Business Administration");
     expect(names("Volkswirtschaftslehre")).toContain("B.Sc. Economics and Business Administration");
     // The faculty's own word, in both numbers, finds its programmes before the Lehramt subject that is named so.
