@@ -181,6 +181,6 @@ describe("the three Abschnitte", () => {
     if (!procedure) throw new Error("no procedure");
     expect(retakeDeadline(procedure, "WS 2026/27")).toBe("SS 2027");
     expect(retakeDeadline(procedure, "SS 2027", 2)).toBeNull();
-    expect(procedure.illness?.certificate?.workingDays).toBe(3);
+    expect(procedure.illness?.certificate).toMatchObject({ workingDays: 3 });
   });
 });
