@@ -183,3 +183,43 @@ export const RIVER = {
   inkDark: "#0c1c29",
   inkLight: "#fff6ea",
 } as const;
+
+/** The Neckarfront's own paints: its plaster, its shutters, its tiles and the slate of the Hölderlinturm. */
+export const FRONT = {
+  walls: {
+    tower: "#f3c95a",
+    towerHouse: "#eed594",
+    paleGreen: "#dbe3c8",
+    grey: "#d3ccba",
+    white: "#f5f0e3",
+    cream: "#f2e3b0",
+    orange: "#e09a45",
+    brown: "#cfa05a",
+    pink: "#e8bfae",
+    yellow: "#f0bf45",
+    mint: "#aed3c4",
+  },
+  shutters: {
+    green: "#3f7055",
+    brown: "#6b4636",
+    red: "#a8403c",
+    slate: "#6d7480",
+    forest: "#335a52",
+    leaf: "#6f9a5c",
+    blue: "#7c93ab",
+    teal: "#2f7f83",
+  },
+  roofs: { red: "#a9573f", brown: "#83493a", dark: "#5f4640" },
+  slate: "#566273",
+  stone: "#bfae92",
+  frame: "#fbf7ec",
+  pane: "#56616b",
+  hedge: "#5f8a4f",
+  willow: "#8fae55",
+  willowLit: "#bccf7c",
+  willowBare: "#b0904f",
+  castleWall: "#ead9b2",
+  castleStone: "#c9b894",
+  castleRoof: "#b55a3e",
+  backrest: "#d98a3d",
+} as const;
