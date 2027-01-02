@@ -19,7 +19,7 @@ export const PFLEGE_CONTACTS: readonly Contact[] = [
     id: "pflege-studienfachberatung",
     department,
     name: "Studiengangskoordination Pflege",
-    about: "Studienplanung, Praxiseinsätze, Anerkennung",
+    about: "Studienplanung, Praxiseinsätze, Auslandsaufenthalt (ein bis eineinhalb Jahre vorher)",
     address: OFFICE,
     hours: [{ kind: "mail", slots: [] }],
     people: [{ name: "Eva-Maria Burk" }],
