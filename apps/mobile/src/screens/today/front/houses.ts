@@ -50,7 +50,7 @@ const BELOW: readonly House[] = [
 const EAST: readonly House[] = [
   { w: 12.5, h: 32, top: 11, wall: W.mint, shutters: S.teal, roof: R.brown, columns: 3, core: true },
   { w: 14, h: 28, top: 11.5, wall: W.white, shutters: S.brown, roof: R.dark, columns: 3, timber: true, core: true },
-  { w: 16, h: 24, top: 7, wall: W.pink, shutters: S.red, roof: R.red, columns: 4, long: true, gap: 0.8 },
+  { w: 16, h: 24, top: 7, wall: W.pink, shutters: S.red, roof: R.red, columns: 4, long: true, gap: 0.8, core: true },
   { w: 12.5, h: 27, top: 9.5, wall: W.cream, shutters: S.leaf, roof: R.brown, columns: 3 },
   { w: 12.5, h: 25, top: 9.5, wall: W.orange, shutters: S.forest, roof: R.brown, columns: 3 },
   { w: 14.5, h: 27, top: 10, wall: W.paleGreen, shutters: S.red, roof: R.dark, columns: 3 },
