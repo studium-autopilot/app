@@ -40,6 +40,7 @@ import { mirrorActions, pushAfterRefresh } from "./mirrorActions";
 import { ownRefreshes } from "./ownRefreshes";
 import { relayActions } from "./relayActions";
 
+import { running } from "./running";
 import { settingsActions } from "./settingsActions";
 import { mailActions } from "./mailActions";
 import { studyActions } from "./studyActions";
@@ -80,13 +81,15 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
   let snapshot: AppSnapshot = builder.snapshot(null);
   let refreshing: Promise<RefreshOutcome> | null = null;
   /** "Datei hinzufügen" while it runs: a refresh or a move of the files waits for it, as it waits for them. */
-  let adding: Promise<unknown> | null = null;
+  const adding = running();
+  /** A sign-in or sign-out while it runs: a refresh waits for it, and then reads for the account that came out of it. */
+  const changing = running();
   let runningScope: RefreshRequest["scope"] | null = null;
   /** Downloads started by a tap while they run: a move of the files waits for them. */
   const downloads = new Set<Promise<unknown>>();
   /** Resolves once no refresh, "Datei hinzufügen" or tapped download runs. */
   async function settled(): Promise<void> {
-    while (refreshing || adding || downloads.size) await Promise.allSettled([refreshing, adding, ...downloads]);
+    while (refreshing || adding.now || downloads.size) await Promise.allSettled([refreshing, adding.now, ...downloads]);
   }
   /** Work started without waiting for it: a failure is reported, never an unhandled rejection. */
   const unawaited = (work: Promise<unknown>, step: string) =>
@@ -173,6 +176,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
    * so the sync note shows it, also when it joins one that started on its own; a sign-in's or the background's refresh shows none.
    */
   function startRefresh(r: Runtime, request: RefreshRequest, watched = false): Promise<RefreshOutcome> {
+    if (changing.now) return changing.now.then(() => startRefresh(r, request, watched));
     // The first start's central-only fetch must not swallow the full refresh that setup or the login asks for: that one waits.
     if (refreshing && runningScope === "central" && request.scope !== "central")
       return refreshing.then(() => startRefresh(r, request, watched));
@@ -197,7 +201,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     const leaving = request.kind === "background" ? undefined : hold.signal();
     refreshing = hold
       .during(async () => {
-        await adding;
+        await adding.now;
         // Counted from its start, before any request, also when it throws (a full disk): ILIAS and Alma are never asked at every
         // launch. Until it ends it is unfinished; only a kill or a crash leaves it so (`ownRefreshes.ts`).
         if (counts)
@@ -283,6 +287,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     }),
     account: {
       ...loginActions(act, {
+        changing,
         settled,
         syncs,
         refresh: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
@@ -304,15 +309,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         const r = await runtime();
         while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
       },
-      addingDone: async () => adding,
-      holdAdding: (run) => {
-        const held: Promise<unknown> = run
-          .catch(() => undefined)
-          .finally(() => {
-            if (adding === held) adding = null;
-          });
-        adding = held;
-      },
+      addingDone: async () => adding.now,
+      holdAdding: adding.hold,
       unawaited,
     }),
     mensa: mensaActions(act),

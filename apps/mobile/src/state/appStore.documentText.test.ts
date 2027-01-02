@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openTextPack, TEXT_HEAD_BYTES } from "../../../../packages/connector/src/text/readTextPack";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { NO_DOCUMENT_TEXT } from "../data/deviceRepo";
+import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { documentTextLine } from "../screens/settings/assistantText";
 import { closeStore, closeStores, DEMO_REFRESH_TEST_MS, linked, NOON, open, platform } from "./testing/connectorStore";
 
@@ -92,6 +93,28 @@ describe("the documents' text for the assistant", () => {
       timeout: 60_000,
     });
     expect(textPuts(link)).toHaveLength(1);
+  });
+
+  it("goes again once a PDF whose reading failed is read at a later start (bug: not until another file changed)", async () => {
+    const env = createTestEnvironment();
+    const pageTexts = env.deps({ now: () => NOON }).pageTexts ?? expect.fail("fixture: nothing reads PDFs");
+    let failing: string | null = null;
+    const link = await linked(null, env, {
+      pageTexts: (path) => (path === (failing ??= path) ? Promise.reject(new Error("crashed")) : pageTexts(path)),
+    });
+    await sentText(link);
+    await closeStore(link.store);
+    const again = { ...(await open({ env, server: link.server })), outcome: link.outcome };
+    again.advance(2 * 3_600_000);
+    await again.store.actions.account.refresh();
+    await vi.waitFor(() => expect(textPuts(again)).toHaveLength(2), { timeout: 30_000 });
+    const [without, complete] = await Promise.all(
+      textPuts(again).map(async (put) => {
+        const pack = await opened(again, put.body as Uint8Array);
+        return pack?.directory.documents.map((document) => document.path) ?? [];
+      }),
+    );
+    expect(complete?.filter((path) => !without?.includes(path))).toEqual([String(failing).replace("Documents/", "")]);
   });
 
   it("waits for the notice of consent 5 on a link agreed to before it, then goes", async () => {
