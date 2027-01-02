@@ -5,6 +5,7 @@
  * Fachnote; the frame makes the Gesamtnote. The four KRPO Besondere Teile move the KRPO's retake deadlines forward
  * (`krpo2021-rhetorik`); none of the six allows Zusatzleistungen beyond its general part's or sets a last study semester.
  */
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
@@ -149,6 +150,11 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "rhetorik-ba2012",
+    orientationRetake: orientationRetake(["ARHT-RHT_BA-1", "ARHT-RHT_BA-2"], ONCE_NEXT_SEMESTER, [
+      { ...AT_2012, ref: "§ 9 S. 2", page: "S. 1364" },
+      { ...AT_2012, ref: "§ 27 Abs. 1 S. 1", page: "S. 1374" },
+      { ...BT_2019, ref: "§ 8 Abs. 3", page: "S. 176" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -188,6 +194,11 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "rhetorik-ba2012",
+    orientationRetake: orientationRetake(["ARHT-RHT_BA-12", "ARHT-RHT_BA-13"], ONCE_NEXT_SEMESTER, [
+      { ...AT_2012, ref: "§ 9 S. 2", page: "S. 1364" },
+      { ...AT_2012, ref: "§ 27 Abs. 1 S. 1", page: "S. 1374" },
+      { ...BT_2019, ref: "§ 8 Abs. 4", page: "S. 176" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

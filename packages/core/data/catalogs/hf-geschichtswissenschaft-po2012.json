@@ -598,7 +598,7 @@
         "Gesch_BA_GM_3",
         "Gesch_BA_GM_4"
       ],
-      "note": "AT § 9 S. 2, § 13 S. 2 and § 27 Abs. 1 S. 1 (S. 547, 548, 555): the exams of GM_1 to GM_4, which make up the Orientierungs- and the Zwischenprüfung, may be retaken once only, those of the Orientierungsprüfung in the following semester; the general part's procedure gives every module two retakes. For these modules (42 of the Hauptfach's 99 CP) the app shows one retake too many."
+      "note": "AT § 9 S. 2, § 13 S. 2 and § 27 Abs. 1 S. 1 (S. 547, 548, 555): the exams of GM_1 to GM_4, which make up the Orientierungs- and the Zwischenprüfung, may be retaken once only, those of the Orientierungsprüfung in the following semester. Which Grundmodule a student counts for the Orientierungsprüfung the app doesn't know, so it offers two attempts and gives the retake's semester in words."
     },
     {
       "id": "codes",

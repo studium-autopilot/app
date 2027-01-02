@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../catalog/registry";
 import { studyRulesOf } from "../regulations/registry";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
+import type { SemesterName } from "../semester/semesterName";
 import { profile, state, studyData } from "../testFixtures";
 import { studyProgress } from "./progress";
 
@@ -33,6 +34,38 @@ describe("the thesis topic round in a degree made of parts", () => {
     expect(studyRulesOf(degree("PSYTHES").id)?.thesis?.allocation?.studySemester).toBe(4);
     expect(allocation(degree("PSYTHES"))).toMatchObject({ studySemester: 5, months: [11], date: "2028-11-01" });
     expect(allocation(degree("BA302"))).toMatchObject({ studySemester: 4, months: [6, 7] });
+  });
+});
+
+describe("when the Orientierungsprüfung was reached (B.Sc. Physik 2013: one Grundkurs and one Mathematik module)", () => {
+  const physik = bundledCatalog("bsc-physik-po2013");
+  const step = (...passed: readonly (readonly [string, SemesterName])[]) =>
+    studyProgress(
+      studyData({
+        catalog: physik,
+        profile: profile({ studyStart: "WS 2026/27", track: Object.keys(physik.rules)[0] ?? "" }),
+        modules: passed.map(([code, semester]) =>
+          state(code, { status: "passed", grade: 2, plannedSemester: semester }),
+        ),
+      }),
+      "2027-12-01",
+    ).milestones.find((m) => m.kind === "orientation");
+
+  it("is the first semester that met the rule, whatever is passed later", () => {
+    const first = [
+      ["PGK1", "WS 2026/27"],
+      ["MP1", "WS 2026/27"],
+    ] as const;
+    expect(step(...first)).toMatchObject({ done: true, reached: "2027-03-31" });
+    expect(step(...first, ["PGK2", "SS 2027"])).toMatchObject({ done: true, reached: "2027-03-31" });
+    expect(step(["PGK1", "WS 2026/27"], ["PGK2", "WS 2026/27"], ["MP1", "SS 2027"])).toMatchObject({
+      done: true,
+      reached: "2027-09-30",
+    });
+  });
+
+  it("is none while both groups aren't met", () => {
+    expect(step(["PGK1", "WS 2026/27"], ["PGK2", "WS 2026/27"])).toMatchObject({ done: false });
   });
 });
 

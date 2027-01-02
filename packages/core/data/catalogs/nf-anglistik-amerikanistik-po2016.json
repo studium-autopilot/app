@@ -426,14 +426,6 @@
       "note": "AT § 9 S. 1 and 3 (S. 181): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
     },
     {
-      "id": "orientationRetake",
-      "modules": [
-        "EAS_BA_01",
-        "AAK-EAS_BA_04"
-      ],
-      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
-    },
-    {
       "id": "planPairs",
       "modules": [
         "EAS_BA_03",

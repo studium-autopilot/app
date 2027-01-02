@@ -200,6 +200,7 @@ export {
   type ModelPlanColumn,
   type OpenEcts,
 } from "./view/modelPlan";
+export { latestRetake } from "./view/latestRetake";
 export { attemptsExhausted } from "./view/resitDue";
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export {
@@ -222,6 +223,7 @@ export {
 } from "./regulations/partRules";
 export type {
   ExamProcedure,
+  OpenRetake,
   PartAdditional,
   PartAllExamsBy,
   PoValidity,

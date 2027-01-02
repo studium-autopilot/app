@@ -171,8 +171,12 @@ describe("B.Sc. Physik, PO 2013", () => {
     expect(overallGrade(bsc2013, transcript, "standard", []).grade).toBe(1.6);
   });
 
-  it("dates no Orientierungsprüfung: one Grundkurs and one Mathematik the shape can't require", () => {
-    expect(summary(bsc2013, [passed("PGK1", 3.0), passed("PGK2", 2.0)]).orientation).toBeNull();
+  it("needs one Grundkurs and one Mathematik for the Orientierungsprüfung by the 3rd semester (AT § 9, BT § 8)", () => {
+    const orientation = (...modules: ModuleState[]) => summary(bsc2013, modules).orientation;
+    expect(orientation(passed("PGK2", 2.0), passed("MP1", 3.0))).toMatchObject({ ects: 21, required: 21, met: true });
+    // Both Grundkurse have more CP than it asks for, and still no Mathematik.
+    expect(orientation(passed("PGK1", 3.0), passed("PGK2", 2.0))).toMatchObject({ ects: 12, met: false });
+    expect(bsc2013.rules.standard?.orientation?.deadlineStudySemester).toBe(3);
   });
 });
 
