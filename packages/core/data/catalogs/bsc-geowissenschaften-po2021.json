@@ -1,0 +1,1092 @@
+{
+  "id": "bsc-geowissenschaften-po2021",
+  "programme": "B.Sc. Geowissenschaften",
+  "university": "Universität Tübingen",
+  "department": "geowissenschaften",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Geowissenschaften, Besonderer Teil (AmtlBek 17/2021, S. 464–469)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/geowissenschaften-bsc/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021, Änderung 21/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "aend",
+      "title": "1. Änderungssatzung B.Sc. Geowissenschaften, Besonderer Teil (AmtlBek 24/2021, S. 592)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/geowissenschaften-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Geowissenschaften (Stand 01.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geowissenschaften/bsc-geowissenschaften/informationen-fuer-studierende/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "B 101",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (je 90 min, je 50 %), Laborprotokolle",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 102",
+      "title": "Mathematik für Geo- und Umweltwissenschaften 1",
+      "titleEn": "Mathematik für Geo- und Umweltwissenschaften 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 103",
+      "title": "Chemie 1: Allgemeine Chemie",
+      "titleEn": "Chemie 1: Allgemeine Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–120 min), Laborpraktikum (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 104",
+      "title": "Einführung in die Geowissenschaften",
+      "titleEn": "Introduction to Geosciences",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min, 2/3), mündliche Prüfung (30 min, 1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 105",
+      "title": "Biologie für Geowissenschaftler",
+      "titleEn": "Biologie für Geowissenschaftler",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 202",
+      "title": "Mathematik für Geo- und Umweltwissenschaften 2",
+      "titleEn": "Mathematik für Geo- und Umweltwissenschaften 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 208",
+      "title": "Physikalische Chemie",
+      "titleEn": "Physikalische Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 301",
+      "title": "Hydrogeologie und Wasserchemie",
+      "titleEn": "Hydrogeologie und Wasserchemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 302",
+      "title": "Modellierung in den Geo- und Umweltwissenschaften",
+      "titleEn": "Modellierung in den Geo- und Umweltwissenschaften",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 min) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 303",
+      "title": "Geomikrobiologie",
+      "titleEn": "Geomikrobiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 309",
+      "title": "Statistik",
+      "titleEn": "Statistik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 min, 60 %), Hausarbeit (40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 408",
+      "title": "Geophysik / Geophysics",
+      "titleEn": "Geophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min), Hausarbeit zur Geländeübung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 504",
+      "title": "Hydrologie",
+      "titleEn": "Hydrologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 506",
+      "title": "Water Treatment",
+      "titleEn": "Water Treatment",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 521",
+      "title": "Aufgabenfelder der Angewandten Geologie",
+      "titleEn": "Aufgabenfelder der Angewandten Geologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 522",
+      "title": "Methoden der Angewandten Geologie",
+      "titleEn": "Methoden der Angewandten Geologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min), Hausarbeit oder Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 523",
+      "title": "Quaternary Geology",
+      "titleEn": "Quaternary Geology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 601",
+      "title": "Bachelorarbeit (Abschlussmodul)",
+      "titleEn": "Bachelorarbeit (Abschlussmodul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (12 CP, 60 %), mündliche Prüfung (3 CP, 60 min, 40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 603",
+      "title": "Projektmanagement",
+      "titleEn": "Projektmanagement",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 604",
+      "title": "Außeruniversitäres Praktikum",
+      "titleEn": "Außeruniversitäres Praktikum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum (sechs Wochen), vier Praxistage mit Posterpräsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 605",
+      "title": "Studium Professionale",
+      "titleEn": "Studium Professionale",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach gewählter Veranstaltung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 34",
+      "title": "Geographische Informationssysteme",
+      "titleEn": "Geographische Informationssysteme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 70 %) und Übungsaufgaben (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 42",
+      "title": "Fernerkundung",
+      "titleEn": "Fernerkundung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 70 %) und Übungsaufgaben (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 106",
+      "title": "Mineralogie und Petrologie",
+      "titleEn": "Mineralogie und Petrologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 203",
+      "title": "Erdgeschichte",
+      "titleEn": "Erdgeschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 204",
+      "title": "Strukturgeologie und Tektonik",
+      "titleEn": "Strukturgeologie und Tektonik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 205",
+      "title": "B.Sc. Geländeübungen 1",
+      "titleEn": "B.Sc. Geländeübungen 1",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Geländetage, Hausarbeit (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 405",
+      "title": "B.Sc. Geländeübungen 2",
+      "titleEn": "B.Sc. Geländeübungen 2",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Geländetage, Hausarbeit (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 304",
+      "title": "Paläontologie",
+      "titleEn": "Paläontologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 305",
+      "title": "Geochemie",
+      "titleEn": "Geochemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 306",
+      "title": "Polarisationsmikroskopie",
+      "titleEn": "Polarisationsmikroskopie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 401",
+      "title": "Sedimente und Stratigraphie",
+      "titleEn": "Sedimente und Stratigraphie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 403",
+      "title": "Geologische Karten und Profile",
+      "titleEn": "Geologische Karten und Profile",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Test (2 h, 1/3), Hausarbeit (2/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 404",
+      "title": "Phasengleichgewichte und Phasenanalytik",
+      "titleEn": "Phasengleichgewichte und Phasenanalytik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 501",
+      "title": "Paläobiologie",
+      "titleEn": "Paläobiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 502",
+      "title": "Georessourcen",
+      "titleEn": "Georessourcen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Geowissenschaften"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "scienceHalf",
+          "name": "Naturwissenschaftliche Grundlagen: Physik, Mathematik, Chemie 1",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B 101",
+              "B 102",
+              "B 103",
+              "B 202"
+            ]
+          }
+        },
+        {
+          "id": "science",
+          "name": "Naturwissenschaftliche Grundlagen: weitere Module",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B 105",
+              "B 309"
+            ]
+          }
+        },
+        {
+          "id": "field",
+          "name": "Fachbezogene Grundlagen",
+          "ects": {
+            "min": 84,
+            "max": 84
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B 104",
+              "B 106",
+              "B 203",
+              "B 204",
+              "B 205",
+              "B 301",
+              "B 302",
+              "B 304",
+              "B 305",
+              "B 306",
+              "B 401",
+              "B 403",
+              "B 404",
+              "B 405",
+              "B 408"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodule des Modulhandbuchs",
+          "ects": {
+            "min": 0,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B 208",
+              "B 303",
+              "B 501",
+              "B 502",
+              "B 504",
+              "B 506",
+              "B 521",
+              "B 522",
+              "B 523",
+              "GEO 34",
+              "GEO 42"
+            ]
+          }
+        },
+        {
+          "id": "electiveOther",
+          "name": "Weitere Wahlpflichtmodule",
+          "ects": {
+            "min": 0,
+            "max": 24
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B 603",
+              "B 604",
+              "B 605"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B 601"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "elective",
+            "electiveOther"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 2.6666666666666665
+          },
+          {
+            "blocks": [
+              "scienceHalf"
+            ],
+            "weight": 0.24390243902439024
+          },
+          {
+            "blocks": [
+              "science",
+              "field",
+              "elective",
+              "electiveOther",
+              "keySkills"
+            ],
+            "weight": 0.4878048780487805
+          }
+        ],
+        "weighting": "factor"
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "B 102",
+          "B 104",
+          "B 106",
+          "B 203",
+          "B 204"
+        ],
+        "requiredEcts": 30,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "B 601",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B 101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B 102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B 103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "B 105"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B 104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "B 106"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B 101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B 202"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B 203"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B 204"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "B 106"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "B 205"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "B 309"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "B 301"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "B 302"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "B 304"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "B 305"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "B 306"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "B 408"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "B 401"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "B 403"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "B 404"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "B 405"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 24,
+          "blocks": [
+            "elective",
+            "electiveOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "B 604"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "B 601"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "B 603"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "B 605"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "B 604"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "gis-season",
+      "modules": [
+        "GEO 34",
+        "GEO 42"
+      ],
+      "note": "The handbook's table prints GEO 34 for summer and GEO 42 for winter, the sheets the other way round. Taken: the sheets (they match bsc-geographie-po2021)."
+    },
+    {
+      "id": "oral-length",
+      "modules": [
+        "B 601"
+      ],
+      "note": "The ordinance gives the oral final exam 60 minutes, the handbook's sheet of B 601 30–45 minutes; the ordinance counts."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At most two bachelor modules from the department's other programmes or from Physik, Chemie, Biologie and Informatik; anything else only on application.",
+      "source": "MHB 2. Modulübersicht (PDF-S. 5)"
+    },
+    {
+      "note": "At most 12 of the 24 elective CP from the department's master programmes, with the Prüfungsausschuss's consent.",
+      "source": "BT § 4 Abs. 1 S. 3 (S. 466)"
+    },
+    {
+      "note": "40 % Abschlussmodul, 60 % all other graded modules, B 101, B 102, B 103 and B 202 at half their CP. The catalog holds this as factors per CP over 123 (108 at full and 30 at half CP): exact at every point of the study as long as all 24 CP of electives are graded. An ungraded elective of 6 CP lifts the Abschlussmodul's share to about 41 %.",
+      "source": "BT § 12 (S. 468)"
+    },
+    {
+      "note": "The oral exam of the Abschlussmodul takes 60 minutes by the ordinance, which counts; the handbook's sheet of B 601 says 30 to 45 minutes.",
+      "source": "BT § 8 Abs. 4 (S. 468); MHB B 601"
+    },
+    {
+      "note": "The right to the exams is not lost when the student is not responsible for missing a deadline (semester 3 or semester 9).",
+      "source": "BT § 10 und § 11 (S. 468)"
+    }
+  ]
+}

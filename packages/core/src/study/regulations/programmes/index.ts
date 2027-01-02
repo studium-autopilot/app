@@ -20,6 +20,8 @@ import { ERZIEHUNGSWISSENSCHAFT_NF_RULES } from "./erziehungswissenschaftNebenfa
 import { ETHNOLOGIE_RULES } from "./ethnologie";
 import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
+import { GEOGRAPHIE_MASTER_RULES } from "./geographieMasters";
+import { GEOWISSENSCHAFTEN_RULES } from "./geowissenschaften";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
@@ -82,6 +84,8 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...GEOGRAPHIE_MASTER_RULES,
+  ...GEOWISSENSCHAFTEN_RULES,
   ...ANGLISTIK_AMERIKANISTIK_RULES,
   ...BILDUNGSWISSENSCHAFTEN_RULES,
   ...ENGLISCH_LEHRAMT_RULES,

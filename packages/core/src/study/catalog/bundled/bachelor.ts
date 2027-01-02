@@ -13,6 +13,8 @@ import bscBiologie from "../../../../data/catalogs/bsc-biologie-po2024.json";
 import bscChemie2014 from "../../../../data/catalogs/bsc-chemie-po2014.json";
 import bscChemie2025 from "../../../../data/catalogs/bsc-chemie-po2025.json";
 import bscGeographie from "../../../../data/catalogs/bsc-geographie-po2021.json";
+import bscGeooekologie from "../../../../data/catalogs/bsc-geooekologie-po2021.json";
+import bscGeowissenschaften from "../../../../data/catalogs/bsc-geowissenschaften-po2021.json";
 import bscIba from "../../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../../data/catalogs/bsc-ie-po2023.json";
 import bscInformatik from "../../../../data/catalogs/bsc-informatik-po2021.json";
@@ -24,6 +26,7 @@ import bscPsy2021 from "../../../../data/catalogs/bsc-psychologie-po2021.json";
 import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
+import bscUmweltnaturwissenschaften from "../../../../data/catalogs/bsc-umweltnaturwissenschaften-po2021.json";
 import bscSportCoaching2026 from "../../../../data/catalogs/bsc-sportwissenschaft-coaching-im-sport-po2026.json";
 import bscSportGesundheit2026 from "../../../../data/catalogs/bsc-sportwissenschaft-gesundheitsfoerderung-po2026.json";
 import bscSportGesundheit2018 from "../../../../data/catalogs/bsc-sportwissenschaft-gesundheitsfoerderung-po2018.json";
@@ -92,6 +95,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscChemie2014),
   programme("bachelor", ecoba),
   programme("bachelor", bscGeographie),
+  programme("bachelor", bscGeooekologie),
+  programme("bachelor", bscGeowissenschaften),
   programme("bachelor", bscInformatik),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
@@ -107,6 +112,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscPsy2021),
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
+  programme("bachelor", bscUmweltnaturwissenschaften),
   programme("bachelor", bscSportCoaching2026),
   programme("bachelor", bscSportGesundheit2026),
   programme("bachelor", bscSportGesundheit2018),

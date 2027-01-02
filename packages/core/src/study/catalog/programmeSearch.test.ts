@@ -143,6 +143,18 @@ describe("searchProgrammes", () => {
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });
 
+  it("finds the Geosciences by the university's English names and the short form its students use", () => {
+    expect(names("Geosciences")).toEqual(
+      expect.arrayContaining(["B.Sc. Geowissenschaften", "M.Sc. Geowissenschaften / Geosciences"]),
+    );
+    expect(names("Geologie")).toContain("B.Sc. Geowissenschaften");
+    expect(names("geoecology")).toContain("B.Sc. Geoökologie");
+    expect(names("environmental sciences")).toContain("B.Sc. Umweltnaturwissenschaften");
+    expect(names("AEG")[0]).toBe("M.Sc. Applied + Environmental Geoscience AEG");
+    expect(names("human geography")).toContain("M.A. Humangeographie / Global Studies");
+    expect(names("physical geography")).toContain("M.Sc. Physische Geographie");
+  });
+
   it("says how many matches it left out", () => {
     const all = searchProgrammes("M.Sc.", 1000).hits.length;
     expect(searchProgrammes("M.Sc.", 8)).toMatchObject({ more: all - 8 });
