@@ -11,20 +11,42 @@ const CUT = "W";
 const LEAST_LETTERS = 2;
 
 /** Whether `code` stays readable in a chip `width` wide, at `size` points. */
-export const codeFits = (code: string, width: number, size: number) =>
+const fits = (code: string, width: number, size: number) =>
   textWidth(code, "semibold", size) * LEAST_CODE <= width - 2 * SIDE;
 
-/**
- * A code as a chip can show it: whole, or its first letter and its end ("G…GM_1" for Gesch_BE_GM_1), since the codes of a
- * programme begin alike and differ at the end: cut there, every module of the History degrees read the same in a phone's month.
- * Null where not even that fits.
- */
-export function codeIn(code: string, width: number, size: number): string | null {
-  if (codeFits(code, width, size)) return code;
-  const first = code.slice(0, 1);
-  for (let from = 2; from <= code.length - LEAST_LETTERS; from++) {
+/** `lead`, "…" and the longest end of `code` that fits. */
+function endOf(code: string, lead: string, width: number, size: number): string | null {
+  for (let from = lead.length + 1; from <= code.length - LEAST_LETTERS; from++) {
     const end = code.slice(from);
-    if (/^[\p{L}\d]/u.test(end) && codeFits(first + CUT + end, width, size)) return `${first}…${end}`;
+    if (/^[\p{L}\d]/u.test(end) && fits(lead + CUT + end, width, size)) return `${lead}…${end}`;
   }
   return null;
+}
+
+/** A code's forms for a chip, the best first: whole, else its first letter and its end ("G…GM_1" for Gesch_BE_GM_1), else its end. */
+function formsOf(code: string, width: number, size: number): string[] {
+  if (fits(code, width, size)) return [code];
+  return [endOf(code, code.slice(0, 1), width, size), endOf(code, "", width, size)].filter((form) => form !== null);
+}
+
+/**
+ * What a chip `width` wide says for one of `codes`, at `size` points: the best form that no other of them has. The codes of a
+ * programme begin alike, and cut at the end every module of the History degrees read the same in a phone's month. Null where no
+ * form fits or each could stand for another module as well: no code is better than one that misleads.
+ */
+export function codeReader(codes: Iterable<string>, size: number): (code: string, width: number) => string | null {
+  const all = [...new Set(codes)];
+  const known = new Map<number, ReadonlyMap<string, string | null>>();
+  const readAt = (width: number) => {
+    const forms = all.map((code) => [code, formsOf(code, width, size)] as const);
+    const uses = new Map<string, number>();
+    for (const form of forms.flatMap(([, own]) => own)) uses.set(form, (uses.get(form) ?? 0) + 1);
+    return new Map(forms.map(([code, own]) => [code, own.find((form) => uses.get(form) === 1) ?? null]));
+  };
+  return (code, width) => {
+    const whole = Math.floor(width);
+    const texts = known.get(whole) ?? readAt(whole);
+    known.set(whole, texts);
+    return texts.get(code) ?? null;
+  };
 }
