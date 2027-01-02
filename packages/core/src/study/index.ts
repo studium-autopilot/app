@@ -13,6 +13,7 @@ export {
   type ProgrammeId,
 } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
+export { planForStart } from "./catalog/planForStart";
 export {
   catalogOf,
   choosesThesisPart,

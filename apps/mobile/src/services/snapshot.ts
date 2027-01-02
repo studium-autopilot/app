@@ -8,6 +8,7 @@ import {
   semesterModules,
   type Clock,
   type ModuleLiterature,
+  planForStart,
   type ProgrammeCatalog,
   type SemesterCalendar,
   type StudyData,
@@ -64,9 +65,10 @@ export function createSnapshotBuilder(
   const examPeriods = memo(examPeriodsFor);
   const { departments, interests: interestsOf } = createInterestsView();
 
+  const ownPlan = memo(planForStart);
   const study = (rt: Runtime): StudyData =>
     studyView.study({
-      catalog: rt.catalog,
+      catalog: ownPlan(rt.catalog, rt.user.profile),
       // Only exam periods of the student's department(s) enter the calendar.
       calendar: studyView.calendar(rt.published, examPeriods(rt.reference.examPeriods, departments(rt.catalog))),
       profile: rt.user.profile,

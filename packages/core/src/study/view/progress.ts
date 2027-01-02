@@ -12,6 +12,7 @@ import { isDone, stateOf, type ModuleStatus } from "../plan/status";
 import type { Sourced } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
 import { assignment, inPlan, isOpenChoice, isTaken, placement, trackRules } from "../rules/track";
+import type { BlockId } from "../rules/types";
 import { semesterDates, type SemesterDates } from "../semester/calendar";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
 import {
@@ -247,11 +248,16 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   );
   const placed = new Map<SemesterName, PlacedModule[]>();
   const choosable = new Map<number, ModuleCode[]>();
+  // Taken in a semester nobody knows, as the plan names none for the student's start (`planForStart`): no open ECTS all the same.
+  const unplaced: { block: BlockId; ects: number }[] = [];
   for (const module of catalog.modules) {
     const state = stateOf(data.modules, module.code);
     const planned = inPlan(catalog, module, state, profile.track);
     const place = placement(catalog, timeline, module, state, profile.track);
     if (!place) {
+      const taken = module.everySecondYear && state && state.status !== "open";
+      const block = taken ? assignment(catalog, module, state, profile.track)?.block.id : undefined;
+      if (block !== undefined) unplaced.push({ block, ects: module.ects });
       const open = listed.has(module.code) && isOpenChoice(catalog, module, data.modules, profile.track);
       if (!planned && open && module.countsTowardDegree) {
         choosable.set(module.recommendedSemester, [...(choosable.get(module.recommendedSemester) ?? []), module.code]);
@@ -301,7 +307,10 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     compareSemesters(a.semester.name, b.semester.name),
   );
   // The student's own choices (modules and passed own courses) fill the model plan's block entries; modules the plan names don't.
-  const courseChoices = ects.courses.filter((c) => c.counted > 0).map((c) => ({ block: c.block, ects: c.counted }));
+  const courseChoices = [
+    ...ects.courses.filter((c) => c.counted > 0).map((c) => ({ block: c.block, ects: c.counted })),
+    ...unplaced,
+  ];
   const open = openEcts(entries, [
     ...columns.map(({ semester, studySemester }) => ({
       studySemester,

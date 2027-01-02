@@ -32,8 +32,8 @@ export function studyStartOf(profile: StudyProfile, today: IsoDate): SemesterNam
   return profile.studyStart ?? semesterOfDate(today);
 }
 
-function isLeave(profile: StudyProfile, start: SemesterName, name: SemesterName): boolean {
-  return compareSemesters(name, start) > 0 && profile.leaveSemesters.includes(name);
+function isLeave(leave: StudyProfile["leaveSemesters"], start: SemesterName, name: SemesterName): boolean {
+  return compareSemesters(name, start) > 0 && leave.includes(name);
 }
 
 /**
@@ -50,7 +50,7 @@ export function studyTimeline(
   let count = 0;
   let name = start;
   for (let i = 0; i < MAX_ENTRIES; i++) {
-    const leave = isLeave(profile, start, name);
+    const leave = isLeave(profile.leaveSemesters, start, name);
     if (!leave) count++;
     const dates = semesterDates(calendar, name);
     semesters.push({ semester: dates, studySemester: leave ? null : count, leave });
@@ -75,10 +75,21 @@ export function studySemesterNumber(profile: StudyProfile, today: IsoDate, name:
   let count = 0;
   let current = start;
   for (let i = 0; i < MAX_ENTRIES && compareSemesters(current, name) <= 0; i++) {
-    if (!isLeave(profile, start, current)) count++;
+    if (!isLeave(profile.leaveSemesters, start, current)) count++;
     current = nextSemester(current);
   }
   return count;
+}
+
+/** The name of the n-th study semester after a start, leave semesters skipped. */
+export function nthSemesterName(start: SemesterName, leave: StudyProfile["leaveSemesters"], n: number): SemesterName {
+  let name = start;
+  let count = 1;
+  for (let i = 0; count < n && i < MAX_ENTRIES; i++) {
+    name = nextSemester(name);
+    if (!isLeave(leave, start, name)) count++;
+  }
+  return name;
 }
 
 /** The n-th study semester (leave semesters skipped), also beyond the timeline, e.g. FS 9 for the final deadline. */
@@ -88,12 +99,5 @@ export function nthStudySemester(
   today: IsoDate,
   n: number,
 ): SemesterDates {
-  const start = studyStartOf(profile, today);
-  let name = start;
-  let count = 1;
-  for (let i = 0; count < n && i < MAX_ENTRIES; i++) {
-    name = nextSemester(name);
-    if (!isLeave(profile, start, name)) count++;
-  }
-  return semesterDates(calendar, name);
+  return semesterDates(calendar, nthSemesterName(studyStartOf(profile, today), profile.leaveSemesters, n));
 }
