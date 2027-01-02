@@ -10,7 +10,7 @@ function started(background: boolean) {
     show: () => void calls.push("show"),
     tellPage: () => void calls.push("tell"),
     quit: () => void calls.push("quit"),
-    startAgain: () => void calls.push("again"),
+    startAgain: (route) => void calls.push(`again at ${route}`),
   });
   return { calls, start };
 }
@@ -26,7 +26,7 @@ it("quits after the refresh without ever showing a window", () => {
 
 it("shows the window at once when the student opens the app meanwhile, and stays", () => {
   const { calls, start } = started(true);
-  start.open();
+  start.open(null);
   expect(start.hidden()).toBe(false);
   start.done();
   vi.runAllTimers();
@@ -36,8 +36,15 @@ it("shows the window at once when the student opens the app meanwhile, and stays
 it("starts again when the student opens the app while it is quitting", () => {
   const { calls, start } = started(true);
   start.done();
-  start.open();
-  expect(calls).toEqual(["quit", "again"]);
+  start.open("/termine/a");
+  expect(calls).toEqual(["quit", "again at /termine/a"]);
+});
+
+it("starts again, too, when the app the student closed is still quitting", () => {
+  const { calls, start } = started(false);
+  start.ending();
+  start.open(null);
+  expect(calls).toEqual(["again at null"]);
 });
 
 it("ends a refresh that hangs, and never an app the student started", () => {

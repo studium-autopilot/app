@@ -13,11 +13,14 @@ type Toast = Pick<Notification, "on" | "once" | "show">;
 const KEPT = 50;
 
 export interface ToastDeps {
-  /** A Store package: a click on a notification still there after the app quit starts it with the page (`handover.ts`). */
+  /**
+   * A Store package: a notification names its page to Windows, and every click comes back from there (`windowsNotifications.ts`), also one
+   * after the app quit. Listening to the notification itself as well would open the page twice.
+   */
   outlives: boolean;
   create(options: NotificationConstructorOptions): Toast;
-  /** Brings the window to the front and tells the page that a route waits (`takeOpened`). */
-  opened(): void;
+  /** Brings the window to the front and tells the page that `route` waits (`takeOpened`). */
+  opened(route: string): void;
   /** Windows refused one, by its own words (a code): never the notification's. */
   onFailed(reason: string): void;
 }
@@ -40,14 +43,14 @@ export function createToasts({ outlives, create, opened, onFailed }: ToastDeps):
   let waiting: string | null = null;
   const clicked = (route: string) => {
     waiting = route;
-    opened();
+    opened(route);
   };
   return {
     clicked,
     show(notification) {
       const { title, body, route } = notification;
       const toast = create(outlives ? { toastXml: toastXml(notification) } : { title, body, silent: true });
-      toast.once("click", () => clicked(route));
+      if (!outlives) toast.once("click", () => clicked(route));
       toast.on("failed", (_event, reason) => onFailed(reason));
       shown.push(toast);
       if (shown.length > KEPT) shown.shift();

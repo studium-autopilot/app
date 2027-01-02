@@ -12,17 +12,19 @@ export interface HiddenStartDeps {
   /** Tells the page that the student is there. */
   tellPage(): void;
   quit(): void;
-  /** Starts the app again once this one has ended. */
-  startAgain(): void;
+  /** Starts the app again once this one has ended, at `route` if a notification asked for one. */
+  startAgain(route: string | null): void;
 }
 
 export interface HiddenStart {
   /** No window yet. */
   hidden(): boolean;
-  /** The student opens the app: from the Start menu, or by a click on a notification. */
-  open(): void;
+  /** The student opens the app: from the Start menu, or by a click on a notification, which names its page. */
+  open(route: string | null): void;
   /** The page's refresh is over. */
   done(): void;
+  /** The app quits, whoever wanted it: there is no window any more. */
+  ending(): void;
 }
 
 export function hiddenStart(background: boolean, deps: HiddenStartDeps): HiddenStart {
@@ -35,9 +37,9 @@ export function hiddenStart(background: boolean, deps: HiddenStartDeps): HiddenS
   const limit = background ? setTimeout(end, LIMIT_MS) : undefined;
   return {
     hidden: () => state !== "open",
-    open() {
+    open(route) {
       // Closing takes a moment (its uploads, its files), and nothing shows a window any more.
-      if (state === "ending") return deps.startAgain();
+      if (state === "ending") return deps.startAgain(route);
       if (state === "hidden") {
         state = "open";
         clearTimeout(limit);
@@ -46,5 +48,6 @@ export function hiddenStart(background: boolean, deps: HiddenStartDeps): HiddenS
       deps.show();
     },
     done: end,
+    ending: () => void (state = "ending"),
   };
 }

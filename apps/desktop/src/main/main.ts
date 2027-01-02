@@ -34,10 +34,11 @@ import { createPdfTexts } from "./files/pdfText";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
+import { launchOfRoute } from "./handover";
 import { hiddenStart } from "./hiddenStart";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
-import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
+import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind, type Launch } from "./launch";
 import { profileOf } from "./profile";
 import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
@@ -84,11 +85,14 @@ const nodeFetch: FetchLike = (url, init) =>
     signal: init.signal as AbortSignal,
   });
 
+/** Starts the app once more when this one has ended: the student asked for it, maybe for a page, while it was closing. */
+const startAgain = (route: string | null) => app.relaunch({ args: route === null ? [] : [launchOfRoute(route)] });
+
 /** The student starts the app once more: its window comes to the front (`start` says how), also when that was before it had one. */
 let asked = false;
 let openWindow = (): void => void (asked = true);
 
-function start(profileFolder: string | null, query: string, background: boolean): void {
+function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -170,11 +174,10 @@ function start(profileFolder: string | null, query: string, background: boolean)
         signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
       }),
   });
-  const notifications = windowsNotifications(profile.data, () => {
-    visible.open();
+  const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, (clicked) => {
+    visible.open(clicked);
     toPage?.(CHANNELS.notificationsOpened);
   });
-  const { reminders } = notifications;
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
     info: {
@@ -197,7 +200,7 @@ function start(profileFolder: string | null, query: string, background: boolean)
     revealDocuments: (uris) => revealDocuments(openFolders, shell, uris),
     relay,
     reminders,
-    toasts: notifications.toasts,
+    toasts,
     background: { keep: notifications.keepRefreshing, done: () => visible.done() },
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
@@ -207,13 +210,14 @@ function start(profileFolder: string | null, query: string, background: boolean)
   app.on("will-quit", (event) => {
     if (quitting) return;
     quitting = true;
+    visible.ending();
     mail.closeAll();
     pdfTexts.close();
     databases.closeAll();
     const handingOver = reminders.stop();
     if (!handingOver) return;
     event.preventDefault();
-    // Without a window for a moment; not for long, as a new start would end for this one.
+    // Without a window for a moment: a student who starts the app again now gets it right after (`hiddenStart.ts`).
     setTimeout(() => app.quit(), 5000);
     void handingOver.then(() => app.quit());
   });
@@ -253,9 +257,9 @@ function start(profileFolder: string | null, query: string, background: boolean)
       toPage?.(CHANNELS.backgroundShown);
     },
     quit: () => app.quit(),
-    startAgain: () => app.relaunch({ args: [] }),
+    startAgain,
   });
-  openWindow = visible.open;
+  openWindow = () => visible.open(null);
   // Without a window Chromium would let the refresh's timers run once a minute only.
   if (visible.hidden()) window.webContents.setBackgroundThrottling(false);
   window.once("ready-to-show", () => {
@@ -299,6 +303,7 @@ function start(profileFolder: string | null, query: string, background: boolean)
   window.on("closed", () => returns.stop());
   reminders.check();
   notifications.takeClicks();
+  if (route !== null) toasts.clicked(route);
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
@@ -310,7 +315,7 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query, background } = launch;
+  const { profileFolder, background } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
   // The class the package's manifest names for clicks.
@@ -332,7 +337,7 @@ if (launch.kind === "refused") {
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query, background),
+      () => start(launch),
       console.error,
     );
   }

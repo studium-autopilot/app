@@ -38,17 +38,20 @@ it("shows the page's words as they are, without a sound, and hands the clicked o
 it("opens the page of a reminder Windows showed while the app was closed", () => {
   const { opened, toasts } = windows();
   toasts.clicked("/termine/a");
-  expect(opened).toHaveBeenCalledTimes(1);
+  expect(opened.mock.calls).toEqual([["/termine/a"]]);
   expect(toasts.takeOpened()).toBe("/termine/a");
   expect(toasts.takeOpened()).toBeNull();
 });
 
 it("names the page in a notification that stays after the app quit, with every character of its words", () => {
-  const { made, toasts } = windows(true);
+  const { made, opened, toasts } = windows(true);
   toasts.show({ title: "Neu in <B110>", body: 'Skript "A & B"', route: "/unterlagen/neu" });
   const xml = made[0]?.options.toastXml ?? "";
   expect(routeOfClick(/launch="([^"]*)"/.exec(xml)?.[1] ?? "")).toBe("/unterlagen/neu");
   expect(xml).toContain("<text>Neu in &#60;B110&#62;</text><text>Skript &#34;A &#38; B&#34;</text>");
+  // Windows reports the click by itself.
+  made[0]?.events.emit("click");
+  expect(opened).not.toHaveBeenCalled();
 });
 
 it("tells Windows' reason when one couldn't be shown, without its words", () => {
