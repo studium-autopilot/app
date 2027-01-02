@@ -21,8 +21,9 @@ export const agentTitle = (event: Pick<StudyEvent, "source" | "title">) =>
 
 /** An event as an agent date row of `kind`. */
 export function agentDate(event: StudyEvent, kind: AgentDateKind, done: boolean): AgentDate {
-  const info =
-    event.info === undefined || event.source === "ilias" ? undefined : truncate(event.info, AGENT_INFO_CHARS);
+  // A shared window's text holds each subject's own, cut one by one when it was joined.
+  const room = event.sharedBy ? Infinity : AGENT_INFO_CHARS;
+  const info = event.info === undefined || event.source === "ilias" ? undefined : truncate(event.info, room);
   return {
     id: event.id,
     kind,

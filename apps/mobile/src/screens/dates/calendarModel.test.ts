@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { eventWhen } from "../model/events";
 import { calendarDates } from "./calendarDates";
 import { chipLabel, comingDates, comingDay, eventsBefore, eventsOn, monthEntries, openWindows } from "./calendarModel";
-import { examWindow, GENERAL, REENROLMENT, registrationStudy } from "./testing/registrationStudy";
+import { examOn, examWindow, GENERAL, REENROLMENT, registrationStudy } from "./testing/registrationStudy";
 
 const SEMESTER = "2026-10-01";
 const TODAY = "2027-01-14";
@@ -84,6 +84,15 @@ describe("Termine lists every window open today", () => {
     // A deadline is its own day, however long ago: it opens nothing.
     const deadline = { ...endless, registration: undefined } as StudyEvent;
     expect(monthEntries([deadline], registrationStudy([], []), TODAY)).toHaveLength(1);
+  });
+
+  it("a date nobody has published yet goes into the month as unsure", () => {
+    const exam = examOn("B180", "2027-01-30");
+    const unsure = (patch: Partial<StudyEvent>) =>
+      monthEntries([{ ...exam, ...patch }], registrationStudy([], []), TODAY)[0]?.unsure;
+    expect(unsure({})).toBeUndefined();
+    expect(unsure({ estimated: true })).toBe(true);
+    expect(unsure({ unofficial: true })).toBe(true);
   });
 
   it("one that opens and closes the same day is due when it closes", () => {

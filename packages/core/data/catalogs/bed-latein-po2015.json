@@ -1,0 +1,667 @@
+{
+  "id": "bed-latein-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Latein",
+  "university": "Universität Tübingen",
+  "department": "klassische-philologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "latein",
+    "name": "Latein",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 15",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 15 Latein (AmtlBek 15/2015, S. 556; geändert 19/2020, S. 346)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium Latein (Stand 31.01.2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "LAT-GRI-BE-1",
+      "title": "Einführungsmodul",
+      "titleEn": "Einführungsmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-FD-1",
+      "title": "Fachdidaktik I",
+      "titleEn": "Fachdidaktik I",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat, Hausarbeit oder Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-2",
+      "title": "Lateinische Sprache I (Prosa)",
+      "titleEn": "Lateinische Sprache I (Prosa)",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-3",
+      "title": "Lateinische Literatur I (Dichtung)",
+      "titleEn": "Lateinische Literatur I (Dichtung)",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat oder Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-4",
+      "title": "Lateinische Sprache II",
+      "titleEn": "Lateinische Sprache II",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-5",
+      "title": "Lateinische Literatur II",
+      "titleEn": "Lateinische Literatur II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat, Hausarbeit oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-6",
+      "title": "Lateinische Sprache III",
+      "titleEn": "Lateinische Sprache III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-7",
+      "title": "Lateinische Literatur III",
+      "titleEn": "Lateinische Literatur III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-8",
+      "title": "Altertumswissenschaft / Wirkungsgeschichte I",
+      "titleEn": "Altertumswissenschaft / Wirkungsgeschichte I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-9",
+      "title": "Altertumswissenschaft / Wirkungsgeschichte II",
+      "titleEn": "Altertumswissenschaft / Wirkungsgeschichte II",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LAT-BE-10",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Latein"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "literature"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Einführungs- und Aufbaumodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-GRI-BE-1",
+              "LAT-BE-2",
+              "LAT-BE-3",
+              "LAT-BE-4",
+              "LAT-BE-8",
+              "LAT-BE-9"
+            ]
+          }
+        },
+        {
+          "id": "literature",
+          "name": "Lateinische Literatur II",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-5"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Lateinische Sprache III und Literatur III",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-6",
+              "LAT-BE-7"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Latein",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-FD-1"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "LAT-GRI-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "LAT-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "LAT-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "LAT-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "LAT-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "LAT-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "LAT-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "LAT-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "LAT-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "LAT-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "LAT-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LAT-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LAT-BE-9"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "literature"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Einführungs- und Aufbaumodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-GRI-BE-1",
+              "LAT-BE-2",
+              "LAT-BE-3",
+              "LAT-BE-4",
+              "LAT-BE-8",
+              "LAT-BE-9"
+            ]
+          }
+        },
+        {
+          "id": "literature",
+          "name": "Lateinische Literatur II",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-5"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Lateinische Sprache III und Literatur III",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-6",
+              "LAT-BE-7"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Latein",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-FD-1"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LAT-BE-10"
+            ]
+          }
+        }
+      ],
+      "thesis": "LAT-BE-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "LAT-GRI-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "LAT-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "LAT-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "LAT-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "LAT-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "LAT-BE-FD-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "LAT-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "LAT-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "LAT-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "LAT-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "LAT-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LAT-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LAT-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LAT-BE-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "elective",
+      "modules": [
+        "LAT-BE-8",
+        "LAT-BE-9"
+      ],
+      "note": "The handbook's table calls both Wahlpflicht; the BT lists both and only with both the sum is 81 CP. The catalog makes them compulsory."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "LAT-BE-FD-1",
+        "LAT-BE-6",
+        "LAT-BE-7",
+        "LAT-BE-8"
+      ],
+      "note": "The handbook gives only 'mindestens einmal pro Studienjahr' (LAT-BE-8: every third semester), no term. `offered` is the term of the recommended semester for a start in winter. LAT-BE-FD-1, LAT-BE-6 and LAT-BE-7 run over two semesters (BT § 3 Abs. 2, S. 557: semesters 2-3, 4-5 and 5-6): `offered` is the term they start in."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "The exam of LAT-BE-7 needs Griechisch at Graecum level; the courses of LAT-BE-2 and LAT-BE-3 need Latein at Latinum level.",
+      "source": "BT § 5a, § 5b (S. 558)"
+    },
+    {
+      "note": "LAT-GRI-BE-1 is required for every module from LAT-BE-5 on.",
+      "source": "MHB PDF p. 8"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit: every module up to the 5th semester and Englisch B2.",
+      "source": "BT § 6 (S. 559)"
+    },
+    {
+      "note": "No Orientierungsprüfung and no Zwischenprüfung in the B.Ed.",
+      "source": "AT § 6d"
+    },
+    {
+      "note": "Up to 24 additional CP as Vorleistungen Masterstudium.",
+      "source": "BT § 3 Abs. 3 (AmtlBek 19/2020, S. 346); AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

@@ -146,6 +146,12 @@ describe("exam dates", () => {
     expect(withdrawalDeadline(part("med2018"), "2027-02-01", "written")).toBe("2027-01-29");
   });
 
+  it("gives the written exam's day but no oral one where only the oral one is in doubt (M.Ed. at the ZITh)", () => {
+    expect(withdrawalDeadline(part("med2018-zith"), "2027-02-01", "written")).toBe("2027-01-29");
+    expect(withdrawalDeadline(part("med2018-zith"), "2027-02-01", "oral")).toBeNull();
+    expect(withdrawalDeadline(part("med2018"), "2027-02-01", "oral")).toBe("2027-01-22");
+  });
+
   it("gives the certificate three working days only where an FAQ says so, none in the Lehramt", () => {
     expect(certificateDeadline(brpo, "2027-02-04")).toBe("2027-02-09");
     expect(certificateDeadline(part("krpo2021"), "2027-02-04")).toBe("2027-02-09");
@@ -175,7 +181,7 @@ describe("exam dates", () => {
       ["mrpo2021-informatik", "mrpo2021-uni", "website"],
       ["brpo2021-biologie", "brpo2021-uni", "office"],
       ["mrpo2021-biologie", "mrpo2021-uni", "office"],
-      ["bed2015-biologie", "bed2015", "office"],
+      ["bed2015-biologie", "bed2015-mnf", "office"],
       ["med2018-biologie", "med2018", "office"],
     ];
     for (const [id, baseId, kind] of cases) {
