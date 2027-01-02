@@ -49,7 +49,7 @@ export function examForm(assessment: string): ExamForm {
  * handbook leaves open ("je nach Veranstaltung", "Wird noch bekannt gegeben").
  */
 const EXAM_POSSIBLE =
-  /\btests?\b|^prüfung\b|mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|praktische\s+prüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrprobe|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
+  /\btests?\b|^prüfung\b|mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|praktische\s+prüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrproben?\b|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
 
 /** Whether the module can get an exam date. In doubt yes: a row too many costs a student less than an exam they never see. */
 export function mayHaveExamDate(assessment: string): boolean {

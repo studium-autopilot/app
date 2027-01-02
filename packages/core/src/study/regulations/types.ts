@@ -120,6 +120,8 @@ export interface PoValidity extends Sourced {
   name: string;
   from: SemesterName | null;
   until: IsoDate | null;
+  /** The last day its students may ask to change to the next PO (`to`); absent where no source sets one. */
+  changeBy?: Sourced & { date: IsoDate; to: string; wording: string };
 }
 
 /** A part's own extension or exception on a composed degree's shared `allExamsBy` deadline. */

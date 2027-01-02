@@ -178,3 +178,23 @@ describe("studyRuleGroups: all exams by", () => {
     ]);
   });
 });
+
+describe("studyRuleGroups: asking for the next PO", () => {
+  const of = (id: string, kinds: readonly string[]) =>
+    studyRuleGroups(
+      { catalog: { ...bundledCatalog(id), tracks: [] } } as unknown as StudyData,
+      { milestones: kinds.map((kind) => ({ kind })) } as unknown as StudyProgress,
+      (kind) => kind,
+    ).find((group) => group.title === "poChange")?.lines[0]?.text;
+
+  it("stands there while its step does, with the last day, where to ask and what holds without asking", () => {
+    const old = "bsc-sportwissenschaft-sportmanagement-po2018";
+    const text = plain(of(old, ["poChange"]));
+    expect(text).toContain(
+      "In die PO 2026 auf schriftlichen Antrag, der bis 31.03.2027 beim Prüfungsamt eingegangen sein muss",
+    );
+    expect(text).toContain("Das Formular hat das Prüfungsamt");
+    expect(text).toContain("Ohne Antrag gilt für dich weiter die PO 2018");
+    expect(of(old, [])).toBeUndefined();
+  });
+});

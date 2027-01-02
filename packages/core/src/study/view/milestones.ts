@@ -148,6 +148,13 @@ export function milestones(
     add("orientation", entry, entry?.semester.end, ects.orientation.met);
   }
   byRule("abroadApplication", regulations?.abroadApplication, null);
+  const change = regulations?.po.changeBy;
+  if (change && today <= change.date) {
+    const entry = timeline.semesters.find(
+      ({ semester }) => semester.start <= change.date && change.date <= semester.end,
+    );
+    add("poChange", entry, change.date, null, { rule: change });
+  }
   for (const milestone of rules.milestones ?? []) {
     const entry = bySemester(milestone.studySemester);
     add(

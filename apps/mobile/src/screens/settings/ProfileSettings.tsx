@@ -17,7 +17,14 @@ import { router } from "expo-router";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { targetRowDetail } from "../study/targetText";
 import { useNow } from "../model/useNow";
-import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, trackChoices } from "./profileChoices";
+import {
+  PART_MISSING,
+  PART_SLOT_LABEL,
+  partInSlot,
+  poDetail,
+  poLabel,
+  trackChoices,
+} from "./profileChoices";
 import { programmeName } from "./programmeText";
 import { MenuRow, RowGroup, SettingRow, trackLabel, typedGrade, useMenuSymbol } from "../../ui";
 
@@ -112,7 +119,7 @@ export function ProfileSettings() {
             options={poOptions}
             // Written only while the profile still is this family and its start allows the PO (`choosePo`).
             onChange={(po) => void actions.study.choosePo(po)}
-            detail="Nach ihr zählen Module, ECTS und Note"
+            detail={poDetail(PROGRAMMES.find((p) => p.id === programmeId)?.po, today)}
           />
         ) : null}
         {partner && partnerIndex >= 0 && partnerPoOptions.length > 1 ? (

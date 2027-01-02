@@ -82,6 +82,7 @@ const SHORT_LABEL: Readonly<Partial<Record<MilestoneKind, string>>> = {
   chooseTrack: "Variante",
   orientation: "Orientierung",
   abroadApplication: "Bewerbung",
+  poChange: "PO-Wechsel",
   studyAbroad: "Ausland",
   thesisAllocation: "Themenwahl",
   allExams: "Frist",
@@ -114,6 +115,8 @@ export function milestoneMeta(milestone: DayMilestone, orientation: OrientationK
       case "abroadApplication":
       case "thesisAllocation":
         return milestone.done ? "erledigt" : monthsText(milestone.months ?? [], milestone.date);
+      case "poChange":
+        return `auf Antrag bis ${date}`;
       case "studyAbroad":
         return "empfohlen in diesem Semester";
       case "thesis":
@@ -164,8 +167,8 @@ export function milestoneLine(progress: StudyProgress, milestone: DayMilestone):
   return milestoneMeta(milestone, milestoneOrientation(progress, milestone)?.kind);
 }
 
-/** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
-const OPTIONAL: ReadonlySet<MilestoneKind> = new Set(["studyAbroad", "abroadApplication"]);
+/** Steps for those who want them (a semester abroad, applying for one, the next PO): dashed, and never the next milestone. */
+const OPTIONAL: ReadonlySet<MilestoneKind> = new Set(["studyAbroad", "abroadApplication", "poChange"]);
 
 /**
  * The semester a milestone stands in, one answer for the path, the tapped semester's Meilensteine and the columns, so a

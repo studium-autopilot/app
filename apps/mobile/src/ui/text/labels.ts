@@ -86,6 +86,7 @@ const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesis
   chooseTrack: "Variante wählen",
   orientation: "Orientierungsprüfung",
   abroadApplication: "Bewerbung fürs Auslandssemester",
+  poChange: "Wechsel der Prüfungsordnung",
   studyAbroad: "Auslandssemester",
   degree: "Ende der Regelstudienzeit",
   allExams: "Frist für alle Prüfungen",
