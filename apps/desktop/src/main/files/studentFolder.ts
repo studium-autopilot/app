@@ -5,7 +5,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { OpenDialogOptions } from "electron";
-import type { DesktopFolder, DesktopFolderState } from "@studium-autopilot/bridge";
+import type { DesktopFolder, DesktopFolderPick, DesktopFolderState } from "@studium-autopilot/bridge";
 import type { Profile } from "../profile";
 import { DISK_IO, createMainFiles, type MainFiles } from "./documents";
 import { COPY_IO } from "./folderCopy";
@@ -53,19 +53,22 @@ export function openStudentFolder(deps: {
     tmp,
     attachments,
   };
+  let picking: Promise<DesktopFolderPick> | null = null;
+  const pick = async (): Promise<DesktopFolderPick> => {
+    const { filePaths } = await deps.showDialog({
+      title: "Ordner für deine Unterlagen wählen",
+      buttonLabel: "Hierhin verschieben",
+      defaultPath: dirname(home.folder()),
+      properties: ["openDirectory", "promptToCreate"],
+    });
+    return filePaths[0] ? home.moveInto(filePaths[0]) : "cancelled";
+  };
   return {
     path: home.folder,
     files: inTurn(createMainFiles(roots, DISK_IO, deps.readPdf), turns),
     resume: () => home.resume().catch(onError),
     state: async () => home.state(),
-    async pick() {
-      const { filePaths } = await deps.showDialog({
-        title: "Ordner für deine Unterlagen wählen",
-        buttonLabel: "Hierhin verschieben",
-        defaultPath: dirname(home.folder()),
-        properties: ["openDirectory", "promptToCreate"],
-      });
-      return filePaths[0] ? home.moveInto(filePaths[0]) : "cancelled";
-    },
+    // A second click before the dialog shows gets the first one's answer: never two dialogs, never two moves.
+    pick: () => (picking ??= pick().finally(() => (picking = null))),
   };
 }

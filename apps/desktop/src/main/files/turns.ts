@@ -12,6 +12,13 @@ export interface Turns {
   move<T>(run: (flip: (apply: () => Promise<void>) => Promise<void>) => Promise<T>): Promise<T>;
 }
 
+/** A promise and what ends it. */
+function pending(): { promise: Promise<void>; resolve: () => void } {
+  let resolve = (): void => undefined;
+  const promise = new Promise<void>((done) => (resolve = done));
+  return { promise, resolve: () => resolve() };
+}
+
 export function createTurns(): Turns {
   const running = new Set<Promise<unknown>>();
   let moving: Promise<unknown> | null = null;
@@ -34,12 +41,12 @@ export function createTurns(): Turns {
     },
     async move(run) {
       while (moving) await moving;
-      const over = Promise.withResolvers<void>();
+      const over = pending();
       moving = over.promise;
       try {
         await Promise.allSettled(running);
         return await run(async (apply) => {
-          const flipped = Promise.withResolvers<void>();
+          const flipped = pending();
           flipping = flipped.promise;
           try {
             await Promise.allSettled(running);

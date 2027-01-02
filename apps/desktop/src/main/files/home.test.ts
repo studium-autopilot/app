@@ -252,8 +252,9 @@ it("takes the old folder when the new drive goes before the old files are delete
 });
 
 it("holds a change back until the move is over, and lets reading go on", async () => {
-  const go = Promise.withResolvers<void>();
-  const { home, files } = start({ copyFile: async (from, to) => (await go.promise, COPY_IO.copyFile(from, to)) });
+  let go = (): void => undefined;
+  const allowed = new Promise<void>((resolve) => (go = resolve));
+  const { home, files } = start({ copyFile: async (from, to) => (await allowed, COPY_IO.copyFile(from, to)) });
   await files.writeBytes("tmp/a.part", new Uint8Array([97]));
   const moving = home.moveInto(usb);
   await expect.poll(() => home.state().status).toBe("moving");
@@ -262,7 +263,7 @@ it("holds a change back until the move is over, and lets reading go on", async (
   await files.writeBytes("tmp/b.part", new Uint8Array([98]));
   await files.remove("tmp/b.part");
   expect(await files.size("Documents/S100 Mathe/Blatt 1.pdf")).toBe(5);
-  go.resolve();
+  go();
 
   expect(await moving).toBe("picked");
   await placed;

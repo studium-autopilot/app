@@ -240,11 +240,18 @@ it("signs out while the folder can't be reached, and leaves the files in it alon
   const env = createTestEnvironment();
   let there = true;
   const folder = async () => (there ? "file:///D:/Uni#1" : null);
-  const store = await student(env, { deviceMarker: { present: async () => true, set: async () => true, folder } });
+  const { files } = env.deps(clock);
+  // As the Windows app's main process answers for a drive that is gone.
+  const size = (path: string) =>
+    there || path.startsWith("tmp/") ? files.size(path) : Promise.reject(new Error("gone"));
+  const store = await student(env, {
+    files: { ...files, size },
+    deviceMarker: { present: async () => true, set: async () => true, folder },
+  });
   await store.actions.account.refresh();
   await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-out")));
   there = false;
-  await store.actions.account.signOut();
+  await store.actions.account.removeUniLogin();
   expect((await counts(env)).local).toBe(0);
   expect(existsSync(join(env.root, "Documents-out"))).toBe(true);
 });
