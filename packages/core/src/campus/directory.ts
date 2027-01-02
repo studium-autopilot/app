@@ -3,7 +3,7 @@ import type { ProgrammeCatalog } from "../study/rules/types";
 import { CONTACTS } from "./contacts";
 import { STUDY_LINKS } from "./links";
 import { PLACES, PORTALS } from "./places";
-import type { CampusDirectory, Contact, Portal, WeeklySlot } from "./types";
+import type { CampusDirectory, Contact, Person, Portal, WeeklySlot } from "./types";
 
 /**
  * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
@@ -108,6 +108,16 @@ function entriesFor(programme: DirectoryInput): CampusDirectory {
   };
 }
 
+/** The people of two subjects' entries; somebody who is there for both once, with both roles ("Rhetorik, Medienwissenschaft"). */
+function together(people: readonly Person[], more: readonly Person[]): Person[] {
+  const same = (a: Person, b: Person) => a.name === b.name && a.phone === b.phone && a.room === b.room;
+  const both = (person: Person) => {
+    const roles = [person, ...more.filter((other) => same(person, other))].flatMap(({ role }) => role ?? []);
+    return roles.length > 1 ? { ...person, role: [...new Set(roles)].join(", ") } : person;
+  };
+  return [...people.map(both), ...more.filter((other) => !people.some((person) => same(person, other)))];
+}
+
 /** Two subjects at one office (the Prüfungsamt of the Geisteswissenschaften): one entry with the people of both. */
 function oneOffice(contacts: readonly Contact[]): Contact[] {
   const offices = new Map<string, Contact>();
@@ -115,7 +125,7 @@ function oneOffice(contacts: readonly Contact[]): Contact[] {
     const { id: _id, department: _department, people, source: _source, ...office } = contact;
     const key = JSON.stringify(office);
     const first = offices.get(key);
-    offices.set(key, first ? { ...first, people: [...(first.people ?? []), ...(people ?? [])] } : contact);
+    offices.set(key, first ? { ...first, people: together(first.people ?? [], people ?? []) } : contact);
   }
   return [...offices.values()];
 }

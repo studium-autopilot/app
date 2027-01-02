@@ -274,4 +274,11 @@ describe("campusDirectory", () => {
     expect(portals.filter((p) => p.name === "Brechtbau-Bibliothek")).toHaveLength(1);
     for (const pages of [links, portals]) expect(new Set(pages.map((p) => p.url)).size).toBe(pages.length);
   });
+  it("names a clerk of both subjects once, with both", () => {
+    const parts = ["hf-medienwissenschaft-po2026", "nf-allgemeine-rhetorik-po2026"];
+    const { contacts } = campusDirectory(catalogOf({ programme: "hf-medienwissenschaft-po2026", parts }));
+    const [clerk, ...others] = contacts.find((c) => c.name === "Prüfungsamt (ZPA)")?.people ?? [];
+    expect(clerk?.role).toBe("Allgemeine Rhetorik, Medienwissenschaft");
+    expect(others).toEqual([]);
+  });
 });
