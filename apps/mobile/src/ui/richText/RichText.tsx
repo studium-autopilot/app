@@ -8,8 +8,9 @@ import type { TextTone } from "../tokens/tone";
 import { REGULAR_WIDTH } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
 import { centredOn, rowBox, spaceBefore, type FormulaStyle } from "./formulaBox";
+import { lettersWider } from "./formulaFont";
 import { FormulaRow, type FormulaColours } from "./FormulaView";
-import { breakable, richUnits, type RichUnit } from "./richUnits";
+import { breakable, richUnits, type RichUnit, type UnitPart } from "./richUnits";
 
 /** What a formula's line may take of the window before it scrolls by itself: the page's margins and the card's padding off. */
 const SIDES = 96;
@@ -182,7 +183,8 @@ function Unit({
   // Nothing breaks inside a unit, so all of it has to fit, text and formulas together.
   const wide = unit.parts.some((part) => part.kind === "formula") && unitWidth(unit, size, style) > room;
   return wide ? (
-    <ScrollView horizontal style={styles.scroll}>
+    // It may be that the formula just fits: then it stands still.
+    <ScrollView horizontal alwaysBounceHorizontal={false} style={styles.scroll}>
       {row}
     </ScrollView>
   ) : (
@@ -191,11 +193,10 @@ function Unit({
 }
 
 /** An estimate, as the formulas' own widths are. */
+const partWidth = (part: UnitPart, size: number, style: FormulaStyle) =>
+  part.kind === "text" ? part.text.length * size * 0.5 : rowBox(part.formula, style).width * lettersWider();
 const unitWidth = (unit: RichUnit, size: number, style: FormulaStyle) =>
-  unit.parts.reduce(
-    (sum, part) => sum + (part.kind === "text" ? part.text.length * size * 0.5 : rowBox(part.formula, style).width),
-    0,
-  );
+  unit.parts.reduce((sum, part) => sum + partWidth(part, size, style), 0);
 
 const styles = StyleSheet.create({
   stack: { gap: SPACE.xs },

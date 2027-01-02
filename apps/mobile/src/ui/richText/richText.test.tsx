@@ -52,6 +52,16 @@ describe("a formula's boxes", () => {
     expect(breakable(formula("a =\\quad b"))).toHaveLength(2);
   });
 
+  it("may break after a wide space, which parts two formulas, and after no narrow one", () => {
+    const texts = (source: string) =>
+      breakable(formula(source)).map((piece) => piece.map((one) => ("text" in one ? one.text : "")).join(""));
+    expect(texts("ab, \\quad cd")).toEqual(["ab,", "cd"]);
+    expect(texts("ab, \\qquad cd")).toEqual(["ab,", "cd"]);
+    expect(texts("ab, \\; cd")).toEqual(["ab,cd"]);
+    expect(texts("\\quad ab \\quad")).toEqual(["ab"]);
+    expect(texts("\\quad \\quad ab")).toEqual(["ab"]);
+  });
+
   it("keep a slanted f off the bracket after it", () => {
     const wide = (source: string) => rowBox(formula(source), style).width;
     expect(wide("f(x)")).toBeGreaterThan(wide("g(x)"));
@@ -206,6 +216,15 @@ describe("RichText", () => {
     const tied = "\\frac{aaaaaaaaaaaaaaaaaaaa}{c}";
     expect(scrolls(`$${tied}$`)).toBe(0);
     expect(scrolls(`$${tied}$-${"Verteilungsfunktion".repeat(2)}`)).toBe(1);
+  });
+
+  it("lets a formula scroll sooner on Android, whose letters are wider", () => {
+    const scrolls = (os: "ios" | "android") =>
+      renderUi(<RichText lines={parseRichText(`$${"a".repeat(20)}$`)} />, { width: 320, os }).findAllByType(
+        "ScrollView",
+      );
+    expect(scrolls("ios")).toHaveLength(0);
+    expect(scrolls("android")).toHaveLength(1);
   });
 
   it("lets every word beside a formula be selected", () => {
