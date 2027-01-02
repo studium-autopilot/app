@@ -2,7 +2,7 @@
  * The sandboxed preload: hands the page `window.studiumDesktop` (`DesktopBridge`), one named function per channel and nothing
  * else: no `ipcRenderer`, no generic invoke, no Node. Arguments go through unchanged; the main process checks them against
  * `IPC_ARG_SCHEMAS`, whose inferred types hold this file to the exact channel contract at compile time. The main process's
- * messages to the page (sync now, the window closes, a uni request's answer arriving: an id at most) reach only the listeners
+ * messages to the page (sync now, the window closes, a notification was clicked, a uni request's answer arriving: an id at most) reach only the listeners
  * the page gave, without the event (which names the sender).
  */
 import { contextBridge, ipcRenderer } from "electron";
@@ -103,6 +103,12 @@ const bridge: DesktopBridge = {
   window: {
     setAppearance: call(CHANNELS.windowAppearance),
     zoom: call(CHANNELS.windowZoom),
+  },
+  notifications: {
+    replace: (plan) => invoke(CHANNELS.notificationsReplace, [...plan]),
+    present: call(CHANNELS.notificationsPresent),
+    takeOpened: call(CHANNELS.notificationsTakeOpened),
+    onOpened: (listener) => listen(CHANNELS.notificationsOpened, listener),
   },
   relay: {
     availability: call(CHANNELS.relayAvailability),

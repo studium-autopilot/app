@@ -255,7 +255,7 @@ export async function runRefresh(
           reached++;
         }
       }
-      if (background && documents.report)
+      if ((background || rt.deps.windowInFront?.() === false) && documents.report)
         await guarded("notifications", () => notifyNewDocuments(rt, documents.report as SyncReport), undefined);
     }
   } finally {

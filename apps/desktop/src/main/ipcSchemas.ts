@@ -29,6 +29,7 @@ import {
   hostsSchema,
   labelSchema,
   mailServerSchema,
+  notificationSchema,
   positiveIdSchema,
   positiveTimeoutSchema,
   relayCodeSchema,
@@ -36,6 +37,7 @@ import {
   relayNameSchema,
   relaySlotSchema,
   relayTextSchema,
+  reminderListSchema,
   rendererSecretKeySchema,
   secretValueSchema,
   sinceSchema,
@@ -103,6 +105,10 @@ export const IPC_ARG_SCHEMAS = {
 
   [CHANNELS.windowAppearance]: args(appearanceSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
+
+  [CHANNELS.notificationsReplace]: args(reminderListSchema),
+  [CHANNELS.notificationsPresent]: args(notificationSchema),
+  [CHANNELS.notificationsTakeOpened]: noArgs,
 
   [CHANNELS.relayAvailability]: noArgs,
   [CHANNELS.relayList]: args(sinceSchema),
@@ -177,6 +183,10 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
 
   [CHANNELS.windowAppearance]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
+
+  [CHANNELS.notificationsReplace]: void;
+  [CHANNELS.notificationsPresent]: void;
+  [CHANNELS.notificationsTakeOpened]: string | null;
 
   [CHANNELS.relayAvailability]: SyncAvailability;
   [CHANNELS.relayList]: SyncList;

@@ -17,6 +17,7 @@ describe("release launch-arg refusal", () => {
     });
     expect(launchOf([EXE], shipped)).toEqual(accepted);
     expect(launchOf([EXE, "C:\\Users\\student\\Downloads\\Folien.pdf"], shipped)).toEqual(accepted);
+    expect(launchOf([EXE, "-Embedding"], shipped)).toEqual(accepted);
     expect(launchOf([EXE, "--sa-profile=D:\\x", "--sa-query=?saDemo=1"], { ...shipped, build: "check" }).kind).toBe(
       "accepted",
     );
@@ -36,6 +37,7 @@ describe("release launch-arg refusal", () => {
       "/remote-debugging-port=9333",
       "app://studium/?saDemo=1",
       "D:relative.pdf",
+      "-Embedding=x",
     ]) {
       expect(launchOf([EXE, arg], shipped), arg).toEqual({ kind: "refused", argument: arg });
     }

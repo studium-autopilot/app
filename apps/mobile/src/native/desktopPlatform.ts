@@ -13,6 +13,12 @@ export const onWindowClosing =
   () =>
     undefined;
 
+/** A click on one of the Windows app's notifications (`desktopPlatform.web.ts`): the phones have their own ways. Returns the unsubscribe. */
+export const onNotificationOpened =
+  (_open: (route: string) => void): (() => void) =>
+  () =>
+    undefined;
+
 /** The Windows app's window size (`desktopPlatform.web.ts`): no such window in the iOS app, which follows the system's text size. */
 export const windowZoom = async (
   _change: "in" | "out" | "reset" | "get",

@@ -34,6 +34,22 @@ export const onWindowClosing = (flush: () => Promise<void>): (() => void) =>
   desktopBridge()?.relay.onQuitting(flush) ?? (() => undefined);
 
 /**
+ * Runs `open` with the page of a notification the student clicked, also one clicked before the page had loaded. Outside the app
+ * nothing. Returns the unsubscribe.
+ */
+export const onNotificationOpened = (open: (route: string) => void): (() => void) => {
+  const notifications = desktopBridge()?.notifications;
+  if (!notifications) return () => undefined;
+  const take = () =>
+    void notifications.takeOpened().then(
+      (route) => route !== null && open(route),
+      () => undefined,
+    );
+  take();
+  return notifications.onOpened(take);
+};
+
+/**
  * The Windows app's window size after `change` (Darstellung › Größe, `apps/desktop/src/main/zoom.ts`), or only read ("get").
  * Outside the app null: there is no window to size.
  */

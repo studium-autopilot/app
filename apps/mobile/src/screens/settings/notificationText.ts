@@ -1,16 +1,16 @@
-/** The system whose settings hold the app's notifications: the phone's or the PC's. */
-export type NotificationSystem = "ios" | "android" | "windows";
-
 /**
- * Why "Mitteilungen erlauben" is off and can't be switched on here: on iOS and Android the student turned them off (or refused
- * them) in the system's settings, which the row opens; the Windows app has none yet (docs/desktop.md),
- * and no setting of Windows changes that.
+ * Why "Mitteilungen erlauben" is off and can't be switched on here: the student turned them off (or refused them) in the phone's
+ * settings, which the row opens. Windows never says so (`desktopNotifier.ts`).
  */
-export const deniedText = (system: NotificationSystem): string =>
-  system === "windows"
-    ? "Gibt es in der Windows-App noch nicht"
-    : `In den ${system === "android" ? "Android" : "iOS"}-Einstellungen ausgeschaltet`;
+export const deniedText = (system: "ios" | "android"): string =>
+  `In den ${system === "android" ? "Android" : "iOS"}-Einstellungen ausgeschaltet`;
+
+/** Under "Mitteilungen erlauben": what rings, and in the Windows app (`desktop`) when, as it must run for it (docs/desktop.md). */
+export const allowDetail = (desktop: boolean): string =>
+  desktop
+    ? "Solange die App offen ist, auch minimiert. Verpasstes der letzten 24 Stunden kommt beim nächsten Start."
+    : "Pflichtfristen, Prüfungen, Unterlagen und Änderungen";
 
 /** When "Neue Unterlagen" rings; the Windows app (`desktop`) has no background refresh. */
 export const newDocumentsDetail = (desktop: boolean): string =>
-  desktop ? "Nach einer Aktualisierung" : "Nach einer Aktualisierung im Hintergrund";
+  desktop ? "Wenn du gerade in einem anderen Fenster bist" : "Nach einer Aktualisierung im Hintergrund";
