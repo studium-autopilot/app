@@ -207,13 +207,21 @@ describe("statusPatch", () => {
     expect(chosen(failed, "open", true)).toEqual({ status: "open" });
   });
 
-  it("keeps the last day of the Orientierungsprüfung when the repeat is registered", () => {
+  it("keeps the last day of the Orientierungsprüfung, and how sure it is, when the repeat is registered", () => {
     const profile = { programme: law.id, studyStart: "WS 2026/27", track: "winter", leaveSemesters: [] };
-    const lastDay = (state: ModuleState) =>
-      ectsSummary({ ...studyOf(law, "winter", [state]), calendar: publishedCalendar(), profile }, "2027-04-20")
-        .orientation?.deadline;
-    expect(lastDay(failed)).toBe("2027-09-30");
-    expect(lastDay({ ...failed, ...chosen(failed, "registered") })).toBe("2027-09-30");
+    const lastDay = (state: ModuleState, today: string) => {
+      const study = { ...studyOf(law, "winter", [state]), calendar: publishedCalendar(), profile };
+      const { deadline, assumed, earlier } = ectsSummary(study, today).orientation ?? {};
+      return { deadline, assumed, earlier };
+    };
+    const registered = { ...failed, ...chosen(failed, "registered") };
+    // In the first semester the failure can only be from it; in the second the app no longer knows which of the two it was.
+    const first = { deadline: "2027-09-30", assumed: undefined, earlier: undefined };
+    const second = { deadline: "2028-03-31", assumed: true, earlier: "2027-09-30" };
+    for (const state of [failed, registered]) {
+      expect(lastDay(state, "2027-02-20")).toEqual(first);
+      expect(lastDay(state, "2027-04-20")).toEqual(second);
+    }
   });
 });
 
