@@ -6,8 +6,8 @@
 // JavaScript: the npm packages in the iOS and Android release bundles, read from the source maps of `expo export` (npm ls
 // would list build tools that never ship). One list for both apps: a package only one platform's bundle pulls in is listed too.
 // Native: the packages autolinking adds to the iOS and Android builds, plus the libraries React Native and expo-updates pull in
-// as pods, with their licence texts from GitHub. Fonts: the files in apps/mobile/assets/fonts. The Windows app's own: Electron
-// and its Chromium, marked `windows` (only that app's Lizenzen lists them). <dir> is an export of
+// as pods, with their licence texts from GitHub. Fonts: the files in apps/mobile/assets/fonts. The Windows app's own: Electron,
+// its Chromium and the PDF reader, marked `windows` (only that app's Lizenzen lists them). <dir> is an export of
 // `node scripts/release-bundle.mjs export`; without --export the script runs that itself (about 3 min). Run it after a
 // dependency change and commit the result. A text the committed list holds for the same package and version is taken from it
 // (scripts/licenses-known.mjs); --offline downloads nothing and fails on anything new (Checks: GitHub's limits and moving
@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { knownEntry, knownTexts, textSource } from "./licenses-known.mjs";
+import { pdfReaderEntries } from "./licenses-pdfium.mjs";
 import { bundleDir, exportBundles, exportEnv, PLATFORMS } from "./release-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -112,7 +113,8 @@ const FONTS = [{ name: "Vollkorn", version: "5.001", license: "OFL-1.1", text: "
 
 /**
  * What only the Windows app ships: Electron at the version the lock has and the Chromium it is built on (its DEPS file names
- * it), with their licence texts from GitHub. The licences of Chromium's own parts ship beside the app (`LICENSES.chromium.html`).
+ * it), with their licence texts from GitHub, and the PDF reader. The licences of Chromium's and PDFium's own parts ship beside the
+ * app (`LICENSES.chromium.html`, `LICENSES.pdfium.md`).
  */
 async function windowsEntries() {
   const desktopRequire = createRequire(join(root, "apps/desktop/package.json"));
@@ -142,6 +144,7 @@ async function windowsEntries() {
   ];
   for (const entry of entries)
     if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
+  entries.push(...pdfReaderEntries(dirname(dirname(desktopRequire.resolve("@hyzyla/pdfium/pdfium.wasm")))));
   return entries.map((entry) => ({ ...entry, windows: true }));
 }
 

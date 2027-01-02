@@ -157,7 +157,7 @@ export function accessOf(
     clock: rt.deps.clock,
     userAgent: userAgent(rt.deps.appVersion),
     userName,
-    readPassword: override ? async () => override.password : () => rt.credentials.password(),
+    readPassword: override ? async () => override.password : () => rt.credentials.password(userName),
     loginStore: loginStoreOf(rt),
     renewalStore: renewalStoreOf(rt),
     trigger,

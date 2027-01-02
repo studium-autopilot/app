@@ -1,5 +1,5 @@
 /**
- * Builds the Windows app's main process and preload into `dist/` (esbuild, CommonJS: Electron loads the main process with
+ * Builds the Windows app's main process, preload and PDF reader into `dist/` (esbuild, CommonJS: Electron loads the main process with
  * `require`, and a sandboxed preload must be one file). `--web` also exports the app for web into `dist/web` (Expo, about two
  * minutes), which the main process serves; without it the last export stays.
  *
@@ -8,6 +8,7 @@
  * check's copy of the release, which differs from it in that one value.
  */
 import { spawnSync } from "node:child_process";
+import { copyFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +35,20 @@ await build({
   entryPoints: [join(here, "src/preload/preload.ts")],
   outfile: join(here, "dist/preload.cjs"),
 });
-console.log(`built dist/main.cjs and dist/preload.cjs (${kind})`);
+// The PDF reader's process (`src/main/files/pdfText.ts`), with PDFium beside it. The package's `require` entry by name: esbuild takes
+// the `import` one for an import, whose `import.meta.url` is empty in a CommonJS bundle.
+const pdfium = createRequire(import.meta.url);
+await build({
+  ...common,
+  entryPoints: [join(here, "src/pdfText/process.ts")],
+  outfile: join(here, "dist/pdfText.cjs"),
+  alias: { "@hyzyla/pdfium": pdfium.resolve("@hyzyla/pdfium") },
+});
+const pdfiumWasm = pdfium.resolve("@hyzyla/pdfium/pdfium.wasm");
+copyFileSync(pdfiumWasm, join(here, "dist/pdfium.wasm"));
+// The licences of PDFium's own parts ship beside the app, as Chromium's do (`installer.mjs`).
+copyFileSync(join(dirname(pdfiumWasm), "../THIRD_PARTY_NOTICES.md"), join(here, "dist/LICENSES.pdfium.md"));
+console.log(`built dist/main.cjs, dist/preload.cjs and dist/pdfText.cjs (${kind})`);
 
 if (process.argv.includes("--web")) {
   console.log("exporting the app for web into dist/web …");
