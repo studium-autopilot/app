@@ -53,6 +53,8 @@ export interface WidgetDue {
   endMinute?: number;
   /** Only where the lock-screen rule allows it; else the widget names the module (or the kind). */
   title?: string;
+  /** How many subjects the title names (`StudyEvent.sharedBy`), for a widget without room for them all. */
+  subjects?: number;
   moduleCode?: ModuleCode;
   /** As `WidgetSession.moduleName`: the home-screen widgets name the module by it, the lock screen by its code. */
   moduleName?: string;
@@ -82,6 +84,7 @@ function dueRow(data: StudyData, kind: WidgetDue["kind"], event: StudyEvent, end
     ...(event.startMinute !== undefined ? { startMinute: event.startMinute } : {}),
     ...(event.endMinute !== undefined ? { endMinute: event.endMinute } : {}),
     ...(title !== null ? { title } : {}),
+    ...(event.sharedBy ? { subjects: event.sharedBy.length } : {}),
     ...(event.moduleCode !== undefined
       ? { moduleCode: event.moduleCode, moduleName: moduleShortName(data.catalog, event.moduleCode) }
       : {}),

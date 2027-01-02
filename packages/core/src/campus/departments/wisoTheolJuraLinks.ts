@@ -26,6 +26,14 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
   ),
   deptLink(
     "sportwissenschaft",
+    "studiengaenge",
+    "B.Sc. Sportwissenschaft, alle Profile",
+    "Ordnungen und Modulhandbücher 2026 und 2018",
+    `${SPORT}/studium/studiengaenge/`,
+    ["bachelor"],
+  ),
+  deptLink(
+    "sportwissenschaft",
     "pruefungen",
     "Prüfungsinformationen (IfS)",
     "Prüfungsanmeldung, Testate, Hinweise",
@@ -44,6 +52,20 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
     "Beratungsstelle am IfS",
     "Vertrauliche Unterstützung bei Problemen und Verletzungen",
     `${SPORT}/studium/beratungsstelle/`,
+  ),
+  deptLink(
+    "sportwissenschaft",
+    "abschlussarbeit",
+    "Abschlussarbeiten am IfS",
+    "Thema, Betreuung, Anmeldung und Abgabe",
+    "https://uni-tuebingen.de/de/238203",
+  ),
+  deptLink(
+    "sportwissenschaft",
+    "unfall",
+    "Sportunfall melden",
+    "Unfälle in Kursen des IfS innerhalb von 3 Tagen",
+    "https://uni-tuebingen.de/de/246991",
   ),
   deptLink("sportwissenschaft", "aktuelles", "Aktuelles am IfS", "Meldungen und Termine", `${SPORT}/aktuelles/`),
 

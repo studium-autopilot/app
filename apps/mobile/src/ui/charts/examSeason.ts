@@ -7,6 +7,7 @@
 import {
   addDays,
   daysBetween,
+  isRegistered,
   weekday,
   type Exam,
   type ExamOverview,
@@ -144,13 +145,13 @@ export function markState(exam: Exam, today: IsoDate, other = false): MarkState 
 
 /**
  * A season mark's state: a past exam the student wasn't registered for is `missed`, never "geschrieben" (review X1: B180, which
- * its row calls "nicht angemeldet", stood as written). Written as the list says it: registered by the module's status, ticked or
+ * its row calls "nicht angemeldet", stood as written). Written as the list says it: registered (`isRegistered`), ticked or
  * done, or carrying a result there (`graded`, the list's results by event id: a failed exam is no longer "registered", but a
  * result needs a registration, review Y1); an interim test needs no registration.
  */
 export function seasonMarkState(exam: Exam, today: IsoDate, graded: Graded): MarkState {
   const state = markState(exam, today);
-  const sat = exam.done || exam.interimTest || exam.moduleStatus === "registered" || graded.has(exam.event.id);
+  const sat = exam.done || exam.interimTest || isRegistered(exam) || graded.has(exam.event.id);
   return state === "past" && !sat ? "missed" : state;
 }
 
