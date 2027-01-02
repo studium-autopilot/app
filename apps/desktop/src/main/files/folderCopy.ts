@@ -57,11 +57,14 @@ const stampOf = async (full: string): Promise<string> => {
   return `${size} ${mtimeNs}`;
 };
 
-async function writeThrough(full: string, times?: { atime: Date; mtime: Date }): Promise<void> {
+/** `mtimeMs`: the time the file must have, to the whole millisecond below it, by which the app knows its own files (a `Date` rounds up). */
+async function writeThrough(full: string, mtimeMs?: number): Promise<void> {
   const handle = await open(full, "r+");
   try {
-    if (times && Math.floor((await handle.stat()).mtimeMs) !== times.mtime.getTime())
-      await handle.utimes(times.atime, times.mtime);
+    if (mtimeMs !== undefined && Math.floor((await handle.stat()).mtimeMs) !== Math.floor(mtimeMs)) {
+      const time = new Date(Math.floor(mtimeMs));
+      await handle.utimes(time, time);
+    }
     await handle.sync();
   } finally {
     await handle.close();
@@ -83,11 +86,11 @@ async function copyChecked(io: CopyIo, source: string, target: string): Promise<
   // A short name of its own: the file's may already be as long as Windows allows.
   const staged = join(dirname(target), stagingName("umzug"));
   try {
-    const { atime, mtime, mode } = await stat(source);
+    const { mtimeMs, mode } = await stat(source);
     await io.copyFile(source, staged);
     // A read-only file's copy is read-only too, and couldn't be written through.
     await chmod(staged, 0o600);
-    await writeThrough(staged, { atime, mtime });
+    await writeThrough(staged, mtimeMs);
     if (!(await io.sameBytes(source, staged))) throw new Error("the copy differs from its source");
     await rename(staged, target);
     await writeThrough(target);
