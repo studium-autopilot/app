@@ -5,6 +5,8 @@
  * font file, which iOS and the web harness both draw. A line drawn by `Txt fit` may shrink a little where the estimate is short
  * (`SHRINK`), so it needn't be exact.
  */
+import { SHRINK } from "../tokens/theme";
+
 export type Face = "regular" | "semibold" | "bold";
 
 const WEIGHT: Readonly<Record<Face, number>> = { regular: 1, semibold: 1.04, bold: 1.07 };
@@ -75,8 +77,7 @@ export function displayWidth(text: string, size: number): number {
   return ems(text.normalize("NFD").replace(/\p{M}/gu, ""), SERIF_EM, 0.6) * size;
 }
 
-/** The most a box's line may shrink to fit where the estimate was short: unseen, unlike half a size. */
-export const SHRINK = 0.88;
+export { SHRINK };
 
 /**
  * As far over its width as a line's estimate may run and the line still be drawn at the box's size to the eye: the estimate runs
