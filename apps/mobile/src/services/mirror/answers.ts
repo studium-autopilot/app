@@ -14,6 +14,9 @@ export function problemOf(answer: { status: number } | null, ok: readonly number
   return "server";
 }
 
+/** In `MirrorValues.oddSizes`: the server took the file whole, and wasn't asked for its size yet. */
+export const UNASKED = -1;
+
 interface BlobQuestion {
   /** The files this device has. */
   entries: readonly MirrorEntry[];
@@ -64,13 +67,16 @@ export async function askForBlobs({
     asked.add(sha);
     // Some servers keep what arrived of an upload that was cut off (rclone). One that names no size is taken at its word only for
     // what it confirmed before: what a manifest names, or an upload of a push that ended before its manifest.
+    const told = oddSizes.get(sha);
     const whole =
       answer?.status === 200 &&
       (answer.size === undefined
         ? listed.has(sha) || known.has(sha)
-        : answer.size === size || answer.size === oddSizes.get(sha));
+        : answer.size === size || answer.size === told || told === UNASKED);
     if (whole) {
       known.add(sha);
+      if (answer.size === size) oddSizes.delete(sha);
+      else if (answer.size !== undefined) oddSizes.set(sha, answer.size);
       continue;
     }
     known.delete(sha);
@@ -87,4 +93,23 @@ export async function askForBlobs({
       gone.add(sha);
   }
   return { gone, odd, problem: null };
+}
+
+/**
+ * What the server says of a file it just took whole. A wrong size is no reason to send it again: it would go up at every push, and
+ * one that breaks off takes the place of the whole one. So it is kept in `oddSizes`, a right one isn't. True while the next
+ * upload has to be asked for too: the size was wrong, or no answer came.
+ */
+export async function tellsFalseSize(
+  sha: string,
+  bytes: number,
+  head: BlobQuestion["head"],
+  oddSizes: Map<string, number>,
+): Promise<boolean> {
+  const answer = await head(sha);
+  if (answer?.status !== 200) return true;
+  const { size = bytes } = answer;
+  if (size === bytes) oddSizes.delete(sha);
+  else oddSizes.set(sha, size);
+  return size !== bytes;
 }

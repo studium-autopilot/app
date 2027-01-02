@@ -24,7 +24,7 @@ import {
 } from "@studium-autopilot/uni";
 import { mirrorHttp, type MirrorHttp } from "../../native/mirrorHttp";
 import { setDevice, type Runtime } from "../runtime";
-import { askForBlobs, problemOf } from "./answers";
+import { askForBlobs, problemOf, tellsFalseSize, UNASKED } from "./answers";
 import { blobOf, diskEntries, placeOf, type DiskEntries } from "./entries";
 import { mirrorKeychain } from "./keychain";
 import { timedSignal } from "./timedSignal";
@@ -231,7 +231,10 @@ async function contact(
     deleted,
     known,
     oddSizes,
-    again: new Set(again.map((file) => file.sha256)),
+    again: new Set([
+      ...again.map((file) => file.sha256),
+      ...[...oddSizes].flatMap(([sha, size]) => (size === UNASKED ? [sha] : [])),
+    ]),
     head,
     over,
   });
@@ -273,6 +276,8 @@ async function contact(
     if (known.has(blob.entry.sha256)) continue;
     live();
     tried.add(blob.entry.sha256);
+    // What goes up now may break off: the size of one that was there before says nothing about it.
+    if (oddSizes.delete(blob.entry.sha256)) await write({ oddSizes: Object.fromEntries(oddSizes) });
     const put = await http({
       method: "PUT",
       path: `blobs/${blob.entry.sha256}`,
@@ -285,14 +290,10 @@ async function contact(
     if (problem) return stop(problem, { contactAt, known: [...known] });
     known.add(blob.entry.sha256);
     gone.delete(blob.entry.sha256);
-    // The server took it whole, so another size it names now is no reason to send it again: it would go up at every push, and one
-    // that breaks off takes the place of the whole one. Asked for the first upload of a push, and for the others if that one's is
-    // wrong or theirs was.
-    if (falseSizes || odd.has(blob.entry.sha256)) {
-      const size = (await head(blob.entry.sha256))?.size;
-      falseSizes = size !== undefined && size !== blob.bytes.length;
-      if (falseSizes && size !== undefined) oddSizes.set(blob.entry.sha256, size);
-    }
+    // Asked for the first upload of a push, and for the others if that one's size was wrong or theirs was. Noted before: whenever this
+    // push ends, the next one knows that the server took the file whole.
+    const asks = falseSizes || odd.has(blob.entry.sha256);
+    if (asks) oddSizes.set(blob.entry.sha256, UNASKED);
     // The status line counts along ("Kopiert … · 12 von 46 Unterlagen").
     const { files, pending } = keep();
     await write({
@@ -302,6 +303,10 @@ async function contact(
       files: files.length,
       total: files.length + pending,
     });
+    if (asks) {
+      falseSizes = await tellsFalseSize(blob.entry.sha256, blob.bytes.length, head, oddSizes);
+      await write({ oddSizes: Object.fromEntries(oddSizes) });
+    }
     rt.changed();
   }
 
@@ -317,8 +322,11 @@ async function contact(
   const open = unnamed.filter(({ file: { sha256: of } }) => !known.has(of) && (!gone.has(of) || tried.has(of)));
   // Before the manifest: once it is up, nothing else says which blobs it took off. They count as unknown from here on, since a
   // DELETE can arrive without its answer: a file that has these bytes again asks the server first.
-  for (const blob of dropping) known.delete(blob);
-  await write({ drops: [...dropping], named: files, known: [...known] });
+  for (const blob of dropping) {
+    known.delete(blob);
+    oddSizes.delete(blob);
+  }
+  await write({ drops: [...dropping], named: files, known: [...known], oddSizes: Object.fromEntries(oddSizes) });
   // Compared with what the server has, not with what was last sent: that one's answer may have got lost.
   if (sha !== remoteSha) {
     live();
