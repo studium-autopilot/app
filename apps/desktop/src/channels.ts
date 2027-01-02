@@ -10,6 +10,7 @@ export const CHANNELS = {
   uniAbort: "uni:abort",
   uniClearCookies: "uni:clear-cookies",
   centralGet: "central:get",
+  connectorSend: "connector:send",
   dbOpen: "db:open",
   dbExec: "db:exec",
   dbRun: "db:run",

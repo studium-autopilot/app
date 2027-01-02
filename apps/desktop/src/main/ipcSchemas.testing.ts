@@ -30,6 +30,7 @@ export function setupHarness() {
     info: { documentsFolder: "C:\\Docs", attachmentsFolder: "C:\\Temp" },
     gate: { text: rejectTouch, download: rejectTouch, clearCookies: rejectTouch },
     central: rejectTouch,
+    connector: rejectTouch,
     databases: {
       open: rejectTouch,
       exec: rejectTouch,

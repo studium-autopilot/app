@@ -107,6 +107,23 @@ export interface DesktopCentral {
   get(url: string): Promise<Wired<{ status: number; bytes: Uint8Array }>>;
 }
 
+/** One call to the connector as the page asks for it: a path below `/v1/`, never an address. */
+export interface DesktopConnectorRequest {
+  method: "GET" | "POST" | "PUT" | "DELETE";
+  path: string;
+  headers: Readonly<Record<string, string>>;
+  body?: string | Uint8Array;
+}
+
+/**
+ * The AI connector (docs/connector.md), sent by the main process to `CONNECTOR_ORIGIN` alone and never to the sync relay below it
+ * (`/v1/sync/`), whose secrets are the main process's.
+ */
+export interface DesktopConnector {
+  /** The server's answer, or null when none came (`AppHttp`). */
+  send(request: DesktopConnectorRequest): Promise<{ status: number; body: string; retryAfter: number | null } | null>;
+}
+
 export interface DesktopDb {
   /** Opens (or returns the open) file and gives its handle. */
   open(name: DesktopDbName): Promise<number>;
@@ -263,6 +280,7 @@ export interface DesktopBridge {
   readonly attachmentsFolder: string;
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
+  readonly connector: DesktopConnector;
   readonly db: DesktopDb;
   readonly secrets: DesktopSecrets;
   readonly files: DesktopFiles;

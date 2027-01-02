@@ -6,7 +6,13 @@
 import type { IpcMain, IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import type { HttpBytes } from "@studium-autopilot/core";
 import { isUniError } from "@studium-autopilot/uni";
-import type { DesktopAppearance, DesktopZoom, DesktopZoomChange, Wired } from "@studium-autopilot/bridge";
+import type {
+  DesktopAppearance,
+  DesktopConnector,
+  DesktopZoom,
+  DesktopZoomChange,
+  Wired,
+} from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { MainFiles } from "./files/documents";
 import { parseIpcArgs, type IpcArgs, type IpcResult } from "./ipcSchemas";
@@ -24,6 +30,8 @@ export interface IpcDeps {
   gate: UniGate;
   /** The central data's GET (`central.ts`): only the URLs `fetchCentralData` builds, refused as `blocked-host` otherwise. */
   central(url: string): Promise<HttpBytes>;
+  /** The AI connector (`connectorHttp.ts`): to its one address. */
+  connector: DesktopConnector["send"];
   databases: Databases;
   secrets: Vault;
   files: MainFiles;
@@ -108,6 +116,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   });
   handle(CHANNELS.uniClearCookies, (hosts) => deps.gate.clearCookies(hosts));
   handle(CHANNELS.centralGet, (url) => wired(url, () => deps.central(url)));
+  handle(CHANNELS.connectorSend, (request) => deps.connector(request));
 
   const db = deps.databases;
   handle(CHANNELS.dbOpen, (name) => db.open(name));

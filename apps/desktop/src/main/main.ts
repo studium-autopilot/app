@@ -29,6 +29,7 @@ import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
 import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
+import { mainConnectorHttp } from "./connectorHttp";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
@@ -189,6 +190,7 @@ function start(profileFolder: string | null, query: string): void {
     info: { documentsFolder: profile.documents, attachmentsFolder: attachments },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
+    connector: mainConnectorHttp((url, init) => fetch(url, init)),
     databases,
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,

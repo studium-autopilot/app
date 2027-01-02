@@ -55,6 +55,9 @@ const bridge: DesktopBridge = {
   central: {
     get: call(CHANNELS.centralGet),
   },
+  connector: {
+    send: call(CHANNELS.connectorSend),
+  },
   db: {
     open: call(CHANNELS.dbOpen),
     exec: call(CHANNELS.dbExec),

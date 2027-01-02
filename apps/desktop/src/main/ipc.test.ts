@@ -53,6 +53,7 @@ beforeEach(() => {
       info: { documentsFolder: documents, attachmentsFolder: attachments },
       gate: {} as UniGate,
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
+      connector: async () => null,
       databases,
       secrets: {} as Vault,
       files: createMainFiles({ documents, tmp: join(base, "tmp"), attachments }),
