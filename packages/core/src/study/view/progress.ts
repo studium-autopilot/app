@@ -11,7 +11,7 @@ import { isDone, stateOf, type ModuleStatus } from "../plan/status";
 
 import type { Sourced } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
-import { assignment, inPlan, isOpenChoice, placement, trackRules } from "../rules/track";
+import { assignment, inPlan, isOpenChoice, isTaken, placement, trackRules } from "../rules/track";
 import { semesterDates, type SemesterDates } from "../semester/calendar";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
 import {
@@ -168,6 +168,8 @@ function forecast(
   for (const module of catalog.modules) {
     const state = stateOf(data.modules, module.code);
     if (!inPlan(catalog, module, state, profile.track) || (state && isDone(state.status))) continue;
+    // A stored module no block takes (the second subject ruled it out) is none the student still needs.
+    if (!isTaken(catalog, module, state, profile.track)) continue;
     const place = placement(catalog, timeline, module, state, profile.track);
     const at = place ? number(place.semester) : 0;
     if (state?.status === "failed") retake = Math.max(retake, at > now ? at : now + 1);

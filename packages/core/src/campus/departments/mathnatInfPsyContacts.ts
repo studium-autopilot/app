@@ -6,6 +6,8 @@ import { CHECKED, MNF, slots, tuebingen } from "./helpers";
 import { PSYCHOLOGIE_CONTACTS } from "./psychologieContacts";
 
 const INF = `${MNF}/informatik`;
+const INF_LEHRAMT = `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/informatik-lehramt/`;
+const READ_LEHRAMT = "2026-12-29";
 /** The day these offices' pages were last read. */
 const READ = "2027-01-01";
 
@@ -22,6 +24,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
   {
     id: "informatik-studienfachberatung",
     department: "informatik",
+    for: ["bachelor", "master", "minor"],
     name: "Studienberatung Informatik",
     about: "Fragen zu Prüfungsordnung, Modulhandbuch, Anrechnung und Organisation des Studiums",
     address: tuebingen("Sand 14", "72076"),
@@ -94,6 +97,26 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
     source: { url: `${INF}/studium/studierende/personen-und-kontakte/studienberatung/`, checked: READ },
   },
   {
+    id: "informatik-lehramt-studienfachberatung",
+    department: "informatik",
+    for: ["teaching"],
+    name: "Studienberatung Lehramt Informatik",
+    about: "Studienverlauf, Prüfungsordnung, Anerkennung, Übergang in den M.Ed.; online oder vor Ort",
+    address: tuebingen("Sand 14", "72076"),
+    hours: [{ kind: "mail", slots: [] }],
+    people: [
+      {
+        name: "Prof. Dr. Maria Knobelsdorf",
+        role: "Studienfachberatung Lehramt",
+        email: "lehramt@inf.uni-tuebingen.de",
+      },
+      { name: "Alica-Joan Luippold", role: "Studentische Beratung Lehramt", email: "lehramt@inf.uni-tuebingen.de" },
+    ],
+    email: "lehramt@inf.uni-tuebingen.de",
+    web: INF_LEHRAMT,
+    source: { url: INF_LEHRAMT, checked: READ_LEHRAMT },
+  },
+  {
     id: "informatik-pruefungsamt",
     department: "informatik",
     name: "Prüfungsamt Informatik (ZPA)",
@@ -128,6 +151,14 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         slots: [...slots([1], "11:00", "12:00"), ...slots([3], "13:00", "14:00")],
         who: "Susanne Mischorr",
         phone: "+49 7071 29-75991",
+      },
+      {
+        kind: "appointment",
+        for: ["teaching"],
+        audience: "teaching",
+        slots: slots([2], "09:00", "11:00"),
+        room: "Raum 1.15",
+        who: "Lehramt Informatik (Mader)",
       },
     ],
     people: [
@@ -178,6 +209,14 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         phone: "+49 7071 29-77349",
         room: "Raum 1.28",
         programmes: [...KOGNI, ...MACHINE_LEARNING],
+      },
+      {
+        name: "Tanja Mader",
+        role: "B.Ed. & M.Ed. Informatik",
+        email: "pruefungsamt.lehramt@mnf.uni-tuebingen.de",
+        phone: "+49 7071 29-76167",
+        room: "Raum 1.15",
+        for: ["teaching"],
       },
     ],
     web: `${INF}/studium/studierende/personen-und-kontakte/pruefungssekretariate/`,

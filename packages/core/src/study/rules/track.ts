@@ -135,6 +135,18 @@ export function countsInChoice(
   return first && second ? { default: first.id, options } : null;
 }
 
+/** Whether a block of the student's track takes the module as its state has it; with the choice open, of any track (a thesis). */
+export function isTaken(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  state: ModuleState | undefined,
+  choice: TrackChoice,
+): boolean {
+  const chosen = chosenTrack(catalog, choice);
+  const tracks = chosen === null ? catalog.tracks.map((t) => t.id) : [chosen];
+  return tracks.some((track) => assignment(catalog, module, state, track) !== null);
+}
+
 /** A degree-counting module the track doesn't require (compulsory lists and SQ100 always count). */
 export function isOptionalModule(catalog: ProgrammeCatalog, module: ModuleFacts, choice: TrackChoice): boolean {
   return module.countsTowardDegree && !inPlan(catalog, module, undefined, choice);
@@ -202,6 +214,9 @@ export function placement(
     fixedBlock(rules, module.code);
   const planned = track === null ? null : modelPlanSemester(rules, module.code);
   if ((module.areas.length > 0 && !listed && planned === null) || (!module.countsTowardDegree && !chosen)) return null;
+  // A module no track takes, such as one the other subject rules out (`besideSubject`), is none to suggest.
+  const taken = (own: TrackRules) => fixedBlock(own, module.code) ?? places(catalog, own, module)[0];
+  if (track === null && !chosen && !Object.values(catalog.rules).some(taken)) return null;
   const studySemester =
     track === null ? module.recommendedSemester : (planned ?? (chosen ? module.recommendedSemester : null));
   if (studySemester === null || studySemester < 1) return null;

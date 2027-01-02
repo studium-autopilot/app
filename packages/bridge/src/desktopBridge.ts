@@ -139,6 +139,8 @@ export interface DesktopFiles {
   readBytes(path: string): Promise<Uint8Array>;
   writeBytes(path: string, bytes: Uint8Array): Promise<void>;
   ensureLocal(path: string): Promise<LocalState>;
+  /** The text of each page of a PDF, "" for a page without any; null when the file can't be read as one (`PageTexts`). */
+  pageTexts(path: string): Promise<string[] | null>;
   removeTree(path: string): Promise<void>;
   /** Truncates the file and gives a handle for `writeChunk` and `closeWriter`. */
   openWriter(path: string): Promise<number>;

@@ -52,6 +52,16 @@ describe("searchProgrammes", () => {
     );
   });
 
+  it("finds Lehramt subjects by the short and the English name students type", () => {
+    expect(names("nwt")).toEqual(
+      expect.arrayContaining(["B.Ed. Lehramt Gymnasium, Fach Naturwissenschaft und Technik"]),
+    );
+    expect(names("latin")).toEqual(expect.arrayContaining(["B.Ed. Lehramt Gymnasium, Fach Latein"]));
+    expect(names("catholic theology")).toEqual(
+      expect.arrayContaining(["M.Ed. Lehramt Gymnasium, Fach Katholische Theologie"]),
+    );
+  });
+
   it("wants every word typed", () => {
     expect(names("psychologie klinisch")).toEqual([
       "M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie",
@@ -132,6 +142,10 @@ describe("searchProgrammes", () => {
       expect(names(query)).toContain("B.Sc. Economics and Business Administration");
       expect(names(query).at(-1)).toMatch(/Lehramt .* Wirtschaftswissenschaft$/);
     }
+    expect(names("health promotion")).toEqual(["B.Sc. Sportwissenschaft mit dem Profil Gesundheitsförderung"]);
+    // The Profil's name until the PO 2018, which its older students still use.
+    expect(names("Sportpublizistik")).toEqual(["B.Sc. Sportwissenschaft mit dem Profil Medien und Kommunikation"]);
+    expect(names("sports science")).toContain("B.Sc. Sportwissenschaft mit dem Profil Coaching im Sport");
     // The subject as a whole word only: Schulpsychologie is none.
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });

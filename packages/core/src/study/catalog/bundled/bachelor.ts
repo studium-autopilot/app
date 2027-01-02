@@ -27,6 +27,13 @@ import bscPsy2021 from "../../../../data/catalogs/bsc-psychologie-po2021.json";
 import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
+import bscSportCoaching2026 from "../../../../data/catalogs/bsc-sportwissenschaft-coaching-im-sport-po2026.json";
+import bscSportGesundheit2026 from "../../../../data/catalogs/bsc-sportwissenschaft-gesundheitsfoerderung-po2026.json";
+import bscSportGesundheit2018 from "../../../../data/catalogs/bsc-sportwissenschaft-gesundheitsfoerderung-po2018.json";
+import bscSportMedien2026 from "../../../../data/catalogs/bsc-sportwissenschaft-medien-und-kommunikation-po2026.json";
+import bscSportMedien2018 from "../../../../data/catalogs/bsc-sportwissenschaft-medien-und-kommunikation-po2018.json";
+import bscSportManagement2026 from "../../../../data/catalogs/bsc-sportwissenschaft-sportmanagement-po2026.json";
+import bscSportManagement2018 from "../../../../data/catalogs/bsc-sportwissenschaft-sportmanagement-po2018.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
 import hfEas from "../../../../data/catalogs/hf-english-and-american-studies-po2022.json";
 import hfEkw from "../../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
@@ -106,5 +113,12 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscPsy2021),
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
+  programme("bachelor", bscSportCoaching2026),
+  programme("bachelor", bscSportGesundheit2026),
+  programme("bachelor", bscSportGesundheit2018),
+  programme("bachelor", bscSportMedien2026),
+  programme("bachelor", bscSportMedien2018),
+  programme("bachelor", bscSportManagement2026),
+  programme("bachelor", bscSportManagement2018),
   programme("bachelor", hfUfg2021),
 ];
