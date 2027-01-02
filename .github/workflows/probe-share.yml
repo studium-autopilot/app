@@ -14,11 +14,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with: { node-version: "24", cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: node probe/build-recv.mjs && mv probe/recv/recv.exe ${{ runner.temp }}/recv.exe
       - run: node apps/desktop/scripts/dist.mjs
       - run: node apps/desktop/scripts/dist-store.mjs --placeholder-identity
-      - run: node probe/build-recv.mjs
       - shell: bash
-        run: mkdir -p pkg && cp -r artifacts/desktop-store/unpacked pkg/store && cp artifacts/desktop/*.exe pkg/setup.exe && cp -r probe/recv pkg/recv && du -sh pkg/*
+        run: mkdir -p pkg && cp -r artifacts/desktop-store/unpacked pkg/store && cp artifacts/desktop/*.exe pkg/setup.exe && cp -r probe/recv pkg/recv && cp "$RUNNER_TEMP/recv.exe" pkg/recv/ && du -sh pkg/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: pkg, path: pkg, retention-days: 1 }
   windows10:
