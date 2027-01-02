@@ -1,0 +1,144 @@
+name: iPad test app
+
+# Only for the branch test/ipad-2027-01-02, never for main: the unsigned parts of "SA 2.0 Test", a test app beside the real one.
+# Signing happens on the PC. The native part is built when the commit message says [native], the script on every push.
+
+on:
+  push:
+    branches: [test/ipad-2027-01-02]
+
+permissions:
+  contents: read
+
+env:
+  SA_TEST_APP: "1"
+  EXPO_NO_TELEMETRY: "1"
+  LANG: en_US.UTF-8
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Script and pictures
+        working-directory: apps/mobile
+        env:
+          NODE_ENV: production
+        run: |
+          out=$RUNNER_TEMP/script
+          mkdir -p "$out"
+          npx expo export:embed --platform ios --dev false --reset-cache --bytecode \
+            --entry-file "$(node -p "require.resolve('expo-router/entry.js')")" \
+            --bundle-output "$out/main.jsbundle" --assets-dest "$out"
+          git rev-parse HEAD > "$RUNNER_TEMP/commit.txt"
+          tar -czf "$RUNNER_TEMP/script.tgz" -C "$out" .
+          ls -la "$RUNNER_TEMP/script.tgz" "$out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: script
+          path: |
+            ${{ runner.temp }}/script.tgz
+            ${{ runner.temp }}/commit.txt
+          retention-days: 2
+          compression-level: 0
+
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - pnpm run typecheck
+          - pnpm run lint
+          - pnpm exec vitest run --maxWorkers=3 --shard=1/4
+          - pnpm exec vitest run --maxWorkers=3 --shard=2/4
+          - pnpm exec vitest run --maxWorkers=3 --shard=3/4
+          - pnpm exec vitest run --maxWorkers=3 --shard=4/4
+    env:
+      SA_TEST_APP: ""
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: ${{ matrix.part }}
+
+  native:
+    if: contains(github.event.head_commit.message, '[native]')
+    runs-on: xcode-27
+    timeout-minutes: 75
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Restore the pod downloads
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: sim-pods-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: sim-pods-
+      - name: Xcode project
+        working-directory: apps/mobile
+        run: |
+          xcodebuild -version
+          CI=1 npx expo prebuild --platform ios --clean --no-install
+          cd ios && pod install
+      - name: Build for a device, unsigned
+        working-directory: apps/mobile
+        run: |
+          workspace=$(ls -d ios/*.xcworkspace | head -1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          set +e
+          SKIP_BUNDLING=1 xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build > "$RUNNER_TEMP/build.log" 2>&1
+          rc=$?
+          set -e
+          if [ $rc -ne 0 ]; then grep -E "error:|BUILD FAILED" "$RUNNER_TEMP/build.log" | head -40; exit $rc; fi
+          app=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir "$RUNNER_TEMP/Payload"
+          cp -R "$app" "$RUNNER_TEMP/Payload/"
+          rm -f "$RUNNER_TEMP"/Payload/*.app/main.jsbundle
+          cd "$RUNNER_TEMP" && zip -qry native.zip Payload && ls -la native.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native
+          path: ${{ runner.temp }}/native.zip
+          retention-days: 2
+          compression-level: 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: native-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+          retention-days: 2

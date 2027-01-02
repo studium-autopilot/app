@@ -345,4 +345,29 @@ const config: ExpoConfig = {
 
 const withIosSteps = (config: ExpoConfig) => withoutFaceIdText(withWidgetPrivacyManifest(config));
 
-export default debug ? withIosSteps(config) : withoutScreenshotModule(withIosSteps(config));
+/**
+ * SA_TEST_APP=1, for the branch test/ipad-2027-01-02 only: a test app beside the real one, with an id, name, icon and link scheme of
+ * its own. It asks for nothing a development profile for any id can't give (iCloud, App Group with the widgets, App Attest,
+ * universal links) and never for an update.
+ */
+function asTestApp(app: ExpoConfig): ExpoConfig {
+  const { entitlements: _rights, associatedDomains: _links, infoPlist = {}, ...ios } = app.ios ?? {};
+  const { NSUbiquitousContainers: _folder, ...plist } = infoPlist as Record<string, unknown>;
+  return {
+    ...app,
+    name: "SA 2.0 Test",
+    scheme: "satestzwei",
+    icon: "./assets/icon-test.png",
+    updates: { enabled: false },
+    ios: { ...ios, bundleIdentifier: "de.satest.zwei", icon: "./assets/icon-test.png", infoPlist: plist },
+    plugins: (app.plugins ?? []).filter(
+      (one) => one !== widgetsPlugin && !String(one).startsWith("./plugins/android/"),
+    ),
+  };
+}
+
+export default process.env.SA_TEST_APP === "1"
+  ? withoutScreenshotModule(withoutFaceIdText(asTestApp(config)))
+  : debug
+    ? withIosSteps(config)
+    : withoutScreenshotModule(withIosSteps(config));
