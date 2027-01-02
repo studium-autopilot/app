@@ -1,6 +1,6 @@
-import type { CourseSeries } from "@studium-autopilot/core";
+import type { CourseGroups, CourseSeries, GroupOffer } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { myGroupLabel } from "./groups";
+import { groupFixed, groupIntro, groupPills, myGroupLabel } from "./groups";
 import { examWindow } from "./testing/registrationStudy";
 
 const SEMESTER = "WS 2026/27";
@@ -33,5 +33,49 @@ describe("the student's group on a registration's row", () => {
       "Gruppe 2",
     );
     expect(myGroupLabel([series("2")], SEMESTER, window({ registration: { kind: "exam" } }))).toBeNull();
+  });
+});
+
+describe("a group ILIAS names only as a guess", () => {
+  const offer = (seriesId: string): GroupOffer => ({
+    seriesId,
+    moduleCode: "B180",
+    kind: "tutorial",
+    semester: SEMESTER,
+    weekday: 2,
+    startMinute: 615,
+    endMinute: 705,
+  });
+  const offers = [offer("a"), offer("b")];
+  const course = (more: Partial<CourseGroups>): CourseGroups => ({
+    key: "k",
+    semester: SEMESTER,
+    moduleCode: "B180",
+    kind: "tutorial",
+    offers,
+    mine: null,
+    candidates: ["a"],
+    declined: false,
+    parallel: true,
+    ...more,
+  });
+  const labels = (one: CourseGroups) => offers.map((of) => groupPills(one, of).map(({ label }) => label));
+
+  it("is marked as a maybe, and the student picks", () => {
+    expect(groupFixed(course({}))).toBe(false);
+    expect(groupIntro(course({}))).toContain("könnte es die markierte Gruppe sein");
+    expect(labels(course({}))).toEqual([["vielleicht diese"], []]);
+    expect(labels(course({ candidates: ["a", "b"] }))).toEqual([["eine von diesen"], ["eine von diesen"]]);
+  });
+
+  it("isn't marked where ILIAS names another for sure, which the student can still correct", () => {
+    const sure = course({ mine: { seriesId: "b", via: "ilias" }, ilias: "b" });
+    expect(labels(sure)).toEqual([[], ["laut ILIAS"]]);
+    expect(groupFixed(sure)).toBe(false);
+    expect(groupIntro(sure)).toContain("Stimmt das nicht, wähle deine Gruppe");
+    const corrected = course({ mine: { seriesId: "a", via: "choice" }, ilias: "b", candidates: [] });
+    expect(labels(corrected)).toEqual([[], ["laut ILIAS"]]);
+    expect(groupIntro(corrected)).toContain("statt der aus ILIAS");
+    expect(groupFixed(course({ mine: { seriesId: "alma", via: "alma" } }))).toBe(true);
   });
 });

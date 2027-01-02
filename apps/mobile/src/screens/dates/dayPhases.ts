@@ -26,7 +26,7 @@ export function isPhase(event: StudyEvent): boolean {
 }
 
 export interface DayPhases {
-  /** What the month draws under a day: an exam period wins over the lecture-free time it lies in, as on the semester strip. */
+  /** What the month draws under a day: an exam period wins over the lecture-free time it lies in. */
   phaseOn(day: IsoDate): DayPhase | null;
   /** Whether the day has no lectures, whatever else it is. */
   lectureFree(day: IsoDate): DayPhase | null;

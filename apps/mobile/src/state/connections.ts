@@ -95,7 +95,12 @@ export interface EnrollmentCheck {
   exams?: readonly AlmaExamEntry[];
   /** With `entries`: the units the app doesn't model, by caption. */
   others?: readonly AlmaOtherEntry[];
+  /** What earlier reads listed and this one couldn't withdraw (`withEarlier`): only for the exams' days (`withAlmaExams`). */
+  earlier?: readonly EnrollmentPage[];
 }
+
+/** The exam registrations of one read. */
+export type EnrollmentPage = Pick<EnrollmentCheck, "on" | "semester" | "exams">;
 
 /** When each feed was last read with success, for this account; null: never. */
 export interface FeedsReadAt {
@@ -152,6 +157,11 @@ export interface ConnectionsSnapshot {
     /** Of any scope: the first start's central fetch and Unterlagen's own refresh count too, `feedsReadAt` says what was read. */
     lastSuccessAt: number | null;
     feedsReadAt: FeedsReadAt;
+    /**
+     * When a refresh last read every page of this account's ILIAS courses that was due (`coursesRead`). Where that isn't
+     * known, when an earlier launch read its dates (`openRuntime`); null: never.
+     */
+    documentsReadAt: number | null;
     problem: RefreshProblem | null;
     /** Set with the problem "vpn-required", else null. */
     closed: ClosedServices | null;

@@ -18,7 +18,7 @@ import { useKeyboardRoom } from "./useKeyboardRoom";
 import { PageHead, type PageHeadProps } from "./PageHead";
 import { pullControl, type PullOutcome } from "./pullPhase";
 import { PullFailedMark, usePull } from "./usePull";
-import { usePageTop } from "./pageTop";
+import { pageStart, usePageTop } from "./pageTop";
 import { useSheetFloat } from "./sheetFloat";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
@@ -52,8 +52,8 @@ export interface ScreenProps {
   onScrollBeginDrag?: () => void;
   /** The content grew or shrank (Prüfungen keeps the exam a link named in its place while the page settles). */
   onContentSizeChange?: () => void;
-  /** While the page scrolls: how far its end lies below the screen's bottom edge (Heute's held lists let go once out of sight). */
-  onScroll?: (below: number) => void;
+  /** While the page scrolls: how far its end lies below the screen's bottom edge, and how far it is scrolled. */
+  onScroll?: (below: number, offset: number) => void;
   /** A page's head (title, back, actions) at the top of the page; the pages have no native bar. */
   head?: PageHeadProps;
   /**
@@ -116,16 +116,16 @@ export function Screen({
   const fixedHead = head && pinned ? head : null;
   // The scroll view insets its content by the safe area; a page's head moves from there to `headTop`. Under a pinned head the
   // scroll view begins below the safe area.
-  // Android's scroll view doesn't inset its content by the safe area as UIKit's does: there the page adds the status bar's
-  // height itself, or the head lies under the bar, which takes its taps.
+  // Android's scroll view doesn't inset its content as UIKit's does: there the page adds the status bar's height itself.
   const systemTop = Platform.OS === "android" && !fixedHead ? insets.top : 0;
-  const top =
+  const begins =
     systemTop +
     (fixedHead ? underHead : head || ownHead ? headTop(insets.top, regular) - insets.top : header ? 0 : SPACE.s);
   // A keyboard page under the status bar holds the bar's height as its own inset (`useUnderBar`); a pinned head's scroll view
   // and a sheet's don't reach under it.
   const underBar = Boolean(keyboard) && !fixedHead && !header;
-  const bar = useUnderBar(underBar, insets.top);
+  const { inset, top } = pageStart(insets.top, begins, underBar && Boolean(ownHead));
+  const bar = useUnderBar(underBar, inset);
   // A keyboard page takes back the room a keyboard left once no field of the app has focus (`staleKeyboardRoom`).
   const room = useKeyboardRoom(Boolean(keyboard));
   // Without UIKit's adjustment, which only iOS has, the content keeps clear of the home indicator or Android's bar itself.
@@ -134,7 +134,7 @@ export function Screen({
   const bottom = header && !sheetFloat ? SPACE.l : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
-  const rising = usePageTop(barScroll, Platform.OS === "ios" && !fixedHead ? -insets.top : 0);
+  const rising = usePageTop(barScroll, Platform.OS === "ios" && !fixedHead ? -inset : 0);
   const scrollNode = useCallback(
     (node: ScrollViewInstance | null) => {
       barScroll.current = node;
@@ -148,7 +148,7 @@ export function Screen({
       style={[{ backgroundColor: colors.bg }, PAGE_SCROLL]}
       scrollToOverflowEnabled={rising}
       {...bar.props}
-      contentInset={{ top: underBar ? insets.top : 0, bottom: room.bottom }}
+      contentInset={{ top: underBar ? inset : 0, bottom: room.bottom }}
       onScrollBeginDrag={(e) => {
         room.check(e);
         onScrollBeginDrag?.();
@@ -162,7 +162,7 @@ export function Screen({
               const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
               // Measured to the page's end (the home indicator's room, `end`, is padding) and the screen's edge: the room the
               // keyboard adds under the page while it is up is neither (Heute's held lists would let go while a to-do is typed).
-              onScroll(contentSize.height - end - contentOffset.y - layoutMeasurement.height);
+              onScroll(contentSize.height - end - contentOffset.y - layoutMeasurement.height, contentOffset.y);
             }
           : undefined
       }

@@ -30,6 +30,7 @@ const connections = ({ stored = true, central = {}, refresh = {} }: Given = {}):
     outcome: "done",
     lastSuccessAt: NOON,
     feedsReadAt: { ilias: NOON, alma: NOON },
+    documentsReadAt: NOON,
     problem: null,
     closed: null,
     ...refresh,

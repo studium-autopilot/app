@@ -4,7 +4,7 @@ import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
 export const datesStudyJourneys = [
   {
     // Four days before the exam registration closes (UI review 22.12.: Heute named the Rückmeldung, Termine no window at all).
-    // The sheet due on 16.01. is the next deadline, so the exams have a line of their own above it.
+    // The sheet due on 16.01. is the next deadline, so the exams have a line of their own under the picture.
     id: "anmeldung-offen",
     area: "termine",
     covers: ["pruefungen-anmeldung", "heute-anmeldung", "termine-laeuft"],
@@ -13,13 +13,13 @@ export const datesStudyJourneys = [
       "2027-01-14",
       "--time",
       "10:00",
-      ...expect("4 Prüfungen nicht angemeldet noch 4 Tage", "NÄCHSTE FRIST Abgabe Übungsblatt 4"),
+      ...expect("4 Prüfungen nicht angemeldet noch 4 Tage", "Abgabe Übungsblatt 4"),
       ...tap("4 Prüfungen nicht angemeldet"),
       ...expect(
         "4 Prüfungen nicht angemeldet · noch 4 Tage",
         "2 von 6 angemeldet",
         "Erst in Alma anmelden, dann hier abhaken.",
-        "laut Alma · Termin folgt",
+        "laut Alma · Mi 10.02. · in 27 Tagen",
       ),
       "--role",
       "checkbox",
@@ -52,7 +52,7 @@ export const datesStudyJourneys = [
       ...expect("November 2026"),
       ...tap("Alles", "+2"),
       ...expect("DO 29.10."),
-      ...aria('button "Do 29., 3 Termine, 5 Lehrveranstaltungen" [pressed]'),
+      ...aria('button "Do 29., 3 Termine, 6 Lehrveranstaltungen" [pressed]'),
     ],
   },
   {

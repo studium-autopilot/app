@@ -1,8 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Platform } from "react-native";
 
-/** A value running from 0 to 1 again and again while `on`; it rests at 0 otherwise. Drives transforms and opacity alone. */
-export function useLoop(duration: number, on: boolean): Animated.Value {
+/**
+ * A value running from 0 to 1 again and again while `on`, or only `times` times; it rests at 0 otherwise. Drives transforms and
+ * opacity alone.
+ */
+export function useLoop(duration: number, on: boolean, times = -1): Animated.Value {
   const value = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!on) {
@@ -11,10 +14,11 @@ export function useLoop(duration: number, on: boolean): Animated.Value {
     }
     const loop = Animated.loop(
       Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: Platform.OS !== "web" }),
+      { iterations: times },
     );
     loop.start();
     return () => loop.stop();
-  }, [value, duration, on]);
+  }, [value, duration, on, times]);
   return value;
 }
 

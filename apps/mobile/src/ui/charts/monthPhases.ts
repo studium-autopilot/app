@@ -9,7 +9,7 @@ import { addDays, type IsoDate } from "@studium-autopilot/core";
 import type { PhaseKind } from "../text/labels";
 import { chipLines, linesHold, type LineRoom } from "./chipText";
 
-/** What a day lies in. One per day: an exam period wins over the lecture-free time it overlaps, as on the semester strip. */
+/** What a day lies in. One per day: an exam period wins over the lecture-free time it overlaps. */
 export interface DayPhase {
   kind: PhaseKind;
   /** The band's name: the entry's title ("Weihnachtspause"), or "Vorlesungsfrei" where only the semester calendar says so. */

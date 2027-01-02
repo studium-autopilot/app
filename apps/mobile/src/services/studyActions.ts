@@ -5,6 +5,7 @@
  */
 import {
   catalogOf,
+  correctedKey,
   isGradeCompatible,
   moduleScale,
   type EventState,
@@ -162,15 +163,33 @@ export async function setTopicHidden(rt: Runtime, topic: EventTopic, hidden: boo
   rt.user = { ...rt.user, hiddenTopics: next };
 }
 
-/** The student's group of a course (`CourseGroups.key`); null forgets the choice. Their ILIAS group, if any, still wins. */
-export async function chooseGroup(rt: Runtime, courseKey: string, seriesId: string | null): Promise<void> {
-  await writeRows(rt, (tx, at) =>
-    seriesId === null
-      ? userRepo.deleteGroupChoice(tx, courseKey, at)
-      : userRepo.putGroupChoice(tx, courseKey, seriesId, at),
-  );
+/**
+ * The student's group of a course (`CourseGroups.key`); null forgets the choice. `ilias`: the group ILIAS names, which the choice
+ * corrects (`correctedKey`); null where this device knows of none, which leaves a correction made on another device.
+ */
+export async function chooseGroup(
+  rt: Runtime,
+  courseKey: string,
+  seriesId: string | null,
+  ilias: string | null,
+): Promise<void> {
+  const corrected = correctedKey(courseKey);
+  await writeRows(rt, async (tx, at) => {
+    if (seriesId === null) {
+      const stored = (await userRepo.loadUserState(tx)).groupChoices;
+      for (const key of [courseKey, corrected]) if (stored.has(key)) await userRepo.deleteGroupChoice(tx, key, at);
+      return;
+    }
+    await userRepo.putGroupChoice(tx, courseKey, seriesId, at);
+    if (ilias !== null) await userRepo.putGroupChoice(tx, corrected, ilias, at);
+  });
   const next = new Map(rt.user.groupChoices);
-  if (seriesId === null) next.delete(courseKey);
-  else next.set(courseKey, seriesId);
+  if (seriesId === null) {
+    next.delete(courseKey);
+    next.delete(corrected);
+  } else {
+    next.set(courseKey, seriesId);
+    if (ilias !== null) next.set(corrected, ilias);
+  }
   rt.user = { ...rt.user, groupChoices: next };
 }

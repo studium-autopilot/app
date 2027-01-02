@@ -61,7 +61,7 @@ export function GroupSheet() {
       : undefined;
   };
   const choose = (seriesId: string | null) => {
-    void actions.study.chooseGroup(course.key, seriesId);
+    void actions.study.chooseGroup(course.key, seriesId, course.ilias ?? null);
     goBack("/termine");
   };
   return (

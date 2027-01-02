@@ -4,6 +4,7 @@ import type { SqlParams } from "../data/db";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
+import { groupsPending } from "../screens/dates/useMissingGroups";
 
 /** Monday 9 November 2026, 10:00 in Berlin. */
 const T0 = Date.UTC(2026, 10, 9, 9, 0);
@@ -180,6 +181,17 @@ describe("when each feed was read", () => {
     const env = await demoInstall();
     const store = await reopened(env, "DELETE FROM device_value WHERE key = 'refreshRuns'");
     expect(readAt(store)).toEqual({ ilias: T0, alma: T0 });
+  });
+
+  // The week leaves out a course's classes until its group is known: an updated app that held the question back hid them silently.
+  it("stands in for the courses' reading in an install from before that was kept, and no cut-off refresh takes it back", async () => {
+    const env = await demoInstall();
+    const store = await reopened(env, "DELETE FROM device_value WHERE key = 'documentsReadAt'");
+    const connections = () => store.getSnapshot().connections;
+    expect(connections().refresh).toMatchObject({ runs: 0, documentsReadAt: T0 });
+    expect(groupsPending(connections())).toBe(false);
+    await store.actions.account.refresh("central");
+    expect(connections().refresh).toMatchObject({ documentsReadAt: T0 });
   });
 
   it("comes from the log in an install from before it was kept", async () => {

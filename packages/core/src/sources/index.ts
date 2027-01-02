@@ -1,8 +1,16 @@
 export { mergeTimetables, type TimetableSources } from "./mergeTimetables";
 export { sameSlot } from "./sameSlot";
 export { courseKindOf } from "./courseKind";
-export type { GroupOffer } from "./myGroup";
-export { courseGroups, NO_GROUP, withMyGroups, type CourseGroups, type IliasGroupText, type MyGroup } from "./myGroups";
+export type { GroupDate, GroupOffer } from "./myGroup";
+export {
+  correctedKey,
+  courseGroups,
+  NO_GROUP,
+  withMyGroups,
+  type CourseGroups,
+  type IliasGroupText,
+  type MyGroup,
+} from "./myGroups";
 export {
   iliasDeadlineEvents,
   isPeerFeedback,

@@ -1,23 +1,25 @@
 /** Heute's journeys for scripts/journeys.mjs; those about missing or old data are in todayData.mjs. */
 import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
 
+/** Global Strategy's groups: ILIAS names the student's, "Tutorial 3: Thursday 4 pm - 6 pm". */
+const STRATEGY_GROUPS = "/gruppe?kurs=WS%202026%2F27%7CB290%7Cexercise";
+
 export const todayJourneys = [
   {
     id: "heute-core",
     area: "heute",
-    covers: ["heute-head", "heute-glance", "heute-tiles", "heute-strip", "heute-lists"],
+    covers: ["heute-head", "heute-river", "heute-ects", "heute-grade", "heute-lists"],
     args: [
       ...monday("14:00"),
       ...IPHONE,
-      ...expect(
-        "Guten Tag",
-        "Montag, 16. November",
-        "3. FS · WS 2026/27",
-        "Abgabe Übungsblatt 4",
-        "Mi 18.11. · in 2 Tagen · 12:00",
-        "Woche 6 / 16 · noch 82 Tage",
+      ...expect("Guten Tag", "Montag, 16. November Woche 6 von 16"),
+      ...aria(
+        'slider "Semesterverlauf · WS 2026/27"',
+        'button "in 2 Tagen · Abgabe Übungsblatt 4 · Mi 18.11. · 12:00"',
+        'button "51 ECTS von 180"',
+        'button "Gesamtnote 2,16 · Ziel 2,0"',
+        'tab "Fristen',
       ),
-      ...aria('button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0"', 'tab "Fristen'),
     ],
   },
   {
@@ -28,20 +30,27 @@ export const todayJourneys = [
       ...monday("14:00"),
       "--viewport",
       "ipad",
-      ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Übungsgruppe fehlt"),
+      ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Gruppe wählen (2)"),
+      // The lists beside the picture name the next dates.
+      "--expect-not",
+      "in 2 Tagen Abgabe Übungsblatt 4",
     ],
   },
   {
-    // The dashboard's order: the deadline, exam and Lernen, ECTS and grade, the semester, the week, the lists, then the notices.
+    // The dashboard's order: the greeting over the semester, Lernen, ECTS and grade, the next deadline and exam, the week, the
+    // lists, then the notices.
     id: "heute-order",
     area: "heute",
-    covers: ["heute-glance", "heute-strip", "heute-week", "heute-changes"],
+    covers: ["heute-river", "heute-desk", "heute-week", "heute-changes"],
     args: [
       ...monday("14:00"),
       ...IPHONE,
+      ...expect(
+        "Mär 2 Std. 35 Min. heute lernen 51 ECTS von 180 2,16 Ziel 2,0 Gesamtnote",
+        "in 2 Tagen Abgabe Übungsblatt 4 in 21 Tagen Klausur Global Strategy Diese Woche",
+      ),
       ...aria(
-        'button "Nächste Frist Abgabe Übungsblatt 4 Mi 18.11. · in 2 Tagen · 12:00" - button "Nächste Prüfung Klausur Global Strategy Mo 07.12. · in 21 Tagen" - button "Lernen 2 Std. 35 Min. noch nichts abgehakt · 13 Karten" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0" - text: Semesterverlauf',
-        'frei jetzt Woche - button "Übungsgruppe wählen (3)"',
+        'beginnt später - button "Gruppe wählen (2)" - tablist',
         'button "6 weitere Fristen" - button "4 Änderungen 2 im Stundenplan · 2 in ILIAS" - button "7 neue Unterlagen" - button "Seiten und Einstellungen"',
       ),
       "--expect-not",
@@ -49,7 +58,7 @@ export const todayJourneys = [
     ],
   },
   {
-    // Exams not registered stand where notices do, above the tiles.
+    // Exams not registered stand between the picture and the week.
     id: "heute-registration",
     area: "heute",
     covers: ["heute-registration"],
@@ -59,7 +68,7 @@ export const todayJourneys = [
       "--time",
       "10:00",
       ...IPHONE,
-      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - button "Nächste Frist'),
+      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - text: Diese Woche'),
     ],
   },
   {
@@ -83,10 +92,48 @@ export const todayJourneys = [
     args: [
       ...monday("14:00"),
       ...IPHONE,
-      ...tap("Übungsgruppe wählen (3)"),
-      ...expect("Jahresabschluss Tutorium", "Global Strategy Übung", "Quant. Methoden Übung"),
-      ...tap("Global Strategy Übung"),
-      ...expect("Wähle deine Gruppe, dann zeigt deine Woche nur sie."),
+      // Global Strategy isn't asked for: its tutorial's group in ILIAS names the slot.
+      ...tap("Gruppe wählen (2)"),
+      ...expect("Jahresabschluss Tutorium", "Quant. Methoden Übung"),
+      "--expect-not",
+      "Global Strategy Übung",
+      ...tap("Quant. Methoden Übung"),
+      ...expect("Deine gewählte Gruppe fällt laut Alma aus. Wähle eine andere.", "Besuche ich nicht"),
+    ],
+  },
+  {
+    // The last course without a group is the button's own: the opened list, which would say it again, is gone.
+    id: "heute-group-chosen",
+    area: "heute",
+    covers: ["heute-groups"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      ...tap("Gruppe wählen (2)", "Jahresabschluss Tutorium", "Gruppe 1"),
+      ...aria('button "Gruppe wählen: Quant. Methoden Übung"'),
+      "--expect-aria-not",
+      'button "Quant. Methoden Übung"',
+    ],
+  },
+  {
+    // What ILIAS says can be read wrongly: the student picks another group, and takes that back.
+    id: "heute-group-corrected",
+    area: "heute",
+    covers: ["heute-groups"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      STRATEGY_GROUPS,
+      ...expect("Laut ILIAS bist du in Tutorial 3. Stimmt das nicht, wähle deine Gruppe.", "laut ILIAS"),
+      ...tap("Gruppe 1"),
+      "--link",
+      STRATEGY_GROUPS,
+      ...expect("Du hast diese Gruppe statt der aus ILIAS gewählt.", "laut ILIAS"),
+      ...tap("Wahl zurücknehmen"),
+      "--link",
+      STRATEGY_GROUPS,
+      ...expect("Laut ILIAS bist du in Tutorial 3."),
     ],
   },
   {
