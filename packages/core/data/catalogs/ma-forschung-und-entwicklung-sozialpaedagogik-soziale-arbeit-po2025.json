@@ -1,0 +1,741 @@
+{
+  "id": "ma-forschung-und-entwicklung-sozialpaedagogik-soziale-arbeit-po2025",
+  "programme": "M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit, Besonderer Teil, 14.02.2025 (AmtlBek 2025 Nr. 5)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit, PO 2025",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/modulhandbuecher/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "FESA-1",
+      "title": "Theoretische Zugänge im Kontext von Sozialpädagogik und Sozialer Arbeit",
+      "titleEn": "Theoretische Zugänge im Kontext von Sozialpädagogik und Sozialer Arbeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-2",
+      "title": "Interaktions- und adressat_innenbezogene Forschung und Entwicklung (Mikroperspektiven)",
+      "titleEn": "Interaktions- und adressat_innenbezogene Forschung und Entwicklung (Mikroperspektiven)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-3",
+      "title": "Forschung und Entwicklung zu Organisationen und Institutionalisierungsprozessen von Hilfen im Lebenslauf (Mesoperspektiven)",
+      "titleEn": "Forschung und Entwicklung zu Organisationen und Institutionalisierungsprozessen von Hilfen im Lebenslauf (Mesoperspektiven)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-4",
+      "title": "Forschung und Entwicklung im Kontext gesellschaftlichen Wandels, Macht und globaler sozialer Ungleichheit (Makroperspektiven)",
+      "titleEn": "Forschung und Entwicklung im Kontext gesellschaftlichen Wandels, Macht und globaler sozialer Ungleichheit (Makroperspektiven)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-5.1",
+      "title": "Rezeption und Methoden qualitativer Sozialforschung",
+      "titleEn": "Rezeption und Methoden qualitativer Sozialforschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-5.2",
+      "title": "Rezeption und Methoden quantitativer Sozialforschung",
+      "titleEn": "Rezeption und Methoden quantitativer Sozialforschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-6",
+      "title": "Studienprojekt",
+      "titleEn": "Studienprojekt",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung (Projektbericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-7",
+      "title": "Wahlmodul I",
+      "titleEn": "Wahlmodul I",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-8",
+      "title": "Wahlmodul II",
+      "titleEn": "Wahlmodul II",
+      "ects": 18,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-9.1",
+      "title": "Staatliche Anerkennung – Recht",
+      "titleEn": "Staatliche Anerkennung – Recht",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Vier Klausuren, eine davon benotet; Vorlesungen 1 bis 3 im WS, Vorlesung 4 im SS",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-9.2",
+      "title": "Staatliche Anerkennung – Berufspraxis",
+      "titleEn": "Staatliche Anerkennung – Berufspraxis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FESA-10",
+      "title": "Masterthesis",
+      "titleEn": "Masterthesis",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Ohne staatliche Anerkennung"
+    },
+    {
+      "id": "recognition",
+      "name": "Mit staatlicher Anerkennung"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-1",
+              "FESA-2",
+              "FESA-3",
+              "FESA-4",
+              "FESA-5.1",
+              "FESA-5.2"
+            ]
+          }
+        },
+        {
+          "id": "project",
+          "name": "Studienprojekt",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-6"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlmodul I",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-7"
+            ]
+          }
+        },
+        {
+          "id": "electives2",
+          "name": "Wahlmodul II",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-8"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterthesis",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "project"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "FESA-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "FESA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "FESA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "FESA-5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "FESA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "FESA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "FESA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "FESA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "FESA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "FESA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FESA-5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "FESA-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "FESA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FESA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "FESA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "FESA-8"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "recognition": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-1",
+              "FESA-2",
+              "FESA-3",
+              "FESA-4",
+              "FESA-5.1",
+              "FESA-5.2"
+            ]
+          }
+        },
+        {
+          "id": "project",
+          "name": "Studienprojekt",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-6"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlmodul I",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-7"
+            ]
+          }
+        },
+        {
+          "id": "recognition",
+          "name": "Staatliche Anerkennung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-9.1",
+              "FESA-9.2"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterthesis",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FESA-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "project"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "FESA-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "FESA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "FESA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "FESA-5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "FESA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "FESA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "FESA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "FESA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "FESA-9.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FESA-5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "FESA-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "FESA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "FESA-9.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FESA-9.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "FESA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "FESA-9.1"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix FESA-; ordinance and handbook print 1 to 10, 5.1, 9.1. No codePrefix."
+    },
+    {
+      "id": "lawCourses",
+      "modules": [
+        "FESA-9.1"
+      ],
+      "note": "The courses are those of the law module of the B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung (MHB PDF p. 8), but it is a module of its own here: no shared code."
+    },
+    {
+      "id": "gradedNotCounted",
+      "modules": [
+        "FESA-9.1",
+        "FESA-9.2"
+      ],
+      "note": "Graded in the handbook, but § 13 S. 2 leaves both out of the Gesamtnote: no grade group may name them."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "The handbook says Modul 9.1 begins each winter semester, but lecture 4 runs in the summer semester and the plan begins with it in the 2nd semester: both terms are named, the lectures' terms stand with the exam."
+    },
+    {
+      "id": "tracks",
+      "modules": [],
+      "note": "State recognition is a track: modules 9.1 and 9.2 together replace the electives they stand for, which one pool of 18 CP would let a student mix."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "State recognition also needs a supervised placement after the B.A.'s rules; it carries no CP and no module.",
+      "source": "BT Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit 2025 (AmtlBek 2025 Nr. 5) § 14 S. 1 (S. 72)"
+    },
+    {
+      "note": "Seminars of the Wahlmodule may count for modules 1 to 4 by agreement.",
+      "source": "MHB Sozialpädagogik 18.05.2026 PDF p. 5"
+    }
+  ]
+}

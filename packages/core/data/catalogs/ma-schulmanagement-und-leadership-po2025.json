@@ -1,0 +1,367 @@
+{
+  "id": "ma-schulmanagement-und-leadership-po2025",
+  "programme": "M.A. Schulmanagement und Leadership",
+  "university": "Universität Tübingen",
+  "department": "hector-institut",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Schulmanagement und Leadership, Besonderer Teil, 29.08.2025 (AmtlBek 2025 Nr. 18)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch, gültig ab WiSe 26/27, Stand 23.03.2026",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/hector-institut-fuer-empirische-bildungsforschung/studium/master-schulmanagement/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SML-1",
+      "title": "Leadership und Schulmanagement",
+      "titleEn": "Leadership und Schulmanagement",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-2",
+      "title": "Datengestützte Qualitätsentwicklung im Schulsystem",
+      "titleEn": "Datengestützte Qualitätsentwicklung im Schulsystem",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-3",
+      "title": "Unterrichtsqualität und Unterrichtsentwicklung",
+      "titleEn": "Unterrichtsqualität und Unterrichtsentwicklung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-4",
+      "title": "Forschungsmethoden",
+      "titleEn": "Forschungsmethoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-5",
+      "title": "Wahlpflichtmodul",
+      "titleEn": "Wahlpflichtmodul",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-6",
+      "title": "Digitale Transformation",
+      "titleEn": "Digitale Transformation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-7",
+      "title": "Leitungshandeln, Personalmanagement und Kommunikation",
+      "titleEn": "Leitungshandeln, Personalmanagement und Kommunikation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-8",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML-9",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Schulmanagement und Leadership"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SML-1",
+              "SML-2",
+              "SML-3",
+              "SML-4",
+              "SML-6",
+              "SML-7",
+              "SML-8"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SML-5"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SML-9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "elective",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "SML-9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SML-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SML-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SML-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SML-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SML-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SML-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SML-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SML-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "SML-9"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix SML-; ordinance and handbook print the bare numbers 1 to 9. No codePrefix (a bare number would match any title)."
+    },
+    {
+      "id": "placementSemester",
+      "modules": [
+        "SML-8"
+      ],
+      "note": "Modul 8 may be taken in any semester (FS 1-4); the handbook's plan puts its 3 CP in FS 3 of its totals."
+    },
+    {
+      "id": "usability",
+      "modules": [
+        "SML-3"
+      ],
+      "note": "The handbook's \"Verwendbarkeit\" of Modul 3 says \"Modul 4\" (left over from the old handbook); ordinance and table say 3."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "Neither handbook says in which semester a module runs (\"Jedes Studienjahr\"), so no module names a term; the plan follows a start in the winter semester, the only one there is."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The placement (Modul 8, 3 CP outside the university) may be replaced on application to the Prüfungsausschuss.",
+      "source": "BT 2025 (AmtlBek 2025 Nr. 18) § 5 Abs. 2 (S. 312)"
+    }
+  ]
+}

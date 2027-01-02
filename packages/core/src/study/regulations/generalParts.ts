@@ -30,6 +30,7 @@ import {
 } from "./generalPartBuilders";
 import { ALTERTUM_GENERAL_PARTS } from "./generalPartsAltertum";
 import { AOW_BA_2012 } from "./generalPartsAow";
+import { EDUCATION_GENERAL_PARTS } from "./generalPartsEducation";
 import { EKW_BA_2018 } from "./generalPartsEkw";
 import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
@@ -93,6 +94,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
+  ...EDUCATION_GENERAL_PARTS,
   AOW_BA_2012,
   EKW_BA_2018,
   JURA_NF_2020,

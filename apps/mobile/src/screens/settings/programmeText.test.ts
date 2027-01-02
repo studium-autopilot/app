@@ -2,7 +2,7 @@ import { OTHER_PROGRAMME } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { OTHER_PROGRAMME_LABEL, otherProgrammeLine, programmeName, requestState } from "./programmeText";
 
-const MISSING = "M.Sc. Schulpsychologie";
+const MISSING = "M.A. Cultures of the Global South";
 const BUNDLED = "B.Sc. Economics and Business Administration";
 
 describe("programmeName", () => {

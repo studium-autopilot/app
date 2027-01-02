@@ -29,9 +29,9 @@ describe("programmePickerMatches", () => {
   });
 
   it("marks pickedOnly when the already picked programme was the sole match for the query", () => {
-    const result = programmePickerMatches("Schulpsychologie", "M.Sc. Schulpsychologie", 8);
+    const result = programmePickerMatches("Global South", "M.A. Cultures of the Global South", 8);
     expect(result).toEqual({ hits: [], more: 0, pickedOnly: true });
-    expect(programmePickerMatches("Biotechnologie", "M.Sc. Schulpsychologie", 8)).toEqual({
+    expect(programmePickerMatches("Biotechnologie", "M.A. Cultures of the Global South", 8)).toEqual({
       hits: [],
       more: 0,
       pickedOnly: false,

@@ -74,6 +74,24 @@ describe("retake lines", () => {
   });
 });
 
+describe("the withdrawal line", () => {
+  const withdrawalLine = (catalogId: string) =>
+    examRuleGroups(procedureOf(catalogId)).find((group) => group.title === "Abmelden und Rücktritt")?.lines[0];
+
+  it("names both days where M.A. Schulforschung's ordinance and its page differ, marked as unconfirmed", () => {
+    const line = withdrawalLine("ma-schulforschung-und-schulentwicklung-po2025");
+    expect(plain(line?.text ?? "")).toContain("1 Werktag vor schriftlichen und 6 vor mündlichen");
+    expect(plain(line?.text ?? "")).toContain("7 Werktage vor beiden");
+    expect(plain(line?.sources ?? "")).toContain("nicht bestätigt");
+  });
+
+  it("keeps the days of an ordinance without words of its own", () => {
+    expect(plain(withdrawalLine("ma-erwachsenenbildung-weiterbildung-po2025")?.text ?? "")).toBe(
+      "Ohne Grund abmelden: schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht",
+    );
+  });
+});
+
 describe("illnessLine", () => {
   it("gives the certificate's days as the department counts them, on its basis, else the ordinance's word", () => {
     const ecoba = illnessLine(procedureOf("ecoba-po2023"));

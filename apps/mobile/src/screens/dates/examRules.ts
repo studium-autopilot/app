@@ -134,7 +134,8 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       title: "Abmelden und Rücktritt",
       lines: [
         line(
-          `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`,
+          withdrawal.wording ??
+            `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`,
           withdrawal,
         ),
         illnessLine(procedure),

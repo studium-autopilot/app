@@ -2,6 +2,7 @@
  * Contacts for WiSo Sozialwissenschaften: Erziehungswissenschaft and Empirische Kulturwissenschaft (EKW).
  */
 import type { Contact } from "../types";
+import { BILDUNG, ERWACHSENENBILDUNG, SCHULFORSCHUNG, SOZIALPAEDAGOGIK } from "./educationPages";
 import { CHECKED, WISO_SOZ, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, slots, tuebingen } from "./helpers";
 
 const IFE = `${WISO_SOZ}/erziehungswissenschaft`;
@@ -12,6 +13,8 @@ export const WISO_EZW_EKW_CONTACTS: readonly Contact[] = [
   {
     id: "erziehungswissenschaft-studienfachberatung",
     department: "erziehungswissenschaft",
+    // Each master has an adviser of its own (`educationContacts.ts`).
+    for: ["bachelor", "minor", "teaching"],
     name: "Studienfachberatung (IfE)",
     about: "Studienverlauf, Anrechnung und Fragen zum Studium",
     address: tuebingen("Münzgasse 26", "72070"),
@@ -71,7 +74,15 @@ export const WISO_EZW_EKW_CONTACTS: readonly Contact[] = [
         email: "pa-ezw@wiso.uni-tuebingen.de",
         phone: "+49 7071 29-72563",
         room: "Raum 1.28",
-        for: ["bachelor", "minor", "master"],
+        for: ["bachelor", "minor"],
+      },
+      {
+        name: "Susanne Kratzer-Binder",
+        role: "M.A. Erwachsenenbildung, M.A. Schulforschung",
+        email: "pa-ezw@wiso.uni-tuebingen.de",
+        phone: "+49 7071 29-72563",
+        room: "Raum 1.28",
+        programmes: [...ERWACHSENENBILDUNG, ...SCHULFORSCHUNG],
       },
       {
         name: "Daniela Junk, M.A.",
@@ -83,11 +94,19 @@ export const WISO_EZW_EKW_CONTACTS: readonly Contact[] = [
       },
       {
         name: "Weronika Jagiela",
-        role: "M.A. & M.Ed. Erweiterungsfach",
+        role: "M.Ed. Erweiterungsfach",
         email: "pa-ezw@wiso.uni-tuebingen.de",
         phone: "+49 7071 29-74242",
         room: "Raum 1.31",
-        for: ["master", "teaching"],
+        for: ["teaching"],
+      },
+      {
+        name: "Weronika Jagiela",
+        role: "M.A. Bildung und Erziehung, M.A. Sozialpädagogik",
+        email: "pa-ezw@wiso.uni-tuebingen.de",
+        phone: "+49 7071 29-74242",
+        room: "Raum 1.31",
+        programmes: [...BILDUNG, ...SOZIALPAEDAGOGIK],
       },
     ],
     email: "pa-ezw@wiso.uni-tuebingen.de",

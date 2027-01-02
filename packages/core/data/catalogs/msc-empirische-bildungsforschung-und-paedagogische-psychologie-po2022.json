@@ -1,0 +1,506 @@
+{
+  "id": "msc-empirische-bildungsforschung-und-paedagogische-psychologie-po2022",
+  "programme": "M.Sc. Empirische Bildungsforschung und Pädagogische Psychologie",
+  "university": "Universität Tübingen",
+  "department": "hector-institut",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. EBPP, Besonderer Teil, 18.03.2022 (AmtlBek 2022 Nr. 9)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. EBPP 2022, Stand 30.11.2021",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/hector-institut-fuer-empirische-bildungsforschung/studium/master-ebpp/downloads/"
+    },
+    {
+      "id": "successor",
+      "title": "Studien- und Prüfungsordnung M.Sc. Empirische Bildungsforschung und Pädagogische Psychologie, Besonderer Teil, 29.08.2025 (AmtlBek 2025 Nr. 18)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEBPP22-01",
+      "title": "Evidenzorientierung im Bildungssystem",
+      "titleEn": "Evidenzorientierung im Bildungssystem",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-02",
+      "title": "Bildungsumwelten prüfen und verbessern – Diagnostik, Intervention und Evaluation",
+      "titleEn": "Bildungsumwelten prüfen und verbessern – Diagnostik, Intervention und Evaluation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-03",
+      "title": "Forschungsmethoden",
+      "titleEn": "Forschungsmethoden",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-04",
+      "title": "Vertiefung Forschungsmethoden",
+      "titleEn": "Vertiefung Forschungsmethoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-05",
+      "title": "Forschendes Lernen 1",
+      "titleEn": "Forschendes Lernen 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-06",
+      "title": "Forschendes Lernen 2",
+      "titleEn": "Forschendes Lernen 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-07",
+      "title": "Forschendes Lernen 3",
+      "titleEn": "Forschendes Lernen 3",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-08",
+      "title": "Berufspraktische Erfahrungen",
+      "titleEn": "Berufspraktische Erfahrungen",
+      "ects": 18,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht und Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-09",
+      "title": "Wahlbereich I",
+      "titleEn": "Wahlbereich I",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (nach Angebot), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-10",
+      "title": "Wahlbereich II",
+      "titleEn": "Wahlbereich II",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (nach Angebot), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP22-11",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Empirische Bildungsforschung und Pädagogische Psychologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Studienbereiche I bis III",
+          "ects": {
+            "min": 57,
+            "max": 57
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP22-01",
+              "MEBPP22-02",
+              "MEBPP22-03",
+              "MEBPP22-04",
+              "MEBPP22-05",
+              "MEBPP22-06",
+              "MEBPP22-07"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Berufsorientierung und Praktikum",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP22-08"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Ergänzung Grundlagen und Interdisziplinäre Vertiefung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP22-09",
+              "MEBPP22-10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP22-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MEBPP22-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP22-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP22-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MEBPP22-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP22-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "MEBPP22-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MEBPP22-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP22-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP22-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEBPP22-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEBPP22-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEBPP22-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP22-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP22-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP22-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MEBPP22-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEBPP22-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 14,
+          "code": "MEBPP22-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEBPP22-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEBPP22-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MEBPP22-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "MEBPP22-11"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 4
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix MEBPP22-: modules 03, 04, 08, 09, 10 and 11 have other titles or CP under the PO 2025."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and its general part allows none then (§ 2)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "12 of Modul 08's 18 CP are a placement outside the university.",
+      "source": "BT M.Sc. 2022 (AmtlBek 2022 Nr. 9) § 5 Abs. 2 (S. 376)"
+    }
+  ]
+}

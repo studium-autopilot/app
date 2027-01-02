@@ -8,6 +8,7 @@ import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
+import { EDUCATION_SCIENCES_SHAPES } from "./codeShapes/educationSciences";
 import { EKW_2018_SHAPES } from "./codeShapes/ekw2018";
 import { EKW_SHAPES } from "./codeShapes/ekw";
 import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
@@ -191,6 +192,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
   },
+  ...EDUCATION_SCIENCES_SHAPES,
   ...EAS_SHAPES,
   ...ENGLISCH_BIWI_SHAPES,
   {

@@ -1,0 +1,717 @@
+{
+  "id": "bsc-empirische-bildungsforschung-und-paedagogische-psychologie-po2025",
+  "programme": "B.Sc. Empirische Bildungsforschung und Pädagogische Psychologie",
+  "university": "Universität Tübingen",
+  "department": "hector-institut",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Empirische Bildungsforschung und Pädagogische Psychologie, Besonderer Teil, 29.08.2025 (AmtlBek 2025 Nr. 18)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "at",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 2021 Nr. 4, S. 68 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. EBPP ab Wintersemester 2026/2027",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/hector-institut-fuer-empirische-bildungsforschung/studium/bachelor-ebpp/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BEBPP-1",
+      "title": "Einführung in die Pädagogische Psychologie",
+      "titleEn": "Einführung in die Pädagogische Psychologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Vorlesung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-2",
+      "title": "Grundlagen der Erziehungswissenschaft",
+      "titleEn": "Grundlagen der Erziehungswissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Seminar); die Modulübersicht nennt stattdessen die Klausur zur zweiten Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-3",
+      "title": "Grundlagen der Psychologie I: Lernen, Wahrnehmen und Gedächtnis",
+      "titleEn": "Grundlagen der Psychologie I: Lernen, Wahrnehmen und Gedächtnis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., Einführung in die Psychologie II)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-4",
+      "title": "Grundlagen der Psychologie II: Motivation, Entwicklung und (psychische) Gesundheit",
+      "titleEn": "Grundlagen der Psychologie II: Motivation, Entwicklung und (psychische) Gesundheit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., Einführung in die Psychologie III)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-5",
+      "title": "Statistik I",
+      "titleEn": "Statistik I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-6",
+      "title": "Statistik II",
+      "titleEn": "Statistik II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-7",
+      "title": "Diagnostik I",
+      "titleEn": "Diagnostik I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-8",
+      "title": "Experimentalpsychologisches Praktikum",
+      "titleEn": "Experimentalpsychologisches Praktikum",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-9",
+      "title": "Diagnostik II",
+      "titleEn": "Diagnostik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-10",
+      "title": "Einführung in die Empirische Bildungsforschung",
+      "titleEn": "Einführung in die Empirische Bildungsforschung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-11",
+      "title": "Vertiefung Interdisziplinäre Perspektiven I",
+      "titleEn": "Vertiefung Interdisziplinäre Perspektiven I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-12",
+      "title": "Vertiefung Interdisziplinäre Perspektiven II",
+      "titleEn": "Vertiefung Interdisziplinäre Perspektiven II",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-13",
+      "title": "Vertiefung Interdisziplinäre Perspektiven III",
+      "titleEn": "Vertiefung Interdisziplinäre Perspektiven III",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-14",
+      "title": "Überfachliche Qualifikationen",
+      "titleEn": "Überfachliche Qualifikationen",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-15",
+      "title": "Vertiefung Empirische Bildungsforschung und Pädagogische Psychologie I",
+      "titleEn": "Vertiefung Empirische Bildungsforschung und Pädagogische Psychologie I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Seminare: Hausarbeit oder mündliche Prüfung (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-16",
+      "title": "Vertiefung Empirische Bildungsforschung und Pädagogische Psychologie II",
+      "titleEn": "Vertiefung Empirische Bildungsforschung und Pädagogische Psychologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Seminare: Hausarbeit oder mündliche Prüfung (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-17",
+      "title": "Berufspraktische Erfahrung",
+      "titleEn": "Berufspraktische Erfahrung",
+      "ects": 24,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht, Referat, Übungsblätter, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-18",
+      "title": "Vorbereitung auf die Bachelorarbeit",
+      "titleEn": "Vorbereitung auf die Bachelorarbeit",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Exposé und Übungsblätter, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEBPP-19",
+      "title": "Kolloquium und Bachelorarbeit",
+      "titleEn": "Kolloquium und Bachelorarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Empirische Bildungsforschung und Pädagogische Psychologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 126,
+            "max": 126
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BEBPP-1",
+              "BEBPP-2",
+              "BEBPP-3",
+              "BEBPP-4",
+              "BEBPP-5",
+              "BEBPP-6",
+              "BEBPP-7",
+              "BEBPP-8",
+              "BEBPP-9",
+              "BEBPP-10",
+              "BEBPP-15",
+              "BEBPP-16",
+              "BEBPP-17",
+              "BEBPP-18"
+            ]
+          }
+        },
+        {
+          "id": "interdisciplinary",
+          "name": "Vertiefung Interdisziplinäre Perspektiven",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BEBPP-11",
+              "BEBPP-12",
+              "BEBPP-13"
+            ]
+          }
+        },
+        {
+          "id": "transferable",
+          "name": "Überfachliche Qualifikationen",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BEBPP-14"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Kolloquium und Bachelorarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BEBPP-19"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "BEBPP-19",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BEBPP-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BEBPP-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BEBPP-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "BEBPP-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "BEBPP-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BEBPP-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "BEBPP-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BEBPP-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "BEBPP-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BEBPP-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BEBPP-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BEBPP-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BEBPP-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BEBPP-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BEBPP-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BEBPP-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "BEBPP-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "BEBPP-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 22,
+          "code": "BEBPP-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "BEBPP-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BEBPP-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BEBPP-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "BEBPP-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BEBPP-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BEBPP-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "BEBPP-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "BEBPP-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "BEBPP-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "BEBPP-19"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix BEBPP-; ordinance and handbook print the bare numbers. No codePrefix."
+    },
+    {
+      "id": "module2Exam",
+      "modules": [
+        "BEBPP-2"
+      ],
+      "note": "The handbook's description (PDF p. 16) marks the seminar's Hausarbeit as the graded exam, its overview (PDF p. 10) the second lecture's Klausur; the ordinance says \"schriftlich\". Reading: the description (Hausarbeit)."
+    },
+    {
+      "id": "planOverview",
+      "modules": [],
+      "note": "The handbook's plan by module title (PDF p. 9) sums to 30/33/32/28/27/30, its plan by course (PDF p. 10-12) to 30/33/26/28/30/33. The catalog follows the detailed one, which adds up course by course."
+    },
+    {
+      "id": "moduleTitles1113",
+      "modules": [
+        "BEBPP-11",
+        "BEBPP-12",
+        "BEBPP-13"
+      ],
+      "note": "The descriptions of all six Schwerpunkte are headed \"11 / 12 / 13 Bildung und Erziehung\" and still name the CP split under the old numbers 10 to 12; the ordinance's table gives 6, 6 and 12 CP."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and its general part allows none then (§ 2)."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The interdisciplinary modules take courses of six Schwerpunkte (Bildung und Erziehung; Bildung, Politik und Wirtschaft; Bildung und Gesellschaft; Bildung, Digitalisierung und Medien; Bildung und Gesundheit; Bildung und Sprache); at least two Schwerpunkte must occur over the three modules.",
+      "source": "MHB B.Sc. ab WS 2026/27 3. (S. 4, PDF p. 5) (S. 5)"
+    },
+    {
+      "note": "21 of Modul 17's 24 CP are a placement outside the university; the Prüfungsausschuss may allow replacement modules, which never count in the grade.",
+      "source": "BT B.Sc. 2025 (AmtlBek 2025 Nr. 18) § 4 Abs. 3 (S. 301)"
+    },
+    {
+      "note": "6 of the 21 CP überfachliche berufsfeldorientierte Kompetenzen are part of Modul 1 and 18 (3 CP each).",
+      "source": "BT B.Sc. 2025 (AmtlBek 2025 Nr. 18) § 4 Abs. 2 (S. 301)"
+    }
+  ]
+}

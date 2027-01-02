@@ -125,6 +125,8 @@ describe("searchProgrammes", () => {
       expect(names(query)).toContain("B.Sc. Economics and Business Administration");
       expect(names(query).at(-1)).toMatch(/Lehramt .* Wirtschaftswissenschaft$/);
     }
+    expect(names("adult continuing education")[0]).toBe("M.A. Erwachsenenbildung/Weiterbildung");
+    expect(names("school management")).toEqual(["M.A. Schulmanagement und Leadership"]);
     // The subject as a whole word only: Schulpsychologie is none.
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });

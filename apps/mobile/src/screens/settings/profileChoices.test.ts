@@ -9,7 +9,7 @@ import {
   type Programme,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
+import { partInSlot, partSections, poHint, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
 const programme = (
@@ -98,6 +98,19 @@ describe("programmeGroups", () => {
   });
 });
 
+describe("poHint", () => {
+  const family = programmeFamilies().find((one) => one.family === "ma-schulforschung-und-schulentwicklung");
+  const other = programmeFamilies().find((one) => one.family === "ma-erwachsenenbildung-weiterbildung");
+  it("names the PO the start puts the student under, and the one they had to ask to keep", () => {
+    expect(family && poHint(family, family.pos, "WS 2023/24")).toBe(
+      "Mit Studienbeginn WS 2023/24 studierst du nach der PO 2025, außer du hast bis 31.03.2026 beantragt, nach der PO 2012 zu bleiben.",
+    );
+    expect(other && poHint(other, other.pos, "WS 2023/24")).toBe(
+      "Mit Studienbeginn WS 2023/24 studierst du nach der PO 2012, außer du bist in eine neuere gewechselt.",
+    );
+  });
+});
+
 describe("poMeta", () => {
   it("says from when and until when a PO applies, as far as the app knows", () => {
     expect(poMeta({ name: "PO 2018", from: "WS 2018/19", until: "2027-09-30", sources: [] })).toBe(
@@ -105,6 +118,9 @@ describe("poMeta", () => {
     );
     expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
     expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
+    expect(
+      poMeta({ name: "PO 2012", from: "WS 2012/13", until: "2028-09-30", onRequestBy: "2026-03-31", sources: [] }),
+    ).toBe("Seit WS 2012/13 · gilt bis 30.09.2028 · nur auf Antrag bis 31.03.2026");
   });
 });
 
