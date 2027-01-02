@@ -815,37 +815,61 @@
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 6,
+          "ects": 3,
           "code": "SAW-12"
         },
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 9,
+          "ects": 3,
+          "code": "SAW-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
           "code": "SAW-14"
         },
         {
           "kind": "module",
           "studySemester": 5,
           "ects": 6,
+          "code": "SAW-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
           "code": "SAW-16"
         },
         {
           "kind": "module",
           "studySemester": 6,
-          "ects": 18,
+          "ects": 3,
+          "code": "SAW-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
           "code": "SAW-13"
         },
         {
           "kind": "module",
           "studySemester": 6,
-          "ects": 9,
-          "code": "SAW-15"
+          "ects": 3,
+          "code": "SAW-14"
         },
         {
           "kind": "module",
           "studySemester": 6,
           "ects": 3,
+          "code": "SAW-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
           "code": "SAW-16"
         }
       ]
@@ -1271,37 +1295,61 @@
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 6,
+          "ects": 3,
           "code": "SAW-12"
         },
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 9,
+          "ects": 3,
+          "code": "SAW-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
           "code": "SAW-14"
         },
         {
           "kind": "module",
           "studySemester": 5,
           "ects": 6,
+          "code": "SAW-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
           "code": "SAW-16"
         },
         {
           "kind": "module",
           "studySemester": 6,
-          "ects": 18,
+          "ects": 3,
+          "code": "SAW-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
           "code": "SAW-13"
         },
         {
           "kind": "module",
           "studySemester": 6,
-          "ects": 9,
-          "code": "SAW-15"
+          "ects": 3,
+          "code": "SAW-14"
         },
         {
           "kind": "module",
           "studySemester": 6,
           "ects": 3,
+          "code": "SAW-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
           "code": "SAW-16"
         }
       ]
@@ -1351,7 +1399,7 @@
       "note": "The handbook's study plan for Erwachsenenbildung (S. 14) shows Modul 8a in FS 3 and Modul 11 in FS 4; BT § 4 Tabelle B has 8b and Modul 11 in FS 3. The catalog follows the ordinance."
     },
     {
-      "id": "modelPlanOpen",
+      "id": "modelPlanSplit",
       "modules": [
         "SAW-12",
         "SAW-13",
@@ -1359,7 +1407,7 @@
         "SAW-15",
         "SAW-16"
       ],
-      "note": "BT § 4 places Module 12–15 in FS 5+6 and Modul 16 in FS 1–6 without a split; the catalog puts 12 and 14 in FS 5, 13 and 15 in FS 6 and spreads Modul 16 so each semester adds up to the handbook's totals (S. 13 f.: 30/30/27/33/30/30 and 30/30/30/33/27/30)."
+      "note": "BT § 4 places Module 12–15 in FS 5+6 and Modul 16 in FS 1–6 without a split; the catalog takes the handbook's (MHB S. 15 f.): 12 3 + 3, 13 3 + 15, 14 and 15 6 + 3, and 16 3/6/3/–/3/6 (Soziale Arbeit) and 3/9/–/–/3/6 (Erwachsenenbildung)."
     },
     {
       "id": "module10Title",

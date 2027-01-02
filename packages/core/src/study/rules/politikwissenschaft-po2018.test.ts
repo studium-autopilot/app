@@ -201,16 +201,13 @@ describe("composed degrees with Politikwissenschaft PO 2018", () => {
 });
 
 describe("B.A. Politikwissenschaft PO 2018, recommended semesters", () => {
-  // A module offered once a year sits in a semester of its term for a winter start, unless the BT's plan itself puts it in the
-  // other term; then the catalog keeps the BT's semester and names the conflict in its "terms" gap.
-  it("recommends a module offered once a year in a semester of that term, or names the BT's conflict", () => {
-    for (const catalog of [hf, nf]) {
-      const offTerm = catalog.modules
-        .filter(
-          (m) => m.offered.length === 1 && (m.recommendedSemester % 2 === 1 ? "winter" : "summer") !== m.offered[0],
-        )
-        .map((m) => m.code);
-      expect(offTerm, catalog.id).toEqual(catalog.gaps.find((g) => g.id === "terms")?.modules ?? []);
-    }
+  it("recommends what starts in the winter only for FS 5, the winter of the BT's FS 4+5", () => {
+    const semester = (catalog: ProgrammeCatalog, code: string) =>
+      catalog.modules.find((m) => m.code === code)?.recommendedSemester;
+    for (const code of ["POL18-M9", "POL18-M10", "POL18-M11", "POL18-M12", "POL18-M13"])
+      expect(semester(hf, code), code).toBe(5);
+    // Politikfelder starts in the summer in the Hauptfach's handbook, in the winter in the Nebenfach's.
+    expect(semester(hf, "APOL-BED-M4")).toBe(2);
+    expect(semester(nf, "APOL-BED-M4")).toBe(5);
   });
 });

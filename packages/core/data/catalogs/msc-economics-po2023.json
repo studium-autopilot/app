@@ -1254,7 +1254,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 2,
       "offered": [
         "summer"
       ],
@@ -2120,10 +2120,12 @@
           "code": "E432"
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 3,
           "ects": 9,
-          "code": "E434"
+          "blocks": [
+            "specialization"
+          ]
         },
         {
           "kind": "module",
@@ -2437,13 +2439,13 @@
           "kind": "module",
           "studySemester": 2,
           "ects": 9,
-          "code": "DS401"
+          "code": "E422"
         },
         {
           "kind": "module",
           "studySemester": 3,
           "ects": 9,
-          "code": "E422"
+          "code": "DS401"
         },
         {
           "kind": "module",
@@ -3366,6 +3368,15 @@
       "id": "gradeTruncation",
       "modules": [],
       "note": "MRPO § 35 (2) applies § 19 (2) and § 19 (3) S. 2 to the Gesamtnote but not § 19 (3) S. 3, which keeps two decimals and cuts the rest. Read as two decimals, cut (as for EcoBA under the same BRPO wording); whether the Gesamtnote is cut or rounded is not regulated. Unconfirmed by the Prüfungsamt."
+    },
+    {
+      "id": "planTerms",
+      "modules": [
+        "E422",
+        "E434",
+        "DS401"
+      ],
+      "note": "Two example curricula name a summer module for the 3rd semester, a winter: E434 (standard, MHB p. 19) and E422 (Economic History, p. 20); both descriptions and the module lists of this programme say SS. In the catalog's plan E434's place is an open slot, and E422 changes places with DS401, which runs in both terms."
     }
   ],
   "unchecked": [

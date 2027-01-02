@@ -168,7 +168,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 5,
       "offered": [
         "winter"
       ],
@@ -311,14 +311,8 @@
         },
         {
           "kind": "module",
-          "studySemester": 4,
-          "ects": 4,
-          "code": "APOL-BED-M4"
-        },
-        {
-          "kind": "module",
           "studySemester": 5,
-          "ects": 5,
+          "ects": 9,
           "code": "APOL-BED-M4"
         },
         {
@@ -356,8 +350,10 @@
   "gaps": [
     {
       "id": "terms",
-      "modules": ["APOL-BED-M4"],
-      "note": "BT § 3 (3) (AmtlBek 9/2018, S. 373) recommends module 4 Politikfelder for FS 4+5, but the Nebenfach handbook starts it in the winter only (MHB NF p. 13): for a student who starts in the winter, FS 4 is a summer. The catalog keeps the BT's FS 4 and the Nebenfach handbook's term (see module4: the Hauptfach handbook starts the same module in the summer); the app may suggest it for a summer in which the Nebenfach handbook doesn't offer it."
+      "modules": [
+        "APOL-BED-M4"
+      ],
+      "note": "BT § 3 (3) (AmtlBek 9/2018, S. 373) recommends module 4 Politikfelder for FS 4+5, but the Nebenfach handbook starts it in the winter only (MHB NF p. 13), and FS 4 is a summer. Its overview (p. 7) prints 2 + 7 CP in FS 4 + 5; its plan (p. 8) puts the lecture, the seminar on Politikfelder and the exam into FS 5, and only the other seminar, on Politische Wirtschaftslehre, into FS 4. The catalog plans the whole module for FS 5 (see module4: the Hauptfach handbook starts the same module in the summer)."
     },
     {
       "id": "codes",
@@ -380,10 +376,9 @@
         "POL-M3",
         "POL-M6",
         "POL-HF-M7",
-        "APOL-BED-M4",
         "APOL-M7"
       ],
-      "note": "BT § 3 (3) recommends two-semester modules (FS 1+2, 2+3, 3+4, 4+5, 5+6) without a split of their CP; the model plan splits them roughly in half."
+      "note": "BT § 3 (3) recommends two-semester modules (FS 1+2, 2+3, 3+4, 4+5, 5+6) without a split of their CP; the model plan splits them roughly in half, except module 4 (see terms)."
     },
     {
       "id": "orientationRetake",

@@ -335,7 +335,30 @@
               "Bio107"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "blocks": [
+                {
+                  "id": "chemistry",
+                  "name": "Biochemie (mit Fach Chemie statt Chemie)",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "Bio107"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "modelPlan": [
@@ -476,7 +499,30 @@
               "Bio107"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "blocks": [
+                {
+                  "id": "chemistry",
+                  "name": "Biochemie (mit Fach Chemie statt Chemie)",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "Bio107"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "thesis",
@@ -622,10 +668,6 @@
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "Students combining Biologie with Chemie must take Bio107 Biochemie, not Bio106.",
-      "source": "BT § 3 (2) S. 4"
     },
     {
       "note": "Admission to the Bachelorarbeit in Biologie needs the ECTS of Bio101, Bio121, Bio104, Bio122, Bio111, Bio126, Bio125 and Bio127.",

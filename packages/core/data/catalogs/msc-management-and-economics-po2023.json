@@ -196,7 +196,7 @@
       "ects": 6,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 2,
       "offered": [
         "summer"
       ],
@@ -2122,10 +2122,14 @@
           "code": "B430B"
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 1,
           "ects": 6,
-          "code": "B417"
+          "blocks": [
+            "specializations",
+            "elective",
+            "externalElectives"
+          ]
         },
         {
           "kind": "module",
@@ -2229,7 +2233,7 @@
       "modules": [
         "B417"
       ],
-      "note": "The example plan (MHB p. 81) puts B417 into Specialization Studies though it isn't on that list, and uses E446 Health Economics, which has no description; E446 is a 6-CP Elective Studies slot here."
+      "note": "The example plan (MHB p. 81) puts B417 into the Specialization Studies of the 1st semester, though it isn't on that list and runs in the summer only; and it uses E446 Health Economics, which has no description. Both are open slots here."
     },
     {
       "id": "gradeTruncation",

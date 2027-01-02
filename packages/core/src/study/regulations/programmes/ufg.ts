@@ -52,10 +52,12 @@ export const UFG_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Regelmäßige und erfolgreiche Teilnahme an den Modulen bis zum 5. Fachsemester (UFGAM_BA_1 bis 10)",
+        wording:
+          "Regelmäßige und erfolgreiche Teilnahme an den Modulen bis zum 5. Fachsemester (UFGAM_BA_1 bis 10) und 15 LP überfachliche Kompetenzen bei der Anmeldung",
         ects: null,
         sources: [
           { ...BT_2020, ref: "Art. 1 Nr. 4 (§ 10 Abs. 1)", page: "S. 793" },
+          { ...AT, ref: "§ 23 Nr. 4", page: "S. 941" },
           { ...MHB, ref: "UFGAM_BA_11, Teilnahmevoraussetzungen", page: "S. 22" },
         ],
       },

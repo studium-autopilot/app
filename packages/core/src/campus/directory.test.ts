@@ -261,4 +261,24 @@ describe("campusDirectory", () => {
     ]);
     expect(ids(geschWiwi.links)).toEqual(expect.arrayContaining(["studienbeginn", "faq-bachelor", "faq-master"]));
   });
+  it("lists what two subjects share once: the Prüfungsamt with both clerks, the library and the ordinances", () => {
+    const parts = ["hf-germanistik-po2022", "nf-allgemeine-rhetorik-po2026"];
+    const { contacts, links, portals } = campusDirectory(catalogOf({ programme: "hf-germanistik-po2022", parts }));
+    const offices = contacts.filter((c) => c.name === "Prüfungsamt (ZPA)");
+    const clerks = parts.flatMap(
+      (id) => campusDirectory(id).contacts.find((c) => c.name === "Prüfungsamt (ZPA)")?.people ?? [],
+    );
+    expect(offices).toHaveLength(1);
+    expect(offices[0]?.people).toHaveLength(clerks.length);
+    expect(offices[0]?.people).toEqual(expect.arrayContaining(clerks));
+    expect(portals.filter((p) => p.name === "Brechtbau-Bibliothek")).toHaveLength(1);
+    for (const pages of [links, portals]) expect(new Set(pages.map((p) => p.url)).size).toBe(pages.length);
+  });
+  it("names a clerk of both subjects once, with both", () => {
+    const parts = ["hf-medienwissenschaft-po2026", "nf-allgemeine-rhetorik-po2026"];
+    const { contacts } = campusDirectory(catalogOf({ programme: "hf-medienwissenschaft-po2026", parts }));
+    const [clerk, ...others] = contacts.find((c) => c.name === "Prüfungsamt (ZPA)")?.people ?? [];
+    expect(clerk?.role).toBe("Allgemeine Rhetorik, Medienwissenschaft");
+    expect(others).toEqual([]);
+  });
 });

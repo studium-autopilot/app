@@ -139,6 +139,14 @@ describe("orientationSlots", () => {
       orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 }),
     ).toEqual(["B110", null]);
   });
+
+  it("gives each module one slot where all are needed, so none stays empty once they are passed", () => {
+    // 12, 9 and 9 ECTS: four slots of the smallest would fill only three.
+    const study = studyOf(bundledCatalog("hf-politikwissenschaft-po2019"), "standard");
+    expect(orientationSlots(study, [])).toEqual([null, null, null]);
+    expect(orientationSlots(study, ["APOL-M1"])).toEqual(["APOL-M1", null, null]);
+    expect(orientationSlots(study, ["APOL-M1", "POL-M2", "POL-M3"])).toEqual(["APOL-M1", "POL-M2", "POL-M3"]);
+  });
 });
 
 describe("attemptChoices", () => {

@@ -138,7 +138,7 @@ const SUBJECTS: readonly Subject[] = [
     id: "bed-italienisch-po2022",
     plan: numbered("ITA_BE_", ["FWE", "L I", "L II", "S I", "S II", "P I", "P II", "P III", "FD", "L III", "S III K"]),
     thesis: "ITA_BE_BA",
-    mistake: { without: "ITA_BE_FWE", short: "electives" },
+    mistake: { without: "ITA_BE_S III K", instead: "ITA_BE_L III K", short: "linguistics" },
     grades: { ITA_BE_FWE: null, "ITA_BE_L I": 1.0, ITA_BE_FD: 2.0, ITA_BE_BA: 3.0 },
     fachnote: 1.6, // (6 · 1,0 + 9 · 2,0) / 15 = 1,6
   },
@@ -149,7 +149,7 @@ const SUBJECTS: readonly Subject[] = [
       ...["SP I", "SP II", "SP III", "FD"],
     ]),
     thesis: "ITA_BE_BA",
-    mistake: { without: "ITA_BE_SW IIIb", short: "focus" },
+    mistake: { without: "ITA_BE_SW IIIb", instead: "ITA_BE_LKW IIIb", short: "linguistics" },
     grades: { "ITA_BE_LKW I": 4.0, "ITA_BE_LKW II": 3.0, ITA_BE_FD: 1.0, ITA_BE_BA: 1.0 },
     fachnote: 1.6, // LKW I outside: (1 · 9 · 3,0 + 2 · 9 · 1,0) / 27 = 1,666
   },

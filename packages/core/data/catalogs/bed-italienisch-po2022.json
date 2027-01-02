@@ -308,13 +308,25 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 6,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "entry",
+            "literature",
+            "linguistics"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
       "grade": {
         "groups": [
           {
             "blocks": [
               "compulsory",
-              "electives",
+              "entry",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 1
@@ -343,20 +355,16 @@
           }
         },
         {
-          "id": "electives",
-          "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+          "id": "entry",
+          "name": "Fachwissenschaftlicher Einstieg",
           "ects": {
-            "min": 24,
-            "max": 24
+            "min": 0,
+            "max": 6
           },
           "pool": {
             "kind": "choose",
             "codes": [
-              "ITA_BE_FWE",
-              "ITA_BE_L III",
-              "ITA_BE_S III K",
-              "ITA_BE_S III",
-              "ITA_BE_L III K"
+              "ITA_BE_FWE"
             ]
           },
           "beside": [
@@ -367,20 +375,16 @@
               ],
               "blocks": [
                 {
-                  "id": "electives",
-                  "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg (nur in einer der beiden Sprachen)",
                   "ects": {
-                    "min": 24,
-                    "max": 24
+                    "min": 0,
+                    "max": 6
                   },
                   "pool": {
                     "kind": "choose",
                     "codes": [
-                      "ITA_BE_FWE",
-                      "ITA_BE_L III",
-                      "ITA_BE_S III K",
-                      "ITA_BE_S III",
-                      "ITA_BE_L III K"
+                      "ITA_BE_FWE"
                     ]
                   }
                 }
@@ -401,27 +405,42 @@
                       "ITA_BE_FWE"
                     ]
                   }
-                },
-                {
-                  "id": "electives",
-                  "name": "Wahlpflichtmodule",
-                  "ects": {
-                    "min": 18,
-                    "max": 18
-                  },
-                  "pool": {
-                    "kind": "choose",
-                    "codes": [
-                      "ITA_BE_L III",
-                      "ITA_BE_S III K",
-                      "ITA_BE_S III",
-                      "ITA_BE_L III K"
-                    ]
-                  }
                 }
               ]
             }
           ]
+        },
+        {
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BE_L III",
+              "ITA_BE_L III K"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BE_S III",
+              "ITA_BE_S III K"
+            ],
+            "count": 1
+          }
         },
         {
           "id": "didactics",
@@ -528,7 +547,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -542,7 +562,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -558,13 +579,25 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 6,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "entry",
+            "literature",
+            "linguistics"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
       "grade": {
         "groups": [
           {
             "blocks": [
               "compulsory",
-              "electives",
+              "entry",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 1
@@ -593,20 +626,16 @@
           }
         },
         {
-          "id": "electives",
-          "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+          "id": "entry",
+          "name": "Fachwissenschaftlicher Einstieg",
           "ects": {
-            "min": 24,
-            "max": 24
+            "min": 0,
+            "max": 6
           },
           "pool": {
             "kind": "choose",
             "codes": [
-              "ITA_BE_FWE",
-              "ITA_BE_L III",
-              "ITA_BE_S III K",
-              "ITA_BE_S III",
-              "ITA_BE_L III K"
+              "ITA_BE_FWE"
             ]
           },
           "beside": [
@@ -617,20 +646,16 @@
               ],
               "blocks": [
                 {
-                  "id": "electives",
-                  "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg (nur in einer der beiden Sprachen)",
                   "ects": {
-                    "min": 24,
-                    "max": 24
+                    "min": 0,
+                    "max": 6
                   },
                   "pool": {
                     "kind": "choose",
                     "codes": [
-                      "ITA_BE_FWE",
-                      "ITA_BE_L III",
-                      "ITA_BE_S III K",
-                      "ITA_BE_S III",
-                      "ITA_BE_L III K"
+                      "ITA_BE_FWE"
                     ]
                   }
                 }
@@ -651,27 +676,42 @@
                       "ITA_BE_FWE"
                     ]
                   }
-                },
-                {
-                  "id": "electives",
-                  "name": "Wahlpflichtmodule",
-                  "ects": {
-                    "min": 18,
-                    "max": 18
-                  },
-                  "pool": {
-                    "kind": "choose",
-                    "codes": [
-                      "ITA_BE_L III",
-                      "ITA_BE_S III K",
-                      "ITA_BE_S III",
-                      "ITA_BE_L III K"
-                    ]
-                  }
                 }
               ]
             }
           ]
+        },
+        {
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BE_L III",
+              "ITA_BE_L III K"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BE_S III",
+              "ITA_BE_S III K"
+            ],
+            "count": 1
+          }
         },
         {
           "id": "didactics",
@@ -793,7 +833,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -807,7 +848,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -852,17 +894,13 @@
         "ITA_BE_L III K",
         "ITA_BE_S III K"
       ],
-      "note": "BT § 3 Abs. 2 S. 5 (S. 289): with two Romance languages FWE is taken in only one, and both L III and S III in the other. Beside Französisch or Spanisch, and without a second subject, one block of 24 CP takes both readings; beside any other subject FWE is compulsory."
+      "note": "BT § 3 Abs. 2 S. 4 pairs ITA_BE_L III with ITA_BE_S III K and ITA_BE_S III with ITA_BE_L III K: one module from each field, 18 CP together. With two Romance languages (S. 5) _BE_FWE is taken in only one of them, and the other has both ITA_BE_L III and ITA_BE_S III. Beside another Romance language, and without a second subject, the catalog takes either (24 CP with or without ITA_BE_FWE); beside any other subject ITA_BE_FWE is compulsory. It doesn't check that a student with two Romance languages leaves _BE_FWE out of exactly one."
     }
   ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "ITA_BE_L III only with ITA_BE_S III K, ITA_BE_S III only with ITA_BE_L III K; with two Romance languages the subject without FWE takes both L III and S III.",
-      "source": "BT § 3 Abs. 2 S. 4, 5 (S. 289)"
     },
     {
       "note": "ITA_BE_L I, S I, FD and P I need Italienisch B1; P III a second Romance language at A2 and basic Latin.",

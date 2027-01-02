@@ -308,13 +308,25 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 6,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "entry",
+            "literature",
+            "linguistics"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
       "grade": {
         "groups": [
           {
             "blocks": [
               "compulsory",
-              "electives",
+              "entry",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 1
@@ -343,21 +355,91 @@
           }
         },
         {
-          "id": "electives",
-          "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+          "id": "entry",
+          "name": "Fachwissenschaftlicher Einstieg",
           "ects": {
-            "min": 24,
-            "max": 24
+            "min": 0,
+            "max": 6
           },
           "pool": {
             "kind": "choose",
             "codes": [
-              "FRA_BE_FWE",
-              "FRA_BE_L III",
-              "FRA_BE_S III K",
-              "FRA_BE_S III",
-              "FRA_BE_L III K"
+              "FRA_BE_FWE"
             ]
+          },
+          "beside": [
+            {
+              "subjects": [
+                "italienisch",
+                "spanisch"
+              ],
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg (nur in einer der beiden Sprachen)",
+                  "ects": {
+                    "min": 0,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "FRA_BE_FWE"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "FRA_BE_FWE"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "FRA_BE_L III",
+              "FRA_BE_L III K"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "FRA_BE_S III",
+              "FRA_BE_S III K"
+            ],
+            "count": 1
           }
         },
         {
@@ -465,7 +547,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -479,7 +562,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -495,13 +579,25 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 6,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "entry",
+            "literature",
+            "linguistics"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
       "grade": {
         "groups": [
           {
             "blocks": [
               "compulsory",
-              "electives",
+              "entry",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 1
@@ -530,21 +626,91 @@
           }
         },
         {
-          "id": "electives",
-          "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+          "id": "entry",
+          "name": "Fachwissenschaftlicher Einstieg",
           "ects": {
-            "min": 24,
-            "max": 24
+            "min": 0,
+            "max": 6
           },
           "pool": {
             "kind": "choose",
             "codes": [
-              "FRA_BE_FWE",
-              "FRA_BE_L III",
-              "FRA_BE_S III K",
-              "FRA_BE_S III",
-              "FRA_BE_L III K"
+              "FRA_BE_FWE"
             ]
+          },
+          "beside": [
+            {
+              "subjects": [
+                "italienisch",
+                "spanisch"
+              ],
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg (nur in einer der beiden Sprachen)",
+                  "ects": {
+                    "min": 0,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "FRA_BE_FWE"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "FRA_BE_FWE"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "FRA_BE_L III",
+              "FRA_BE_L III K"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft III oder III K",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "FRA_BE_S III",
+              "FRA_BE_S III K"
+            ],
+            "count": 1
           }
         },
         {
@@ -667,7 +833,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -681,7 +848,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "electives"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -726,7 +894,7 @@
         "FRA_BE_L III K",
         "FRA_BE_S III K"
       ],
-      "note": "The BT lists FRA_BE_FWE as compulsory, but a student with two Romance languages takes the module _BE_FWE in only one of them and both FRA_BE_L III and FRA_BE_S III in the other (§ 3 Abs. 2 S. 5). The catalog puts FRA_BE_FWE and the four Wahlpflichtmodule into one block of 24 CP, which takes both readings."
+      "note": "BT § 3 Abs. 2 S. 4 pairs FRA_BE_L III with FRA_BE_S III K and FRA_BE_S III with FRA_BE_L III K: one module from each field, 18 CP together. With two Romance languages (S. 5) _BE_FWE is taken in only one of them, and the other has both FRA_BE_L III and FRA_BE_S III. Beside another Romance language, and without a second subject, the catalog takes either (24 CP with or without FRA_BE_FWE); beside any other subject FRA_BE_FWE is compulsory. It doesn't check that a student with two Romance languages leaves _BE_FWE out of exactly one."
     },
     {
       "id": "introSemesters",
@@ -741,10 +909,6 @@
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "The Wahlpflichtmodule pair across the fields: FRA_BE_L III only with FRA_BE_S III K, FRA_BE_S III only with FRA_BE_L III K. With two Romance languages, the subject without FRA_BE_FWE takes FRA_BE_L III and FRA_BE_S III.",
-      "source": "BT B.Ed. Französisch 2022 § 3 Abs. 2 S. 4, 5"
     },
     {
       "note": "Admission to the Bachelorarbeit in Französisch needs the CP of FRA_BE_L I, FRA_BE_L II, FRA_BE_S I, FRA_BE_S II, FRA_BE_P I, FRA_BE_P II and FRA_BE_FD.",

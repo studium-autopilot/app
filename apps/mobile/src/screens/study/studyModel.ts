@@ -72,8 +72,9 @@ export function moduleItems(study: StudyData, timeline: StudyTimeline): ModuleIt
 
 /**
  * The Orientierungsprüfung as slots of its smallest module (EcoBA: 24 ECTS = four 6-ECTS slots): each passed module fills as
- * many as its ECTS make, named by its code; the rest stay empty. Null where the track has none. `rule`: one part's own, in a
- * degree made of parts.
+ * many as its ECTS make, named by its code; the rest stay empty. Where every module is needed each is one slot: modules of 12, 9
+ * and 9 ECTS are no multiples of each other, and four slots for them would leave one empty for good. Null where the track has
+ * none. `rule`: one part's own, in a degree made of parts.
  */
 export function orientationSlots(
   study: StudyData,
@@ -84,6 +85,7 @@ export function orientationSlots(
   const sizes = rule.modules
     .map((code) => study.catalog.modules.find((m) => m.code === code)?.ects ?? 0)
     .filter((n) => n > 0);
+  if (sizes.reduce((sum, n) => sum + n, 0) === rule.requiredEcts) return rule.modules.map((_, i) => passed[i] ?? null);
   const slot = sizes.length ? Math.min(...sizes) : rule.requiredEcts;
   const count = Math.max(1, Math.ceil(rule.requiredEcts / slot));
   const filled = passed.flatMap((code) => {
