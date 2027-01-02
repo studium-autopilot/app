@@ -64,9 +64,18 @@ export function buildRoad(input: RoadInput): Road {
   const { own, weeks: all } = weeksOf(calendar, today);
   const at = all.findIndex((week) => week.monday === now);
   const teaching = teachingDays(calendar);
-  const gridOf = (of: Timetable) => weekGrid(of, calendar, now, { date: today, minute: input.minute });
+  const gridOf = (of: Timetable, monday = now) => weekGrid(of, calendar, monday, { date: today, minute: input.minute });
   const grid = timetable ? gridOf(timetable) : null;
-  const layout = layoutOf(grid, input, input.measure ? gridOf(input.measure) : grid);
+  // A course may begin later than the lectures do: the first week that holds something says how deep a week is.
+  const measured = (of: Timetable) =>
+    all
+      .slice(Math.max(0, at), Math.max(0, at) + AHEAD)
+      .map((week) => gridOf(of, week.monday))
+      .find((week) => week.items.length > 0);
+  const layout = layoutOf(
+    input,
+    (input.measure && measured(input.measure)) ?? (timetable && measured(timetable)) ?? null,
+  );
   const out: RoadWeek[] = [];
   let before: RoadKind | null = null;
   all.slice(0, Math.max(at + AHEAD, own)).forEach((week, i) => {
@@ -110,12 +119,17 @@ function daysOf(week: SemesterWeek, kind: RoadKind, today: IsoDate, teaching: (d
 }
 
 /** The deadlines and exams of a week, on their days and at their hours. */
-function flagsOf(monday: IsoDate, index: number, layout: { hours: number }, { flags }: RoadInput): RoadFlag[] {
+function flagsOf(
+  monday: IsoDate,
+  index: number,
+  layout: { from: number; hours: number },
+  { flags }: RoadInput,
+): RoadFlag[] {
   if (index < 0) return [];
   return (flags ?? []).flatMap(({ date, kind, minute }) => {
     const column = DAY.findIndex((_, i) => addDays(monday, i) === date);
-    // The day begins at eight at its far edge.
-    const up = 1 - (minute / 60 - 8) / Math.max(1, layout.hours);
+    // The day begins at its far edge.
+    const up = 1 - (minute / 60 - layout.from) / Math.max(1, layout.hours);
     return column < 0 ? [] : [{ kind, column, up: Math.max(0.12, Math.min(0.9, up)) }];
   });
 }

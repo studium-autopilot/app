@@ -19,7 +19,7 @@ const LAYER = { willChange: "opacity" } as ViewStyle;
 
 /**
  * The road as pictures the app brings along, for the browser and the Windows app: drawn by the same code as the phones' road, in the
- * light of an October afternoon. On a computer without a graphics card painting a whole window is seen as a stop:
+ * light of an October afternoon. Painting a picture as large as the window for the first time is seen as a stop on a busy PC:
  * the sign-in's picture lies ready over the start's and only its opacity changes.
  */
 export function Stills({ of }: { of: "start" | "login" | null }) {

@@ -18,22 +18,25 @@ import { tilesOf } from "./weekTiles";
 
 /** A week of lanes needs no room for hours: this many columns deep. */
 const LANE_DEPTH = 2.3;
+/** Where nothing says when a day begins. */
+const DAY_BEGINS = 8;
 
 /** How a week of the ground is laid out: exactly as Heute's grid lays it out, so that it can become that grid. */
-export function layoutOf(now: WeekGrid | null, input: RoadInput, measure: WeekGrid | null) {
+export function layoutOf(input: RoadInput, measure: WeekGrid | null) {
   const { catalog, column, hour, timetable, calendar, today, minute, modules } = input;
   const nameOf = (item: GridItem) => (item.moduleCode ? moduleShort(catalog, item.moduleCode) : item.title);
   const style = roomStyleFor(column);
   const named = !input.codes;
   const measured = measure && withShortCodes(measure, catalog);
-  if (input.sample || !now || !timetable || !measured || measured.items.length === 0) {
-    const height = modules.length > 0 && !input.sample ? LANE_DEPTH * column : SAMPLE_HOURS * hour;
+  if (input.sample || !timetable || !measured) {
+    // Lanes are for hours nobody has published. Where they are known and only over, the days ahead stay empty.
+    const unknown = !input.sample && modules.length > 0 && !timetable?.sessions.length;
+    const height = unknown ? LANE_DEPTH * column : SAMPLE_HOURS * hour;
     return {
-      height,
-      hours: SAMPLE_HOURS,
-      boxed: modules.length > 0 || input.sample !== undefined,
-      dated: modules.length === 0 || input.sample !== undefined,
-      boxes: () => lanes(modules, column * 5, height),
+      ...{ height, from: DAY_BEGINS, hours: SAMPLE_HOURS },
+      boxed: unknown || input.sample !== undefined,
+      dated: !unknown,
+      boxes: (): RoadBox[] => (unknown ? lanes(modules, column * 5, height) : []),
     };
   }
   const axis = hourAxis(measured.endMinute / 60 - 1, named, 1).width;
@@ -65,6 +68,7 @@ export function layoutOf(now: WeekGrid | null, input: RoadInput, measure: WeekGr
   };
   return {
     height,
+    from: measured.startMinute / 60,
     hours: scale.hours.length,
     boxed: true,
     dated: true,
