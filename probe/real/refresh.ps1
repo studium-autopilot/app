@@ -69,18 +69,19 @@ if ($What -eq 'act') {
   $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; "screen $wide"
   Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
   # A fresh Windows holds banners back ("Do not disturb"): its bell in the notification centre turns that off.
-  Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-before'; Press ($wide - 112) 33; Start-Sleep 2; Shot 'centre-after'; Keys 0x5B, 0x4E; Start-Sleep 2; Wipe
-  New-Item -ItemType Directory -Force C:\film | Out-Null; Say 'Demo data. The app is open.'
+  Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-before'; Press ($wide - 112) 33; Start-Sleep 2; Press ($wide - 62) 33; Start-Sleep 2; Shot 'centre-after'; Keys 0x5B, 0x4E; Start-Sleep 2; Wipe
+  function Clear-Desk { Get-Process wsl, WindowsTerminal -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Keys 0x5B, 0x4D }
+  New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. The app is open.'
   $camera = Start-Process powershell '-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -PassThru; Start-Sleep 3
   Open-App '/einstellungen/mitteilungen'; Drive state | Out-Null; Start-Sleep 7
   if (Test-Path $stamp) {
-    Say 'The student closes the app.'; Drive quit; Start-Sleep 5; Wipe; Set-Content $stamp 0 -NoNewline
+    Say 'The student closes the app.'; Drive quit; Clear-Desk; Start-Sleep 5; Wipe; Set-Content $stamp 0 -NoNewline
     Say 'An hour later Windows starts the refresh: no window.'; [Hand]::RunTask(); Watch-Run 60; Start-Sleep 5
     Say 'The app opened by hand: its log names the refresh.'; Open-App '/einstellungen/daten'; Drive log; Start-Sleep 7
-    Say 'News, and the app is closed again.'; Drive present '/einstellungen/mitteilungen'; Start-Sleep 9
+    Say 'News, and the app is closed again.'; Drive present '/einstellungen/mitteilungen'; Clear-Desk; Start-Sleep 9
   } else {
-    Say 'The app is closed. A reminder is due in 20 seconds.'; Drive plan 'A=20'; Start-Sleep 18; Say 'Windows shows the reminder.'; Start-Sleep 9 }
-  Say 'A click in the notification centre opens its page.'; Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-news'; Press ($wide - 234) 275; Start-Sleep 14; Shot 'opened'
+    Say 'The app is closed. A reminder is due in 20 seconds.'; Drive plan 'A=20'; Clear-Desk; Start-Sleep 16; Say 'Windows shows the reminder.'; Start-Sleep 9 }
+  Say 'A click in the notification centre opens its page.'; Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-news'; Press ($wide - 234) 160; Start-Sleep 14; Shot 'opened'
   New-Item C:\film\stop -ItemType File | Out-Null; Start-Sleep 2; "$(@(Get-ChildItem C:\film\*.jpg).Count) pictures"; tar -cf "$Out\film.tar" -C C:\film .
 } else {
   if ($What -eq 'never') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name Disabled -Value 1 -Type DWord; foreach ($n in 'DisabledByUser', 'SleepDisabled') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name $n -Value 1 -Type DWord }; 'set to Never, as the switch in Windows writes it' }
