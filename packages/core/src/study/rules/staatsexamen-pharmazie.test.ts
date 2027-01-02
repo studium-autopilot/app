@@ -74,7 +74,9 @@ describe("the plan", () => {
 
   it("has the Famulatur done in the last break before the application for P1", () => {
     const last = (code: string) =>
-      Math.max(...(rules?.modelPlan ?? []).flatMap((e) => (e.kind === "module" && e.code === code ? [e.studySemester] : [])));
+      Math.max(
+        ...(rules?.modelPlan ?? []).flatMap((e) => (e.kind === "module" && e.code === code ? [e.studySemester] : [])),
+      );
     expect(last("PHARM-FAM")).toBe(last("PHARM-P1") - 1);
   });
 });
@@ -125,10 +127,8 @@ describe("grades", () => {
   });
 
   it("refuses a catalog whose printed shares don't add up", () => {
-    const broken = structuredClone(catalog) as unknown as { modules: { code: string; gradeWeight?: number }[] };
-    const module = broken.modules.find((m) => m.code === "PHARM-3.3");
-    if (module) module.gradeWeight = 0.3;
-    expect(parseCatalog(broken)).toMatchObject({ kind: "invalid" });
+    const modules = catalog.modules.map((m) => (m.code === "PHARM-3.3" ? { ...m, gradeWeight: 0.3 } : m));
+    expect(parseCatalog({ ...catalog, modules })).toMatchObject({ kind: "invalid" });
   });
 });
 
