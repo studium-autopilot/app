@@ -41,6 +41,18 @@ static class Plan {
   } }
   static string File { get { return Path.Combine(Folder, "windows-reminders.json"); } }
 
+  /// <summary>
+  /// The new reminders go in before the old ones go: one that changed is never missing in between. One Windows refuses holds up no other;
+  /// the first refusal comes back.
+  /// </summary>
+  public static Exception Exchange<New, Old>(IEnumerable<New> added, IEnumerable<Old> removed, Action<New> add, Action<Old> remove) {
+    Exception first = null;
+    Action<Action> attempt = act => { try { act(); } catch (Exception error) { first = first ?? error; } };
+    foreach (var one in added) attempt(() => add(one));
+    foreach (var one in removed) attempt(() => remove(one));
+    return first;
+  }
+
   public static List<Reminder> Parse(string json) {
     return JsonArray.Parse(json).Select(one => new Reminder(one.GetObject())).ToList();
   }
