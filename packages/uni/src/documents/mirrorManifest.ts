@@ -128,8 +128,8 @@ export function stillListed(
 /** The files to copy, and what became of the others, by the ids ILIAS has for them. */
 export interface MirrorDocuments {
   candidates: MirrorCandidate[];
-  /** The documents whose file the student deleted, with the download it was; null when that isn't known. */
-  deleted: ReadonlyMap<string, number | null>;
+  /** The documents whose file the student deleted: its place, and the download it was (null when that isn't known). */
+  deleted: ReadonlyMap<string, { path: string | null; downloadedAt: number | null }>;
   /** Documents ILIAS has under a new id, by the one before. One ILIAS shows again is a document of its own. */
   replaced: ReadonlyMap<string, string>;
 }
@@ -141,7 +141,11 @@ export async function mirrorDocuments(store: DocumentStore): Promise<MirrorDocum
   const rows = [...tree.documents.values()].sort((a, b) => a.firstSeenAt - b.firstSeenAt);
   return {
     candidates: mirrorCandidatesOf({ tree, states }),
-    deleted: new Map(rows.filter((row) => row.deletedAt !== null).map((row) => [row.id, row.downloadedAt])),
+    deleted: new Map(
+      rows
+        .filter((row) => row.deletedAt !== null)
+        .map((row) => [row.id, { path: documentPath(tree, row.id), downloadedAt: row.downloadedAt }]),
+    ),
     replaced: new Map(
       rows.flatMap((row) =>
         (row.replaces ?? [])
