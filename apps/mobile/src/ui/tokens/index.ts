@@ -18,6 +18,7 @@ export {
   pageEnd,
   partHold,
   releasedHeight,
+  rowTop,
   screenRest,
   sheetCoverEnd,
   type Layout,

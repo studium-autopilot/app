@@ -1,18 +1,21 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import type { HostInstance, ScrollViewInstance } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ExamRowPlace } from "./ExamRow";
 import { followRow, toggled, withOpen, type RowTarget } from "./examRowTap";
-import { SPACE } from "../../ui/tokens";
+import { rowTop, useLayout } from "../../ui";
 
 /**
  * Which exam rows of Prüfungen are open, and the one to bring into sight: the exam a link named (`examPath`: Heute, Termine, a
  * module, a notification) or a pin or checklist row of the page tapped. That row opens and the page scrolls to put it at the top,
  * once it is laid out, and keeps it there while the page above it still settles (`settled`); every other row opens and closes
- * with a tap of its own.
+ * with a tap of its own. `pinned`: the page's head stays and the rows scroll below it (`Screen`).
  */
-export function useExamFocus() {
+export function useExamFocus(pinned: boolean) {
   const { pruefung } = useLocalSearchParams<{ pruefung?: string }>();
+  const { top: insetTop } = useSafeAreaInsets();
+  const top = rowTop(insetTop, useLayout().regular, pinned);
   const scroll = useRef<ScrollViewInstance | null>(null);
   const views = useRef(new Map<string, HostInstance>());
   const target = useRef<RowTarget | null>(pruefung ? { id: pruefung, until: null } : null);
@@ -26,7 +29,7 @@ export function useExamFocus() {
     const follow = followRow(target.current, id, performance.now());
     if (!follow) return;
     target.current = follow;
-    view.measureLayout(content, (_x, y) => page.scrollTo({ y: Math.max(0, y - SPACE.l), animated: true }));
+    view.measureLayout(content, (_x, y) => page.scrollTo({ y: Math.max(0, y - top), animated: true }));
   };
   const show = (id: string) => {
     target.current = { id, until: null };
