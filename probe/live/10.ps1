@@ -1,0 +1,13 @@
+﻿# Round 10: the hour with the single cards is over; from here the cards carry their whole week, as the app now writes them.
+param([string]$Out, [string]$Probe)
+'x' | Set-Content C:\net\hold; . "$Probe\boardlib.ps1"; function Note($t) { Add-Content C:\net\marks.txt "$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) $t" }
+Note 'the hour ends'; Copy-Item C:\net\marks.txt C:\net\marks-hour.txt
+foreach ($x in '', '-wal') { $from = "C:\ProgramData\Microsoft\Diagnosis\EventTranscript\EventTranscript.db$x"; try { $r = [IO.File]::Open($from, 'Open', 'Read', 'ReadWrite, Delete'); $w = [IO.File]::Create("$Out\EventTranscript.db$x"); $r.CopyTo($w); $w.Close(); $r.Close() } catch { "$from $_" } }
+Stop-ScheduledTask drive; Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | ? { $_.CommandLine -match 'net.drive\.ps1' } | % { Stop-Process -Id $_.ProcessId -Force }
+$n = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'; $g = 'C:\Windows\Microsoft.NET\assembly\GAC_MSIL'; $refs = @("$n\System.Runtime.WindowsRuntime.dll", 'C:\real\Microsoft.Windows.Widgets.winmd') + @('System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime' | % { (Get-ChildItem "$g\$_" -Recurse -Filter "$_.dll")[0].FullName }) + @('Windows.Data', 'Windows.Foundation' | % { "C:\Windows\System32\WinMetadata\$_.winmd" })
+& "$n\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ "/out:C:\net\final.exe" ($refs | % { "/r:$_" }) "$Probe\net\Final.cs"; "compiled $LASTEXITCODE"
+foreach ($i in 1..8) { Get-Process widgets -ErrorAction SilentlyContinue | ? { $_.Path -like 'C:\real*' } | Stop-Process -Force; Start-Sleep 1; try { Copy-Item C:\net\final.exe C:\real\app\widgets.exe -Force -ErrorAction Stop; 'in place'; break } catch { } }
+Copy-Item "$Probe\net\whole-*.json", "$Probe\net\drive.ps1" C:\net -Force; $f = (Get-AppxPackage Probe.Real).PackageFamilyName
+Note 'whole weeks begin'; Invoke-CommandInDesktopPackage -PackageFamilyName $f -AppId App -Command C:\real\app\app.exe -Args "write C:\net\whole-0.json"; Start-Sleep 2; Invoke-CommandInDesktopPackage -PackageFamilyName $f -AppId App -Command C:\real\app\widgets.exe -Args 'renew'; Start-Sleep 4
+function Seen { $b = Board; [bool]($b -and $b.Current.BoundingRectangle.Y -ge 0 -and $b.Current.BoundingRectangle.Y -lt 100) }; Clear-Desk; foreach ($i in 1..3) { if (Seen) { break }; Keys 0x5B, 0x57; Start-Sleep 5 }; Shot '1-whole'
+Click 190 770; Start-Sleep 3; Get-Content C:\ProgramData\sa-probe\app.log -Tail 2; "board after the tap: $(Seen)"; Shot '2-tapped'; Remove-Item C:\net\hold; Start-ScheduledTask drive; Copy-Item C:\net\connections.tsv, C:\net\marks.txt $Out; Get-Content C:\net\marks-hour.txt -Tail 12
