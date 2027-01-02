@@ -25,7 +25,7 @@ import {
 } from "./gradeScale";
 
 /** Catalogs on points, which the test of the German scale below leaves out. */
-const ON_POINTS: readonly string[] = ["nf-rechtswissenschaft-po2020"];
+const ON_POINTS: readonly string[] = ["nf-rechtswissenschaft-po2020", "stex-rechtswissenschaft-po2019"];
 
 describe("the order of a scale", () => {
   it("has the best grade and the pass limit at opposite ends: 1,0 and 4,0, 18 and 4 Punkte", () => {

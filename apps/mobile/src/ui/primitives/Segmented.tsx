@@ -22,11 +22,12 @@ export interface SegmentOption<K extends string> {
 }
 
 /**
- * 2–4 options without sub-texts; the chosen one on the `selection` tone, not the accent's fill: a control that shows a state
+ * 2–5 options without sub-texts; the chosen one on the `selection` tone, not the accent's fill: a control that shows a state
  * leaves the cobalt to the screen's main action. A ring marks it in both colour sets (`SelectionRing`): the tone alone stands
  * too close to the track. A segment is a whole tap target high (`TAP`). The others are written in `muted`, so the chosen label is the strongest in the row. Segments are as wide as
  * their label, the rest shared evenly. Where the labels don't fit side by side at their size (large text sizes on a phone:
- * "Frage · Antwort", "Beidseitig", "Lückentext"), the segments stand one under the other, each across the track.
+ * "Frage · Antwort", "Beidseitig", "Lückentext"), the segments stand one under the other, each across the track. Five would
+ * fill half a phone's screen that way, so they stand in two lines first, where both fit.
  */
 export function Segmented<K extends string>({
   options,
@@ -39,63 +40,89 @@ export function Segmented<K extends string>({
 }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const [stacked, setStacked] = useState(false);
-  // The labels side by side as `Txt` draws them now, with their segments' padding, the gaps and the track's own.
+  const [lines, setLines] = useState<ReturnType<typeof segmentLines>>("one");
+  const stacked = lines === "each";
   const size = TYPE.meta * textScale("meta", fontScale);
-  const badge = (news: number) => textWidth(String(news), "semibold", size) + 2 * BADGE_PAD + BADGE_GAP;
-  const labels = options.reduce(
-    (sum, o) =>
-      sum +
-      textWidth(o.count ? `${o.label} ${o.count}` : o.label, "semibold", size) +
-      (o.news ? badge(o.news) : 0) +
-      2 * SEGMENT_PAD,
-    0,
-  );
-  const need = labels + GAP * (options.length - 1) + 2 * (TRACK_PAD + StyleSheet.hairlineWidth);
+  const segment = (option: SegmentOption<K>) => {
+    const selected = option.key === value;
+    return (
+      <Pressable
+        key={option.key}
+        accessibilityRole="tab"
+        accessibilityState={{ selected }}
+        accessibilityLabel={option.news ? `${option.label}, ${option.news} neu` : undefined}
+        onPress={() => {
+          if (selected) return;
+          void Haptics.selectionAsync();
+          onChange(option.key);
+        }}
+        style={[
+          styles.segment,
+          stacked ? styles.stackedSegment : null,
+          selected ? { backgroundColor: colors.selection } : null,
+        ]}
+      >
+        <Txt variant="meta" tone={selected ? "onSelection" : "muted"} fit style={styles.label}>
+          {option.label}
+          {option.count ? (
+            <Txt variant="meta" tone={selected ? "onSelection" : "muted"} tabular>
+              {` ${option.count}`}
+            </Txt>
+          ) : null}
+        </Txt>
+        {option.news ? <NewsBadge news={option.news} /> : null}
+        {selected ? <SelectionRing radius={SEGMENT_RADIUS} /> : null}
+      </Pressable>
+    );
+  };
   return (
     <View
       style={[
         styles.track,
-        stacked ? styles.stacked : null,
+        lines === "one" ? null : styles.stacked,
         { backgroundColor: colors.surface2, borderColor: colors.border },
       ]}
       accessibilityRole="tablist"
-      onLayout={(e) => setStacked(need > e.nativeEvent.layout.width)}
+      onLayout={(e) => setLines(segmentLines(options, size, e.nativeEvent.layout.width))}
     >
-      {options.map((option) => {
-        const selected = option.key === value;
-        return (
-          <Pressable
-            key={option.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            accessibilityLabel={option.news ? `${option.label}, ${option.news} neu` : undefined}
-            onPress={() => {
-              if (selected) return;
-              void Haptics.selectionAsync();
-              onChange(option.key);
-            }}
-            style={[
-              styles.segment,
-              stacked ? styles.stackedSegment : null,
-              selected ? { backgroundColor: colors.selection } : null,
-            ]}
-          >
-            <Txt variant="meta" tone={selected ? "onSelection" : "muted"} fit style={styles.label}>
-              {option.label}
-              {option.count ? (
-                <Txt variant="meta" tone={selected ? "onSelection" : "muted"} tabular>
-                  {` ${option.count}`}
-                </Txt>
-              ) : null}
-            </Txt>
-            {option.news ? <NewsBadge news={option.news} /> : null}
-            {selected ? <SelectionRing radius={SEGMENT_RADIUS} /> : null}
-          </Pressable>
-        );
-      })}
+      {lines === "two"
+        ? twoRows(options).map((row) => (
+            <View key={row[0]?.key} style={styles.line}>
+              {row.map(segment)}
+            </View>
+          ))
+        : options.map(segment)}
     </View>
   );
+}
+
+/** Five in two rows, the longer one first. */
+const twoRows = <O,>(options: readonly O[]) => {
+  const half = Math.ceil(options.length / 2);
+  return [options.slice(0, half), options.slice(half)];
+};
+
+/** How the segments stand in a track this wide: in one row, more than four in two, or each on its own. */
+export function segmentLines(
+  options: readonly Omit<SegmentOption<string>, "key">[],
+  size: number,
+  width: number,
+): "one" | "two" | "each" {
+  // The labels side by side as `Txt` draws them now, with their segments' padding, the gaps and the track's own.
+  const badge = (news: number) => textWidth(String(news), "semibold", size) + 2 * BADGE_PAD + BADGE_GAP;
+  const need = (row: typeof options) =>
+    row.reduce(
+      (sum, o) =>
+        sum +
+        textWidth(o.count ? `${o.label} ${o.count}` : o.label, "semibold", size) +
+        (o.news ? badge(o.news) : 0) +
+        2 * SEGMENT_PAD,
+      0,
+    ) +
+    GAP * (row.length - 1) +
+    2 * (TRACK_PAD + StyleSheet.hairlineWidth);
+  if (need(options) <= width) return "one";
+  return options.length > MOST_STACKED && twoRows(options).every((row) => need(row) <= width) ? "two" : "each";
 }
 
 const SEGMENT_RADIUS = RADIUS.day;
@@ -103,6 +130,8 @@ const SEGMENT_RADIUS = RADIUS.day;
 const BADGE_GAP = 6;
 /** How far a segment lies in from the track's outer edge: its padding and its hairline frame. */
 const TRACK_PAD = 2;
+/** So many segments stand one under the other at most, before two lines are tried. */
+const MOST_STACKED = 4;
 /** Between two segments, and a segment's label from its edges. */
 const GAP = 2;
 const SEGMENT_PAD = 6;
@@ -117,6 +146,7 @@ const styles = StyleSheet.create({
     gap: GAP,
   },
   stacked: { flexDirection: "column" },
+  line: { flexDirection: "row", gap: GAP },
   segment: {
     flexGrow: 1,
     flexShrink: 1,

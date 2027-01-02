@@ -1,4 +1,11 @@
-import { isOtherProgramme, listedProgramme, PROGRAMMES, programmeOf, type StudyProfile } from "@studium-autopilot/core";
+import {
+  isOtherProgramme,
+  isStateExam,
+  listedProgramme,
+  PROGRAMMES,
+  programmeOf,
+  type StudyProfile,
+} from "@studium-autopilot/core";
 import type { DeviceSettings } from "../../state/store";
 import { count } from "../../ui/text";
 
@@ -38,7 +45,9 @@ export function requestState(request: Request, sends: boolean): string | null {
  */
 export function otherProgrammeLine(request: Request, sends: boolean): string {
   if (request && requestInApp(request)) {
-    return `${request.programme} ist jetzt in der App. Wähle ihn über „Studiengang ändern“ aus, dann hast du auch Module, Noten, ECTS und Lernplan.`;
+    // A Staatsexamen counts no ECTS.
+    const counted = isStateExam(listedProgramme(request.programme)?.inApp ?? "") ? "Leistungen" : "Module, Noten, ECTS";
+    return `${request.programme} ist jetzt in der App. Wähle ihn über „Studiengang ändern“ aus, dann hast du auch ${counted} und Lernplan.`;
   }
   const missing = request
     ? `${request.programme} ist noch nicht in der App.`

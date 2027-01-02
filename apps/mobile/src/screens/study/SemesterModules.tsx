@@ -1,10 +1,18 @@
-import { examOf, type IsoDate, type ProgressSemester, type StudyData } from "@studium-autopilot/core";
+import {
+  examOf,
+  unitOf,
+  type AmountUnit,
+  type IsoDate,
+  type ProgressSemester,
+  type StudyData,
+} from "@studium-autopilot/core";
 import { useState } from "react";
-import { decimal, DenseRow, ects, joinParts, RowGroup } from "../../ui";
+import { amount, DenseRow, joinParts, RowGroup } from "../../ui";
 import { ModuleRow } from "./ModuleRow";
+import { doneOfPlanned } from "./semesterPlan";
 import { hasExam, type ModuleItem, type SemesterGroup } from "./studyModel";
 
-function semesterLabel(semester: ProgressSemester): string {
+function semesterLabel(semester: ProgressSemester, unit: AmountUnit): string {
   const { entry } = semester;
   const name = joinParts(
     entry.studySemester ? `${entry.studySemester}. FS` : entry.leave && "Urlaubssemester",
@@ -13,9 +21,7 @@ function semesterLabel(semester: ProgressSemester): string {
   if (!semester.plannedEcts) return name;
   return joinParts(
     name,
-    semester.when === "future"
-      ? ects(semester.plannedEcts)
-      : `${decimal(semester.earnedEcts)} / ${ects(semester.plannedEcts)}`,
+    semester.when === "future" ? amount(semester.plannedEcts, unit) : doneOfPlanned(semester, unit),
   );
 }
 
@@ -51,7 +57,7 @@ export function SemesterModules({
   const choosable = group?.choosable ?? [];
   const folds = choosable.length > CHOOSABLE;
   return (
-    <RowGroup label={semesterLabel(semester)}>
+    <RowGroup label={semesterLabel(semester, unitOf(study.catalog))}>
       {items.map((item) => (
         <ModuleRow key={item.module.code} item={item} exam={examOfRow(item)} onPress={() => onOpen(item.module.code)} />
       ))}

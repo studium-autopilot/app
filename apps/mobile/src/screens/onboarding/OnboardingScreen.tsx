@@ -7,6 +7,7 @@ import {
   partsOfPick,
   poOfFamily,
   programmeOf,
+  trackByStart,
   withPart,
   type ProgrammeFamily,
   type ProgrammeId,
@@ -129,7 +130,7 @@ export function OnboardingScreen() {
   const steps = onboardingSteps({
     part: slot !== null,
     pos: poPicks.length ? 2 : 1,
-    tracks: thesisLater ? 1 : tracks.length,
+    tracks: thesisLater || trackByStart(study.catalog) ? 1 : tracks.length,
     groups: onboardingGroups(interests.groups, interests.departments).length,
     outside: !interests.hasDepartmentGroups,
     folder: folder !== null,

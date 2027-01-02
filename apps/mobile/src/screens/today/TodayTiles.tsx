@@ -4,6 +4,7 @@ import {
   type DashboardTiles,
   type IsoDate,
   type WeekPosition,
+  unitOf,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
@@ -14,11 +15,12 @@ import {
   distance,
   endsSoon,
   joinParts,
-  orientationLine,
+  deadlinesLine,
   shortDate,
   Tile,
   TileGrid,
   useLayout,
+  unitName,
 } from "../../ui";
 import { cardsTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
@@ -95,7 +97,6 @@ export function TodayTiles({
     missing,
     asksForStand(plan, missing.central),
   );
-  const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const grid = columns ?? (regular ? 3 : 2);
   const deadlineTile = (
@@ -158,11 +159,11 @@ export function TodayTiles({
       />
       {semesterTile}
       <Tile
-        label="ECTS"
+        label={unitName(unitOf(study.catalog))}
         value={`${tiles.ects.earned} / ${tiles.ects.total}`}
         bar={tiles.ects.earned / tiles.ects.total}
         // As on the iPhone: "Orientierungsprüfung bestanden" took two lines and made the row's tallest tile (review o3).
-        sub={!orientation ? undefined : orientationLine(orientation)}
+        sub={deadlinesLine(tiles.ects)}
         onPress={() => openPage("/studium")}
       />
       <Tile

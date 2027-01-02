@@ -1,13 +1,19 @@
-import { isOtherProgramme, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
+import {
+  isOtherProgramme,
+  profileInCatalog,
+  semesterOfDate,
+  studySemesterNumber,
+  unitOf,
+} from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { count, ects, SPACE, Txt } from "../../ui";
+import { amount, count, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
-import { PlanChart } from "./PlanChart";
-import { planOf, semesterLine } from "./planModel";
+import { numbersRow, PlanChart } from "./PlanChart";
+import { namesFit, pastPlan, planOf, semesterLine } from "./planModel";
 import { Marks, MarkTiles, StageCard } from "./StageCards";
 
 /** The strip on a phone's programme step: the whole plan at a glance, and the list keeps the page. */
@@ -29,11 +35,19 @@ export type PlanSize =
 export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
-  const [room, setRoom] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  const [room, setRoom] = useState({ width: 0, height: 0 });
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
-  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
+  // Where the study start decides the plan, the one the student has just picked.
+  const { track } = profileInCatalog(study.catalog, {
+    ...study.profile,
+    studyStart: draft.studyStart,
+    track: draft.track,
+  });
+  const plan = useMemo(() => (known ? planOf(study, track) : null), [known, study, track]);
+  const unit = unitOf(study.catalog);
   const now = started
     ? studySemesterNumber(
         { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },
@@ -41,12 +55,21 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
         semesterOfDate(today),
       )
     : null;
-  const id = known ? `${study.catalog.id} ${typeof draft.track === "string" ? draft.track : ""}` : "none";
+  const id = known ? `${study.catalog.id} ${typeof track === "string" ? track : ""}` : "none";
   const empty = other ? NO_PLAN : known ? NO_TRACK_PLAN : "Hier entsteht dein Musterstudienplan.";
   if (size === "strip")
     return (
       <StageCard>
-        <PlanChart plan={plan} id={id} now={null} height={STRIP} names={false} numbered={false} empty={empty} />
+        <PlanChart
+          plan={plan}
+          id={id}
+          now={null}
+          height={STRIP}
+          names={false}
+          numbered={false}
+          empty={empty}
+          unit={unit}
+        />
       </StageCard>
     );
   const name = unanswered ? undefined : (programmeName(study.profile, draft.missingName) ?? undefined);
@@ -60,24 +83,36 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
       </StageCard>
     );
   const total = plan?.reduce((sum, s) => sum + s.blocks.reduce((of, block) => of + block.ects, 0), 0) ?? 0;
-  const named = size === "named";
-  const line = plan && !named ? semesterLine(plan, now ?? 1) : null;
+  const wide = size === "named";
+  const area = { width: room.width, height: room.height - numbersRow(fontScale) };
+  const named = wide && (!plan || !room.width || namesFit(plan, area, unit, fontScale));
+  const line = plan && (!named || pastPlan(plan, now)) ? semesterLine(plan, now ?? 1) : null;
   return (
     <StageCard
       label={name}
-      end={plan ? (named ? `${count(plan.length, "Semester", "Semester")}, ${ects(total)}` : ects(total)) : undefined}
+      end={
+        plan
+          ? wide
+            ? `${count(plan.length, "Semester", "Semester")}, ${amount(total, unit)}`
+            : amount(total, unit)
+          : undefined
+      }
       style={styles.fill}
     >
-      <View style={styles.chart} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
-        {room ? (
+      <View
+        style={styles.chart}
+        onLayout={({ nativeEvent: { layout } }) => setRoom({ width: layout.width, height: layout.height })}
+      >
+        {room.height ? (
           <PlanChart
             plan={plan}
             id={id}
             now={now}
-            height={room}
+            height={room.height}
             names={named}
             numbered={plan !== null || unanswered}
             empty={empty}
+            unit={unit}
           />
         ) : null}
       </View>

@@ -1,4 +1,4 @@
-import { isDone, trackRules, type EctsSummary, type PlanCheck, type StudyData } from "@studium-autopilot/core";
+import { isDone, trackRules, unitOf, type EctsSummary, type PlanCheck, type StudyData } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
@@ -8,6 +8,7 @@ import {
   Icon,
   ICON,
   joinParts,
+  unitName,
   RangeBar,
   RowGroup,
   SPACE,
@@ -80,7 +81,7 @@ export function PartsList({
         const chosen = check?.count && `${check.count.planned} / ${count(check.count.required, "Modul", "Module")}`;
         const numbers = block.range
           ? joinParts(
-              `${decimal(earned)} / ${span(block.range.min, block.range.max)} ECTS`,
+              `${decimal(earned)} / ${span(block.range.min, block.range.max)} ${unitName(unitOf(study.catalog), block.range.max)}`,
               planned > earned && `${decimal(planned)} geplant`,
               chosen,
             )
@@ -112,7 +113,9 @@ export function PartsList({
                   <Txt variant="title500" style={styles.flex}>
                     {block.name}
                   </Txt>
-                  <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular>
+                  {/* Shrinks too: a name that alone does is given what the numbers leave and never moves them below it, at large
+                      text one letter a line. */}
+                  <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular style={styles.shrink}>
                     {numbers}
                   </Txt>
                 </View>
@@ -173,4 +176,5 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   line: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: SPACE.s },
   flex: { flexGrow: 1, flexShrink: 1 },
+  shrink: { flexShrink: 1 },
 });

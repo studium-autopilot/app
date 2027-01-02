@@ -1,7 +1,27 @@
-import { overallGrade, type OrientationStatus, type StudyData, type StudyProgress } from "@studium-autopilot/core";
+import {
+  overallGrade,
+  trackRules,
+  unitOf,
+  type AmountUnit,
+  type OrientationStatus,
+  type StudyData,
+  type StudyProgress,
+} from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Card, decimal, joinParts, ORIENTATION_LABEL, RangeBar, SlotMeter, SPACE, Txt, useLayout } from "../../ui";
+import {
+  amount,
+  Card,
+  decimal,
+  joinParts,
+  ORIENTATION_LABEL,
+  RangeBar,
+  SlotMeter,
+  SPACE,
+  Txt,
+  unitName,
+  useLayout,
+} from "../../ui";
 import { gradeTile } from "../today/gradeTile";
 import { DegreeBalance } from "./DegreeBalance";
 import type { ForecastView } from "./journeyModel";
@@ -55,6 +75,7 @@ const FORECAST_TONE = { late: "warn", onTrack: "text", done: "good" } as const;
  * what makes up the grade is `GradeCard`'s, the way there the Studienverlauf's. On a phone grade and ECTS lead side by side as
  * Heute's tiles do, the other two follow on a line each; on an iPad the four stand in one row; at the accessibility sizes they
  * stack. A fact the programme or the student doesn't have (no Orientierungsprüfung, nothing yet to forecast from) is left out.
+ * A further exam with a deadline (a Staatsexamen's Zwischenprüfung) has its own line after the Orientierungsprüfung.
  * A degree made of parts has each part's ECTS and Orientierungsprüfung under them (`DegreeBalance`).
  */
 export function StudySummary({
@@ -73,7 +94,18 @@ export function StudySummary({
   const { earned, total, additional } = progress.ects;
   const composed = catalog.composition !== undefined && progress.ects.parts !== undefined;
   const orientation = composed ? null : progress.ects.orientation;
-  const slots = orientation ? orientationSlots(study, orientation.passed) : null;
+  const rules = trackRules(catalog, profile.track);
+  const exams = [
+    ...(orientation ? [{ status: orientation, rule: rules.orientation }] : []),
+    ...(progress.ects.furtherDeadlines ?? []).map((status, index) => ({
+      status,
+      rule: rules.furtherDeadlines?.[index],
+    })),
+  ].flatMap(({ status, rule }) => {
+    const slots = orientationSlots(study, status, rule);
+    return slots ? [{ status, slots }] : [];
+  });
+  const unit = unitOf(catalog);
   const planned = Math.min(total, Math.max(earned, plannedEcts));
   const overall = overallGrade(catalog, modules, profile.track, courses);
   // In Heute's words, without the Zielnote: that is `GradeCard`'s.
@@ -83,6 +115,8 @@ export function StudySummary({
   const ectsNote = joinParts(
     planned > earned ? `${decimal(planned)} geplant` : null,
     additional ? `+ ${decimal(additional)} Zusatz` : null,
+    // No ordinance names a number of Leistungen: the total is the app's own count.
+    unit === "proof" ? "App-Zählung" : null,
   );
   const Rest = columns ? Fact : Line;
   const forecastName = forecast?.state === "done" ? "Abschluss" : "Prognose";
@@ -100,9 +134,9 @@ export function StudySummary({
           ) : null}
         </Fact>
         <Fact
-          label="ECTS"
+          label={unitName(unit)}
           grow={columns ? 1.4 : 1}
-          spoken={`ECTS: ${decimal(earned)} von ${total} bestanden, ${decimal(planned)} geplant${additional ? `, ${decimal(additional)} Zusatz` : ""}`}
+          spoken={`${unitName(unit)}: ${decimal(earned)} von ${total} bestanden, ${decimal(planned)} geplant${additional ? `, ${decimal(additional)} Zusatz` : ""}`}
         >
           <Txt variant="metric" tabular>
             {decimal(earned)}
@@ -127,18 +161,21 @@ export function StudySummary({
   function rest() {
     return (
       <>
-        {orientation && slots ? (
-          <Rest label={ORIENTATION_LABEL[orientation.kind].name} grow={1.3} spoken={orientationSpoken(orientation)}>
+        {exams.map(({ status, slots }) => (
+          <Rest
+            key={status.kind}
+            label={ORIENTATION_LABEL[status.kind].name}
+            grow={1.3}
+            spoken={orientationSpoken(status, unit)}
+          >
             <View style={styles.slots}>
               <SlotMeter slots={slots} accessibilityLabel="" />
             </View>
-            <Txt variant="meta" tone={orientation.met ? "good" : "text"} tabular style={columns ? null : styles.end}>
-              {orientation.met
-                ? ORIENTATION_LABEL[orientation.kind].done
-                : `${decimal(orientation.ects)} / ${orientation.required}`}
+            <Txt variant="meta" tone={status.met ? "good" : "text"} tabular style={columns ? null : styles.end}>
+              {status.met ? ORIENTATION_LABEL[status.kind].done : `${decimal(status.ects)} / ${status.required}`}
             </Txt>
           </Rest>
-        ) : null}
+        ))}
         {forecast ? (
           <Rest label={forecastName} spoken={`${forecastName}: ${forecast.text}`}>
             <Txt
@@ -155,10 +192,10 @@ export function StudySummary({
   }
 }
 
-function orientationSpoken(orientation: OrientationStatus): string {
+function orientationSpoken(orientation: OrientationStatus, unit: AmountUnit): string {
   const { name } = ORIENTATION_LABEL[orientation.kind];
   const passed = orientation.passed.length ? `, ${orientation.passed.join(", ")}` : "";
-  return `${name}: ${decimal(orientation.ects)} von ${orientation.required} ECTS${passed}`;
+  return `${name}: ${decimal(orientation.ects)} von ${amount(orientation.required, unit)}${passed}`;
 }
 
 const styles = StyleSheet.create({

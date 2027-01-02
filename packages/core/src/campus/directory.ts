@@ -7,7 +7,7 @@ import type { CampusDirectory, Contact, WeeklySlot } from "./types";
 
 /**
  * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
- * never bare `wordpress.com` or `github.io`), the Studierendenwerk and the booking services the Studienfachberatungen use. Every
+ * never bare `wordpress.com` or `github.io`), the state's ministry of justice (the Staatsprüfung in law), the Studierendenwerk and the booking services the Studienfachberatungen use. Every
  * link the page opens passes `isAllowedLink` with these.
  */
 export const CAMPUS_LINK_DOMAINS: readonly string[] = [
@@ -17,6 +17,7 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "supersaas.de",
   "etermin.net",
   "calendly.com",
+  "jum.baden-wuerttemberg.de",
   "fsbiotuebingen.de",
   "fachschaft.geographie-tuebingen.de",
   "fs-biochemie.de",
@@ -106,7 +107,7 @@ export function campusDirectory(programme: DirectoryInput): CampusDirectory {
       .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
       .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
       .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
-    places: PLACES.filter(own),
+    places: PLACES.filter(own).filter((place) => shownTo(degreesFor(scope, place.department))(place)),
     links: STUDY_LINKS.filter(own)
       .filter((link) => shownTo(degreesFor(scope, link.department))(link))
       .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),

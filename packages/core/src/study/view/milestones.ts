@@ -12,7 +12,7 @@ import { isDone, stateOf } from "../plan/status";
 import { thesisRulesOf } from "../regulations/partRules";
 import { studyRulesOf } from "../regulations/registry";
 import type { Sourced, StudyWhen } from "../regulations/types";
-import { type EctsSummary } from "../rules/ects";
+import type { EctsSummary, OrientationStatus } from "../rules/ects";
 import { trackRules } from "../rules/track";
 
 import { nthStudySemester, type StudySemester, type StudyTimeline } from "../semester/studySemesters";
@@ -25,6 +25,16 @@ function lastDay(date: IsoDate, months: readonly number[] | undefined): IsoDate 
   if (first === undefined || last === undefined) return date;
   const year = Number(date.slice(0, 4)) + (last < first ? 1 : 0);
   return isoFromParts(year, last, daysInMonth(year, last));
+}
+
+/** The exam with a deadline a milestone stands for: the Orientierungsprüfung (of its part, where given) or a later one. */
+export function milestoneDeadline(
+  ects: EctsSummary,
+  { kind, part, index }: Pick<Milestone, "kind" | "part" | "index">,
+): OrientationStatus | null | undefined {
+  if (kind === "furtherDeadline") return ects.furtherDeadlines?.[index ?? 0];
+  if (kind !== "orientation") return undefined;
+  return part === undefined ? ects.orientation : ects.parts?.[part]?.orientation;
 }
 
 /**
@@ -41,7 +51,7 @@ function dateIn(semester: { start: IsoDate; end: IsoDate }, when: StudyWhen): Is
 }
 
 /**
- * The milestones of the catalog and the programme's rules: track choice, Orientierungsprüfung, the application for a semester
+ * The milestones of the catalog and the programme's rules: track choice, Orientierungsprüfung, later exams due, the application for a semester
  * abroad and the semester itself (a recommendation), thesis preferences and thesis, degree, and the last study semester for all
  * exams. The thesis may lie in a semester of the journey past the study time; the degree stays at the end of the regular study
  * time. A step timed in months the semester doesn't hold (November of a summer semester) has no date and stays out.
@@ -68,7 +78,8 @@ export function milestones(
       rule,
       months,
       part,
-    }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[]; part?: number } = {},
+      index,
+    }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[]; part?: number; index?: number } = {},
   ) => {
     if (!entry || !date) return;
     const sourced =
@@ -76,7 +87,7 @@ export function milestones(
         ? { rule: { sources: rule.sources, ...(rule.unconfirmed ? { unconfirmed: true as const } : {}) } }
         : {};
     const reach = done ? { reached: date < today ? date : today } : {};
-    const own = part === undefined ? {} : { part };
+    const own = { ...(part === undefined ? {} : { part }), ...(index === undefined ? {} : { index }) };
     result.push({
       kind,
       date,
@@ -115,9 +126,15 @@ export function milestones(
       if (status && entry) add("orientation", entry, entry.semester.end, status.met, { part: index });
     });
   } else if (rules.orientation && ects.orientation) {
-    const entry = bySemester(rules.orientation.deadlineStudySemester);
+    // By its day: a failed part that has to be repeated soon brings it forward.
+    const { deadline } = ects.orientation;
+    const entry = timeline.semesters.find(({ semester, leave }) => !leave && semester.end === deadline);
     add("orientation", entry, entry?.semester.end, ects.orientation.met);
   }
+  rules.furtherDeadlines?.forEach((rule, index) => {
+    const entry = bySemester(rule.deadlineStudySemester);
+    add("furtherDeadline", entry, entry?.semester.end, ects.furtherDeadlines?.[index]?.met ?? false, { index });
+  });
   byRule("abroadApplication", regulations?.abroadApplication, null);
   for (const milestone of rules.milestones ?? []) {
     const entry = bySemester(milestone.studySemester);

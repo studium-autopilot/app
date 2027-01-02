@@ -41,6 +41,7 @@ import {
   type Todo,
   type TodayModule,
   type TodayPick,
+  unitOf,
 } from "@studium-autopilot/core";
 import type { TickRow } from "../data/userRepo";
 import { setupOpen, STALE_DAYS, tickedSince, unplanned, type UnplannedModule } from "./planStanding";
@@ -241,7 +242,8 @@ export function buildPlans(
     }));
     const chartModule: ChartModule = {
       moduleCode: list.moduleCode,
-      ects: catalogModule(study.catalog, list.moduleCode)?.ects ?? null,
+      // Where modules carry no ECTS, each weighs the same.
+      ects: unitOf(study.catalog) === "ects" ? (catalogModule(study.catalog, list.moduleCode)?.ects ?? null) : null,
       plan: plan.plan,
       chapters: list.chapters.map((_, i) => ({
         weight: plan.weights[i] ?? 1,

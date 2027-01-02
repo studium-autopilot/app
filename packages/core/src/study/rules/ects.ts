@@ -4,7 +4,8 @@ import { addDays, type IsoDate } from "../../time/isoDate";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
-import { nthStudySemester } from "../semester/studySemesters";
+import { semesterOfDate } from "../semester/semesterName";
+import { nthStudySemester, studySemesterNumber } from "../semester/studySemesters";
 import { countedEcts } from "./cap";
 import { assignment, orientationKind, trackRules } from "./track";
 import type { BlockId, OrientationKind, OrientationRule, ProgrammeCatalog } from "./types";
@@ -29,8 +30,12 @@ export interface OrientationStatus {
   required: number;
   passed: readonly ModuleCode[];
   met: boolean;
+  /** End of the study semester the ordinance says it should be passed by, before the last one (`dueStudySemester`). */
+  due?: IsoDate;
   /** End of the deadline's study semester (leave semesters skipped). Semester periods are fixed, so this is never an estimate. */
   deadline: IsoDate;
+  /** `deadline` counts from a failed part whose semester the app doesn't know: failed earlier than assumed, it is an earlier day. */
+  assumed?: true;
   /**
    * Repeat exams written in the first four weeks of the next semester still count to the semester before (BRPO § 26 (6)),
    * which matters for a Nachholtermin right after the deadline.
@@ -72,6 +77,8 @@ export interface EctsSummary {
   additionalMax: number | null;
   /** In a degree made of parts: every part's met, the earliest deadline, and its ECTS and modules together (`parts` has each). */
   orientation: OrientationStatus | null;
+  /** Later exams with a deadline of their own (Zwischenprüfung), in the track's order; absent without any. */
+  furtherDeadlines?: readonly OrientationStatus[];
   /** The end of the last study semester for all exams; null where the ordinance sets none. */
   finalDeadline: IsoDate | null;
   /** A degree made of parts: each part's ECTS and own Orientierungsprüfung, in `composition.parts`' order. */
@@ -170,6 +177,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
       : rules.orientation
         ? orientation(data, codes, rules.orientation, today)
         : null,
+    ...(rules.furtherDeadlines
+      ? { furtherDeadlines: rules.furtherDeadlines.map((rule) => orientation(data, codes, rule, today)) }
+      : {}),
     finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
     ...(parts ? { parts } : {}),
   };
@@ -213,14 +223,46 @@ function orientation(
     ),
   );
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
-  const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
+  const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
+  const met = ects >= rule.requiredEcts;
+  const last = met ? { n: rule.deadlineStudySemester, assumed: false } : lastSemester(data, rule, today);
+  const deadline = endOf(last.n);
   return {
     kind: orientationKind(rule),
     ects,
     required: rule.requiredEcts,
     passed,
-    met: ects >= rule.requiredEcts,
-    deadline: semester.end,
-    resitGraceUntil: addDays(semester.end, 28),
+    met,
+    ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
+    deadline,
+    ...(last.assumed ? { assumed: true as const } : {}),
+    resitGraceUntil: addDays(deadline, 28),
   };
+}
+
+/**
+ * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
+ * (`repeatWithinSemesters`). Counted from the plan's semester for the part, since a failed module's own semester may be when it was
+ * failed or when its repeat is planned. Once that is over, the repeat can only be now. Both are `assumed` unless it is the earliest day
+ * there is, the repeat of a part failed in the first semester.
+ */
+function lastSemester(
+  { catalog, modules, profile }: EctsData,
+  rule: OrientationRule,
+  today: IsoDate,
+): { n: number; assumed: boolean } {
+  const within = rule.repeatWithinSemesters;
+  if (within === undefined) return { n: rule.deadlineStudySemester, assumed: false };
+  const current = semesterOfDate(today);
+  // A leave semester has no number of its own: the next study semester is the one a part is repeated in.
+  const onLeave = profile.leaveSemesters.includes(current) ? 1 : 0;
+  const now = (studySemesterNumber(profile, today, current) ?? 1) + onLeave;
+  const repeats = trackRules(catalog, profile.track).modelPlan.flatMap((entry) => {
+    const state =
+      entry.kind === "module" && rule.modules.includes(entry.code) ? stateOf(modules, entry.code) : undefined;
+    const failed = state && !isDone(state.status) && (state.status === "failed" || (state.attempt ?? 1) > 1);
+    return failed ? [Math.max(entry.studySemester + within, now)] : [];
+  });
+  const n = Math.min(rule.deadlineStudySemester, ...repeats);
+  return { n, assumed: repeats.length > 0 && n > 1 + within };
 }
