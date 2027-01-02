@@ -5,6 +5,8 @@
  * is one transaction stamped inside it (`writeRows`), the decks and notes it builds on read there as stored.
  */
 import {
+  isSeparated,
+  isTable,
   currentOptions,
   learningDay,
   moreNew,
@@ -20,6 +22,7 @@ import {
   type ExistingNote,
   type ImportNote,
   type ModuleCode,
+  type StudyScope,
 } from "@studium-autopilot/core";
 import {
   allNoteIds,
@@ -90,17 +93,22 @@ export async function discardEmptyDeck(rt: Runtime, deckId: DeckId): Promise<voi
   if (removed) rt.learning = { ...rt.learning, decks: rt.learning.decks.filter((d) => d.id !== deckId) };
 }
 
-/** "Noch 10 neue": frees the next ten new cards a daily limit holds back today, in a deck or anywhere. Returns how many. */
-export async function moreNewCards(rt: Runtime, deckId?: DeckId): Promise<number> {
+/** How many new cards "Noch 10 neue" frees at a time. */
+export const MORE_NEW = 10;
+
+export const moreNewCards = (rt: Runtime, deckId?: DeckId): Promise<number> =>
+  freeNewCards(rt, deckId ? { kind: "deck", deckId } : { kind: "all" });
+
+/** "Noch 10 neue": frees the next ten new cards a daily limit holds back today, in `scope`. Returns how many. */
+export async function freeNewCards(rt: Runtime, scope: StudyScope): Promise<number> {
   const now = rt.deps.clock.now();
   const options = currentOptions(rt.learning.options);
   const day = learningDay(now, options.dayStartHour);
   const index = cardIndex(rt.learning.decks, rt.learning.notes);
-  const scope = deckId ? ({ kind: "deck", deckId } as const) : ({ kind: "all" } as const);
   const plan = planFor(index, rt.learning.states, rt.learning.reviews, rt.learning.extraNew, scope, now, options);
   const done = await writeRows(rt, async (tx, at) => {
     const stored = await storedExtraNew(tx);
-    const { extra, freed } = moreNew(plan, stored.day === day ? stored : NO_EXTRA);
+    const { extra, freed } = moreNew(plan, stored.day === day ? stored : NO_EXTRA, MORE_NEW);
     if (!freed) return null;
     const row = { ...extra, day };
     await putExtraNew(tx, row, at);
@@ -126,6 +134,8 @@ export async function setLearningOptions(rt: Runtime, patch: Partial<EditableOpt
   rt.learning = { ...rt.learning, options: versions };
 }
 
+const chapterOf = (chapter: string | null | undefined) => chapter?.trim() || null;
+
 const nextPosition = (notes: readonly StoredNote[], deckId: DeckId) =>
   notes.filter((n) => n.deckId === deckId).reduce((max, n) => Math.max(max, n.position), -1) + 1;
 
@@ -139,7 +149,7 @@ export async function addNote(rt: Runtime, deckId: DeckId, input: NoteInput): Pr
       kind: input.kind,
       front: input.front,
       back: input.back,
-      chapter: null,
+      chapter: chapterOf(input.chapter),
       position: nextPosition(await storedNotes(tx), deckId),
       sourceKey: null,
     };
@@ -149,16 +159,37 @@ export async function addNote(rt: Runtime, deckId: DeckId, input: NoteInput): Pr
   rt.learning = { ...rt.learning, notes: [...rt.learning.notes, note] };
 }
 
-export async function updateNote(rt: Runtime, noteId: string, input: NoteInput): Promise<void> {
-  const note = await writeRows(rt, async (tx, at) => {
-    const current = (await storedNotes(tx)).find((n) => n.id === noteId);
-    if (!current) return null;
+/**
+ * The edit and, with another `deckId`, the move there, in one write; the id stays, and with it the history of the note's cards. What
+ * `input` leaves out stays as it is stored at that moment.
+ */
+export async function updateNote(
+  rt: Runtime,
+  noteId: string,
+  input: Partial<NoteInput>,
+  deckId?: DeckId,
+): Promise<"saved" | "noDeck"> {
+  const written = await writeRows(rt, async (tx, at) => {
+    const notes = await storedNotes(tx);
+    const current = notes.find((n) => n.id === noteId);
+    if (!current) return "saved";
+    const moves = deckId !== undefined && deckId !== current.deckId;
+    if (moves && !(await storedDecks(tx)).some((d) => d.id === deckId)) return "noDeck";
     // Same id: the note's cards keep their history; a card the edit removes keeps its log for when it returns.
-    const changed: StoredNote = { ...current, kind: input.kind, front: input.front, back: input.back };
+    const changed: StoredNote = {
+      ...current,
+      kind: input.kind ?? current.kind,
+      front: input.front ?? current.front,
+      back: input.back ?? current.back,
+      chapter: input.chapter === undefined ? current.chapter : chapterOf(input.chapter),
+      ...(moves ? { deckId, position: nextPosition(notes, deckId) } : {}),
+    };
     await putNote(tx, changed, at);
     return changed;
   });
-  if (note) rt.learning = { ...rt.learning, notes: rt.learning.notes.map((n) => (n.id === noteId ? note : n)) };
+  if (typeof written === "string") return written;
+  rt.learning = { ...rt.learning, notes: rt.learning.notes.map((n) => (n.id === noteId ? written : n)) };
+  return "saved";
 }
 
 export async function removeNote(rt: Runtime, noteId: string): Promise<void> {
@@ -183,11 +214,13 @@ export async function restoreNote(rt: Runtime, noteId: string): Promise<void> {
   if (note) rt.learning = { ...rt.learning, notes: [...rt.learning.notes.filter((n) => n.id !== noteId), note] };
 }
 
+const lines = (text: string) => text.split(/\r\n|\r|\n/).filter((line) => line.trim() !== "");
+
 /** Anki's header lines, or tabs on most lines: a TSV export rather than the card form. */
 export function looksLikeTsv(text: string): boolean {
   if (/^#(separator|html|guid column|notetype column|deck column|tags column):/im.test(text)) return true;
-  const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim() !== "");
-  return lines.length > 0 && lines.filter((line) => line.includes("\t")).length * 2 >= lines.length;
+  const filled = lines(text);
+  return filled.length > 0 && filled.filter((line) => line.includes("\t")).length * 2 >= filled.length;
 }
 
 function parseImport(text: string): { notes: ImportNote[]; warnings: { line: number; reason: string }[] } {
@@ -196,6 +229,17 @@ function parseImport(text: string): { notes: ImportNote[]; warnings: { line: num
     return { notes: parsed.notes, warnings: parsed.warnings.map((w) => ({ line: w.line, reason: w.code })) };
   }
   const parsed = parseCardText(text);
+  // A semicolon in every row: a German CSV, as Excel saves it, unless the card form finds its cards. One "::" inside a field makes
+  // a card of the whole table; it shows by the semicolon left in the question and by most rows being no card.
+  if (isSeparated(text, ";") && (!parsed.notes.length || isTable(text, ";"))) {
+    const list = parseTsv(text, ";");
+    if (
+      list.notes.length &&
+      list.notes.length >= 2 * parsed.notes.length &&
+      parsed.notes.every((note) => note.front.includes(";"))
+    )
+      return { notes: list.notes, warnings: list.warnings.map((w) => ({ line: w.line, reason: w.code })) };
+  }
   return { notes: parsed.notes, warnings: parsed.warnings.map((w) => ({ line: w.line, reason: w.code })) };
 }
 

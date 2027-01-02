@@ -121,7 +121,7 @@ export function CardStats({ deckId, label, color }: { deckId: DeckId | null; lab
   const heatmap = learned ? (
     <DayHeatmap
       title="Gelernt"
-      values={history.map((d) => d.reviews)}
+      values={history.map((d) => d.cards)}
       weekday={weekday(day)}
       color={color}
       level={heatLevel}

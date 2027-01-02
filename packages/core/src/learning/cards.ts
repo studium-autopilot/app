@@ -4,7 +4,7 @@
  * plugin's `^k…` ids and review logs carry over unchanged, and editing a note keeps its cards' history.
  */
 import type { ModuleCode } from "../moduleCode";
-import { clozeNumbers, clozeSegments, type ClozeSegment } from "./cloze";
+import { clozeNumbers } from "./cloze";
 import type { CardId } from "./events";
 
 export type NoteId = string;
@@ -69,11 +69,12 @@ export function newNoteId(random: () => number, taken: (id: NoteId) => boolean):
 
 export type CardFace =
   | { kind: "text"; prompt: string; answer: string }
-  | { kind: "cloze"; segments: ClozeSegment[]; extra: string };
+  /** `active`: the number of the gap this card asks. */
+  | { kind: "cloze"; text: string; active: number; extra: string };
 
 /** What a card shows. For cloze cards the app hides the active gap on the front and reveals it on the back. */
 export function cardFace(note: Pick<Note, "kind" | "front" | "back">, ord: number): CardFace {
-  if (note.kind === "cloze") return { kind: "cloze", segments: clozeSegments(note.front, ord), extra: note.back };
+  if (note.kind === "cloze") return { kind: "cloze", text: note.front, active: ord, extra: note.back };
   return ord === 1
     ? { kind: "text", prompt: note.back, answer: note.front }
     : { kind: "text", prompt: note.front, answer: note.back };

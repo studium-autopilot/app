@@ -14,6 +14,7 @@ import {
   fromDayNumber,
   isLearnt,
   learningDay,
+  learningDayStart,
   limitKey,
   NO_EXTRA,
   reviewDay,
@@ -106,6 +107,23 @@ export interface LearningView {
 
 /** The memo key of the counts beside the data: learning steps come due by the clock alone, so the counts follow within a minute. */
 const MINUTE_MS = 60_000;
+/** How far ahead `nextDay` looks. */
+const NEXT_DAYS = 7;
+
+function lazy<T>(make: () => T): () => T {
+  let held: { value: T } | null = null;
+  return () => (held ??= { value: make() }).value;
+}
+
+function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const group = groups.get(key(item));
+    if (group) group.push(item);
+    else groups.set(key(item), [item]);
+  }
+  return groups;
+}
 
 /** `clock` gives "now" for learning steps due within 20 minutes; counts are keyed per minute, learning day and every change. */
 export function createLearningView(clock: Clock): LearningView {
@@ -158,26 +176,27 @@ export function createLearningView(clock: Clock): LearningView {
         }
         return value;
       };
+      // Grouped once, on first use: the deck page asks for every note, and the log grows with every rating.
+      const byNote = lazy(() => groupBy(cards.cards, (c) => c.noteId));
+      const byCard = lazy(() => groupBy(reviews, (r) => r.cardId));
       const noteCards = (noteId: string): NoteCard[] =>
-        cards.cards
-          .filter((c) => c.noteId === noteId)
-          .map((c) => {
-            const state = states.get(c.id);
-            const status = cardStatus(state, day, c.paused);
-            // A review card not learnt yet comes on the day "Lernen" brings it; a learnt one only in a check, never due.
-            const scheduled = status === "due" || status === "scheduled";
-            const next = scheduled && state ? reviewDay(state) : null;
-            return {
-              cardId: c.id,
-              ord: cards.card.get(c.id)?.ord ?? 0,
-              status: scheduled ? (next !== null && next <= day ? "due" : "scheduled") : status,
-              due: next !== null && next > day ? fromDayNumber(next) : null,
-              lapses: state?.lapses ?? 0,
-              leech: state?.leech ?? false,
-              learnt: isLearnt(state),
-              reviews: reviews.filter((r) => r.cardId === c.id),
-            };
-          });
+        (byNote().get(noteId) ?? []).map((c) => {
+          const state = states.get(c.id);
+          const status = cardStatus(state, day, c.paused);
+          // A review card not learnt yet comes on the day "Lernen" brings it; a learnt one only in a check, never due.
+          const scheduled = status === "due" || status === "scheduled";
+          const next = scheduled && state ? reviewDay(state) : null;
+          return {
+            cardId: c.id,
+            ord: cards.card.get(c.id)?.ord ?? 0,
+            status: scheduled ? (next !== null && next <= day ? "due" : "scheduled") : status,
+            due: next !== null && next > day ? fromDayNumber(next) : null,
+            lapses: state?.lapses ?? 0,
+            leech: state?.leech ?? false,
+            learnt: isLearnt(state),
+            reviews: byCard().get(c.id) ?? [],
+          };
+        });
       const checkCache = new Map<string, CheckOverview>();
       const check = (scope: { limitKey: string } | { deckId: DeckId } | null): CheckOverview => {
         const study: StudyScope = !scope
@@ -194,12 +213,26 @@ export function createLearningView(clock: Clock): LearningView {
             states,
             now,
             dayStartHour: options.dayStartHour,
+            desiredRetention: options.desiredRetention,
             weights: options.weights,
           });
           checkCache.set(key, value);
         }
         return value;
       };
+      // As the widget counts a later day: nothing learned before it, the new cards within its limits.
+      const nextDay = lazy(() => {
+        for (let offset = 1; offset <= NEXT_DAYS; offset++) {
+          const from = learningDayStart(day + offset, options.dayStartHour);
+          const plan = planFor(cards, states, [], extra, { kind: "all" }, from, options);
+          const steps = [...plan.learningNow, ...plan.learningLater].filter(
+            (id) => (states.get(id)?.dueAt ?? 0) < plan.ends,
+          );
+          const count = plan.new.length + plan.due.length + steps.length;
+          if (count) return { date: fromDayNumber(day + offset), count };
+        }
+        return null;
+      });
       return {
         rows,
         due: {
@@ -211,6 +244,8 @@ export function createLearningView(clock: Clock): LearningView {
         stats,
         noteCards,
         check,
+        nextDay,
+        laterToday: all.learningLater.filter((id) => (states.get(id)?.dueAt ?? 0) < all.ends).length,
       };
     },
   );
@@ -222,6 +257,8 @@ export function createLearningView(clock: Clock): LearningView {
       noteCards: counted.noteCards,
       stats: counted.stats,
       check: counted.check,
+      nextDay: counted.nextDay,
+      laterToday: counted.laterToday,
       options,
     }),
   );

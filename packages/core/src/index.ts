@@ -10,6 +10,7 @@ export * from "./suggestion";
 export * from "./events/types";
 export * from "./events/interests";
 export * from "./study";
+export * from "./richText";
 export * from "./learning";
 export * from "./studyPlan";
 export * from "./central";

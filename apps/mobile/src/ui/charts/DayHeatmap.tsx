@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { mix } from "../tokens/colour";
-import { Txt } from "../primitives/Text";
+import { textScale, Txt } from "../primitives/Text";
 import { RADIUS, SPACE, TYPE } from "../tokens/theme";
 import { useScrub } from "./useScrub";
 import { useTheme } from "../tokens/useTheme";
@@ -9,6 +9,7 @@ import { useTheme } from "../tokens/useTheme";
 const GAP = 3;
 const MIN_CELL = 11;
 const MAX_CELL = 18;
+const WEEKDAY_LINE = 14;
 /** Share of the colour per shade 1–4 on the card; 0 is the empty surface. */
 const SHADES = [0, 0.22, 0.45, 0.7, 1];
 const ROW_LABELS: readonly (string | null)[] = ["Mo", null, "Mi", null, "Fr", null, null];
@@ -65,18 +66,7 @@ export function DayHeatmap({ title, values, weekday, color, level, dayOf, descri
       </View>
       {width > 0 ? (
         <View style={styles.body}>
-          <View style={{ width: labels }}>
-            {ROW_LABELS.map((label, row) => (
-              <View key={row} style={[styles.rowLabel, { height: cell, marginBottom: row < 6 ? GAP : 0 }]}>
-                {/* Not `fit`: in a cell's 11–13 pt on a phone it shrank the weekday to nothing. */}
-                {label ? (
-                  <Txt variant="small" tone="muted" numberOfLines={1} style={styles.weekday}>
-                    {label}
-                  </Txt>
-                ) : null}
-              </View>
-            ))}
-          </View>
+          <HeatmapWeekdays cell={cell} width={labels} />
           <View
             {...scrub.handlers}
             accessible
@@ -117,13 +107,38 @@ export function DayHeatmap({ title, values, weekday, color, level, dayOf, descri
   );
 }
 
+/**
+ * The weekdays beside the rows. Every second row has none, so a name takes its whole line out of the row's flow, centred on its
+ * cell: held to the cell's 11–18 pt, large text lost its lower half. Not `fit`, which shrank it to nothing there.
+ */
+export function HeatmapWeekdays({ cell, width }: { cell: number; width: number }) {
+  const line = Math.ceil(WEEKDAY_LINE * textScale("small", useWindowDimensions().fontScale));
+  return (
+    <View style={{ width }}>
+      {ROW_LABELS.map((label, row) => (
+        <View key={row} style={{ height: cell, marginBottom: row < 6 ? GAP : 0 }}>
+          {label ? (
+            <Txt
+              variant="small"
+              tone="muted"
+              numberOfLines={1}
+              style={[styles.weekday, { height: line, top: (cell - line) / 2 }]}
+            >
+              {label}
+            </Txt>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   stack: { gap: SPACE.xs },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SPACE.s },
   readout: { flexGrow: 1, flexShrink: 1, textAlign: "right" },
   body: { flexDirection: "row" },
-  rowLabel: { justifyContent: "center", overflow: "visible" },
-  weekday: { fontSize: TYPE.caps, lineHeight: 14 },
+  weekday: { position: "absolute", fontSize: TYPE.caps, lineHeight: WEEKDAY_LINE },
   grid: { flexDirection: "row", gap: GAP },
   column: { gap: GAP },
   ring: { borderWidth: 2 },

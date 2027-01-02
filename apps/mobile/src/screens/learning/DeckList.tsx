@@ -1,4 +1,4 @@
-import { semesterModules } from "@studium-autopilot/core";
+import { fromDayNumber, learningDay, semesterModules } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
@@ -52,7 +52,15 @@ export function DeckList({ onOpen }: DeckListProps) {
   const due = learning.due;
   const today = due.new + due.review + due.learning;
   const all = learning.stats(null);
-  const line = todayLine(due, all.forecast, sessionMinutes(due, all.history, learning.options.learningSteps.length));
+  const { ms } = useNow();
+  // The learning day, which begins at the options' hour: after midnight "morgen" is still the coming day.
+  const day = fromDayNumber(learningDay(ms, learning.options.dayStartHour));
+  const line = todayLine(
+    due,
+    today ? null : learning.nextDay(),
+    day,
+    sessionMinutes(due, all.history, learning.options.learningSteps.length),
+  );
   const [done, text] = partRuns([line.done && "Für heute fertig", keepParts(line.text)], true);
   const checks = learning.check(null);
   const checkMeta = checkLine(checks);

@@ -1,28 +1,20 @@
 import {
   DEFAULT_LEARNING_OPTIONS,
   formatSteps,
+  goodPath,
   parseSteps,
   type EditableOptions,
   type NewOrder,
 } from "@studium-autopilot/core";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
+import { overTotal, pathText } from "./optionsText";
 import { Button, count, MenuRow, percent, RowGroup, Sheet, SPACE, SwitchRow, TextField, Txt } from "../../ui";
 
 const NEW_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
 const REVIEW_CHOICES = [50, 100, 150, 200, 300, 500, 1000, 9999];
 const RETENTION_CHOICES = [0.7, 0.75, 0.8, 0.85, 0.88, 0.9, 0.92, 0.94, 0.95, 0.97, 0.99];
-const INTERVAL_CHOICES: readonly [days: number, label: string][] = [
-  [30, "30 Tage"],
-  [90, "90 Tage"],
-  [180, "180 Tage"],
-  [365, "1 Jahr"],
-  [730, "2 Jahre"],
-  [1825, "5 Jahre"],
-  [3650, "10 Jahre"],
-  [36500, "100 Jahre"],
-];
 const GOAL_CHOICES = [0, 10, 20, 30, 40, 50, 75, 100, 150, 200];
 const LEECH_CHOICES = [0, 4, 5, 6, 8, 10, 12, 15, 20];
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -34,7 +26,6 @@ function choices(values: readonly number[], value: number, label: (n: number) =>
 }
 
 const limit = (n: number) => (n >= 9999 ? "unbegrenzt" : String(n));
-const days = (n: number) => INTERVAL_CHOICES.find(([d]) => d === n)?.[1] ?? count(n, "Tag", "Tage");
 
 /** Steps as text ("1m 10m"); saved when the field is left, or a sentence on what isn't a time. */
 function StepsField({
@@ -76,7 +67,9 @@ function StepsField({
 /**
  * Lernoptionen, as in Anki's deck options, for all decks: daily limits per module and in total, the daily goal (where a session
  * offers to stop; not in Anki), learning and relearning steps, the order of new cards, sibling burying, desired retention,
- * maximum interval, when a card counts as difficult and when a day begins. A change applies from now on.
+ * when a card counts as difficult and when a day begins. A change applies from now on. Anki's maximum interval isn't here: until a
+ * card is learnt it comes at least weekly, then only in a check, so no choice of it changed anything. Under the target stands what
+ * it means for a card (`goodPath`).
  */
 export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const learning = useSnapshotSelector((s) => s.learning);
@@ -84,6 +77,11 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
   const o = learning.options;
   const set = (patch: Partial<EditableOptions>) => void actions.learning.setLearningOptions(patch);
   const { fuzz: _fuzz, weights: _weights, ...defaults } = DEFAULT_LEARNING_OPTIONS;
+  const restore = () =>
+    Alert.alert("Standard wiederherstellen?", "Alle Lernoptionen gehen auf ihre ursprünglichen Werte zurück.", [
+      { text: "Abbrechen", style: "cancel" },
+      { text: "Wiederherstellen", style: "destructive", onPress: () => set(defaults) },
+    ]);
   return (
     <Sheet visible={visible} title="Lernoptionen" onClose={onClose}>
       <Txt variant="meta" tone="muted">
@@ -93,6 +91,7 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
       <RowGroup label="Pro Tag">
         <MenuRow
           title="Neue Karten je Modul"
+          detail={overTotal(o.newPerModule, o.newTotal)}
           value={String(o.newPerModule)}
           options={choices(NEW_CHOICES, o.newPerModule, limit)}
           onChange={(k) => set({ newPerModule: Number(k) })}
@@ -105,6 +104,7 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
         />
         <MenuRow
           title="Wiederholungen je Modul"
+          detail={overTotal(o.reviewsPerModule, o.reviewsTotal)}
           value={String(o.reviewsPerModule)}
           options={choices(REVIEW_CHOICES, o.reviewsPerModule, limit)}
           onChange={(k) => set({ reviewsPerModule: Number(k) })}
@@ -163,19 +163,10 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
       <RowGroup label="Gedächtnis">
         <MenuRow
           title="So viel willst du behalten"
+          detail={pathText(goodPath(o))}
           value={String(o.desiredRetention)}
           options={choices(RETENTION_CHOICES, o.desiredRetention, percent)}
           onChange={(k) => set({ desiredRetention: Number(k) })}
-        />
-        <MenuRow
-          title="Längster Abstand"
-          value={String(o.maximumInterval)}
-          options={choices(
-            INTERVAL_CHOICES.map(([d]) => d),
-            o.maximumInterval,
-            days,
-          )}
-          onChange={(k) => set({ maximumInterval: Number(k) })}
         />
         <MenuRow
           title="Schwierig ab"
@@ -190,7 +181,7 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
           onChange={(k) => set({ dayStartHour: Number(k) })}
         />
       </RowGroup>
-      <Button label="Standard wiederherstellen" variant="quiet" onPress={() => set(defaults)} />
+      <Button label="Standard wiederherstellen" variant="quiet" onPress={restore} />
     </Sheet>
   );
 }
