@@ -47,6 +47,8 @@ const PoolSchema = v.variant("kind", [
   v.object({ kind: v.literal("any") }),
 ]);
 
+const BlockSchema = v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema });
+
 const PlanEntrySchema = v.variant("kind", [
   v.object({ kind: v.literal("module"), studySemester: count, ects, code }),
   v.object({ kind: v.literal("block"), studySemester: count, ects, blocks: v.array(v.string()) }),
@@ -59,12 +61,9 @@ const TrackRulesSchema = v.object({
   additionalMaxEcts: v.nullable(ects),
   blocks: v.array(
     v.object({
-      id: v.string(),
-      name: v.string(),
-      ects: range,
-      pool: PoolSchema,
+      ...BlockSchema.entries,
       beside: v.exactOptional(
-        v.array(v.object({ subjects: v.exactOptional(v.array(key)), name: v.string(), pool: PoolSchema })),
+        v.array(v.object({ subjects: v.exactOptional(v.array(key)), blocks: v.array(BlockSchema) })),
       ),
     }),
   ),

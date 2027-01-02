@@ -11,10 +11,11 @@ export const LA_NWT_SHAPES: readonly CodeShape[] = [
     examples: ["BNWT01", "BNWT12", "BNWTE3", "MNWT02", "MNWT13"],
   },
   {
-    // The B.Ed. PO 2015's own modules with the catalog's prefix (NWT15-BNWT05), and the theses, printed as a bare BA and MA.
+    // The B.Ed. PO 2015's own modules with the catalog's prefix (NWT15-BNWT05), the theses, printed as a bare BA and MA, and its
+    // replacement for Physik, printed without a code.
     department: "physik",
-    pattern: "NWT15-(?:BNWT(?:0[1-9]|10)|BA)|NWT-[BM]A",
+    pattern: "NWT15-(?:BNWT(?:0[1-9]|10)|BA)|NWT-(?:[BM]A|ERSATZ)",
     inText: false,
-    examples: ["NWT15-BNWT01", "NWT15-BNWT10", "NWT15-BA", "NWT-BA", "NWT-MA"],
+    examples: ["NWT15-BNWT01", "NWT15-BNWT10", "NWT15-BA", "NWT-BA", "NWT-MA", "NWT-ERSATZ"],
   },
 ];

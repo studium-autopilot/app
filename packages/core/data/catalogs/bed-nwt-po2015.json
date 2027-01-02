@@ -108,6 +108,25 @@
       "countsTowardDegree": true
     },
     {
+      "code": "NWT-ERSATZ",
+      "title": "Ersatzleistung für Physik (ALAP oder freie NwT-Module)",
+      "titleEn": "Ersatzleistung für Physik (ALAP oder freie NwT-Module)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je nach gewähltem Modul",
+      "countsTowardDegree": true,
+      "short": "Ersatz Physik"
+    },
+    {
       "code": "NWT15-BNWT05",
       "title": "Grundlagen",
       "titleEn": "Grundlagen",
@@ -284,58 +303,108 @@
               "subjects": [
                 "biologie"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "NWT15-BNWT02",
-                  "NWT15-BNWT03",
-                  "NWT15-BNWT04"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "geographie"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "NWT15-BNWT01",
-                  "NWT15-BNWT02",
-                  "NWT15-BNWT04"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "physik"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "NWT15-BNWT01",
-                  "NWT15-BNWT02",
-                  "NWT15-BNWT03"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "chemie"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "choose",
-                "codes": [
-                  "NWT15-BNWT01",
-                  "NWT15-BNWT03",
-                  "NWT15-BNWT04"
-                ],
-                "count": 3
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                },
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ersatzleistung",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "NWT15-BNWT04",
+                      "NWT-ERSATZ"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
             }
           ]
         },
@@ -474,58 +543,108 @@
               "subjects": [
                 "biologie"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "NWT15-BNWT02",
-                  "NWT15-BNWT03",
-                  "NWT15-BNWT04"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "geographie"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "NWT15-BNWT01",
-                  "NWT15-BNWT02",
-                  "NWT15-BNWT04"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "physik"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "NWT15-BNWT01",
-                  "NWT15-BNWT02",
-                  "NWT15-BNWT03"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "chemie"
               ],
-              "name": "Naturwissenschaften",
-              "pool": {
-                "kind": "choose",
-                "codes": [
-                  "NWT15-BNWT01",
-                  "NWT15-BNWT03",
-                  "NWT15-BNWT04"
-                ],
-                "count": 3
-              }
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                },
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ersatzleistung",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "NWT15-BNWT04",
+                      "NWT-ERSATZ"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
             }
           ]
         },
@@ -690,6 +809,13 @@
         "NWT15-BNWT05"
       ],
       "note": "Of the 9 CP Fachdidaktik 3 CP lie in BNWT05."
+    },
+    {
+      "id": "physicsReplacement",
+      "modules": [
+        "NWT-ERSATZ"
+      ],
+      "note": "The handbook (1.2.D, PDF pp. 4-5) describes the replacement with Chemie without a title or code of its own: ALAP of Chemie, or 6 CP of free NwT modules from its chapter 5. The catalog has one entry for both, graded as the science it replaces."
     }
   ],
   "unchecked": [
@@ -702,7 +828,7 @@
       "source": "BT § 3 Abs. 1 S. 2 (AmtlBek 15/2015, S. 565)"
     },
     {
-      "note": "With Chemie, BNWT04 here or PLA in Chemie; the other subject takes a replacement (ALAP or free NwT modules, 6 CP).",
+      "note": "With Chemie, BNWT04 here or PLA in Chemie; the other subject takes a replacement (here ALAP of Chemie or free NwT modules, 6 CP; in Chemie ALAP).",
       "source": "MHB 1.2.D (PDF pp. 4-5)"
     },
     {

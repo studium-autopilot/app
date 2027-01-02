@@ -336,22 +336,40 @@
                 "mathematik",
                 "physik"
               ],
-              "name": "Ausgleichsmodul Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "INFL10"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Ausgleichsmodul Mathematik",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "INFL10"
+                    ]
+                  }
+                }
+              ]
             },
             {
-              "name": "Mathematik für Informatik 1",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "INFM1010"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Mathematik für Informatik 1",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "INFM1010"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -523,22 +541,40 @@
                 "mathematik",
                 "physik"
               ],
-              "name": "Ausgleichsmodul Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "INFL10"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Ausgleichsmodul Mathematik",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "INFL10"
+                    ]
+                  }
+                }
+              ]
             },
             {
-              "name": "Mathematik für Informatik 1",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "INFM1010"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Mathematik für Informatik 1",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "INFM1010"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },

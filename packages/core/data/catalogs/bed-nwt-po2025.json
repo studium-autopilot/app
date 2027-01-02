@@ -392,35 +392,62 @@
               "subjects": [
                 "physik"
               ],
-              "name": "Ersatzmodul für Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWTE1"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Ersatzmodul für Mathematik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWTE1"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "mathematik",
                 "informatik"
               ],
-              "name": "Ersatzmodul für Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWTE2"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Ersatzmodul für Mathematik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWTE2"
+                    ]
+                  }
+                }
+              ]
             },
             {
-              "name": "Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWT02"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Mathematik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWT02"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -445,36 +472,63 @@
               "subjects": [
                 "physik"
               ],
-              "name": "Ersatzmodul für Physik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWTE2"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Ersatzmodul für Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWTE2"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "chemie"
               ],
-              "name": "Physik oder Ersatzmodul",
-              "pool": {
-                "kind": "choose",
-                "codes": [
-                  "BNWT03",
-                  "BNWTE3"
-                ],
-                "count": 1
-              }
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ersatzmodul",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "BNWT03",
+                      "BNWTE3"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
             },
             {
-              "name": "Physik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWT03"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWT03"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -648,35 +702,62 @@
               "subjects": [
                 "physik"
               ],
-              "name": "Ersatzmodul für Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWTE1"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Ersatzmodul für Mathematik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWTE1"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "mathematik",
                 "informatik"
               ],
-              "name": "Ersatzmodul für Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWTE2"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Ersatzmodul für Mathematik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWTE2"
+                    ]
+                  }
+                }
+              ]
             },
             {
-              "name": "Mathematik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWT02"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "mathematics",
+                  "name": "Mathematik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWT02"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -701,36 +782,63 @@
               "subjects": [
                 "physik"
               ],
-              "name": "Ersatzmodul für Physik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWTE2"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Ersatzmodul für Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWTE2"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "subjects": [
                 "chemie"
               ],
-              "name": "Physik oder Ersatzmodul",
-              "pool": {
-                "kind": "choose",
-                "codes": [
-                  "BNWT03",
-                  "BNWTE3"
-                ],
-                "count": 1
-              }
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ersatzmodul",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "BNWT03",
+                      "BNWTE3"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
             },
             {
-              "name": "Physik",
-              "pool": {
-                "kind": "modules",
-                "codes": [
-                  "BNWT03"
-                ]
-              }
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWT03"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },

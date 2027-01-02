@@ -358,7 +358,70 @@
               "ITA_BE_S III",
               "ITA_BE_L III K"
             ]
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "franzoesisch",
+                "spanisch"
+              ],
+              "blocks": [
+                {
+                  "id": "electives",
+                  "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+                  "ects": {
+                    "min": 24,
+                    "max": 24
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "ITA_BE_FWE",
+                      "ITA_BE_L III",
+                      "ITA_BE_S III K",
+                      "ITA_BE_S III",
+                      "ITA_BE_L III K"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "ITA_BE_FWE"
+                    ]
+                  }
+                },
+                {
+                  "id": "electives",
+                  "name": "Wahlpflichtmodule",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "ITA_BE_L III",
+                      "ITA_BE_S III K",
+                      "ITA_BE_S III",
+                      "ITA_BE_L III K"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "didactics",
@@ -545,7 +608,70 @@
               "ITA_BE_S III",
               "ITA_BE_L III K"
             ]
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "franzoesisch",
+                "spanisch"
+              ],
+              "blocks": [
+                {
+                  "id": "electives",
+                  "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+                  "ects": {
+                    "min": 24,
+                    "max": 24
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "ITA_BE_FWE",
+                      "ITA_BE_L III",
+                      "ITA_BE_S III K",
+                      "ITA_BE_S III",
+                      "ITA_BE_L III K"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "entry",
+                  "name": "Fachwissenschaftlicher Einstieg",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "ITA_BE_FWE"
+                    ]
+                  }
+                },
+                {
+                  "id": "electives",
+                  "name": "Wahlpflichtmodule",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "ITA_BE_L III",
+                      "ITA_BE_S III K",
+                      "ITA_BE_S III",
+                      "ITA_BE_L III K"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "didactics",
@@ -726,7 +852,7 @@
         "ITA_BE_L III K",
         "ITA_BE_S III K"
       ],
-      "note": "As in bed-spanisch-po2022: with two Romance languages FWE is taken in only one, and both L III and S III in the other. One block of 24 CP takes both readings."
+      "note": "BT § 3 Abs. 2 S. 5 (S. 289): with two Romance languages FWE is taken in only one, and both L III and S III in the other. Beside Französisch or Spanisch, and without a second subject, one block of 24 CP takes both readings; beside any other subject FWE is compulsory."
     }
   ],
   "unchecked": [

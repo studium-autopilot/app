@@ -168,10 +168,10 @@ export interface Block {
   ects: { min: number; max: number };
   pool: Pool;
   /**
-   * In a degree made of parts, where the other subject settles the block: its name and pool beside those Fachgebiete, without
-   * `subjects` beside any other. The first that fits holds (`besideSubject`).
+   * In a degree made of parts, where the other subject settles the block: the blocks in its place beside those Fachgebiete,
+   * without `subjects` beside any other. The first that fits holds (`besideSubject`).
    */
-  beside?: readonly { subjects?: readonly string[]; name: string; pool: Pool }[];
+  beside?: readonly { subjects?: readonly string[]; blocks: readonly Block[] }[];
 }
 
 export type ModelPlanEntry =
