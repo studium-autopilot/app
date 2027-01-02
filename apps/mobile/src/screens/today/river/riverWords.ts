@@ -12,7 +12,7 @@ import {
 import { count, dateRange, distance, guessWord, joinParts, shortDate, time } from "../../../ui/text";
 import { breakName } from "../../model/calendarNames";
 import { eventTitle } from "../../model/events";
-import { noDeadline, noExam } from "../emptyTiles";
+import { noDeadline } from "../emptyTiles";
 import type { MissingData } from "../dataState";
 import { nextDates, type River, type RiverDate } from "./riverModel";
 
@@ -155,8 +155,8 @@ export interface PortFacts {
   calendar: SemesterCalendar;
   today: IsoDate;
   missing: MissingData & { login: boolean };
-  /** A programme whose exams the app doesn't have yet: no word about them. */
-  noExams: boolean;
+  /** What stands for the next exam while none has a date; null for a programme whose exams the app doesn't have yet: no word about them. */
+  noExam: { value: string; sub?: string } | null;
 }
 
 /** The next deadline and the next exam in their order. A kind without one says so, or that it isn't loaded; after the last exam, the next semester. */
@@ -167,7 +167,7 @@ export function portsAhead({
   calendar,
   today,
   missing,
-  noExams,
+  noExam,
 }: PortFacts): readonly Port[] {
   const next = nextDates(river);
   const ports = next.map((entry) => portOf(entry, today, false));
@@ -189,8 +189,8 @@ export function portsAhead({
     ports.push(
       empty("semester", distance(lectureStart, today), "Neues Semester", `ab ${shortDate(lectureStart, today)}`),
     );
-  } else if (!noExams && !next.some((entry) => entry.kind === "exam")) {
-    ports.push(empty("exam", noExam(missing), "Nächste Prüfung"));
+  } else if (noExam && !next.some((entry) => entry.kind === "exam")) {
+    ports.push(empty("exam", noExam.value, "Nächste Prüfung", noExam.sub));
   }
   return ports;
 }
