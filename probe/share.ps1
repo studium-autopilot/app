@@ -17,3 +17,9 @@ function Helper($files, $title, $identity, $window) { $n = [guid]::NewGuid().ToS
   [IO.File]::WriteAllText("C:\t\$n.cmd", "@echo off`r`n`"$exe`" share < C:\t\$n.json > C:\t\$n.out 2>&1`r`necho exit %errorlevel% >> C:\t\$n.out`r`n")
   if ($identity) { Invoke-CommandInDesktopPackage -PackageFamilyName $p.PackageFamilyName -AppId StudiumAutopilot -Command C:\Windows\System32\cmd.exe -Args "/c C:\t\$n.cmd" } else { Start-Process C:\Windows\System32\cmd.exe "/c C:\t\$n.cmd" -WindowStyle Hidden }; $script:last = "C:\t\$n.out" }
 function Ended { if (Test-Path $last) { "helper said: $((Get-Content $last) -join ' ')" } else { 'helper: no word' } }
+Add-Type -Namespace Probe -Name Move -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetWindowPos(System.IntPtr h, System.IntPtr a, int x, int y, int w, int hh, uint f); [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
+function AppWin { Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue | ? { $_.MainWindowHandle -ne 0 } | Select-Object -First 1 }
+# The app's window tall enough that everything pressed here is on it.
+function Tall { $m = AppWin; [void][Probe.Move]::ShowWindow($m.MainWindowHandle, 9); [void][Probe.Move]::SetWindowPos($m.MainWindowHandle, [IntPtr]::Zero, 300, 20, 1300, 1340, 0x40); Start-Sleep 2 }
+function Front { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.Interaction]::AppActivate((AppWin).Id); Start-Sleep 1 }
+$group = '^Neue Unterlagen von .* teilen$'
