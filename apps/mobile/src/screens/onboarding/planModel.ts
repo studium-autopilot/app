@@ -100,11 +100,18 @@ export function planOf(
   }));
 }
 
+const lastSemester = (plan: readonly PlanSemester[]): number => Math.max(0, ...plan.map((one) => one.n));
+/** Whether the student is past the plan's last semester, which then rings none of its columns. */
+export const pastPlan = (plan: readonly PlanSemester[], n: number | null): boolean =>
+  n !== null && n > lastSemester(plan);
+
 /**
  * "3. Semester: Makro II, Quant. Methoden, Mikro II": the names a phone's columns have no room for, as many as two lines hold,
- * and how many more there are; null outside the plan. Modules come before the areas to choose from, whose names run long.
+ * and how many more there are; to a student past the plan's last semester, that it has ended. Modules come before the areas to
+ * choose from, whose names run long.
  */
 export function semesterLine(plan: readonly PlanSemester[], n: number): string | null {
+  if (pastPlan(plan, n)) return `Der Musterstudienplan endet mit dem ${lastSemester(plan)}. Semester, du bist im ${n}.`;
   const semester = plan.find((one) => one.n === n);
   if (!semester) return null;
   const head = `${n}. Semester: `;

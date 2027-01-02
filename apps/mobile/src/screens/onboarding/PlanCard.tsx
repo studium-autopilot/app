@@ -13,7 +13,7 @@ import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
 import { numbersRow, PlanChart } from "./PlanChart";
-import { namesFit, planOf, semesterLine } from "./planModel";
+import { namesFit, pastPlan, planOf, semesterLine } from "./planModel";
 import { Marks, MarkTiles, StageCard } from "./StageCards";
 
 /** The strip on a phone's programme step: the whole plan at a glance, and the list keeps the page. */
@@ -86,7 +86,7 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const wide = size === "named";
   const area = { width: room.width, height: room.height - numbersRow(fontScale) };
   const named = wide && (!plan || !room.width || namesFit(plan, area, unit, fontScale));
-  const line = plan && !named ? semesterLine(plan, now ?? 1) : null;
+  const line = plan && (!named || pastPlan(plan, now)) ? semesterLine(plan, now ?? 1) : null;
   return (
     <StageCard
       label={name}
