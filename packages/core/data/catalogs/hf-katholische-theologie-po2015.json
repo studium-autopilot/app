@@ -1,0 +1,931 @@
+{
+  "id": "hf-katholische-theologie-po2015",
+  "programme": "B.A. Katholische Theologie",
+  "university": "Universität Tübingen",
+  "department": "kaththeol",
+  "faculty": "kaththeol",
+  "part": {
+    "frame": "kaththeol2015",
+    "role": "major",
+    "subject": "katholische-theologie",
+    "name": "Katholische Theologie",
+    "sources": [
+      {
+        "doc": "AT B.A. Katholische Theologie 2015",
+        "ref": "§ 4 Abs. 1",
+        "page": "S. 606",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/bachelor-of-arts/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Katholische Theologie, Besonderer Teil (AmtlBek 2015 Nr. 16, S. 625–631)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/bachelor-of-arts/"
+    },
+    {
+      "id": "bt2019",
+      "title": "Besonderer Teil B.A. Katholische Theologie, Erste Änderungssatzung (AmtlBek 2019 Nr. 19, S. 541)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/bachelor-of-arts/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Katholische Theologie, Allgemeiner Teil (AmtlBek 2015 Nr. 16, S. 602–624)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/bachelor-of-arts/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Katholische Theologie, Hauptfach (24.06.2026, gültig ab WS 2026/27)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/modulhandbuecher-der-derzeit-angebotenen-studiengaenge/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BAOS 1",
+      "title": "Biblische Theologie",
+      "titleEn": "Biblische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BAOS 2",
+      "title": "Historische Theologie",
+      "titleEn": "Historische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (8–12 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BAOS 3",
+      "title": "Systematische Theologie",
+      "titleEn": "Systematische Theologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BAOS 4",
+      "title": "Praktische Theologie",
+      "titleEn": "Praktische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BAHS 1",
+      "title": "Grundthemen des christlichen Glaubens",
+      "titleEn": "Grundthemen des christlichen Glaubens",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 2",
+      "title": "Glaubensgemeinschaft",
+      "titleEn": "Glaubensgemeinschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 3",
+      "title": "Glaubensvollzug",
+      "titleEn": "Glaubensvollzug",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 4",
+      "title": "Verantwortung in Kultur und Gesellschaft",
+      "titleEn": "Verantwortung in Kultur und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 5.1",
+      "title": "Wahlpflichtmodul: Exegese",
+      "titleEn": "Wahlpflichtmodul: Exegese",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Portfolio oder Werkstück; oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 5.2",
+      "title": "Wahlpflichtmodul: Kirchengeschichte",
+      "titleEn": "Wahlpflichtmodul: Kirchengeschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Portfolio oder Werkstück; oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 5.3",
+      "title": "Wahlpflichtmodul: Systematische Theologie",
+      "titleEn": "Wahlpflichtmodul: Systematische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Portfolio oder Werkstück; oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 5.4",
+      "title": "Wahlpflichtmodul: Fundamentaltheologie / Philosophie",
+      "titleEn": "Wahlpflichtmodul: Fundamentaltheologie / Philosophie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Portfolio oder Werkstück; oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 5.5",
+      "title": "Wahlpflichtmodul: Religionspädagogik / Liturgie",
+      "titleEn": "Wahlpflichtmodul: Religionspädagogik / Liturgie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Portfolio oder Werkstück; oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 5.6",
+      "title": "Wahlpflichtmodul: Praktische Theologie / Kirchenrecht",
+      "titleEn": "Wahlpflichtmodul: Praktische Theologie / Kirchenrecht",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Portfolio oder Werkstück; oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "BAHS 6",
+      "title": "Berufsqualifikation / Fachwissenschaftliche Vertiefung",
+      "titleEn": "Berufsqualifikation / Fachwissenschaftliche Vertiefung",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum und Lehrveranstaltungen, keine Modulprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BAHS 7",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (6 Wochen, 40–50 Seiten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "orientation",
+          "name": "Orientierungsstudium",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BAOS 1",
+              "BAOS 2",
+              "BAOS 3",
+              "BAOS 4"
+            ]
+          }
+        },
+        {
+          "id": "main",
+          "name": "Hauptstudium",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BAHS 1",
+              "BAHS 2",
+              "BAHS 3",
+              "BAHS 4"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "BAHS 5.1",
+              "BAHS 5.2",
+              "BAHS 5.3",
+              "BAHS 5.4",
+              "BAHS 5.5",
+              "BAHS 5.6"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Berufsqualifikation / Vertiefung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BAHS 6"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BAHS 7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "orientation"
+            ],
+            "weight": 0.2727272727272727
+          },
+          {
+            "blocks": [
+              "main"
+            ],
+            "weight": 0.2727272727272727
+          },
+          {
+            "blocks": [
+              "electives"
+            ],
+            "weight": 0.20454545454545456
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          }
+        ]
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "BAOS 1",
+          "BAOS 2",
+          "BAOS 3",
+          "BAOS 4"
+        ],
+        "requiredEcts": 27,
+        "deadlineStudySemester": 4
+      },
+      "thesis": "BAHS 7",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BAOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BAOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "BAOS 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BAOS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BAOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BAOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BAOS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "BAHS 1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "BAHS 2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "BAHS 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BAHS 6"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "BAHS 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "BAHS 7"
+        }
+      ]
+    }
+  },
+  "oddYears": {
+    "modelPlan": {
+      "standard": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BAOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BAOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "BAOS 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BAOS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BAOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BAOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BAOS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "BAHS 3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "BAHS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BAHS 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "BAHS 1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "BAHS 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "BAHS 2"
+        }
+      ]
+    },
+    "recommendedSemester": {
+      "BAHS 1": 5,
+      "BAHS 2": 6,
+      "BAHS 3": 3,
+      "BAHS 4": 4,
+      "BAHS 5.1": 3,
+      "BAHS 5.2": 3,
+      "BAHS 5.3": 5,
+      "BAHS 5.4": 4,
+      "BAHS 5.5": 6,
+      "BAHS 5.6": 5
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "secondYear",
+      "modules": [
+        "BAHS 1",
+        "BAHS 2",
+        "BAHS 3",
+        "BAHS 4",
+        "BAHS 5.1",
+        "BAHS 5.2",
+        "BAHS 5.3",
+        "BAHS 5.4",
+        "BAHS 5.5",
+        "BAHS 5.6"
+      ],
+      "note": "These modules run only every second year, so the handbook prints one plan for a start in a winter of an even year and one for an odd year (`oddYears`). Both plans leave the semester of the electives open; each is set to the first semester of the Hauptstudium its course cycle (PDF p. 11) reaches. A start in summer, which the faculty allows, has no plan of its own: it takes the one of the study year it falls in."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "BAHS 6",
+        "BAHS 5.1",
+        "BAHS 5.2",
+        "BAHS 5.3",
+        "BAHS 5.4",
+        "BAHS 5.5",
+        "BAHS 5.6"
+      ],
+      "note": "The handbook leaves the semesters of the electives and of BAHS 6 open and puts 12 CP of key skills into the Orientierungsstudium and 9 into the Hauptstudium (PDF p. 3): their split over the semesters is the catalog's."
+    },
+    {
+      "id": "cycle54",
+      "modules": [
+        "BAHS 5.4"
+      ],
+      "note": "Begins in the summer of an odd year; its courses are listed for that summer or the winter of an even year, which lies before it, not after (PDF p. 48 f.)."
+    },
+    {
+      "id": "plainMean",
+      "modules": [
+        "BAOS 1",
+        "BAOS 2",
+        "BAOS 3",
+        "BAOS 4"
+      ],
+      "note": "The ordinance takes the plain mean of the exam grades, not one by CP. The groups hold each block's exact share; inside a block the app weighs by CP. In the Orientierungsstudium BAOS 3 has 9 CP beside three modules of 6."
+    },
+    {
+      "id": "gradeStep",
+      "modules": [],
+      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts, so the certificate's Fachnote can differ by up to 0.3."
+    },
+    {
+      "id": "thesisWeight",
+      "modules": [
+        "BAHS 7"
+      ],
+      "note": "AT § 27 Abs. 2 averages both subjects' grades and the thesis, the Hauptfach twofold, the Nebenfach once, with no factor for the thesis: read as once and shown as unconfirmed (frame `kaththeol2015`). The thesis is also a quarter of the Hauptfach's own grade (BT § 10); the frame counts it on its own, so the app's Fachnote is that of the exams before it."
+    },
+    {
+      "id": "moduleTable",
+      "modules": [
+        "BAOS 1"
+      ],
+      "note": "The ordinance's table calls BAOS 1 'Biblische und Historische Theologie', the handbook of 2026 'Biblische Theologie', which its content fits: the handbook's is used."
+    },
+    {
+      "id": "lastSemesters",
+      "modules": [],
+      "note": "Both last semesters are those without a language to make up; the semesters spent on a language are added (two per language)."
+    },
+    {
+      "id": "minorReduction",
+      "modules": [],
+      "note": "With more than 99 CP in the Hauptfach, AT § 1 Abs. 7 S. 6 lets the board drop one module of the Nebenfach: no catalog changes for it."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Latin and (biblical) Greek must be proven before the Hauptstudium (BAHS) starts; they have no CP and no module. The faculty teaches biblical Greek.",
+      "source": "Studien- und Prüfungsordnung B.A. Katholische Theologie, Besonderer Teil (AmtlBek 2015 Nr. 16, S. 625–631), § 2 Abs. 3 S. 1 und 4 (BT), S. 626"
+    },
+    {
+      "note": "The modules of the Hauptstudium and their exams need the whole orientation and the languages.",
+      "source": "Modulhandbuch B.A. Katholische Theologie, Hauptfach (24.06.2026, gültig ab WS 2026/27), Hauptstudium, Voraussetzungen, PDF p. 28"
+    },
+    {
+      "note": "Courses chosen in BAHS 5.1 to 5.6 may not have been used in another module.",
+      "source": "Modulhandbuch B.A. Katholische Theologie, Hauptfach (24.06.2026, gültig ab WS 2026/27), Wahlpflichtmodule, PDF p. 38"
+    },
+    {
+      "note": "An internship for BAHS 6 counts only when done after enrolment.",
+      "source": "Modulhandbuch B.A. Katholische Theologie, Hauptfach (24.06.2026, gültig ab WS 2026/27), BAHS 6, Hinweise, PDF p. 58"
+    },
+    {
+      "note": "The Orientierungsstudium is done only when both subjects' is (AT § 11 Abs. 2).",
+      "source": "AT B.A. Katholische Theologie 2015, § 11 Abs. 2, S. 609"
+    },
+    {
+      "note": "Students of the Magister may take this B.A. on the side; what they passed there counts on application, one of its Hausarbeiten as the Bachelorarbeit.",
+      "source": "AT B.A. Katholische Theologie 2015, § 7 Abs. 2, S. 607"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ function factLine(module: ModuleFacts, running: boolean): string {
     ects(module.ects),
     module.recommendedSemester > 0 ? `${module.recommendedSemester}. FS` : null,
     !running && module.offered.length ? module.offered.map((term) => TERMS[term]).join(" und ") : null,
+    module.everySecondYear ? "nur alle zwei Jahre" : null,
     assessment(module.assessment),
     module.languages.length && module.languages.join() !== "de"
       ? module.languages.map((language) => LANGUAGES[language]).join(" und ")

@@ -8,9 +8,9 @@
  * withdraw, on which the sources contradict each other (read 02.01.2027). Its general part, never amended there: "bis einschließlich
  * zwölf Werktage (ohne Samstage) vor dem ersten Tag des Prüfungstermins", an oral exam "am vierten Werktag" (§ 25 Abs. 2, S. 488).
  * The Prüfungsamt of the natural sciences, for the seven subjects it is responsible for (`-mnf`, `-biologie`, `-informatik`): "Bis
- * 23:59 Uhr am Tag vor der Prüfung (MNF-Sonderregelung)"; the Zentrum für Islamische Theologie for its B.Ed. and M.Ed. (`-zith`):
- * "bis einschließlich einen Werktag (ohne Samstage) vor der Prüfung", an oral one three, where the M.Ed.'s general part says six. The
- * other subjects' offices name no day, so nothing but the ordinance is cited for them. An exam imported from a B.Sc. follows that
+ * 23:59 Uhr am Tag vor der Prüfung (MNF-Sonderregelung)"; the Zentrum für Islamische Theologie for its B.A., B.Ed., M.A. and M.Ed.
+ * (`-zith`): "bis einschließlich einen Werktag (ohne Samstage) vor der Prüfung", an oral one three, where KRPO and the M.Ed.'s general
+ * part say six. The other subjects' offices name no day, so nothing but the ordinance is cited for them. An exam imported from a B.Sc. follows that
  * programme's rule (§ 25 Abs. 6). Programmes of other departments that keep a general part of their own from before 2021 have it
  * here too, with its own name.
  */
@@ -164,6 +164,16 @@ export function rahmenordnung(
     disadvantage: { weeksBefore: 4, sources: [source("§ 18 Abs. 3", pages.disadvantage as string)] },
   };
 }
+
+/** KRPO for the ZITh's B.A.: its page agrees on a written exam's last day and names three working days for an oral one, not six. */
+export const zithBachelor = (krpo: ExamProcedure): ExamProcedure => ({
+  ...krpo,
+  withdrawal: {
+    ...krpo.withdrawal,
+    oralUnconfirmed: true,
+    sources: [...krpo.withdrawal.sources, ZITH_MODULPRUEFUNGEN],
+  },
+});
 
 /**
  * The Lehramt's general parts: their own paragraphs, retakes counted from the first failure, no Überdenkung, no deadline for a

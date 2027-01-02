@@ -8,6 +8,7 @@ import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
+import { CATHOLIC_THEOLOGY_DEGREE_RULES } from "./catholicTheologyDegrees";
 import { CHEMIE_RULES } from "./chemie";
 import { DEUTSCH_OLD_RULES } from "./deutschOld";
 import { DEUTSCH_RULES } from "./deutsch";
@@ -26,6 +27,7 @@ import { INFORMATIK_RULES } from "./informatik";
 import { INFORMATIK_LEHRAMT_RULES } from "./informatikLehramt";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { ISLAMISCHE_RELIGIONSLEHRE_RULES } from "./islamischeReligionslehre";
+import { ISLAMISCHE_THEOLOGIE_RULES } from "./islamischeTheologie";
 import { JURA_RULES } from "./jura";
 import { KATHOLISCHE_THEOLOGIE_RULES } from "./katholischeTheologie";
 import { KOREANISTIK_RULES } from "./koreanistik";
@@ -42,6 +44,7 @@ import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
 import { POLITIKWISSENSCHAFT_ALT_RULES } from "./politikwissenschaftAlt";
 import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
+import { RELIGIONSWISSENSCHAFT_RULES } from "./religionswissenschaft";
 import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
 import { SOZIOLOGIE_RULES } from "./soziologie";
@@ -89,13 +92,16 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...EVTHEOL_RULES,
   ...GESCHICHTE_RULES,
   ...ISLAMISCHE_RELIGIONSLEHRE_RULES,
+  ...ISLAMISCHE_THEOLOGIE_RULES,
   ...JURA_RULES,
   ...KATHOLISCHE_THEOLOGIE_RULES,
+  ...CATHOLIC_THEOLOGY_DEGREE_RULES,
   ...KUNSTGESCHICHTE_RULES,
   ...LATEIN_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,
+  ...RELIGIONSWISSENSCHAFT_RULES,
   ...ROMANISTIK_RULES,
   ...SOZIOLOGIE_RULES,
   ...SPORTWISSENSCHAFT_RULES,

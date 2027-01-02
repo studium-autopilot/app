@@ -1,0 +1,479 @@
+{
+  "id": "ma-islamische-praktische-theologie-po2020",
+  "programme": "M.A. Islamische Praktische Theologie für Seelsorge und Soziale Arbeit",
+  "university": "Universität Tübingen",
+  "department": "zith",
+  "faculty": "zith",
+  "codePrefix": "IPT-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Praktische Islamische Theologie, Besonderer Teil (AmtlBek 2018 Nr. 22, S. 976–980)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    },
+    {
+      "id": "bt2020",
+      "title": "Erste Änderungssatzung, neuer Name ab SoSe 2020 (AmtlBek 2020 Nr. 9, S. 178–180)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.A. Praktische Islamische Theologie, Allgemeiner Teil (AmtlBek 2018 Nr. 22, S. 958–975)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Islamische Praktische Theologie für Seelsorge und Soziale Arbeit (14.02.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "IPT-P1",
+      "title": "Einführung in die Islamische Praktische Theologie",
+      "titleEn": "Einführung in die Islamische Praktische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P2",
+      "title": "Rechtliche Grundlagen der Seelsorge",
+      "titleEn": "Rechtliche Grundlagen der Seelsorge",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P3",
+      "title": "Rahmenbedingungen und Handlungsformen der Seelsorge im Kontext der Sozialen Arbeit",
+      "titleEn": "Rahmenbedingungen und Handlungsformen der Seelsorge im Kontext der Sozialen Arbeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P4",
+      "title": "Islamische Seelsorge in der islamischen Tradition (Texte)",
+      "titleEn": "Islamische Seelsorge in der islamischen Tradition (Texte)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P5",
+      "title": "Islamische Seelsorge in der Praxis",
+      "titleEn": "Islamische Seelsorge in der Praxis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P6",
+      "title": "Islamische Seelsorge in der pluralen Gesellschaft",
+      "titleEn": "Islamische Seelsorge in der pluralen Gesellschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P7",
+      "title": "Islamische Predigtlehre und Gefängnisseelsorge",
+      "titleEn": "Islamische Predigtlehre und Gefängnisseelsorge",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P8",
+      "title": "Praktikum I: Orientierung",
+      "titleEn": "Praktikum I: Orientierung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praxisbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P9",
+      "title": "Islamische Seelsorge, Psychologie/Pädagogik",
+      "titleEn": "Islamische Seelsorge, Psychologie/Pädagogik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P10",
+      "title": "Projektentwicklung und -durchführung",
+      "titleEn": "Projektentwicklung und -durchführung",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praxisbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P11",
+      "title": "Medizinethik in der Klinikseelsorge",
+      "titleEn": "Medizinethik in der Klinikseelsorge",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IPT-P12",
+      "title": "Masterarbeit/Kolloquium",
+      "titleEn": "Masterarbeit/Kolloquium",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (3 Monate, 21 CP) und Kolloquium (3 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Islamische Praktische Theologie für Seelsorge und Soziale Arbeit"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "subject",
+          "name": "Fachmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IPT-P1",
+              "IPT-P2",
+              "IPT-P3",
+              "IPT-P4",
+              "IPT-P5",
+              "IPT-P6",
+              "IPT-P7",
+              "IPT-P9",
+              "IPT-P11"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praktikum und Projekt",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IPT-P8",
+              "IPT-P10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit/Kolloquium",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IPT-P12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "subject",
+              "practice"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "IPT-P12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IPT-P1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IPT-P2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "IPT-P3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "IPT-P4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IPT-P5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IPT-P6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IPT-P7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "IPT-P8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IPT-P9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 24,
+          "code": "IPT-P10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IPT-P11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "IPT-P12"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "moduleTable",
+      "modules": [],
+      "note": "The ordinance's table prints numbers and titles shifted (S. 978); they are matched by the handbook's table (PDF p. 4) and module pages."
+    },
+    {
+      "id": "thesisCredits",
+      "modules": [
+        "IPT-P12"
+      ],
+      "note": "The general part counts 15 CP for the thesis (§ 1 Abs. 4), the handbook 21 and 3 for the colloquium: the module's 24 stand in the ordinance's table."
+    },
+    {
+      "id": "english",
+      "modules": [],
+      "note": "The programme's page asks for English B2, the ordinance for B1 (§ 2 Abs. 4): a condition for enrolment, so the rules name the ordinance's."
+    },
+    {
+      "id": "name",
+      "modules": [],
+      "note": "The ordinance of 2018 is called 'Praktische Islamische Theologie für Seelsorge und Soziale Arbeit'; the amendment of 2020 changed the name only."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "Studien- und Prüfungsordnung M.A. Praktische Islamische Theologie, Besonderer Teil (AmtlBek 2018 Nr. 22, S. 976–980), § 18 Abs. 1 S. 1, S. 969"
+    },
+    {
+      "note": "Arabic B2, English B1 and the Muslim confession are conditions for enrolment.",
+      "source": "Studien- und Prüfungsordnung M.A. Praktische Islamische Theologie, Besonderer Teil (AmtlBek 2018 Nr. 22, S. 976–980), § 2 Abs. 4, S. 977"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part (see sources)"
+    }
+  ]
+}

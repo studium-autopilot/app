@@ -19,6 +19,8 @@ import nfGermanistik2012 from "../../../../data/catalogs/nf-germanistik-po2012.j
 import nfGeschichtswissenschaft2012 from "../../../../data/catalogs/nf-geschichtswissenschaft-po2012.json";
 import nfGeschichtswissenschaft from "../../../../data/catalogs/nf-geschichtswissenschaft-po2024.json";
 import nfInternationaleLiteraturen from "../../../../data/catalogs/nf-internationale-literaturen-po2022.json";
+import nfIslamTheol from "../../../../data/catalogs/nf-islamische-theologie-po2023.json";
+import nfKathTheol from "../../../../data/catalogs/nf-katholische-theologie-po2015.json";
 import nfKoreanistik2019 from "../../../../data/catalogs/nf-koreanistik-po2019.json";
 import nfKunstgeschichte2020 from "../../../../data/catalogs/nf-kunstgeschichte-po2020.json";
 import nfMedienwissenschaft2019 from "../../../../data/catalogs/nf-medienwissenschaft-po2019.json";
@@ -33,6 +35,7 @@ import nfSoziologie2018 from "../../../../data/catalogs/nf-soziologie-po2018.jso
 import nfSoziologie from "../../../../data/catalogs/nf-soziologie-po2023.json";
 import nfUfg2021 from "../../../../data/catalogs/nf-ufg-po2021.json";
 import nfVwl from "../../../../data/catalogs/nf-vwl-po2023.json";
+import nfReligionswissenschaft from "../../../../data/catalogs/nf-religionswissenschaft-po2023.json";
 import { programme, type Bundled } from "./entry";
 
 export const MINOR: readonly Bundled[] = [
@@ -54,6 +57,8 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfGeschichtswissenschaft),
   programme("minor", nfGeschichtswissenschaft2012),
   programme("minor", nfInternationaleLiteraturen),
+  programme("minor", nfIslamTheol),
+  programme("minor", nfKathTheol),
   programme("minor", nfKoreanistik2019),
   programme("minor", nfKunstgeschichte2020),
   programme("minor", nfMedienwissenschaft2026),
@@ -64,6 +69,7 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfPolitik2019),
   programme("minor", nfPolitik2018),
   programme("minor", nfRechtswissenschaft),
+  programme("minor", nfReligionswissenschaft),
   programme("minor", nfSoziologie),
   programme("minor", nfSoziologie2018),
   programme("minor", nfUfg2021),

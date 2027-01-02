@@ -1,0 +1,653 @@
+{
+  "id": "hf-islamische-theologie-po2023",
+  "programme": "B.A. Islamische Theologie (Hauptfach)",
+  "university": "Universität Tübingen",
+  "department": "zith",
+  "faculty": "zith",
+  "codePrefix": "ISL-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "islamische-theologie",
+    "name": "Islamische Theologie",
+    "sources": [
+      {
+        "doc": "BT B.A. Islamische Theologie 2023",
+        "ref": "§ 3",
+        "page": "S. 8",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Hauptfach Islamische Theologie (AmtlBek 2023 Nr. 2, S. 6–11)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    },
+    {
+      "id": "at",
+      "title": "Kombinationsstudiengangs-Rahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–111)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Islamische Theologie, Hauptfach (Februar 2022, gültig ab WS 2022/23)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISL-B.A.-HF 1",
+      "title": "Arabicum I (Arabisch I)",
+      "titleEn": "Arabicum I (Arabisch I)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 2",
+      "title": "Einführung in die Islamische Theologie",
+      "titleEn": "Einführung in die Islamische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 3",
+      "title": "Islamische Geschichte",
+      "titleEn": "Islamische Geschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 4",
+      "title": "Arabicum II (Arabisch II)",
+      "titleEn": "Arabicum II (Arabisch II)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 5",
+      "title": "Tafsīr und Koranwissenschaften",
+      "titleEn": "Tafsīr und Koranwissenschaften",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 6",
+      "title": "Coranicum I (Arabisch III)",
+      "titleEn": "Coranicum I (Arabisch III)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 7",
+      "title": "Prophetische Tradition (Hadith)",
+      "titleEn": "Prophetische Tradition (Hadith)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 8",
+      "title": "Glaubensgrundlagen (ʿAqīda)",
+      "titleEn": "Glaubensgrundlagen (ʿAqīda)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 9",
+      "title": "Coranicum II (Arabisch IV)",
+      "titleEn": "Coranicum II (Arabisch IV)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 10",
+      "title": "Islamisches Recht (Fiqh)",
+      "titleEn": "Islamisches Recht (Fiqh)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 11",
+      "title": "Islamische Mystik (Taṣawwuf) und Systematische Theologie (Kalām) und Philosophie (Falsafa)",
+      "titleEn": "Islamische Mystik (Taṣawwuf) und Systematische Theologie (Kalām) und Philosophie (Falsafa)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 12",
+      "title": "Praktische Theologie",
+      "titleEn": "Praktische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 13",
+      "title": "Islam und andere Religionen",
+      "titleEn": "Islam und andere Religionen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Portfolio oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 14",
+      "title": "Überfachliche berufsfeldorientierte Kompetenzen/Studium Professionale",
+      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen/Studium Professionale",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 15",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.A.-HF 16",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (9 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "languages",
+          "name": "Arabisch",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-HF 1",
+              "ISL-B.A.-HF 4",
+              "ISL-B.A.-HF 6",
+              "ISL-B.A.-HF 9"
+            ]
+          }
+        },
+        {
+          "id": "theology",
+          "name": "Theologische Disziplinen",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-HF 2",
+              "ISL-B.A.-HF 3",
+              "ISL-B.A.-HF 5",
+              "ISL-B.A.-HF 7",
+              "ISL-B.A.-HF 8",
+              "ISL-B.A.-HF 10",
+              "ISL-B.A.-HF 11",
+              "ISL-B.A.-HF 12"
+            ]
+          }
+        },
+        {
+          "id": "religions",
+          "name": "Islam und andere Religionen",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-HF 13"
+            ]
+          }
+        },
+        {
+          "id": "internship",
+          "name": "Praktikum",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-HF 15"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ISL-B.A.-HF 14"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.A.-HF 16"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "languages",
+              "theology"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "ISL-B.A.-HF 16",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ISL-B.A.-HF 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ISL-B.A.-HF 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 8"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ISL-B.A.-HF 13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-B.A.-HF 15"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "ISL-B.A.-HF 16"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Printed 'B.A.-HF 1' in the handbook and 'BA-HF 1' in the ordinance's text; ISL- stands before it as in the Lehramt."
+    },
+    {
+      "id": "outside",
+      "modules": [
+        "ISL-B.A.-HF 13"
+      ],
+      "note": "Graded, but left out of the Fachgesamtnote (§ 11 S. 2): a block of its own outside the grade."
+    },
+    {
+      "id": "admission",
+      "modules": [
+        "ISL-B.A.-HF 16"
+      ],
+      "note": "§ 10 asks for every module before the thesis but HF 1, 4, 6 and 13. HF 9 needs HF 6, which needs 4 and 1, so only HF 13 can really be open."
+    },
+    {
+      "id": "onlyOne",
+      "modules": [],
+      "note": "The one-subject B.A. (PO 2020, until WS 2021/22) isn't here: at most four students can still be in it. They find 'Mein Studiengang fehlt'."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "German B1-B2 and English A2-B1 are expected; no Arabic is needed at the start.",
+      "source": "Modulhandbuch Islamische Theologie, Hauptfach (Februar 2022, gültig ab WS 2022/23), 2.2, PDF p. 6"
+    },
+    {
+      "note": "The Arabic modules build on each other (1, 4, 6, 9); 5 needs 1; 7, 8 and 10 need 4; 11 and 12 need 2, 3, 5, 7 and 8.",
+      "source": "Modulhandbuch Islamische Theologie, Hauptfach (Februar 2022, gültig ab WS 2022/23), B.A.-HF 6, Teilnahmevoraussetzungen, PDF p. 19"
+    },
+    {
+      "note": "The Praktikum needs a talk with the centre's coordinator before it starts; internships from before the degree don't count.",
+      "source": "Modulhandbuch Islamische Theologie, Hauptfach (Februar 2022, gültig ab WS 2022/23), B.A.-HF 15, PDF p. 30"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "BT Hauptfach 2023, read in full"
+    }
+  ]
+}

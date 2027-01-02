@@ -28,6 +28,7 @@ const ModuleSchema = v.object({
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
+  everySecondYear: v.exactOptional(v.literal(true)),
 });
 
 const key = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/));
@@ -121,6 +122,9 @@ const CatalogSchema = v.object({
   undecidedTrack: v.string(),
   trackChoiceStudySemester: v.exactOptional(count),
   rules: byId(TrackRulesSchema),
+  oddYears: v.exactOptional(
+    v.object({ modelPlan: byId(v.array(PlanEntrySchema)), recommendedSemester: v.record(code, count) }),
+  ),
   grades: v.union([
     v.object({
       kind: v.exactOptional(v.literal("grade")),

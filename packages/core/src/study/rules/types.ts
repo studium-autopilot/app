@@ -124,6 +124,8 @@ export interface ModuleFacts {
   assessment: string;
   /** False for courses outside the regulations (a preparatory course): never in a plan, ECTS or grade. */
   countsTowardDegree: boolean;
+  /** Offered only every second year, so a missed one costs a year (`ProgrammeCatalog.oddYears`). */
+  everySecondYear?: true;
 }
 
 export interface Area {
@@ -270,6 +272,15 @@ export interface ProgrammeCatalog {
   /** With more than one track: the study semester by whose start the student chooses one (EcoBA: the 3rd). */
   trackChoiceStudySemester?: number;
   rules: Readonly<Record<TrackId, TrackRules>>;
+  /**
+   * Where modules run only every second year, the order depends on the year a student starts in. `rules` and the modules hold the
+   * plan for a study year that begins in an even year (WS 2026/27); this has each track's plan for the odd ones and the semester
+   * of every module that moves (`forStudyStart`).
+   */
+  oddYears?: {
+    modelPlan: Readonly<Record<TrackId, readonly ModelPlanEntry[]>>;
+    recommendedSemester: Readonly<Record<ModuleCode, number>>;
+  };
   /** The general part's grade scale and the decimals the Gesamtnote keeps (cut, not rounded). */
   grades: GradeScale;
   /** What the sources leave open or contradict, with the reading the catalog uses; for maintainers, not shown in the app. */

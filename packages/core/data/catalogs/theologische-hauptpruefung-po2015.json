@@ -1,0 +1,1170 @@
+{
+  "id": "theologische-hauptpruefung-po2015",
+  "programme": "Theologische Hauptprüfung Katholische Theologie",
+  "university": "Universität Tübingen",
+  "department": "kaththeol",
+  "faculty": "kaththeol",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Ordnung des Kirchlichen Abschlusses der Diözese Rottenburg-Stuttgart (Lesefassung 2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/magister-theologiae-theologische-hauptpruefung/"
+    },
+    {
+      "id": "bt2021",
+      "title": "Erste Satzung zur Änderung der Ordnung des Kirchlichen Abschlusses (15.03.2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/magister-theologiae-theologische-hauptpruefung/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Magister theologiae (24.06.2026, gültig ab WS 2026/27)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/modulhandbuecher-der-derzeit-angebotenen-studiengaenge/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MOP 1",
+      "title": "Einführung Biblische Theologie",
+      "titleEn": "Einführung Biblische Theologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MOP 2",
+      "title": "Einführung Historische Theologie",
+      "titleEn": "Einführung Historische Theologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MOP 3",
+      "title": "Einführung Systematische Theologie",
+      "titleEn": "Einführung Systematische Theologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MOP 4",
+      "title": "Einführung Philosophie / Fundamentaltheologie",
+      "titleEn": "Einführung Philosophie / Fundamentaltheologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MOP 5",
+      "title": "Einführung Praktische Theologie",
+      "titleEn": "Einführung Praktische Theologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.) über zwei Fächer",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MGP 1",
+      "title": "Schöpfungstheologie / Anthropologie",
+      "titleEn": "Schöpfungstheologie / Anthropologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 2",
+      "title": "Gotteslehre",
+      "titleEn": "Gotteslehre",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 3",
+      "title": "Christologie",
+      "titleEn": "Christologie",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 4",
+      "title": "Kirchengeschichte / Ekklesiologie",
+      "titleEn": "Kirchengeschichte / Ekklesiologie",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Teilprüfungen (Klausuren, je 50 %), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 5",
+      "title": "Sakramente und Verkündigung als Vollzüge des Glaubens",
+      "titleEn": "Sakramente und Verkündigung als Vollzüge des Glaubens",
+      "ects": 14,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 6",
+      "title": "Christliches Handeln in Verantwortung vor sich und anderen",
+      "titleEn": "Christliches Handeln in Verantwortung vor sich und anderen",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 7",
+      "title": "Christliches Handeln in Kultur und Gesellschaft",
+      "titleEn": "Christliches Handeln in Kultur und Gesellschaft",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 8",
+      "title": "Christentum – Israel / Judentum – Weltreligionen",
+      "titleEn": "Christentum – Israel / Judentum – Weltreligionen",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.), wahlweise eine andere Form",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MGP 9",
+      "title": "Berufsorientierung / Schlüsselqualifikationen 1",
+      "titleEn": "Berufsorientierung / Schlüsselqualifikationen 1",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, keine Modulprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MVP 1",
+      "title": "Vertiefung 1: Exegese",
+      "titleEn": "Vertiefung 1: Exegese",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MVP 2",
+      "title": "Vertiefung 2: Kirchengeschichte",
+      "titleEn": "Vertiefung 2: Kirchengeschichte",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MVP 3",
+      "title": "Vertiefung 3: Systematische Theologie",
+      "titleEn": "Vertiefung 3: Systematische Theologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MVP 4",
+      "title": "Vertiefung 4: Fundamentaltheologie / Philosophie",
+      "titleEn": "Vertiefung 4: Fundamentaltheologie / Philosophie",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MVP 5",
+      "title": "Vertiefung 5: Religionspädagogik / Liturgie",
+      "titleEn": "Vertiefung 5: Religionspädagogik / Liturgie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MVP 6",
+      "title": "Vertiefung 6: Praktische Theologie / Kirchenrecht",
+      "titleEn": "Vertiefung 6: Praktische Theologie / Kirchenrecht",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
+      "countsTowardDegree": true,
+      "everySecondYear": true
+    },
+    {
+      "code": "MVP 7",
+      "title": "Berufsorientierung / Schlüsselqualifikationen 2",
+      "titleEn": "Berufsorientierung / Schlüsselqualifikationen 2",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, keine Modulprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MVP 8",
+      "title": "Schlussprüfung",
+      "titleEn": "Schlussprüfung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei mündliche Prüfungen (je 20 Min.): Schwerpunktfach und Grundlagen der Katholischen Theologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MVP 9",
+      "title": "Magisterarbeit",
+      "titleEn": "Magisterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Magisterarbeit (6 Monate, 80–100 Seiten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Theologische Hauptprüfung Katholische Theologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 300,
+      "regularStudySemesters": 10,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "orientation",
+          "name": "Orientierungsphase",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MOP 1",
+              "MOP 2",
+              "MOP 3",
+              "MOP 4",
+              "MOP 5"
+            ]
+          }
+        },
+        {
+          "id": "foundation",
+          "name": "Grundlagenphase",
+          "ects": {
+            "min": 108,
+            "max": 108
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MGP 1",
+              "MGP 2",
+              "MGP 3",
+              "MGP 4",
+              "MGP 5",
+              "MGP 6",
+              "MGP 7",
+              "MGP 8"
+            ]
+          }
+        },
+        {
+          "id": "practice1",
+          "name": "Berufsorientierung / Schlüsselqualifikationen 1",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MGP 9"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Vertiefungsphase",
+          "ects": {
+            "min": 75,
+            "max": 75
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MVP 1",
+              "MVP 2",
+              "MVP 3",
+              "MVP 4",
+              "MVP 5",
+              "MVP 6"
+            ]
+          }
+        },
+        {
+          "id": "practice2",
+          "name": "Berufsorientierung / Schlüsselqualifikationen 2",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MVP 7"
+            ]
+          }
+        },
+        {
+          "id": "finalExam",
+          "name": "Schlussprüfung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MVP 8"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Magisterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MVP 9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "orientation"
+            ],
+            "weight": 0.18421052631578946
+          },
+          {
+            "blocks": [
+              "foundation"
+            ],
+            "weight": 0.29473684210526313
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.22105263157894733
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "finalExam"
+            ],
+            "weight": 0.1
+          }
+        ]
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "MOP 1",
+          "MOP 2",
+          "MOP 3",
+          "MOP 4",
+          "MOP 5"
+        ],
+        "requiredEcts": 60,
+        "deadlineStudySemester": 4
+      },
+      "thesis": "MVP 9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3.5,
+          "code": "MOP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MOP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "MOP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MOP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MOP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8.5,
+          "code": "MOP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MOP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 11,
+          "code": "MOP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MOP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "MGP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 13,
+          "code": "MGP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MGP 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "MGP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 13,
+          "code": "MGP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MGP 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 14,
+          "code": "MGP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 13,
+          "code": "MGP 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "MGP 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "MGP 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 15,
+          "code": "MVP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 12,
+          "code": "MVP 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "MVP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 12,
+          "code": "MVP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 10,
+          "code": "MVP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 9,
+          "code": "MVP 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 11,
+          "code": "MVP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 12,
+          "code": "MVP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 6,
+          "code": "MVP 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 6,
+          "code": "MVP 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 24,
+          "code": "MVP 9"
+        }
+      ]
+    }
+  },
+  "oddYears": {
+    "modelPlan": {
+      "standard": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3.5,
+          "code": "MOP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MOP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "MOP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MOP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MOP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8.5,
+          "code": "MOP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MOP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 11,
+          "code": "MOP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MOP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 14,
+          "code": "MGP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 13,
+          "code": "MGP 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "MGP 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 13,
+          "code": "MGP 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 15,
+          "code": "MGP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 13,
+          "code": "MGP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MGP 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "MGP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "MGP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "MGP 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 11,
+          "code": "MVP 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 12,
+          "code": "MVP 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 2,
+          "code": "MVP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 2,
+          "code": "MVP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 11,
+          "code": "MVP 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 10,
+          "code": "MVP 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 9,
+          "code": "MVP 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 15,
+          "code": "MVP 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 12,
+          "code": "MVP 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 6,
+          "code": "MVP 9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 6,
+          "code": "MVP 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 24,
+          "code": "MVP 9"
+        }
+      ]
+    },
+    "recommendedSemester": {
+      "MGP 1": 6,
+      "MGP 2": 5,
+      "MGP 3": 5,
+      "MGP 4": 6,
+      "MGP 5": 3,
+      "MGP 6": 3,
+      "MGP 7": 4,
+      "MGP 8": 4,
+      "MGP 9": 5,
+      "MVP 1": 7,
+      "MVP 2": 7,
+      "MVP 3": 9,
+      "MVP 5": 7,
+      "MVP 6": 9
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "sameModules",
+      "modules": [],
+      "note": "All 23 modules are the Magister's, under the same codes on purpose: the faculty teaches and examines them, the diocese's ordinance says what they lead to."
+    },
+    {
+      "id": "slip",
+      "modules": [
+        "MVP 5",
+        "MVP 6"
+      ],
+      "note": "The change of 2021 is a scan; its No. 13 b replaces 'MVP 6' by 'MVP 5' in § 34 Abs. 2, the reverse of the reading version and of the university's change: read as a slip, MVP 6 counts."
+    },
+    {
+      "id": "secondYear",
+      "modules": [
+        "MGP 1",
+        "MGP 2",
+        "MGP 3",
+        "MGP 4",
+        "MGP 5",
+        "MGP 6",
+        "MGP 7",
+        "MGP 8",
+        "MVP 1",
+        "MVP 2",
+        "MVP 3",
+        "MVP 6"
+      ],
+      "note": "These modules run only every second year, so the handbook prints one plan for a start in a winter of an even year and one for an odd year (`oddYears`). MVP 4 and 5 run every year, but their shares of the semesters differ. A start in summer, which the faculty allows, has no plan of its own: it takes the one of the study year it falls in."
+    },
+    {
+      "id": "plainMean",
+      "modules": [],
+      "note": "The ordinance takes the plain mean of the exam grades, not one by CP. The groups hold each block's exact share; inside a block the app weighs by CP. The 70 % are the mean of 19 exams: 5, 8 and 6 of them. Modules of a phase differ by 11 to 15 CP, at most 0.06 in the Gesamtnote."
+    },
+    {
+      "id": "twoCuts",
+      "modules": [],
+      "note": "The ordinance cuts the mean of the 19 grades to one decimal before it weighs it with 70 %, and the result again. The app cuts once, so it can show 0.1 more than the certificate."
+    },
+    {
+      "id": "phases",
+      "modules": [],
+      "note": "The limits of the Grundlagen- and the Vertiefungsphase run from the phase's own start, which the app doesn't know: the rules say them in words, no date is given."
+    },
+    {
+      "id": "lastSemesters",
+      "modules": [],
+      "note": "The Orientierungsphase's last semester is the one without a language to make up; one semester is added per language."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "MOP 1"
+      ],
+      "note": "A half CP in MOP 1 is the handbook's (28.5 and 31.5 CP, PDF p. 11)."
+    },
+    {
+      "id": "chosenExam",
+      "modules": [
+        "MVP 1",
+        "MVP 2",
+        "MVP 3",
+        "MVP 4",
+        "MVP 5",
+        "MVP 6"
+      ],
+      "note": "The form of exam is announced when the module starts; the app names no day to withdraw before the student enters an exam."
+    },
+    {
+      "id": "otherForm",
+      "modules": [
+        "MGP 1",
+        "MGP 2",
+        "MGP 3",
+        "MGP 4",
+        "MGP 5",
+        "MGP 6",
+        "MGP 7",
+        "MGP 8"
+      ],
+      "note": "Instead of the standard form a student may choose Portfolio, Werkstück or Hausarbeit (handbook, PDF p. 31). The catalog names the standard form, whose last day to withdraw the app shows; who chose another form has no exam day to withdraw from."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The ordinance says nothing about CP beyond the degree."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Latin, Greek and Hebrew must be proven before the first module of the Grundlagenphase; no CP, no module. The faculty teaches biblical Greek and Hebrew.",
+      "source": "Ordnung des Kirchlichen Abschlusses der Diözese Rottenburg-Stuttgart (Lesefassung 2021), § 5 Abs. 1, S. 5"
+    },
+    {
+      "note": "Each phase needs the one before it, as a rule.",
+      "source": "Ordnung des Kirchlichen Abschlusses der Diözese Rottenburg-Stuttgart (Lesefassung 2021), § 4 Abs. 4 S. 1, S. 5"
+    },
+    {
+      "note": "One Hausarbeit in each of the five Fächergruppen and one more in the Systematische or Praktische Theologie (the subgroup without one yet): six in all, two of them in MOP 1 and MOP 2.",
+      "source": "Ordnung des Kirchlichen Abschlusses der Diözese Rottenburg-Stuttgart (Lesefassung 2021), § 12c Abs. 1 S. 2, S. 13"
+    },
+    {
+      "note": "In the Grundlagenphase at least two oral exams and two Klausuren must be passed.",
+      "source": "Modulhandbuch Magister theologiae (24.06.2026, gültig ab WS 2026/27), Grundlagenphase, PDF p. 31"
+    },
+    {
+      "note": "Who hasn't been examined in every subject by the end of the Grundlagenphase gets a study plan that names the missing ones.",
+      "source": "Ordnung des Kirchlichen Abschlusses der Diözese Rottenburg-Stuttgart (Lesefassung 2021), § 29 Abs. 2, S. 26"
+    },
+    {
+      "note": "MGP 9 and MVP 7: at least 1 CP Fachwissenschaftliche Vertiefung and 1 CP Schlüsselqualifikationen; an internship is optional (church careers: expected).",
+      "source": "Modulhandbuch Magister theologiae (24.06.2026, gültig ab WS 2026/27), MGP 9, Hinweise, PDF p. 50"
+    },
+    {
+      "note": "The final exam is chaired by the bishop's representative, as a rule with the director of the Wilhelmsstift present.",
+      "source": "Ordnung des Kirchlichen Abschlusses der Diözese Rottenburg-Stuttgart (Lesefassung 2021), § 33 Abs. 2 S. 1, S. 30"
+    },
+    {
+      "note": "Credits count when a student changes between this degree and the university's Magister.",
+      "source": "Ordnung des Kirchlichen Abschlusses, § 3, S. 5"
+    },
+    {
+      "note": "Study work can be repeated twice only; in the university's ordinance as often as needed.",
+      "source": "Ordnung des Kirchlichen Abschlusses, § 19 Abs. 1, S. 21"
+    }
+  ]
+}

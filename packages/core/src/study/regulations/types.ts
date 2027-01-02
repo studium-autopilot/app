@@ -151,6 +151,14 @@ export interface ImportedExams extends Sourced {
   procedure: string;
 }
 
+/** A rule of the whole study that no field of `StudyRules` holds, in the ordinance's terms: languages to prove, a limit per phase. */
+export interface FurtherRule extends Sourced {
+  title: string;
+  wording: string;
+  /** In a composed degree: the catalog id of the part whose rule it is. */
+  part?: string;
+}
+
 /** The rules of one programme over the whole study, next to its catalog (same id). */
 export interface StudyRules {
   catalogId: string;
@@ -189,4 +197,6 @@ export interface StudyRules {
    * a limit; `byPart` in a composed degree whose parts carry their own limits; the rule null where no source says.
    */
   additional: (Sourced & { maxEcts: number | null; wording?: string; byPart?: readonly PartAdditional[] }) | null;
+  /** In the order they matter in the study. */
+  further?: readonly FurtherRule[];
 }

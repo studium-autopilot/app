@@ -35,6 +35,7 @@ import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
 import { POLITIK_2018_SHAPES } from "./codeShapes/politik2018";
 import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
+import { RELIGIOUS_STUDIES_SHAPES } from "./codeShapes/religiousStudies";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
@@ -296,6 +297,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...KUNSTGESCHICHTE_SHAPES,
   ...LA_ISLAM_SHAPES,
   ...LA_KATH_THEOL_SHAPES,
+  ...RELIGIOUS_STUDIES_SHAPES,
   ...LA_LATEIN_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,

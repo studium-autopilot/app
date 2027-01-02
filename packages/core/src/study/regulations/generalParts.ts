@@ -5,7 +5,7 @@
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
  * deadline (`-psychologie`, `-informatik`, `-biologie`, `-zith`). Unconfirmed: the last day to withdraw in the B.Ed., and from an
- * oral exam in the ZITh's M.Ed., where general part and office contradict each other (quotes: `generalPartBuilders.ts`). Programmes
+ * oral exam in the ZITh's B.A. and M.Ed., where general part and office contradict each other (quotes: `generalPartBuilders.ts`). Programmes
  * of other departments that keep a general part of their own from before 2021 have it here too, or in a file of its own listed here,
  * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
@@ -30,6 +30,7 @@ import {
   neuphilMa,
   physikMaster,
   rahmenordnung,
+  zithBachelor,
 } from "./generalPartBuilders";
 import { ALTERTUM_GENERAL_PARTS } from "./generalPartsAltertum";
 import { AOW_BA_2012 } from "./generalPartsAow";
@@ -45,6 +46,7 @@ import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRheto
 import { SOZ_BA_2018 } from "./generalPartsSoziologie";
 import { SPORT_BSC_2018 } from "./generalPartsSport";
 import { UFG_GENERAL_PARTS } from "./generalPartsUfg";
+import { THEOLOGY_GENERAL_PARTS } from "./generalPartsTheology";
 import { AT_BED, AT_MED, atBed, atMed } from "./lehramtSources";
 
 const BRPO_PAGES = {
@@ -80,6 +82,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // names one gets an entry of its own with that source).
   rahmenordnung("brpo2021-uni", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("krpo2021-uni", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021),
+  zithBachelor(rahmenordnung("krpo2021-zith", "KRPO 2021", KRPO_PAGES, ZITH_CERTIFICATE, AMTLBEK_2021)),
   withRhetorikRetakes(rahmenordnung("krpo2021-rhetorik", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021)),
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
@@ -116,6 +119,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   ...POL_GENERAL_PARTS,
   ...RHETORIK_GENERAL_PARTS,
   ...UFG_GENERAL_PARTS,
+  ...THEOLOGY_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
   {

@@ -59,6 +59,10 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const groups: RuleGroup[] = [];
   const add = (title: string, text: string, rule: Sourced) => groups.push({ title, lines: [ruleLine(text, rule)] });
 
+  // A part's own rule in a degree made of parts names its subject.
+  for (const rule of rules.further ?? [])
+    add(rule.title, rule.part ? `${partName(study.catalog, rule.part)}: ${rule.wording}` : rule.wording, rule);
+
   const track = rules.trackChoice;
   if (track && study.catalog.tracks.length > 1) {
     const text = track.wording ?? `Bis zum Beginn des ${track.studySemester}. Fachsemesters`;

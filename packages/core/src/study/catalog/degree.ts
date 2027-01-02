@@ -10,6 +10,7 @@ import { composedCatalog, composedId } from "./compose";
 import { frameOf, type Frame, type Slot } from "./frames/index";
 import { poForStart, programmeFamilies, type ProgrammeFamily } from "./poChoice";
 import { bundledCatalog, PROGRAMMES, programmeOf, type Programme, type ProgrammeId } from "./registry";
+import { forStudyStart } from "./studyStart";
 
 export interface DegreeParts {
   frame: Frame;
@@ -175,22 +176,25 @@ export function partsWith(
 
 const composed = new Map<string, ProgrammeCatalog>();
 
-/** The catalog of a degree made of parts, composed once per set of parts and process. */
-function degreeCatalog(degree: DegreeParts): ProgrammeCatalog {
-  const id = composedId(degree.frame.id, degree.parts);
-  const held = composed.get(id);
+/** The catalog of a degree made of parts, composed once per set of parts, plan (`forStudyStart`) and process. */
+function degreeCatalog(degree: DegreeParts, start: SemesterName | null | undefined): ProgrammeCatalog {
+  const even = degree.parts.map((part) => bundledCatalog(part));
+  const parts = even.map((part) => forStudyStart(part, start));
+  const moved = parts.some((part, index) => part !== even[index]);
+  const key = `${composedId(degree.frame.id, degree.parts)}${moved ? " odd" : ""}`;
+  const held = composed.get(key);
   if (held) return held;
-  const catalog = composedCatalog(
-    degree.frame,
-    degree.parts.map((part) => bundledCatalog(part)),
-    degree.missing,
-  );
-  composed.set(id, catalog);
+  const catalog = composedCatalog(degree.frame, parts, degree.missing);
+  composed.set(key, catalog);
   return catalog;
 }
 
-/** The student's catalog: their programme's, or the one composed from their degree's parts. */
-export function catalogOf(profile: Pick<StudyProfile, "programme" | "parts">): ProgrammeCatalog {
+/** The student's catalog: their programme's, or the one composed from their degree's parts, with the plan of their study start. */
+export function catalogOf(
+  profile: Pick<StudyProfile, "programme" | "parts"> & Partial<Pick<StudyProfile, "studyStart">>,
+): ProgrammeCatalog {
   const degree = degreeOf(profile);
-  return degree ? degreeCatalog(degree) : bundledCatalog(programmeOf(profile));
+  return degree
+    ? degreeCatalog(degree, profile.studyStart)
+    : forStudyStart(bundledCatalog(programmeOf(profile)), profile.studyStart);
 }
