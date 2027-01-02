@@ -196,6 +196,19 @@ export async function relocateContainer(
 }
 
 /**
+ * The row of a moved file couldn't be written: the file goes back to where its row says it is, before a running download puts
+ * another one there. If that fails too, the move stays pending for `finishMove`.
+ */
+async function moveBack(deps: RelocateDeps, pending: PendingMove, at: string): Promise<void> {
+  try {
+    const onStep = (temp: string) => setMoving(deps.store, { ...pending, temp });
+    if ((await moveEntry(deps.fs, at, pending.from, onStep)) === "moved") await setMoving(deps.store, null);
+  } catch {
+    // The next run finishes the move.
+  }
+}
+
+/**
  * Same for a document: applies `patch` (new name, parent or title plus listing fields) and moves a local file. A file whose new
  * name is taken on disk gets a free one. Returns null and restores the tree when the file system failed.
  */
@@ -209,6 +222,7 @@ export async function relocateDocument(
   const from = documentPath(deps.tree, id);
   let name = patch.name ?? before.name;
   setDocument(deps.tree, { ...before, ...patch, name });
+  let undo: (() => Promise<void>) | null = null;
   try {
     const to = documentPath(deps.tree, id);
     const moves = hasFile(before) && from !== null && to !== null && from !== to;
@@ -239,12 +253,14 @@ export async function relocateDocument(
         await setMoving(deps.store, pending());
         await moveEntry(deps.fs, from, joinPath(parentPath(to), name));
       }
+      undo = () => moveBack(deps, pending(), joinPath(parentPath(to), name));
     }
     const row = await patchDocument(deps.store, deps.tree, id, { ...patch, name });
     if (moves) await setMoving(deps.store, null);
     return row;
   } catch {
     setDocument(deps.tree, before);
+    await undo?.();
     return null;
   }
 }

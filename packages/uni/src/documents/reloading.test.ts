@@ -146,6 +146,31 @@ describe("a file on the device whose newer version loads while its listing chang
     expect((await gone.synced()).deletedByStudent).toBe(1);
   });
 
+  it.each([
+    ["the same file", V1, false],
+    ["a newer one", V2, false],
+    ["a newer one, and another device had moved it already", V2, true],
+  ])(
+    "goes back where its row says when the database refuses the new one, and %s loads (bug: it was lost there)",
+    async (_, loaded, moved) => {
+      const after = await reload(async ({ h }) => {
+        h.ilias.files.set("1001", loaded);
+        const [path = ""] = documentFiles(h.fs);
+        if (moved) h.fs.edit(path.replace(/[^/]+$/, "B110 Neu.pdf"), V1);
+        const put = h.store.putDocument;
+        h.store.putDocument = async () => {
+          h.store.putDocument = put;
+          throw new Error("database or disk is full");
+        };
+        const deps = { fs: h.fs, store: h.store, tree: await loadTree(h.store) };
+        expect(await relocateDocument(deps, "1001", { name: "B110 Neu.pdf" })).toBeNull();
+        expect(documentFiles(h.fs)).toEqual([path]);
+        expect((await h.store.syncState()).moving).toBeNull();
+      });
+      await inItsPlace(after, loaded);
+    },
+  );
+
   it("stays in the search, the student's mirror and the versions they have seen", async () => {
     await reload(async ({ h }) => {
       const index = createMemorySearchIndex();
