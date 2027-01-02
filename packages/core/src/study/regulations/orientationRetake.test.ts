@@ -90,6 +90,8 @@ describe("the Orientierungsprüfung's own retakes", () => {
       const rules = studyRulesOf(id);
       if (!rules || rules.orientationRetake) return false;
       if (isFramework(rules.procedure) || SAME_AS_OTHERS.includes(rules.procedure)) return false;
+      // A Staatsexamen's general part is its own ordinance and says it in its words.
+      if (examProcedureOf(id)?.retake.wording?.startsWith("Orientierungsprüfung: ")) return false;
       return orientationOf(id).some((rule) => orientationKind(rule) === "orientationExam");
     }).map(({ id }) => id);
     expect(missing).toEqual([]);
