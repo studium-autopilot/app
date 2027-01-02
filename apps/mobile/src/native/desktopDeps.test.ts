@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { linkClientData } from "@studium-autopilot/connector/client";
 import type { Clock } from "@studium-autopilot/core";
 import type { Db } from "../data/db";
 import { openNodeDb } from "../data/testing/nodeDb";
@@ -7,9 +9,11 @@ import type { AppStoreDeps } from "../services/runtime";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "../state/appStore";
 import { until } from "../state/testing/until";
-import type { DesktopBridge } from "./desktopBridge";
+import type { DesktopBridge, DesktopConnectorRequest } from "./desktopBridge";
 import { createDesktopDeps, openDesktopDb } from "./desktopDeps";
+import { openPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { demoPageTexts } from "./testing/demoPageTexts";
+import { webConnector } from "./webConnector";
 
 const MONDAY: Clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
 
@@ -130,4 +134,81 @@ it("sends \"Fehlt etwas?\" with the app's version, to no address but the receive
 it("keeps what an earlier version saved unsent until the student names it again", () => {
   const env = createTestEnvironment();
   expect(createDesktopDeps(webDeps(env), fakeBridge(env).bridge).olderRequestsStay).toBe(true);
+});
+
+/** The connector behind the bridge: the web harness's stand-in, which here names a proof of work as the server does, or refuses. */
+function fakeConnector(refusal: { status: number; error: string } | null = null) {
+  const asked: DesktopConnectorRequest[] = [];
+  const server = webConnector(MONDAY, null, { seal: sealPlatform, open: openPlatform, sha256: sha256Bytes });
+  const connector: DesktopBridge["connector"] = {
+    send: async ({ path, ...request }) => {
+      asked.push({ path, ...request });
+      const answer = await server.http({ ...request, url: `${server.origin}${path}` });
+      if (path !== "/v1/link/challenge" || answer === null) return answer;
+      if (refusal) return { status: refusal.status, body: JSON.stringify({ error: refusal.error }), retryAfter: null };
+      return { ...answer, body: JSON.stringify({ ...JSON.parse(answer.body), work: { bits: 6, parts: 2 } }) };
+    },
+  };
+  return { connector, asked, routes: () => asked.map(({ method, path }) => `${method} ${path}`) };
+}
+
+async function withConnector(refusal?: { status: number; error: string }) {
+  const env = createTestEnvironment();
+  const base = webDeps(env);
+  const server = fakeConnector(refusal);
+  const bridge = { ...fakeBridge(env).bridge, connector: server.connector };
+  const { connector, openSearchDb, pageTexts } = createDesktopDeps(base, bridge);
+  const deps = { ...base, openSearchDb, ...(pageTexts ? { pageTexts } : {}), ...(connector ? { connector } : {}) };
+  return { store: await started(deps, true), server };
+}
+
+const leadingZeroBits = (bytes: Buffer) => Math.clz32(bytes.readUInt32BE(0));
+
+it("links an assistant through a proof of work, sends the PDFs' text, and nothing before the consent or after the deletion", async () => {
+  const { store, server } = await withConnector();
+  const { connector } = store.actions;
+  expect(store.getSnapshot().connector.available).toBe(true);
+  expect(await modulesWithWord(store)).toContain("S100");
+  expect(server.asked).toEqual([]);
+
+  expect(await connector.connectAssistant()).toMatchObject({ kind: "code" });
+  expect(server.routes().slice(0, 3)).toEqual(["POST /v1/link/challenge", "POST /v1/link", "PUT /v1/snapshot"]);
+  const sent = JSON.parse(server.asked[1]?.body as string) as {
+    upload_secret: string;
+    attestation: { kind: string; challenge: string; work: number[] };
+  };
+  const { kind, challenge, work } = sent.attestation;
+  expect([kind, work.length]).toEqual(["open", 2]);
+  const sha = (...parts: (string | Buffer)[]) =>
+    createHash("sha256")
+      .update(Buffer.concat(parts.map((p) => Buffer.from(p as string))))
+      .digest();
+  const seed = sha(`studium-autopilot open work v1\n${linkClientData(challenge, sent.upload_secret)}`);
+  work.forEach((nonce, part) => {
+    const tail = Buffer.alloc(5);
+    tail.writeUInt8(part);
+    tail.writeUInt32BE(nonce, 1);
+    expect(leadingZeroBits(sha(seed, tail))).toBeGreaterThanOrEqual(6);
+  });
+  await until(() => expect(store.getSnapshot().connector.text?.documents).toBeGreaterThan(0));
+
+  expect(await connector.disconnectAll()).toBe("deleted");
+  expect(server.routes().at(-1)).toBe("DELETE /v1/link");
+  const atDeletion = server.asked.length;
+  await store.actions.account.refresh();
+  await store.background();
+  expect(server.asked).toHaveLength(atDeletion);
+});
+
+it("names why the server took no link, and keeps none", async () => {
+  for (const [status, error, reason] of [
+    [403, "open_off", "gate-off"],
+    [503, "open_links_today", "open-today"],
+    [503, "connector_full", "full"],
+  ] as const) {
+    const { store, server } = await withConnector({ status, error });
+    expect(await store.actions.connector.connectAssistant()).toMatchObject({ kind: "failed", reason });
+    expect(store.getSnapshot().connector.linked).toBe(false);
+    expect(server.routes()).toEqual(["POST /v1/link/challenge"]);
+  }
 });
