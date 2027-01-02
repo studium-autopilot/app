@@ -19,12 +19,12 @@ const PILE = [
 export function yardShapes(
   frame: SceneFrame,
   light: Light,
-  { laid, waiting }: ChurchFacts,
+  { laid }: ChurchFacts,
 ): { behind: readonly Shape[]; before: readonly Shape[] } {
   const next = STONES[laid];
   return {
     behind: next ? crane(frame, light, next, wallOf(next.part, laid)) : [],
-    before: [...(next ? scaffold(frame, light, next, wallOf(next.part, laid)) : []), ...pile(frame, light, waiting)],
+    before: next ? scaffold(frame, light, next, wallOf(next.part, laid)) : [],
   };
 }
 
@@ -141,7 +141,7 @@ function scaffold(frame: SceneFrame, light: Light, next: Stone, stands: number):
 }
 
 /** A hewn block with its mason's mark for every module of the semester. */
-function pile(frame: SceneFrame, light: Light, waiting: number): readonly Shape[] {
+export function pile(frame: SceneFrame, light: Light, waiting: number): readonly Shape[] {
   const spots = PILE.slice(0, waiting);
   if (!spots.length) return [];
   const { line, rect } = chisel(frame);

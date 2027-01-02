@@ -2,6 +2,7 @@
 import { RIVER } from "../../../ui/tokens";
 import type { Light } from "../scene/light";
 import { dot, n } from "../scene/pen";
+import { roofOf } from "../hill/landShapes";
 import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
 import type { ChurchFacts } from "./churchFrame";
 import { isBuilt, STONES, toneOf, wallOf, type Part, type Stone } from "./stones";
@@ -16,7 +17,7 @@ export const stonePaints = (light: Light): readonly string[] =>
   [RIVER.church, RIVER.stoneLight, RIVER.stone].map((colour, i) => light.paint(colour, 0.06 + i * 0.03));
 
 export function churchShapes(frame: SceneFrame, light: Light, facts: ChurchFacts): readonly Shape[] {
-  const { laid, minute } = facts;
+  const { laid, minute, month } = facts;
   const { s } = frame;
   const { X, Y, at, line, poly, rect } = chisel(frame);
   const shapes: Shape[] = [];
@@ -88,7 +89,7 @@ export function churchShapes(frame: SceneFrame, light: Light, facts: ChurchFacts
     { fill: edge, stroke: light.paint(RIVER.stoneDark, 0.1), width: 0.4 * s },
   );
 
-  const roof = { fill: light.paint(RIVER.churchRoof, 0.06) };
+  const roof = { fill: light.paint(roofOf(RIVER.churchRoof, month), 0.06) };
   const tiles = { stroke: light.paint(RIVER.castleRoof, 0.3), width: 0.5 * s, opacity: 0.6 };
   if (built("choir")) {
     add("choirRoof", poly([5.6, 31.4], [19, 57], [47, 57], [47, 31.4]), roof);
