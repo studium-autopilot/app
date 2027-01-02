@@ -110,6 +110,14 @@ export function textLine(variant: TextVariant, fontScale: number): number {
   return (VARIANTS[variant].lineHeight ?? 0) * textScale(variant, fontScale);
 }
 
+/**
+ * The `lineHeight` with which a line of `variant` takes at most `line` points times `textScale`, for a box that counts its lines.
+ * iOS and the web stop the line's growth with the font's; Android stops only the font's, and a box's last line was cut in half.
+ */
+export function cappedLine(variant: TextVariant, line: number, fontScale: number): number {
+  return Platform.OS === "android" ? (line * textScale(variant, fontScale)) / fontScale : line;
+}
+
 export interface TxtProps {
   children: ReactNode;
   variant?: TextVariant;
