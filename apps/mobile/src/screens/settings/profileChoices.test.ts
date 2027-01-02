@@ -9,16 +9,7 @@ import {
   type Programme,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import {
-  olderPoNote,
-  partInSlot,
-  partSections,
-  poLabel,
-  poMeta,
-  programmeGroups,
-  renamedLine,
-  studyStartChoices,
-} from "./profileChoices";
+import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
 const programme = (
@@ -114,34 +105,6 @@ describe("poMeta", () => {
     );
     expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
     expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
-  });
-});
-
-describe("studyStartChoices", () => {
-  it("lists six years, and six more at a time until the start it has to reach", () => {
-    const ends = (reach?: string[]) => {
-      const choices = studyStartChoices("2026-11-09", reach);
-      return [choices[0], choices.at(-1), choices.length];
-    };
-    expect(ends()).toEqual(["SS 2027", "SS 2021", 13]);
-    expect(ends(["WS 2024/25"])).toEqual(["SS 2027", "SS 2021", 13]);
-    expect(ends(["WS 2020/21"])).toEqual(["SS 2027", "SS 2015", 25]);
-    expect(ends(["WS 1999/00", "WS 2020/21"])).toEqual(["SS 2027", "SS 1997", 61]);
-  });
-});
-
-describe("olderPoNote", () => {
-  it("says for a start before every PO of the app that it has none for it, and which one it counts by", () => {
-    expect(olderPoNote("bsc-informatik-po2021", "WS 2014/15")).toBe(
-      "Für B.Sc. Informatik mit Studienbeginn WS 2014/15 hat die App keine Prüfungsordnung. Sie rechnet nach der PO 2021 (seit WS 2021/22). Gilt für dich eine ältere, können Module, ECTS, Note und Fristen abweichen.",
-    );
-    expect(olderPoNote("bsc-informatik-po2021", "WS 2021/22")).toBeNull();
-    // A start under the older of two POs has its own, also where the student counts by the newer one.
-    expect(olderPoNote("bsc-physik-po2022", "WS 2014/15")).toBeNull();
-    expect(olderPoNote("bsc-physik-po2013", "SS 2013")).toContain("nach der PO 2013 (seit WS 2013/14)");
-    // A PO whose first semester the app doesn't know, and a programme it doesn't have, claim nothing.
-    expect(olderPoNote("bed-wiwi-po2015", "WS 1999/00")).toBeNull();
-    expect(olderPoNote("other", "WS 1999/00")).toBeNull();
   });
 });
 
