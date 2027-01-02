@@ -61,7 +61,8 @@ export const NEUROWISSENSCHAFTEN_CONTACTS: readonly Contact[] = [
     department: "neurowissenschaften",
     name: "Student Council of Neuroscience",
     about: "Fachschaft der drei Master: Tutorien, Newbie Retreat. Treffen meist montags, Termine im Kalender der Seite",
-    address: tuebingen("Otfried-Müller-Straße 27", "72076"),
+    // The DZNE's own number; the footer of the council's pages prints that of the Hertie-Institut next door.
+    address: tuebingen("Otfried-Müller-Straße 23", "72076"),
     room: "Common Room im DZNE-Gebäude, Ebene −1",
     hours: [{ kind: "meeting", slots: slots([1], "18:30") }],
     email: "fachschaft@fs-neuro.de",
