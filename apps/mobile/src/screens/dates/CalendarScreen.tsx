@@ -1,9 +1,21 @@
 import { parseIsoDate, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector, type DatesView } from "../../state/store";
-import { Card, MonthGrid, monthYear, Screen, SPACE, TAP, Txt, useHeldHeight, useLayout, useScreenRest } from "../../ui";
+import {
+  Card,
+  MonthGrid,
+  monthGridHeight,
+  monthYear,
+  Screen,
+  SPACE,
+  TAP,
+  Txt,
+  useHeldHeight,
+  useLayout,
+  useScreenRest,
+} from "../../ui";
 import { useRefresh } from "../model/useRefresh";
 import { VpnNotice } from "../shared/VpnNotice";
 import { Agenda } from "./Agenda";
@@ -35,9 +47,11 @@ export function CalendarScreen() {
     shallowEqual,
   );
   const actions = useActions();
-  const focus = useWindowFocus();
   const { regular, gap } = useLayout();
+  const { fontScale } = useWindowDimensions();
   const rest = useScreenRest(regular);
+  const canvas = rest.value !== null ? Math.max(LEAST_MONTH, rest.value - DAY_ROOM) : null;
+  const focus = useWindowFocus(!regular || canvas !== null);
   const [width, setWidth] = useState(0);
   const refresh = useRefresh();
   const [view, setView] = useState<DatesView>(stored);
@@ -60,6 +74,9 @@ export function CalendarScreen() {
   };
   // A day with fewer dates, or a month of five weeks, must not shorten the page: the month would move under the finger.
   const hold = useHeldHeight();
+
+  // The month takes its height before its width is known, so nothing under it moves when it is drawn.
+  const monthHeight = canvas ?? (regular ? 1 : monthGridHeight(month.year, month.month, fontScale));
 
   // The month is the page's main object: its name in the serif of a card's head (`section`, as Lernplan's "Heute"), not a caps
   // label (review o4: "NOVEMBER 2026" at 11 pt was the weakest head on the page); it wraps rather than shrinks at larger text.
@@ -87,8 +104,8 @@ export function CalendarScreen() {
           <CalendarHeaderIcon name="chevron.right" label="Nächster Monat" onPress={() => step(1)} />
         </View>
       </View>
-      <View style={styles.month} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {width > 0 && (!regular || rest.value !== null) ? (
+      <View style={{ minHeight: monthHeight }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 && (!regular || canvas !== null) ? (
           <MonthGrid
             year={month.year}
             month={month.month}
@@ -99,7 +116,7 @@ export function CalendarScreen() {
             dayLabel={(day) => dayLabel(events, day, phases.phaseOn(day), lecturesOn(day).length)}
             phaseOn={phases.phaseOn}
             width={width}
-            {...(rest.value !== null ? { height: Math.max(LEAST_MONTH, rest.value - DAY_ROOM) } : {})}
+            {...(canvas !== null ? { height: canvas } : {})}
           />
         ) : null}
       </View>
@@ -149,6 +166,5 @@ const styles = StyleSheet.create({
     marginVertical: -CALENDAR_BUTTON_INSET,
     marginRight: -CALENDAR_BUTTON_INSET,
   },
-  month: { minHeight: 1 },
   todayButton: { height: TAP, paddingHorizontal: SPACE.s, justifyContent: "center" },
 });
