@@ -152,6 +152,32 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("gives each degree of Molekulare Medizin and Hebammenwissenschaft its own office, in the building it sits in", () => {
+    const own = (id: Parameters<typeof campusDirectory>[0], department: string) =>
+      campusDirectory(id).contacts.filter((c) => c.department === department);
+    const midwifery = (id: Parameters<typeof campusDirectory>[0]) =>
+      own(id, "hebammenwissenschaft").map((c) => [c.people?.[0]?.name, c.address?.street, c.email]);
+    const exams = ["Bianca Zondler", "Geissweg 13", "exam.gws@med.uni-tuebingen.de"];
+    for (const po of ["bsc-hebammenwissenschaft-po2024", "bsc-hebammenwissenschaft-po2020"] as const)
+      expect(midwifery(po)).toEqual([
+        ["Leonie Barnstorf", "Geissweg 13", "hebammen.studium@med.uni-tuebingen.de"],
+        exams,
+      ]);
+    expect(midwifery("msc-hebammenwissenschaft-und-frauengesundheit-po2022")).toEqual([
+      ["Marie-Jeannine Riefert", "Geissweg 13", "hebammen.master@med.uni-tuebingen.de"],
+      exams,
+    ]);
+    const abroad = (id: Parameters<typeof campusDirectory>[0]) =>
+      own(id, "molekulare-medizin").find((c) => c.id.endsWith("-auslandsbuero"))?.about;
+    expect(abroad("bsc-molekulare-medizin-po2023")).toContain("30. November");
+    expect(abroad("msc-molekulare-medizin-po2017")).toContain("31. Januar");
+  });
+
+  it("tells a midwifery student that the duty roster comes from the hospital and not from the app", () => {
+    const links = campusDirectory("bsc-hebammenwissenschaft-po2024").links;
+    expect(links.find((l) => l.name === "Praxiseinsätze und Dienstplan")?.about).toContain("In der App steht er nicht");
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");
