@@ -191,7 +191,7 @@ export function milestoneLine(
     const repeat = "Wiederholung nur im Fachsemester nach dem Fehlversuch";
     return exam.earlier === undefined
       ? `${repeat}, längstens ${meta}`
-      : `${repeat}: lag er im letzten Fachsemester, bis ${fullDate(exam.earlier)}, sonst längstens ${meta}`;
+      : `${repeat}: lag er im vorigen Fachsemester, bis ${fullDate(exam.earlier)}, sonst längstens ${meta}`;
   }
   if (exam.due === undefined) return meta;
   const { due, last } = ORIENTATION_LABEL[exam.kind];
