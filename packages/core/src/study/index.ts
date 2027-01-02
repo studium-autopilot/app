@@ -13,6 +13,7 @@ export {
   type ProgrammeId,
 } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
+export { planForStart } from "./catalog/planForStart";
 export {
   catalogOf,
   choosesThesisPart,
@@ -209,6 +210,7 @@ export {
   retakeDeadline,
   withdrawalDeadline,
   type ExamForm,
+  type WithdrawalDay,
 } from "./regulations/examDates";
 export { examProcedureOf, generalPart, studyRulesOf } from "./regulations/registry";
 export {

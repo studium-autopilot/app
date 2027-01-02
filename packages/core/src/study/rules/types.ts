@@ -133,13 +133,16 @@ export interface ModuleFacts {
   /** The study semester the handbook suggests; placement falls back to it once the student chooses the module. */
   recommendedSemester: number;
   offered: readonly Term[];
+  /**
+   * Runs only in the terms that begin in an even or odd calendar year: the plan's `semesters` it can fall into, of which the
+   * study start decides (`planForStart`); until then `recommendedSemester` is 0. Absent: every year.
+   */
+  everySecondYear?: { semesters: readonly number[]; years: "even" | "odd" };
   languages: readonly ("de" | "en")[];
   /** Form of assessment as the handbook words it (German). */
   assessment: string;
   /** False for courses outside the regulations (a preparatory course): never in a plan, ECTS or grade. */
   countsTowardDegree: boolean;
-  /** Offered only every second year, so a missed one costs a year (`ProgrammeCatalog.oddYears`). */
-  everySecondYear?: true;
 }
 
 export interface Area {
@@ -255,6 +258,11 @@ export interface TrackRules {
   /** The thesis module; the Studienverlauf shows it in its planned semester, else in the last regular one. */
   thesis?: ModuleCode;
   modelPlan: readonly ModelPlanEntry[];
+  /**
+   * The whole plans the faculty prints for a start in an even and in an odd year, where modules that run every year move with
+   * those that don't (Magister Theologiae). `modelPlan` is the even one with the open ECTS of `everySecondYear`'s modules.
+   */
+  plansByYear?: Readonly<Record<"even" | "odd", readonly ModelPlanEntry[]>>;
   milestones?: readonly TrackMilestone[];
 }
 
@@ -288,15 +296,6 @@ export interface ProgrammeCatalog {
   /** With more than one track: the study semester by whose start the student chooses one (EcoBA: the 3rd). */
   trackChoiceStudySemester?: number;
   rules: Readonly<Record<TrackId, TrackRules>>;
-  /**
-   * Where modules run only every second year, the order depends on the year a student starts in. `rules` and the modules hold the
-   * plan for a study year that begins in an even year (WS 2026/27); this has each track's plan for the odd ones and the semester
-   * of every module that moves (`forStudyStart`).
-   */
-  oddYears?: {
-    modelPlan: Readonly<Record<TrackId, readonly ModelPlanEntry[]>>;
-    recommendedSemester: Readonly<Record<ModuleCode, number>>;
-  };
   /** The general part's grade scale and the decimals the Gesamtnote keeps (cut, not rounded). */
   grades: GradeScale;
   /** What the sources leave open or contradict, with the reading the catalog uses; for maintainers, not shown in the app. */

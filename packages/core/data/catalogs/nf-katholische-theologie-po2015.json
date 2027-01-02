@@ -84,16 +84,22 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Klausur (90 Min.)",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "NFHS 2",
@@ -102,16 +108,22 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "mündliche Prüfung (15 Min.)",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "NFHS 3",
@@ -120,17 +132,23 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 5,
+      "recommendedSemester": 0,
       "offered": [
         "winter",
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Klausur (90 Min.)",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "NFHS 4",
@@ -139,16 +157,22 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 6,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "mündliche Prüfung (15 Min.)",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "NFHS 5.1",
@@ -296,16 +320,20 @@
           "code": "NFOS 1"
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 3,
           "ects": 9,
-          "code": "NFHS 1"
+          "blocks": [
+            "main"
+          ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 4,
           "ects": 9,
-          "code": "NFHS 2"
+          "blocks": [
+            "main"
+          ]
         },
         {
           "kind": "block",
@@ -316,80 +344,22 @@
           ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 5,
           "ects": 9,
-          "code": "NFHS 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 6,
-          "ects": 9,
-          "code": "NFHS 4"
-        }
-      ]
-    }
-  },
-  "oddYears": {
-    "modelPlan": {
-      "standard": [
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 3,
-          "code": "NFOS 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 9,
-          "code": "NFOS 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 6,
-          "code": "NFOS 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 3,
-          "ects": 9,
-          "code": "NFHS 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 4,
-          "ects": 9,
-          "code": "NFHS 4"
-        },
-        {
-          "kind": "block",
-          "studySemester": 4,
-          "ects": 6,
           "blocks": [
-            "elective"
+            "main"
           ]
         },
         {
-          "kind": "module",
-          "studySemester": 5,
-          "ects": 9,
-          "code": "NFHS 1"
-        },
-        {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 6,
           "ects": 9,
-          "code": "NFHS 2"
+          "blocks": [
+            "main"
+          ]
         }
       ]
-    },
-    "recommendedSemester": {
-      "NFHS 1": 5,
-      "NFHS 2": 6,
-      "NFHS 3": 3,
-      "NFHS 4": 4
     }
   },
   "grades": {
@@ -418,7 +388,7 @@
         "NFHS 3",
         "NFHS 4"
       ],
-      "note": "These modules run only every second year, so the handbook prints one plan for a start in a winter of an even year and one for an odd year (`oddYears`). A start in summer, which the faculty allows, has no plan of its own: it takes the one of the study year it falls in."
+      "note": "These modules run only every second year, by the calendar year their term begins in; the handbook prints one plan for a start in a winter of an even year and one for an odd year. The app places them by the study start. For a start in summer, which the faculty allows, or after leave semesters that shift the terms, no plan is printed, so they have no semester there."
     },
     {
       "id": "twoTerms",

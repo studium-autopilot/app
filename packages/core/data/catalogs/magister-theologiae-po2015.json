@@ -123,16 +123,22 @@
       "ects": 12,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 2",
@@ -141,16 +147,22 @@
       "ects": 15,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 3",
@@ -159,16 +171,22 @@
       "ects": 13,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Klausur (180 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 4",
@@ -177,16 +195,22 @@
       "ects": 13,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "zwei Teilprüfungen (Klausuren, je 50 %), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 5",
@@ -195,16 +219,22 @@
       "ects": 14,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 5,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Klausur (180 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 6",
@@ -213,16 +243,22 @@
       "ects": 13,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 5,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 7",
@@ -231,16 +267,22 @@
       "ects": 15,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 6,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "mündliche Prüfung (30 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 8",
@@ -249,16 +291,22 @@
       "ects": 13,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 6,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Klausur (180 Min.), wahlweise eine andere Form",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MGP 9",
@@ -285,16 +333,22 @@
       "ects": 11,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 9,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          7,
+          9
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MVP 2",
@@ -303,16 +357,22 @@
       "ects": 12,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 9,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          7,
+          9
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MVP 3",
@@ -321,16 +381,22 @@
       "ects": 15,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 7,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          7,
+          9
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MVP 4",
@@ -375,16 +441,22 @@
       "ects": 12,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 7,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          7,
+          9
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
       "assessment": "Prüfungsform wird zu Beginn des Moduls bekannt gegeben",
-      "countsTowardDegree": true,
-      "everySecondYear": true
+      "countsTowardDegree": true
     },
     {
       "code": "MVP 7",
@@ -669,74 +741,78 @@
         {
           "kind": "module",
           "studySemester": 3,
-          "ects": 15,
-          "code": "MGP 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 3,
-          "ects": 13,
-          "code": "MGP 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 3,
           "ects": 6,
           "code": "MGP 9"
         },
         {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 15,
+          "blocks": [
+            "foundation"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 13,
+          "blocks": [
+            "foundation"
+          ]
+        },
+        {
           "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MGP 9"
+        },
+        {
+          "kind": "block",
           "studySemester": 4,
           "ects": 12,
-          "code": "MGP 1"
+          "blocks": [
+            "foundation"
+          ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 4,
           "ects": 13,
-          "code": "MGP 4"
+          "blocks": [
+            "foundation"
+          ]
         },
         {
-          "kind": "module",
-          "studySemester": 4,
-          "ects": 6,
-          "code": "MGP 9"
-        },
-        {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 5,
           "ects": 14,
-          "code": "MGP 5"
+          "blocks": [
+            "foundation"
+          ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 5,
           "ects": 13,
-          "code": "MGP 6"
+          "blocks": [
+            "foundation"
+          ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 6,
           "ects": 15,
-          "code": "MGP 7"
+          "blocks": [
+            "foundation"
+          ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 6,
           "ects": 13,
-          "code": "MGP 8"
-        },
-        {
-          "kind": "module",
-          "studySemester": 7,
-          "ects": 15,
-          "code": "MVP 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 7,
-          "ects": 12,
-          "code": "MVP 6"
+          "blocks": [
+            "foundation"
+          ]
         },
         {
           "kind": "module",
@@ -745,6 +821,22 @@
           "code": "MVP 4"
         },
         {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 15,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 12,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
           "kind": "module",
           "studySemester": 8,
           "ects": 12,
@@ -765,20 +857,24 @@
         {
           "kind": "module",
           "studySemester": 9,
-          "ects": 11,
-          "code": "MVP 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 9,
-          "ects": 12,
-          "code": "MVP 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 9,
           "ects": 6,
           "code": "MVP 9"
+        },
+        {
+          "kind": "block",
+          "studySemester": 9,
+          "ects": 11,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 9,
+          "ects": 12,
+          "blocks": [
+            "advanced"
+          ]
         },
         {
           "kind": "module",
@@ -792,215 +888,379 @@
           "ects": 24,
           "code": "MVP 9"
         }
-      ]
-    }
-  },
-  "oddYears": {
-    "modelPlan": {
-      "standard": [
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 3.5,
-          "code": "MOP 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 6,
-          "code": "MOP 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 1,
-          "code": "MOP 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 6,
-          "code": "MOP 4"
-        },
-        {
-          "kind": "module",
-          "studySemester": 1,
-          "ects": 12,
-          "code": "MOP 5"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 8.5,
-          "code": "MOP 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 6,
-          "code": "MOP 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 11,
-          "code": "MOP 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 6,
-          "code": "MOP 4"
-        },
-        {
-          "kind": "module",
-          "studySemester": 3,
-          "ects": 14,
-          "code": "MGP 5"
-        },
-        {
-          "kind": "module",
-          "studySemester": 3,
-          "ects": 13,
-          "code": "MGP 6"
-        },
-        {
-          "kind": "module",
-          "studySemester": 4,
-          "ects": 15,
-          "code": "MGP 7"
-        },
-        {
-          "kind": "module",
-          "studySemester": 4,
-          "ects": 13,
-          "code": "MGP 8"
-        },
-        {
-          "kind": "module",
-          "studySemester": 5,
-          "ects": 15,
-          "code": "MGP 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 5,
-          "ects": 13,
-          "code": "MGP 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 5,
-          "ects": 6,
-          "code": "MGP 9"
-        },
-        {
-          "kind": "module",
-          "studySemester": 6,
-          "ects": 12,
-          "code": "MGP 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 6,
-          "ects": 13,
-          "code": "MGP 4"
-        },
-        {
-          "kind": "module",
-          "studySemester": 6,
-          "ects": 6,
-          "code": "MGP 9"
-        },
-        {
-          "kind": "module",
-          "studySemester": 7,
-          "ects": 11,
-          "code": "MVP 1"
-        },
-        {
-          "kind": "module",
-          "studySemester": 7,
-          "ects": 12,
-          "code": "MVP 2"
-        },
-        {
-          "kind": "module",
-          "studySemester": 7,
-          "ects": 2,
-          "code": "MVP 4"
-        },
-        {
-          "kind": "module",
-          "studySemester": 7,
-          "ects": 2,
-          "code": "MVP 5"
-        },
-        {
-          "kind": "module",
-          "studySemester": 8,
-          "ects": 11,
-          "code": "MVP 4"
-        },
-        {
-          "kind": "module",
-          "studySemester": 8,
-          "ects": 10,
-          "code": "MVP 5"
-        },
-        {
-          "kind": "module",
-          "studySemester": 8,
-          "ects": 9,
-          "code": "MVP 7"
-        },
-        {
-          "kind": "module",
-          "studySemester": 9,
-          "ects": 15,
-          "code": "MVP 3"
-        },
-        {
-          "kind": "module",
-          "studySemester": 9,
-          "ects": 12,
-          "code": "MVP 6"
-        },
-        {
-          "kind": "module",
-          "studySemester": 9,
-          "ects": 6,
-          "code": "MVP 9"
-        },
-        {
-          "kind": "module",
-          "studySemester": 10,
-          "ects": 6,
-          "code": "MVP 8"
-        },
-        {
-          "kind": "module",
-          "studySemester": 10,
-          "ects": 24,
-          "code": "MVP 9"
-        }
-      ]
-    },
-    "recommendedSemester": {
-      "MGP 1": 6,
-      "MGP 2": 5,
-      "MGP 3": 5,
-      "MGP 4": 6,
-      "MGP 5": 3,
-      "MGP 6": 3,
-      "MGP 7": 4,
-      "MGP 8": 4,
-      "MGP 9": 5,
-      "MVP 1": 7,
-      "MVP 2": 7,
-      "MVP 3": 9,
-      "MVP 5": 7,
-      "MVP 6": 9
+      ],
+      "plansByYear": {
+        "even": [
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 3.5,
+            "code": "MOP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 6,
+            "code": "MOP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 1,
+            "code": "MOP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 6,
+            "code": "MOP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 12,
+            "code": "MOP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 8.5,
+            "code": "MOP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 6,
+            "code": "MOP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 11,
+            "code": "MOP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 6,
+            "code": "MOP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 3,
+            "ects": 15,
+            "code": "MGP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 3,
+            "ects": 13,
+            "code": "MGP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 3,
+            "ects": 6,
+            "code": "MGP 9"
+          },
+          {
+            "kind": "module",
+            "studySemester": 4,
+            "ects": 12,
+            "code": "MGP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 4,
+            "ects": 13,
+            "code": "MGP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 4,
+            "ects": 6,
+            "code": "MGP 9"
+          },
+          {
+            "kind": "module",
+            "studySemester": 5,
+            "ects": 14,
+            "code": "MGP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 5,
+            "ects": 13,
+            "code": "MGP 6"
+          },
+          {
+            "kind": "module",
+            "studySemester": 6,
+            "ects": 15,
+            "code": "MGP 7"
+          },
+          {
+            "kind": "module",
+            "studySemester": 6,
+            "ects": 13,
+            "code": "MGP 8"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 15,
+            "code": "MVP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 12,
+            "code": "MVP 6"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 3,
+            "code": "MVP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 8,
+            "ects": 12,
+            "code": "MVP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 8,
+            "ects": 10,
+            "code": "MVP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 8,
+            "ects": 9,
+            "code": "MVP 7"
+          },
+          {
+            "kind": "module",
+            "studySemester": 9,
+            "ects": 11,
+            "code": "MVP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 9,
+            "ects": 12,
+            "code": "MVP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 9,
+            "ects": 6,
+            "code": "MVP 9"
+          },
+          {
+            "kind": "module",
+            "studySemester": 10,
+            "ects": 6,
+            "code": "MVP 8"
+          },
+          {
+            "kind": "module",
+            "studySemester": 10,
+            "ects": 24,
+            "code": "MVP 9"
+          }
+        ],
+        "odd": [
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 3.5,
+            "code": "MOP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 6,
+            "code": "MOP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 1,
+            "code": "MOP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 6,
+            "code": "MOP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 1,
+            "ects": 12,
+            "code": "MOP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 8.5,
+            "code": "MOP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 6,
+            "code": "MOP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 11,
+            "code": "MOP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 2,
+            "ects": 6,
+            "code": "MOP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 3,
+            "ects": 14,
+            "code": "MGP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 3,
+            "ects": 13,
+            "code": "MGP 6"
+          },
+          {
+            "kind": "module",
+            "studySemester": 4,
+            "ects": 15,
+            "code": "MGP 7"
+          },
+          {
+            "kind": "module",
+            "studySemester": 4,
+            "ects": 13,
+            "code": "MGP 8"
+          },
+          {
+            "kind": "module",
+            "studySemester": 5,
+            "ects": 15,
+            "code": "MGP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 5,
+            "ects": 13,
+            "code": "MGP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 5,
+            "ects": 6,
+            "code": "MGP 9"
+          },
+          {
+            "kind": "module",
+            "studySemester": 6,
+            "ects": 12,
+            "code": "MGP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 6,
+            "ects": 13,
+            "code": "MGP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 6,
+            "ects": 6,
+            "code": "MGP 9"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 11,
+            "code": "MVP 1"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 12,
+            "code": "MVP 2"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 2,
+            "code": "MVP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 7,
+            "ects": 2,
+            "code": "MVP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 8,
+            "ects": 11,
+            "code": "MVP 4"
+          },
+          {
+            "kind": "module",
+            "studySemester": 8,
+            "ects": 10,
+            "code": "MVP 5"
+          },
+          {
+            "kind": "module",
+            "studySemester": 8,
+            "ects": 9,
+            "code": "MVP 7"
+          },
+          {
+            "kind": "module",
+            "studySemester": 9,
+            "ects": 15,
+            "code": "MVP 3"
+          },
+          {
+            "kind": "module",
+            "studySemester": 9,
+            "ects": 12,
+            "code": "MVP 6"
+          },
+          {
+            "kind": "module",
+            "studySemester": 9,
+            "ects": 6,
+            "code": "MVP 9"
+          },
+          {
+            "kind": "module",
+            "studySemester": 10,
+            "ects": 6,
+            "code": "MVP 8"
+          },
+          {
+            "kind": "module",
+            "studySemester": 10,
+            "ects": 24,
+            "code": "MVP 9"
+          }
+        ]
+      }
     }
   },
   "grades": {
@@ -1042,7 +1302,7 @@
         "MVP 3",
         "MVP 6"
       ],
-      "note": "These modules run only every second year, so the handbook prints one plan for a start in a winter of an even year and one for an odd year (`oddYears`). MVP 4 and 5 run every year, but their shares of the semesters differ. A start in summer, which the faculty allows, has no plan of its own: it takes the one of the study year it falls in."
+      "note": "These modules run only every second year, by the calendar year their term begins in; the handbook prints one plan for a start in a winter of an even year and one for an odd year. The app places them by the study start. MGP 9, MVP 4 and MVP 5 run every year but move with them, so both plans stand whole in `plansByYear`. For a start in summer, which the faculty allows, or after leave semesters that shift the terms, no plan is printed, so they have no semester there."
     },
     {
       "id": "phases",

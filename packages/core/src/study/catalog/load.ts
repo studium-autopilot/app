@@ -25,10 +25,10 @@ const ModuleSchema = v.object({
   areas: v.array(v.string()),
   recommendedSemester: count,
   offered: v.array(v.picklist(["winter", "summer"])),
+  everySecondYear: v.exactOptional(v.object({ semesters: v.array(count), years: v.picklist(["even", "odd"]) })),
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
-  everySecondYear: v.exactOptional(v.literal(true)),
 });
 
 const key = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/));
@@ -92,6 +92,7 @@ const TrackRulesSchema = v.object({
   ),
   thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
+  plansByYear: v.exactOptional(v.object({ even: v.array(PlanEntrySchema), odd: v.array(PlanEntrySchema) })),
   milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
 });
 
@@ -130,9 +131,6 @@ const CatalogSchema = v.object({
   undecidedTrack: v.string(),
   trackChoiceStudySemester: v.exactOptional(count),
   rules: byId(TrackRulesSchema),
-  oddYears: v.exactOptional(
-    v.object({ modelPlan: byId(v.array(PlanEntrySchema)), recommendedSemester: v.record(code, count) }),
-  ),
   grades: v.union([
     v.object({
       kind: v.exactOptional(v.literal("grade")),

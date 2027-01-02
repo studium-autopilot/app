@@ -1,13 +1,13 @@
 /**
  * Religionswissenschaft, Islamische Theologie, the M.A. Islamische Praktische Theologie and the Katholisch-Theologische Fakultät's
  * degrees outside the Lehramt with invented students: a complete plan passes, a typical mistake fails, a transcript gives the grade
- * worked out by hand, and the year a student starts in decides the plan where modules run only every second year.
+ * worked out by hand (the plans by study start: `catalog/catholicPlans.test.ts`).
  */
 import { describe, expect, it } from "vitest";
 import { catalogOf, partOptions } from "../catalog/degree";
 import { KATHTHEOL_2015 } from "../catalog/frames/kaththeol2015";
+import { planForStart } from "../catalog/planForStart";
 import { bundledCatalog, type ProgrammeId } from "../catalog/registry";
-import { forStudyStart, oddYearCatalog } from "../catalog/studyStart";
 import { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline } from "../regulations/examDates";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { catalogIssues } from "./check";
@@ -41,8 +41,8 @@ const procedure = (id: ProgrammeId) => {
 it("are consistent catalogs, whose plans begin no module in a term it isn't offered in, in even and odd years", () => {
   for (const id of ALL) {
     expect(catalogIssues(bundledCatalog(id)), id).toEqual([]);
-    for (const catalog of [bundledCatalog(id), oddYearCatalog(bundledCatalog(id))])
-      expect(outOfTerm(catalog), id).toEqual([]);
+    for (const studyStart of [null, "WS 2026/27", "WS 2027/28"] as const)
+      expect(outOfTerm(planForStart(bundledCatalog(id), { studyStart, leaveSemesters: [] })), id).toEqual([]);
   }
 });
 
@@ -114,7 +114,7 @@ describe("Katholische Theologie", () => {
 
 describe("Magister Theologiae and Theologische Hauptprüfung", () => {
   it("have the same modules, plans and grade, under two ordinances that name their own office", () => {
-    const shape = ({ modules, rules, oddYears }: ProgrammeCatalog) => ({ modules, rules, oddYears });
+    const shape = ({ modules, rules }: ProgrammeCatalog) => ({ modules, rules });
     expect(shape(bundledCatalog(CHURCH))).toEqual(shape(bundledCatalog(MAGISTER)));
     const sources = (id: ProgrammeId) => JSON.stringify([studyRulesOf(id), procedure(id)]);
     expect(sources(MAGISTER)).not.toContain("Diözese");
@@ -126,39 +126,6 @@ describe("Magister Theologiae and Theologische Hauptprüfung", () => {
       expect(plan(id)).toHaveLength(23);
       expect(open(id, plan(id))).toEqual([]);
       expect(open(id, withAdditional(plan(id), "MVP 6"))).toEqual([["advanced", "under"]]);
-    }
-  });
-});
-
-describe("The plan of modules that run every second year", () => {
-  const semesterOf = (catalog: ProgrammeCatalog, code: string) =>
-    catalog.rules.standard?.modelPlan.find((entry) => entry.kind === "module" && entry.code === code)?.studySemester;
-
-  it("follows the year of the start, and for a start in summer the study year it falls in", () => {
-    const at = (start: Parameters<typeof forStudyStart>[1]) =>
-      semesterOf(forStudyStart(bundledCatalog(MAGISTER), start), "MGP 5");
-    expect(at("WS 2026/27")).toBe(5);
-    expect(at("SS 2027")).toBe(5);
-    expect(at("WS 2025/26")).toBe(3);
-    expect(at("SS 2026")).toBe(3);
-    expect(at(null)).toBe(5);
-  });
-
-  it("names the modules that run every second year, and keeps both plans at the whole degree", () => {
-    const alternating = (id: ProgrammeId) => bundledCatalog(id).modules.filter((m) => m.everySecondYear).length;
-    expect(ALL.map(alternating)).toEqual([0, 0, 0, 0, 0, 10, 4, 12, 12]);
-  });
-
-  it("moves with the start of a degree made of parts, whichever part has it", () => {
-    for (const [programme, parts, code, even, odd] of [
-      [HF_KATH, [HF_KATH, NF_ISLAM], "BAHS 1", 3, 5],
-      [HF_REL, [HF_REL, NF_KATH], "NFHS 1", 3, 5],
-    ] as const) {
-      const at = (studyStart: "WS 2026/27" | "WS 2027/28") => catalogOf({ programme, parts, studyStart });
-      expect([semesterOf(at("WS 2026/27"), code), semesterOf(at("WS 2027/28"), code)]).toEqual([even, odd]);
-      // One degree: what the student stored under it stays.
-      expect(at("WS 2026/27").id).toBe(at("WS 2027/28").id);
-      expect(catalogIssues(at("WS 2027/28"))).toEqual([]);
     }
   });
 });

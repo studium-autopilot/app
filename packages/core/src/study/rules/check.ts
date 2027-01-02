@@ -5,8 +5,8 @@
  */
 import { besideSubject } from "../catalog/beside";
 import { frameOf } from "../catalog/frames/index";
-import { oddYearCatalog } from "../catalog/studyStart";
 import { asGrade } from "./gradeScale";
+import { secondYearIssues } from "./checkSecondYear";
 import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const EPSILON = 1e-9;
@@ -184,24 +184,8 @@ function scaleIssues(catalog: ProgrammeCatalog): string[] {
   return issues;
 }
 
-/** The odd years' plan adds up like the even years' and moves only modules the catalog has. */
-function oddYearIssues(catalog: ProgrammeCatalog): string[] {
-  const { oddYears } = catalog;
-  if (!oddYears) return [];
-  const codes = new Set(catalog.modules.map((module) => module.code));
-  const issues = Object.keys(oddYears.recommendedSemester)
-    .filter((code) => !codes.has(code))
-    .map((code) => `odd years: unknown module ${code}`);
-  if (Object.keys(oddYears.modelPlan).sort().join() !== Object.keys(catalog.rules).sort().join())
-    issues.push("odd years: plans don't match the tracks");
-  const odd = oddYearCatalog(catalog);
-  for (const [track, rules] of Object.entries(odd.rules))
-    issues.push(...trackIssues(odd, track, rules).map((issue) => `odd years: ${issue}`));
-  return issues;
-}
-
 export function catalogIssues(catalog: ProgrammeCatalog): string[] {
-  const issues: string[] = [...partIssues(catalog), ...scaleIssues(catalog), ...oddYearIssues(catalog)];
+  const issues: string[] = [...partIssues(catalog), ...scaleIssues(catalog), ...secondYearIssues(catalog)];
   const trackIds = catalog.tracks.map((t) => t.id);
   if (trackIds.length === 0) issues.push("no tracks");
   if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");

@@ -1,23 +1,7 @@
-import type { ModuleFacts, ModuleState, ProgrammeCatalog, Term, TrackChoice } from "@studium-autopilot/core";
-import { assessment, ects, joinParts, keepParts, partRuns, Txt } from "../../ui";
+import type { ModuleFacts, ModuleState, ProgrammeCatalog, TrackChoice } from "@studium-autopilot/core";
+import { keepParts, partRuns, Txt } from "../../ui";
+import { factLine } from "./factLine";
 import { regulationLine } from "./regulationLine";
-
-const TERMS: Readonly<Record<Term, string>> = { winter: "WS", summer: "SS" };
-const LANGUAGES: Readonly<Record<"de" | "en", string>> = { de: "Deutsch", en: "Englisch" };
-
-function factLine(module: ModuleFacts, running: boolean): string {
-  return joinParts(
-    ects(module.ects),
-    module.recommendedSemester > 0 ? `${module.recommendedSemester}. FS` : null,
-    !running && module.offered.length ? module.offered.map((term) => TERMS[term]).join(" und ") : null,
-    module.everySecondYear ? "nur alle zwei Jahre" : null,
-    assessment(module.assessment),
-    module.languages.length && module.languages.join() !== "de"
-      ? module.languages.map((language) => LANGUAGES[language]).join(" und ")
-      : null,
-    module.graded || /\bunbenotet\b/i.test(module.assessment) ? null : "unbenotet",
-  );
-}
 
 /**
  * A module's facts as the handbook's chips said them, then in `faint` where it stands in the regulations: one line (wrapping

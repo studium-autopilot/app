@@ -1,4 +1,4 @@
-import { catalogOf, studySemesterNumber, semesterOfDate } from "@studium-autopilot/core";
+import { studySemesterNumber, semesterOfDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
@@ -7,7 +7,7 @@ import { Icon, ICON, longDay, RADIUS, SPACE, Txt, typedGrade, useTheme } from ".
 import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { onboardingGroups } from "./onboardingSteps";
-import { planOf } from "./planModel";
+import { draftPlan } from "./planModel";
 
 /** A piece of the app on the stage: its card, with the label its page gives it. */
 export function StageCard({
@@ -134,8 +134,7 @@ export function FolderCard({ flow, fill = false }: PieceProps & { flow: Flow }) 
   const { today } = useNow();
   const { studyStart, track, folder } = flow.draft;
   const n = studySemesterNumber({ ...study.profile, studyStart, leaveSemesters: [] }, today, semesterOfDate(today));
-  const catalog = catalogOf({ ...study.profile, studyStart });
-  const plan = planOf({ catalog, profile: study.profile }, track) ?? [];
+  const plan = draftPlan(study.profile, studyStart, track) ?? [];
   const named = (column: (typeof plan)[number]) => column.blocks.filter((block) => block.code !== null && !block.open);
   // The semester the student is in; where its modules wait for the Variante, the plan's first.
   const here = plan.find((column) => column.n === (n ?? 1));

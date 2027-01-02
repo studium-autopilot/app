@@ -145,7 +145,10 @@ export function byBlock(study: StudyData, items: readonly ModuleItem[]): ModuleG
 
 export interface SemesterGroup {
   key: string;
-  /** Null for "Ohne Semester": planned modules without a semester (focus modules until the student picks one). */
+  /**
+   * Null for "Ohne Semester": planned modules without a semester (focus modules until the student picks one), and to choose those
+   * that run every second year where the plan names no semester for the student's start.
+   */
   semester: ProgressSemester | null;
   items: ModuleItem[];
   /** Listed modules outside the plan recommended here (with the track open, also the track-dependent ones). */
@@ -164,20 +167,20 @@ export function semesterGroups(
   items: readonly ModuleItem[],
 ): SemesterGroup[] {
   const listed = new Set(items.map((i) => i.module.code));
+  const toChoose = (codes: readonly string[]) =>
+    study.catalog.modules
+      .filter((m) => codes.includes(m.code) && !listed.has(m.code))
+      .map((module) => itemOf(study, progress.timeline, module));
   const groups = progress.semesters.map((semester): SemesterGroup => {
     const name = semester.entry.semester.name;
-    const outside = [...semester.choosable, ...semester.modules.filter((m) => !m.inPlan).map((m) => m.code)].filter(
-      (code) => !listed.has(code),
-    );
+    const outside = [...semester.choosable, ...semester.modules.filter((m) => !m.inPlan).map((m) => m.code)];
     // As the grid has them: a module the model plan spreads (SQ100) belongs to both of its semesters.
     const here = new Set(semester.modules.map((m) => m.code));
     return {
       key: name,
       semester,
       items: items.filter((i) => here.has(i.module.code)),
-      choosable: study.catalog.modules
-        .filter((m) => outside.includes(m.code))
-        .map((module) => itemOf(study, progress.timeline, module)),
+      choosable: toChoose(outside),
       milestones: progress.milestones.filter((m) => milestoneSemester(progress, m) === name),
     };
   });
@@ -185,7 +188,10 @@ export function semesterGroups(
     (g) => g.semester?.when !== "future" || g.items.length || g.milestones.length || g.choosable.length,
   );
   const open = items.filter((i) => i.semester === null);
-  return open.length ? [...shown, { key: "none", semester: null, items: open, choosable: [], milestones: [] }] : shown;
+  const choosable = toChoose(progress.choosable);
+  return open.length + choosable.length > 0
+    ? [...shown, { key: "none", semester: null, items: open, choosable, milestones: [] }]
+    : shown;
 }
 
 /** The semester Studium lists at its top: the running one, else the first of the study time. */

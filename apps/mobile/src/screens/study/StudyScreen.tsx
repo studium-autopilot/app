@@ -128,6 +128,9 @@ function ProgrammeStudy() {
           {unplaced.items.map((item) => (
             <ModuleRow key={item.module.code} item={item} onPress={() => open(item.module.code)} />
           ))}
+          {unplaced.choosable.map((item) => (
+            <ModuleRow key={item.module.code} item={item} choosable onPress={() => open(item.module.code)} />
+          ))}
         </RowGroup>
       ) : null}
       <StudyTimeline

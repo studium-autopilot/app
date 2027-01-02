@@ -1,4 +1,4 @@
-import { bundledCatalog, studyProgress, type ModuleState, type StudyData } from "@studium-autopilot/core";
+import { bundledCatalog, planForStart, studyProgress, type ModuleState, type StudyData } from "@studium-autopilot/core";
 import { describe, expect, it, vi } from "vitest";
 import { cleanText, renderUi } from "../../ui/testing/renderUi";
 
@@ -56,5 +56,29 @@ describe("SemesterModules", () => {
     expect(group.choosable.length).toBeGreaterThan(0);
     for (const item of group.choosable) expect(tree.text()).toContain(item.module.code);
     expect(tree.text()).not.toContain("wählbare Module");
+  });
+
+  it("lists electives of every second year without a semester where the plan names none for the start", () => {
+    const hf = "hf-katholische-theologie-po2015";
+    const electives = [1, 2, 3, 4, 5, 6].map((n) => `BAHS 5.${n}`);
+    const shown = (studyStart: string, modules: ModuleState[] = []) => {
+      const profile = { studyStart, track: "standard", leaveSemesters: [], targetGrade: null };
+      const catalog = planForStart(bundledCatalog(hf), profile);
+      const own = { catalog, modules, courses: [], events: [], calendar: { semesters: [] }, profile };
+      const data = own as unknown as StudyData;
+      const progress = studyProgress(data, TODAY);
+      const groups = semesterGroups(data, progress, moduleItems(data, progress.timeline));
+      const codes = (key: "items" | "choosable", none: boolean) =>
+        groups.filter((g) => (g.semester === null) === none).flatMap((g) => g[key].map((i) => i.module.code));
+      return { anytime: codes("choosable", true), inSemester: codes("choosable", false), open: codes("items", true) };
+    };
+    const summer = shown("SS 2026");
+    expect([summer.anytime, summer.inSemester]).toEqual([electives, []]);
+    expect(summer.open).toEqual(expect.arrayContaining(["BAHS 1", "BAHS 4"]));
+    const winter = shown("WS 2026/27");
+    expect([winter.anytime, [...winter.inSemester].sort()]).toEqual([[], electives]);
+    // Once chosen for a semester, it stands there and no longer among the options.
+    const chosen = shown("SS 2026", [{ code: "BAHS 5.2", status: "planned", plannedSemester: "WS 2027/28" }]);
+    expect(chosen.anytime).toEqual(electives.filter((code) => code !== "BAHS 5.2"));
   });
 });
