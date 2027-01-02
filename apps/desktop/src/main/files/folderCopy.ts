@@ -15,10 +15,15 @@ export interface CopyIo {
   /** Windows' own copy, which keeps the times, the attributes and the Mark-of-the-Web. */
   copyFile(from: string, to: string): Promise<void>;
   freeBytes(folder: string): Promise<number>;
+  sameBytes(a: string, b: string): Promise<boolean>;
 }
+
+const sameBytes = async (a: string, b: string): Promise<boolean> =>
+  (await stat(a)).size === (await stat(b)).size && (await hashOf(a)) === (await hashOf(b));
 
 export const COPY_IO: CopyIo = {
   copyFile,
+  sameBytes,
   async freeBytes(folder) {
     const { bavail, bsize } = await statfs(folder);
     return bavail * bsize;
@@ -46,8 +51,22 @@ async function hashOf(full: string): Promise<string> {
   return hash.digest("hex");
 }
 
-const sameBytes = async (a: string, b: string): Promise<boolean> =>
-  (await stat(a)).size === (await stat(b)).size && (await hashOf(a)) === (await hashOf(b));
+/** What tells an edited file from the one that was there: compared right before one is deleted. */
+const stampOf = async (full: string): Promise<string> => {
+  const { size, mtimeNs } = await stat(full, { bigint: true });
+  return `${size} ${mtimeNs}`;
+};
+
+async function writeThrough(full: string, times?: { atime: Date; mtime: Date }): Promise<void> {
+  const handle = await open(full, "r+");
+  try {
+    if (times && Math.floor((await handle.stat()).mtimeMs) !== times.mtime.getTime())
+      await handle.utimes(times.atime, times.mtime);
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
 
 /** "Folien.pdf" → "Folien (2).pdf"; the first try is the name itself. */
 function numbered(name: string, n: number): string {
@@ -56,25 +75,23 @@ function numbered(name: string, n: number): string {
   return `${basename(name, extension)} (${n})${extension}`;
 }
 
-/** A copy under a staging name, compared with its source and written through to the disk, then renamed: never half a file. */
+/**
+ * A copy under a staging name, compared with its source and written through to the disk, then renamed: never half a file. Written through once
+ * more under its name, or a power cut could take the name back after the source was deleted on another drive.
+ */
 async function copyChecked(io: CopyIo, source: string, target: string): Promise<void> {
   // A short name of its own: the file's may already be as long as Windows allows.
   const staged = join(dirname(target), stagingName("umzug"));
   try {
-    const { atime, mtime, mtimeMs, mode } = await stat(source);
+    const { atime, mtime, mode } = await stat(source);
     await io.copyFile(source, staged);
     // A read-only file's copy is read-only too, and couldn't be written through.
     await chmod(staged, 0o600);
-    const handle = await open(staged, "r+");
-    try {
-      if (Math.floor((await handle.stat()).mtimeMs) !== Math.floor(mtimeMs)) await handle.utimes(atime, mtime);
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
-    if (!(await sameBytes(source, staged))) throw new Error("the copy differs from its source");
-    await chmod(staged, mode);
+    await writeThrough(staged, { atime, mtime });
+    if (!(await io.sameBytes(source, staged))) throw new Error("the copy differs from its source");
     await rename(staged, target);
+    await writeThrough(target);
+    await chmod(target, mode);
   } catch (error) {
     await rm(staged, { force: true });
     throw error;
@@ -90,7 +107,7 @@ async function place(io: CopyIo, source: string, folder: string): Promise<string
       await copyChecked(io, source, target);
       return target;
     }
-    if (there.isFile() && (await sameBytes(source, target))) return null;
+    if (there.isFile() && (await io.sameBytes(source, target))) return null;
   }
 }
 
@@ -98,22 +115,38 @@ async function place(io: CopyIo, source: string, folder: string): Promise<string
 const moved = (entries: readonly Dirent[]) =>
   entries.filter((entry) => entry.isDirectory() || (entry.isFile() && !isStagingName(entry.name)));
 
-async function bytesIn(folder: string): Promise<number> {
+/** The bytes of `from` that aren't in `to` yet, by name and size: a move that goes on needs room only for the rest. */
+async function bytesToCopy(from: string, to: string): Promise<number> {
   let bytes = 0;
-  for (const entry of moved(await readdir(folder, { withFileTypes: true }))) {
-    const full = join(folder, entry.name);
-    bytes += entry.isDirectory() ? await bytesIn(full) : (await stat(full)).size;
+  for (const entry of moved(await readdir(from, { withFileTypes: true }))) {
+    const [source, target] = [join(from, entry.name), join(to, entry.name)];
+    if (entry.isDirectory()) bytes += await bytesToCopy(source, target);
+    else {
+      const { size } = await stat(source);
+      if ((await statOrNull(target))?.size !== size) bytes += size;
+    }
   }
   return bytes;
 }
 
+/** Whether both paths lead to one folder, also through another drive letter or a share: a file made in one shows in the other. */
+export async function isSameFolder(a: string, b: string): Promise<boolean> {
+  const name = stagingName("umzug");
+  await (await open(join(b, name), "wx")).close();
+  try {
+    return (await statOrNull(join(a, name))) !== null;
+  } finally {
+    await rm(join(b, name), { force: true });
+  }
+}
+
 /**
- * Brings a copy of everything in `from` to `to`, which exists. When it fails, what this call made there is deleted again and the error
- * thrown (`NoRoom` when the disk is too small): `from` was not touched.
+ * Brings a copy of everything in `from` to `to`, which exists and is another folder. When it fails, what this call made there is deleted
+ * again, unless the student edited it meanwhile, and the error thrown (`NoRoom` when the disk is too small): `from` was not touched.
  */
 export async function copyTree(io: CopyIo, from: string, to: string): Promise<void> {
-  if ((await bytesIn(from)) > (await io.freeBytes(to))) throw new NoRoom();
-  const files: string[] = [];
+  if ((await bytesToCopy(from, to)) > (await io.freeBytes(to))) throw new NoRoom();
+  const files = new Map<string, string>();
   const folders: string[] = [];
   const copy = async (source: string, target: string): Promise<void> => {
     for (const entry of moved(await readdir(source, { withFileTypes: true }))) {
@@ -124,21 +157,28 @@ export async function copyTree(io: CopyIo, from: string, to: string): Promise<vo
         await copy(full, folder);
       } else {
         const made = await place(io, full, target);
-        if (made) files.push(made);
+        if (made) files.set(made, await stampOf(made));
       }
     }
   };
   try {
     await copy(from, to);
   } catch (error) {
-    for (const file of files) await rm(file, { force: true }).catch(() => undefined);
+    for (const [file, stamp] of files)
+      await stampOf(file)
+        .then(
+          (now) => (now === stamp ? rm(file, { force: true }) : undefined),
+          () => undefined,
+        )
+        .catch(() => undefined);
     for (const folder of folders.reverse()) await rmdir(folder).catch(() => undefined);
     throw codeOf(error) === "ENOSPC" ? new NoRoom() : error;
   }
 }
 
 /**
- * Deletes each file of `from` whose bytes are in `to`, copying first what came or changed since `copyTree`, and then the empty folders.
+ * Deletes each file of `from` whose bytes are in `to`, another folder, copying first what came or changed since `copyTree`, and then the
+ * empty folders. A file edited while it was compared stays.
  * False while something is left (a file open in another program): the next start tries again.
  */
 export async function clearTree(io: CopyIo, from: string, to: string): Promise<boolean> {
@@ -156,8 +196,10 @@ export async function clearTree(io: CopyIo, from: string, to: string): Promise<b
         await mkdir(join(to, entry.name), { recursive: true });
         if (!(await clearTree(io, full, join(to, entry.name)))) done = false;
       } else if (entry.isFile()) {
+        const stamp = await stampOf(full);
         if (!isStagingName(entry.name)) await place(io, full, to);
-        await rm(full, { force: true });
+        if ((await stampOf(full)) === stamp) await rm(full, { force: true });
+        else done = false;
       }
     } catch {
       done = false;

@@ -2,92 +2,30 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   statSync,
   symlinkSync,
-  utimesSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename, dirname, join, relative } from "node:path";
-import type { DesktopFolderState } from "@studium-autopilot/bridge";
+import { basename, dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { createMainFiles } from "./documents";
 import { COPY_IO, type CopyIo } from "./folderCopy";
-import { createHome } from "./home";
-import { createTurns, inTurn } from "./turns";
+import { DOCUMENTS, WRITTEN, filesIn, makePlaces, put, start as startIn, type Places } from "./home.testing";
 
-let base: string;
-let old: string;
-let userData: string;
-let usb: string;
-
-const WRITTEN = new Date("2026-11-02T08:00:00.123Z");
-const DOCUMENTS: Readonly<Record<string, string>> = {
-  "B110 Marketing/Folien/01 Einführung.pdf": "first",
-  "B110 Marketing/Folien/02 Preise.pdf": "second",
-  "S100 Mathe/Blatt 1.pdf": "sheet",
-  "Eigene Notizen.docx": "mine",
-};
-
-function put(folder: string, files: Readonly<Record<string, string>>): void {
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, name)), { recursive: true });
-    writeFileSync(join(folder, name), text);
-    utimesSync(join(folder, name), WRITTEN, WRITTEN);
-  }
-}
-
-/** Every file under a folder with its text, staging files too. */
-const filesIn = (folder: string): Record<string, string> =>
-  existsSync(folder)
-    ? Object.fromEntries(
-        readdirSync(folder, { recursive: true, withFileTypes: true })
-          .filter((entry) => entry.isFile())
-          .map((entry) => join(entry.parentPath, entry.name))
-          .map((full) => [relative(folder, full).replaceAll("\\", "/"), readFileSync(full, "utf8")]),
-      )
-    : {};
-
-function start(io: Partial<CopyIo> = {}) {
-  const states: DesktopFolderState[] = [];
-  const errors: unknown[] = [];
-  const turns = createTurns();
-  const home = createHome({
-    file: join(userData, "folder.json"),
-    fallback: old,
-    own: [userData],
-    io: { ...COPY_IO, ...io },
-    turns,
-    changed: (state) => void states.push(state),
-    onError: (error) => void errors.push(error),
-  });
-  const roots = {
-    get documents() {
-      return home.folder();
-    },
-    tmp: join(userData, "tmp"),
-    attachments: join(base, "attachments"),
-  };
-  return { home, states, errors, files: inTurn(createMainFiles(roots), turns) };
-}
+let places: Places;
+let [base, old, userData, usb, target, journal] = ["", "", "", "", "", ""];
+const start = (io?: Partial<CopyIo>) => startIn(places, io);
 
 beforeEach(() => {
-  base = mkdtempSync(join(tmpdir(), "sa-desktop-home-"));
-  old = join(base, "Documents", "Studium Autopilot");
-  userData = join(base, "userData");
-  usb = join(base, "usb");
-  for (const folder of [old, join(userData, "tmp"), usb]) mkdirSync(folder, { recursive: true });
-  put(old, DOCUMENTS);
+  places = makePlaces();
+  ({ base, old, userData, usb, target, journal } = places);
 });
 afterEach(() => rmSync(base, { recursive: true, force: true }));
 
 it("moves everything with its times, and the app's paths follow, also after a restart", async () => {
   const { home, states, files } = start();
-  const target = join(usb, "Studium Autopilot");
   chmodSync(join(old, "Eigene Notizen.docx"), 0o444);
 
   expect(await home.moveInto(usb)).toBe("picked");
@@ -110,8 +48,6 @@ it("moves everything with its times, and the app's paths follow, also after a re
 });
 
 it("loses nothing wherever a move is cut off, and goes on at the next start", async () => {
-  const target = join(usb, "Studium Autopilot");
-  const journal = join(userData, "folder.json");
   for (let cut = 0; cut < Object.keys(DOCUMENTS).length; cut++) {
     let copies = 0;
     // As a power cut in the middle of a copy: half a file, and the run never comes back to tidy up.
@@ -141,15 +77,11 @@ it("loses nothing wherever a move is cut off, and goes on at the next start", as
 });
 
 it("deletes an old file only once its bytes are in the new folder", async () => {
-  const target = join(usb, "Studium Autopilot");
   // Cut off after the new folder took over: one file is deleted already, one was edited since and one came.
   put(target, DOCUMENTS);
   rmSync(join(old, "S100 Mathe"), { recursive: true });
   put(old, { "Eigene Notizen.docx": "mine, edited", "Neu.txt": "new" });
-  writeFileSync(
-    join(userData, "folder.json"),
-    JSON.stringify({ folder: target, picks: 1, move: { from: old, to: target } }),
-  );
+  writeFileSync(journal, JSON.stringify({ folder: target, picks: 1, move: { from: old, to: target } }));
   const { home } = start();
 
   await home.resume();
@@ -159,13 +91,13 @@ it("deletes an old file only once its bytes are in the new folder", async () => 
 });
 
 it("replaces nothing in a folder that has files, and merges the same ones", async () => {
-  const target = join(usb, "studium autopilot");
-  put(target, { "Eigene Notizen.docx": "someone else's", "S100 Mathe/Blatt 1.pdf": "sheet" });
+  const lower = join(usb, "studium autopilot");
+  put(lower, { "Eigene Notizen.docx": "someone else's", "S100 Mathe/Blatt 1.pdf": "sheet" });
   const { home } = start();
 
-  expect(await home.moveInto(target)).toBe("picked");
+  expect(await home.moveInto(lower)).toBe("picked");
 
-  expect(filesIn(target)).toEqual({
+  expect(filesIn(lower)).toEqual({
     ...DOCUMENTS,
     "Eigene Notizen.docx": "someone else's",
     "Eigene Notizen (2).docx": "mine",
@@ -214,7 +146,6 @@ it("refuses the folder in itself and the app's own, and follows no link out of i
 });
 
 it("says a folder that is gone, never makes it again empty, and takes it back when the drive returns", async () => {
-  const target = join(usb, "Studium Autopilot");
   await start().home.moveInto(usb);
   rmSync(usb, { recursive: true });
   const { home, files } = start();
@@ -235,11 +166,7 @@ it("says a folder that is gone, never makes it again empty, and takes it back wh
 });
 
 it("takes the old folder when the new drive goes before the old files are deleted", async () => {
-  const target = join(usb, "Studium Autopilot");
-  writeFileSync(
-    join(userData, "folder.json"),
-    JSON.stringify({ folder: target, picks: 1, move: { from: old, to: target } }),
-  );
+  writeFileSync(journal, JSON.stringify({ folder: target, picks: 1, move: { from: old, to: target } }));
   const { home } = start();
   expect(home.state().status).toBe("lost");
   await home.resume();
