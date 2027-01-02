@@ -201,7 +201,8 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     files,
     mail,
     openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
-    shareDocuments: (uris) => shareDocuments(openFolders, { show: shareWindow(window), shell }, uris),
+    shareDocuments: (uris) =>
+      shareDocuments(openFolders, { show: shareWindow(window), copies: attachments, shell }, uris),
     relay,
     reminders,
     toasts,
