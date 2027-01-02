@@ -49,8 +49,13 @@ describe("another university account on the same device", () => {
     const store = createAppStore({ ...deps, transport: anyAccount(deps.files), autoRefresh: false });
     stores.push(store);
     await store.ready;
+    // The first start's fetch of the central data says nothing about ILIAS.
+    const documentsReadAt = () => store.getSnapshot().connections.refresh.documentsReadAt;
+    await store.actions.account.refresh("central");
+    expect(documentsReadAt()).toBeNull();
     expect(await store.actions.account.saveUniLogin("zxabc01", "pw")).toBe("verified");
     await store.actions.account.refresh();
+    expect(documentsReadAt()).toBe(MONDAY.now());
     const documents = join(env.root, "Documents");
     expect(filesUnder(documents).length).toBeGreaterThan(5);
     await store.actions.mail.setMailFrom("anna@student.uni-tuebingen.de");
@@ -62,6 +67,7 @@ describe("another university account on the same device", () => {
     expect(await store.actions.account.saveUniLogin("zxabc02", "pw")).toBe("verified");
     expect(filesUnder(documents)).toEqual([]);
     expect(read()).toEqual({ ilias: null, alma: null });
+    expect(documentsReadAt()).toBeNull();
     expect(await env.secrets.get("mail.from")).toBeNull();
     expect(await store.actions.mail.mailFrom()).toBeNull();
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: "zxabc02" });

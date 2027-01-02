@@ -142,7 +142,10 @@ describe("refresh kinds and the refresh log", () => {
     await stores.pop()?.close();
     const again = open(env, { now: () => now });
     await again.ready;
-    expect(again.getSnapshot().connections.refresh.feedsReadAt).toEqual({ ilias: T0, alma: T0 });
+    expect(again.getSnapshot().connections.refresh).toMatchObject({
+      feedsReadAt: { ilias: T0, alma: T0 },
+      documentsReadAt: now,
+    });
   });
 
   it("records a background task that iOS ended early", async () => {

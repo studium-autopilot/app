@@ -95,6 +95,7 @@ describe("app store actions", () => {
     expect(store.getSnapshot().connections.refresh).toMatchObject({
       lastSuccessAt: MONDAY.now(),
       feedsReadAt: { ilias: null, alma: null },
+      documentsReadAt: null,
     });
     await store.actions.account.refresh();
     expect(requests).toHaveLength(2 + CENTRAL_FILE_NAMES.length);

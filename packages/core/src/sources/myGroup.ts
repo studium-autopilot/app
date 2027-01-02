@@ -90,9 +90,9 @@ const BARE_ROOM =
 /** What may stand between the weekday and a start without making it unclear: a date ("ab 20.10.") and a room ("HS 21"). */
 const DATE = /\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?/g;
 const ROOM = new RegExp(`${ROOM_WORD.source}\\s*${ROOM_NUMBER.source}`, "gi");
-/** A second hour right behind a start ("10 Uhr oder 12", "8 Uhr - 13"), not a date ("10 Uhr bis 16.12."). */
+/** A second hour right behind a start ("10 Uhr oder 12", "8 Uhr - 13"), not a date ("10 Uhr bis 16.12."), which no "Uhr" follows. */
 const SECOND_HOUR =
-  /^\s*(?:Uhr\b)?\s*(?:[cs]\.?\s?t\b\.?)?\s*(?:[-–—/&+]|bis\b|to\b|oder\b|or\b|und\b|and\b)\s*(?!\d{1,2}\.\s?\d)\d/i;
+  /^\s*(?:Uhr\b)?\s*(?:[cs]\.?\s?t\b\.?)?\s*(?:[-–—/&+]|bis\b|to\b|oder\b|or\b|und\b|and\b)\s*(?!\d{1,2}\.\s?(?:0?[1-9]|1[0-2])(?!\d|\s*Uhr))\d/i;
 const NAME_WORD = "(Übungsgruppe|Tutoriengruppe|Tutorengruppe|Gruppe|Tutorium|Übung|Group|Tutorial)";
 const NAME = new RegExp(`^\\s*${NAME_WORD}\\s*(?:Nr\\.?\\s*)?(\\d{1,3}[a-zA-Z]?)(?![\\dA-Za-z])`, "i");
 /** "04 - Tutorium: Donnerstag …": the number first. */
