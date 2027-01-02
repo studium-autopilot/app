@@ -240,6 +240,8 @@ export const TYPE = {
   small: 12,
   /** Tracked capitals of tile and group labels; capitals read about a point larger than lower case. */
   caps: 11,
+  /** A module's code in a phone's month and in the semester planner: read at a glance, the day's list has it in full. */
+  mini: 10,
   display: 34,
   /** The end of the first start: "Willkommen, Lena." (`ArrivalCover`). */
   hero: 56,

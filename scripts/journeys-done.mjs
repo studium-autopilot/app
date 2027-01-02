@@ -59,7 +59,7 @@ export const DONE_JOURNEYS = [
       "/anmeldungen",
       ...aria('heading "Termine"'),
       "--expect-not",
-      "LÄUFT",
+      "Läuft",
     ],
   },
 ];

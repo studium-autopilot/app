@@ -35,6 +35,7 @@ export type { MealCode, MensaActions, MensaPlanState, MensaPrefs, MensaSnapshot,
 export type {
   DeviceSettings,
   DocumentStorageStatus,
+  DatesScale,
   DatesView,
   SettingsActions,
   SyncProblem,

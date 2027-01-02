@@ -169,7 +169,7 @@ export {
 
 export { entriesBetween, moduleColours, type Timetable, type TimetableEntry } from "./timetable/sessions";
 export { sessionRoom, type IliasSession } from "./timetable/sessionRoom";
-export type { LaneLayout } from "./timetable/lanes";
+export { layoutLanes, type LaneBox, type LaneLayout } from "./timetable/lanes";
 export {
   weekGrid,
   withShortCodes,
