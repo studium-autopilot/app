@@ -19,8 +19,3 @@ const NUDGE = 0.01;
 export function nudgedInset(committed: number): number {
   return committed === 0 ? NUDGE : 0;
 }
-
-/** How a page or sheet with fields makes room for the keyboard on this platform (`KeyboardPadding`): Android's only. */
-export function keyboardAvoidance(platform: string, active: boolean): "padding" | null {
-  return platform === "android" && active ? "padding" : null;
-}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
-import { keyboardAvoidance } from "./keyboardRoom";
+import { Platform, StyleSheet, View } from "react-native";
+import { useKeyboardCover } from "./useKeyboardCover";
 
 /**
  * Room for Android's keyboard under a page or sheet with fields. iOS's scroll views lift a focused field themselves
@@ -8,12 +8,15 @@ import { keyboardAvoidance } from "./keyboardRoom";
  * and a field near the end lay under it. Elsewhere it adds nothing.
  */
 export function KeyboardPadding({ active, children }: { active: boolean; children: ReactNode }) {
-  const behavior = keyboardAvoidance(Platform.OS, active);
-  if (!behavior) return children;
+  return Platform.OS === "android" && active ? <AndroidRoom>{children}</AndroidRoom> : children;
+}
+
+function AndroidRoom({ children }: { children: ReactNode }) {
+  const { view, covered, measure } = useKeyboardCover();
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={behavior}>
+    <View ref={view} style={[styles.fill, { paddingBottom: covered }]} onLayout={measure} collapsable={false}>
       {children}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
