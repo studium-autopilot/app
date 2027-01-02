@@ -9,8 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { openPageLink } from "../../runtime/navigation";
-import { examLabel } from "../model/moduleNames";
-import { useModuleColour } from "../model/modules";
+import { moduleLabel, useModuleColour } from "../model/modules";
 import {
   Button,
   Card,
@@ -88,7 +87,7 @@ export function ExamPeriodCard({
     const code = exam.moduleCode ?? exam.event.title;
     const days = daysBetween(today, exam.date);
     const day = shortDate(exam.date, today);
-    const name = examLabel(catalog, exam);
+    const name = exam.moduleCode ? moduleLabel(catalog, exam.moduleCode) : exam.event.title;
     if (pin.state === "passed") return { code, line: "bestanden", tone: "good", label: `${name}, ${day}, bestanden` };
     if (pin.state === "other") {
       const sitting = exam.sitting === "resit" ? "Nachholtermin" : "Haupttermin";

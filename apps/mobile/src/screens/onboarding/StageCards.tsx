@@ -245,21 +245,23 @@ export function LoginCard({ fill = false }: PieceProps) {
   return (
     <StageCard label="Kommt mit deinem Uni-Login" style={fill ? styles.fill : null}>
       <Marks marks={brings} />
-      <View style={styles.week} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        {["Mo", "Di", "Mi", "Do", "Fr"].map((day, i) => (
-          <View key={day} style={styles.day}>
-            <Txt variant="small" tone="muted" center>
-              {day}
-            </Txt>
-            {[0, 1].map((slot) => (
-              <View
-                key={slot}
-                style={[styles.slot, slots[i]?.includes(slot) ? { backgroundColor: colors.surface2 } : null]}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
+      {elsewhere ? null : (
+        <View style={styles.week} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          {["Mo", "Di", "Mi", "Do", "Fr"].map((day, i) => (
+            <View key={day} style={styles.day}>
+              <Txt variant="small" tone="muted" center>
+                {day}
+              </Txt>
+              {[0, 1].map((slot) => (
+                <View
+                  key={slot}
+                  style={[styles.slot, slots[i]?.includes(slot) ? { backgroundColor: colors.surface2 } : null]}
+                />
+              ))}
+            </View>
+          ))}
+        </View>
+      )}
     </StageCard>
   );
 }

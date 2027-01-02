@@ -21,10 +21,11 @@ import {
 import { endArrival, raiseArrival, useArrival } from "../../runtime/arrival";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Button, SPACE, Txt, useLayout, useReduceMotion, useTheme } from "../../ui";
+import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { afterFrames, holdInFront } from "./coverHold";
 import { PlanChart } from "./PlanChart";
-import { planOf, semesterLine } from "./planModel";
+import { namesFit, planOf, semesterLine } from "./planModel";
 import { StageCard } from "./StageCards";
 import { useStageRoom } from "./stageRoom";
 import { useScreenReader } from "./useScreenReader";
@@ -34,6 +35,8 @@ const HOLD_MS = 2200;
 const LIFT_MS = 520;
 /** What the words and the plan's card take of the height round an iPad's plan. */
 const WORDS = 320;
+/** The words' and the plan's column at its widest. */
+const WIDEST = 720;
 /** Under this width, counted at the default text size, "Willkommen," doesn't fit a line at the word mark's size. */
 const NARROW = 360;
 
@@ -43,15 +46,16 @@ const NARROW = 360;
  * page that leaves on its own would cut them off.
  */
 export function ArrivalCover() {
-  const { setUp, waiting, connected } = useSnapshotSelector(
+  const start = useArrival();
+  const { setUp, waiting, connected, elsewhere } = useSnapshotSelector(
     (s) => ({
       setUp: s.ready && s.onboarded,
       waiting: s.ready && !s.onboarded,
       connected: s.connections.uniLogin.userName !== null,
+      elsewhere: start !== null && planElsewhere(s.study.catalog).timetable !== undefined,
     }),
     shallowEqual,
   );
-  const start = useArrival();
   const wasWaiting = useRef(false);
   useLayoutEffect(() => {
     if (setUp && wasWaiting.current) raiseArrival();
@@ -59,20 +63,39 @@ export function ArrivalCover() {
   }, [setUp, waiting]);
   if (start === null) return null;
   return (
-    <Cover title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."} connected={connected} onEnd={endArrival} />
+    <Cover
+      title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."}
+      connected={connected}
+      elsewhere={elsewhere}
+      onEnd={endArrival}
+    />
   );
 }
 
-export function Cover({ title, connected, onEnd }: { title: string; connected: boolean; onEnd: () => void }) {
+/** What comes now. `elsewhere`: the timetable is in a portal of the faculty's own, so it doesn't. */
+export const comesNext = (connected: boolean, elsewhere: boolean): string =>
+  connected
+    ? `Unterlagen${elsewhere ? "" : ", Stundenplan"} und Postfach kommen gerade von der Uni.`
+    : "Den Uni-Login kannst du jederzeit nachholen.";
+
+export function Cover({
+  title,
+  connected,
+  elsewhere = false,
+  onEnd,
+}: {
+  title: string;
+  connected: boolean;
+  elsewhere?: boolean;
+  onEnd: () => void;
+}) {
   const { colors } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
   const reduce = useReduceMotion();
   const read = useScreenReader();
   const [lift] = useState(() => new Animated.Value(0));
   const [left, setLeft] = useState(false);
-  const next = connected
-    ? "Unterlagen, Stundenplan und Postfach kommen gerade von der Uni."
-    : "Den Uni-Login kannst du jederzeit nachholen.";
+  const next = comesNext(connected, elsewhere);
   useEffect(() => {
     if (read) AccessibilityInfo.announceForAccessibility(`${title} ${next}`);
   }, [read, title, next]);
@@ -136,7 +159,7 @@ export function Cover({ title, connected, onEnd }: { title: string; connected: b
 /** The student's plan as they just made it; nothing for a programme without one. */
 function ArrivalPlan() {
   const { regular } = useLayout();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const roomy = useStageRoom();
   const { today } = useNow();
   const study = useSnapshotSelector((s) => s.study);
@@ -145,7 +168,9 @@ function ArrivalPlan() {
   const n = studySemesterNumber(study.profile, today, semesterOfDate(today));
   const plan = planOf(study, study.profile.track ?? "open");
   if (!plan) return null;
-  const line = regular ? null : semesterLine(plan, n ?? 1);
+  const unit = unitOf(study.catalog);
+  const named = regular && namesFit(plan, Math.min(WIDEST, width - 2 * SPACE.xl) - 2 * SPACE.m, unit);
+  const line = named ? null : semesterLine(plan, n ?? 1);
   return (
     <StageCard label={programme} end={n ? `${n}. Fachsemester` : undefined}>
       <PlanChart
@@ -153,8 +178,8 @@ function ArrivalPlan() {
         id="arrival"
         now={n}
         height={regular ? Math.min(420, height - WORDS) : 190}
-        names={regular}
-        unit={unitOf(study.catalog)}
+        names={named}
+        unit={unit}
       />
       {line ? (
         <Txt variant="small" hyphens={false}>
@@ -168,6 +193,6 @@ function ArrivalPlan() {
 const styles = StyleSheet.create({
   cover: { zIndex: 10 },
   page: { flexGrow: 1, justifyContent: "center", padding: SPACE.xl },
-  column: { width: "100%", maxWidth: 720, alignSelf: "center", gap: SPACE.xxl },
+  column: { width: "100%", maxWidth: WIDEST, alignSelf: "center", gap: SPACE.xxl },
   words: { gap: SPACE.m },
 });
