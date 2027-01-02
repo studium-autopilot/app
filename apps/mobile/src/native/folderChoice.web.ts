@@ -34,12 +34,14 @@ export const folderChoice: FolderChoice | null = folder && {
   onChange: (listener) => folder.onChange((state) => listener(stateOf(state))),
 };
 
-export const deviceMarker: DeviceMarker | null = folderChoice && {
+export const deviceMarker: DeviceMarker | null = folder && {
   // The database is never restored without its files here.
   present: async () => true,
   set: async () => true,
   async folder() {
-    const state = await folderChoice.state();
-    return state.kind === "ready" ? state.uri : null;
+    const now = await folder.state();
+    if (now.status === "lost") return null;
+    // Never picked: nothing to check, and a document the student deleted stays deleted.
+    return now.picks === 0 ? undefined : placeOf(now).uri;
   },
 };
