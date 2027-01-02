@@ -71,7 +71,7 @@ export interface Milestone {
   studySemester: number | null;
   /** Null where the app can't know: a recommendation (study abroad) or a step outside the app (an application). */
   done: boolean | null;
-  /** Behind today: a deadline's day, a span's last month. */
+  /** Behind today: a deadline's day, a span's last month, the end of the thesis's semester. */
   past: boolean;
   /**
    * A step that isn't done and is past: `missed` where an entry says so (a module of it failed), else `unentered`, since then the

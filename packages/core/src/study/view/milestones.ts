@@ -174,8 +174,11 @@ export function milestones(
       entry ? { estimated: entry.semester.estimated } : undefined,
     );
   }
-  // The timeline runs on to today; the regular study time ended where it did.
-  const last = bySemester(rules.regularStudySemesters) ?? timeline.semesters[timeline.semesters.length - 1];
+  // The timeline runs on to today; the regular study time ended where it did. Once every ECTS is in, the step is the degree
+  // itself: a student who finished later didn't reach it back then.
+  const last =
+    (ects.complete ? undefined : bySemester(rules.regularStudySemesters)) ??
+    timeline.semesters[timeline.semesters.length - 1];
   const reached = ects.complete;
   add("degree", last, last?.semester.end, reached);
   // Past the timeline (FS 9 of a six-semester Bachelor): its own entry, which the journey shows only where it runs that far.

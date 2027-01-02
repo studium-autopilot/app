@@ -76,6 +76,18 @@ describe("milestones whose day has passed", () => {
     expect(of("WS 2024/25")("degree")).toMatchObject({ date: "2027-09-30", studySemester: 6, past: false });
   });
 
+  it("doesn't put a degree finished later back at the end of the regular study time", () => {
+    const passed = catalog.modules.map(({ code }) => state(code, { status: "passed", plannedSemester: "WS 2026/27" }));
+    const data = studyData({ catalog, modules: passed, profile: profile({ studyStart: "WS 2022/23", track: "open" }) });
+    const finished = studyProgress({ ...data, profile: { ...data.profile, programme: catalog.id } }, "2026-11-16");
+    expect(finished.ects.complete).toBe(true);
+    expect(finished.milestones.find((m) => m.kind === "degree")).toMatchObject({
+      done: true,
+      reached: "2026-11-16",
+      studySemester: 9,
+    });
+  });
+
   it("draws no last day for all exams from a PO the student's start comes before", () => {
     expect(of("WS 2014/15")("allExams")).toBeUndefined();
     expect(of("WS 2021/22")("allExams")).toMatchObject({ date: "2026-09-30" });
