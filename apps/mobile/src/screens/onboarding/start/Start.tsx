@@ -51,7 +51,8 @@ export function Start({ start }: { start: FirstStart }) {
   const { login, said } = start;
   const { today } = useNow();
   const { reach, again, leavesForVpn } = useReach(step === "login");
-  const away = reach === "outside" || reach === "offline";
+  const [anyway, setAnyway] = useState(false);
+  const away = !anyway && (reach === "outside" || reach === "offline");
   /** From "Verbinden" until the university has said what the student studies. */
   const reading = step === "login" && (login.connect.busy || said.kind !== "nothing");
   const lift = useKeyboardLift();
@@ -154,7 +155,10 @@ export function Start({ start }: { start: FirstStart }) {
   const vpn = eduVpnLink(desktopScreens(), Platform.OS);
   return (
     <GestureHandlerRootView style={[styles.fill, { backgroundColor: colors.bg }]}>
-      {scene.view}
+      {/* What flies out of the picture makes no page to scroll. */}
+      <View style={styles.picture} pointerEvents="none">
+        {scene.view}
+      </View>
       {scene.hand}
       <Opening on={step === "start"} still={still} frame={frame} travelled={scene.travelled} onFoot={onFoot} />
       <SignIn
@@ -164,7 +168,8 @@ export function Start({ start }: { start: FirstStart }) {
         frame={frame}
         lift={lift}
         login={login}
-        reach={reach}
+        reach={anyway ? "open" : reach}
+        onAnyway={() => setAnyway(true)}
         onVpn={() => {
           leavesForVpn();
           void Linking.openURL(vpn.url);
@@ -249,4 +254,8 @@ export function Start({ start }: { start: FirstStart }) {
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 }, bar: { position: "absolute" } });
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  picture: { ...StyleSheet.absoluteFill, overflow: "hidden" },
+  bar: { position: "absolute" },
+});

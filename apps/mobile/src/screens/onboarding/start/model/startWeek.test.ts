@@ -11,7 +11,7 @@ import { planOf } from "../../planModel";
 import { asPlanned, openWeek, startWeek } from "./startWeek";
 
 const catalog = bundledCatalog();
-const profile: StudyProfile = { programme: catalog.id, studyStart: "WS 2026/27", leaveSemesters: [] };
+const profile: StudyProfile = { programme: catalog.id, studyStart: "WS 2026/27", track: "open", leaveSemesters: [] };
 /** A lecture of the first semester's first module in the plan, as the university publishes it. */
 const code = planOf({ catalog, profile }, "open")?.[0]?.blocks.find((block) => block.code !== null)?.code ?? "";
 const published = (sessions: readonly Session[]): Timetable => ({

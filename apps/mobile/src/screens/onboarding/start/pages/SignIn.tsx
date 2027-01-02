@@ -1,9 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { desktopScreens } from "../../../../native/desktopPlatform";
 import { eduVpnLink } from "../../../../runtime/eduVpn";
-import { BareField, Icon, ICON, passwordAutoComplete, SPACE, Txt, TYPE, useTheme, type FieldRef } from "../../../../ui";
+import {
+  BareField,
+  Icon,
+  ICON,
+  passwordAutoComplete,
+  PRESSED_OPACITY,
+  SPACE,
+  Txt,
+  TYPE,
+  useTheme,
+  type FieldRef,
+} from "../../../../ui";
 import { RADIUS } from "../../../../ui/tokens";
 import { PASSWORD_PROMISE, type UniLogin } from "../../../settings/UniLoginForm";
 import type { Reach } from "../model/reading";
@@ -23,6 +34,8 @@ export interface SignInProps {
   login: UniLogin;
   reach: Reach;
   onVpn: () => void;
+  /** Signs in all the same: the university may be slow to answer, and the demo needs none. */
+  onAnyway: () => void;
   /** Where these words end on the screen: over the road the mark flies between them and the town. */
   onFoot: (y: number) => void;
 }
@@ -49,7 +62,7 @@ export function signInWords(reach: Reach): { title: string; text: string; short:
 }
 
 /** The sign-in: one slab of the road's own stuff over the button, and over it the places that only the university can fill. */
-export function SignIn({ on, sent, still, frame, lift, login, reach, onVpn, onFoot }: SignInProps) {
+export function SignIn({ on, sent, still, frame, lift, login, reach, onVpn, onAnyway, onFoot }: SignInProps) {
   const { colors } = useTheme();
   const { title, text, short } = signInWords(reach);
   const away = reach === "outside" || reach === "offline";
@@ -66,7 +79,7 @@ export function SignIn({ on, sent, still, frame, lift, login, reach, onVpn, onFo
     <>
       <View
         style={[styles.words, { top: headTop(frame) }]}
-        pointerEvents="none"
+        pointerEvents="box-none"
         onLayout={(event) => on && onFoot(headTop(frame) + event.nativeEvent.layout.height)}
       >
         <Show key={title} on={on} still={still} order={0}>
@@ -83,6 +96,20 @@ export function SignIn({ on, sent, still, frame, lift, login, reach, onVpn, onFo
             </Txt>
           </Animated.View>
         </Show>
+        {away ? (
+          <Show on={on} still={still} order={2} style={styles.anyway}>
+            <Pressable
+              onPress={onAnyway}
+              hitSlop={12}
+              accessibilityRole="button"
+              style={({ pressed }) => (pressed ? styles.pressed : null)}
+            >
+              <Txt variant="meta" weight="semibold" style={{ color: colors.accentText }}>
+                Trotzdem anmelden
+              </Txt>
+            </Pressable>
+          </Show>
+        ) : null}
       </View>
       <Animated.View
         style={[
@@ -187,6 +214,8 @@ function Fields({ on, sent, login }: Pick<SignInProps, "on" | "sent" | "login">)
 const styles = StyleSheet.create({
   words: { position: "absolute", left: SIDE, right: SIDE, maxWidth: 560 },
   under: { marginTop: SPACE.xs },
+  anyway: { marginTop: SPACE.s, alignSelf: "flex-start" },
+  pressed: { opacity: PRESSED_OPACITY },
   slab: { position: "absolute", gap: SPACE.s },
   line: { height: StyleSheet.hairlineWidth, marginLeft: 18 },
   promise: { flexDirection: "row", gap: SPACE.s, paddingHorizontal: 18, paddingVertical: 11, alignItems: "center" },
