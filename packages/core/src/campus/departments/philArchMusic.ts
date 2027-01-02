@@ -149,7 +149,7 @@ export const PHIL_ARCH_MUSIC_LINKS: readonly Portal[] = [
   ...philZpaLinks("klassische-archaeologie"),
   deptLink(
     "musikwissenschaft",
-    "studierende",
+    "studium",
     "Für Studierende",
     "Anmeldung der Abschlussarbeit, Vorlagen für Bescheinigungen, Vorwoche",
     `${MWI}/studium/fuer-studierende/`,
@@ -172,7 +172,7 @@ export const PHIL_ARCH_MUSIC_LINKS: readonly Portal[] = [
   ),
   deptLink(
     "musikwissenschaft",
-    "erasmus",
+    "ausland",
     "Erasmus+ Musikwissenschaft",
     "Partneruniversitäten und Ablauf; 9 bis 12 Monate vorher melden",
     `${MWI}/studium/erasmus/`,

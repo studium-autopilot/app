@@ -89,7 +89,7 @@ export const MATHNAT_ARCHAEOLOGY_CONTACTS: readonly Contact[] = [
 export const MATHNAT_ARCHAEOLOGY_LINKS: readonly Portal[] = [
   deptLink(
     DEPARTMENT,
-    "nebenfach",
+    "nwa-minor",
     "Nebenfach Naturwiss. Archäologie",
     "Aufbau, Fachnote, Modulhandbuch und Prüfungsordnung",
     `${INA}/studium/akademische-studiengaenge/bachelors/bachelor-teilstudiengang-nebenfach-nwa/`,
@@ -97,7 +97,7 @@ export const MATHNAT_ARCHAEOLOGY_LINKS: readonly Portal[] = [
   ),
   deptLink(
     DEPARTMENT,
-    "nebenfach-palaeoanthropologie",
+    "palaeoanthropologie-minor",
     "Nebenfach Paläoanthropologie",
     "Modulhandbuch mit den Prüfungsformen (nur mit Uni-Login)",
     `${INA}/studium/akademische-studiengaenge/bachelors/bachelor-teilstudiengang-nebenfach-palaeoanthropologie/`,
@@ -105,7 +105,7 @@ export const MATHNAT_ARCHAEOLOGY_LINKS: readonly Portal[] = [
   ),
   deptLink(
     DEPARTMENT,
-    "ashe",
+    "ashe-master",
     "ASHE: Information for Students",
     "Modulhandbuch, Ordnung und Formulare des M.Sc. ASHE",
     `${ASHE}/information-for-students/`,
@@ -113,7 +113,7 @@ export const MATHNAT_ARCHAEOLOGY_LINKS: readonly Portal[] = [
   ),
   deptLink(
     DEPARTMENT,
-    "palaeolithic",
+    "palaeolithic-master",
     "M.Sc. Palaeolithic Archaeology",
     "Aufbau, Partneruniversitäten und Kontakte (ART-W)",
     PALAEOLITHIC,
