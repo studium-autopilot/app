@@ -23,6 +23,7 @@ import { WISO_EZW_EKW_CONTACTS } from "./wisoEzwEkwContacts";
 import { WISO_OTHER_PLACES, WISO_OTHER_PORTALS } from "./wisoOtherPlaces";
 import { WISO_POL_SOZ_CONTACTS } from "./wisoPolSozContacts";
 import { WISO_SOCIAL_LINKS } from "./wisoSocialLinks";
+import { WISO_SPORT_CONTACTS } from "./wisoSportContacts";
 import { WISO_THEOL_JURA_CONTACTS } from "./wisoTheolJuraContacts";
 import { WISO_THEOL_JURA_LINKS } from "./wisoTheolJuraLinks";
 
@@ -33,6 +34,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...MATHNAT_GEO_BIOCHEM_CONTACTS,
   ...WISO_POL_SOZ_CONTACTS,
   ...WISO_EZW_EKW_CONTACTS,
+  ...WISO_SPORT_CONTACTS,
   ...WISO_THEOL_JURA_CONTACTS,
   ...PHIL_NEUPHIL_CONTACTS,
   ...PHIL_SPRACH_NEUPHIL_CONTACTS,
