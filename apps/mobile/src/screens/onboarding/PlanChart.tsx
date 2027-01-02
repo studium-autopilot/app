@@ -1,11 +1,12 @@
 import type { AmountUnit } from "@studium-autopilot/core";
 import { useEffect, useState } from "react";
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
-import { amount, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
+import { amount, RADIUS, SHRINK, SPACE, textLine, textScale, Txt, useReduceMotion, useTheme } from "../../ui";
 import {
   blockLines,
   blockScale,
   GAP,
+  nameLines,
   OPEN_LABEL,
   semesterLabel,
   semesterLine,
@@ -19,11 +20,8 @@ const DRAW_MS = 900;
 const STAGGER = 0.09;
 /** A column's padding and its block's edge and padding, left and right, and four points for what the estimate runs short. */
 const BLOCK_SIDES = 17;
-/** The height of a line of a module's name, and the most of them a block shows. */
-const NAME_LINE = 16;
-const NAME_LINES = 4;
-/** The semesters' numbers over the columns. */
-const LABEL = 20;
+/** The row of the semesters' numbers over the columns: it grows with their text, which a fixed one shrank until nobody could read it. */
+export const numbersRow = (fontScale: number): number => Math.ceil(textLine("label", fontScale)) + 4;
 const EMPTY: readonly PlanSemester[] = [1, 2, 3, 4, 5, 6].map((n) => ({ n, blocks: [] }));
 
 /**
@@ -59,6 +57,7 @@ export function PlanChart({
   unit?: AmountUnit;
 }) {
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const reduce = useReduceMotion();
   const [drawn] = useState(() => new Animated.Value(0));
   const [width, setWidth] = useState(0);
@@ -73,7 +72,7 @@ export function PlanChart({
     }).start();
   }, [id, reduce, drawn]);
   const columns = plan ?? EMPTY;
-  const area = height - (numbered ? LABEL : 0);
+  const area = height - (numbered ? numbersRow(fontScale) : 0);
   const { scale, gap } = blockScale(columns, area, counted);
   const inside = width / columns.length - GAP - BLOCK_SIDES;
   const inPlan = columns.some((column) => column.n === now);
@@ -108,14 +107,14 @@ export function PlanChart({
             {numbered ? (
               <View style={styles.labels}>
                 {stretch.map(({ n }) => (
-                  <View key={n} style={styles.label}>
+                  <View key={n} style={[styles.label, { height: numbersRow(fontScale) }]}>
                     <Txt
                       variant={now === n ? "label" : "small"}
                       tone={now === n ? "accentText" : "muted"}
                       tabular
                       fit={0.7}
                     >
-                      {semesterLabel(n, now, width / columns.length)}
+                      {semesterLabel(n, now, width / columns.length / textScale("label", fontScale))}
                     </Txt>
                   </View>
                 ))}
@@ -179,7 +178,7 @@ function Block({
   const { fontScale } = useWindowDimensions();
   const chosen = block.code !== null;
   // What stands whole: no word broken inside, no line cut by the block's edge. At full size by the estimate, so `fit` has its shrinking left.
-  const most = Math.min(NAME_LINES, Math.floor((height - 4) / (NAME_LINE * fontScale)));
+  const most = nameLines(height, fontScale);
   const lines = room > 0 && most > 0 ? blockLines(block, (room * SHRINK) / fontScale, most) : [];
   return (
     <View
@@ -206,7 +205,7 @@ const styles = StyleSheet.create({
   chart: { flexDirection: "row", gap: GAP },
   column: { minWidth: 0 },
   labels: { flexDirection: "row" },
-  label: { flex: 1, height: LABEL, alignItems: "center" },
+  label: { flex: 1, alignItems: "center" },
   track: { padding: 2.5, overflow: "hidden" },
   ring: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 1.5, borderRadius: RADIUS.box },
   waits: { borderRadius: RADIUS.box, alignItems: "center", justifyContent: "center", padding: 4 },
