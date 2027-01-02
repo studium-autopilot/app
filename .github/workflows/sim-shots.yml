@@ -1,12 +1,32 @@
 name: Simulator shots
+run-name: Simulator shots ${{ inputs.label }}
 
 # Manual iOS simulator screenshots via scripts/mac-sim-run.sh on a GitHub macOS runner:
 #   MSYS_NO_PATHCONV=1 gh workflow run sim-shots.yml --ref <branch> -f routes='heute=/,/termine' -f device='iPhone 18 Pro'
 #   gh run download <run id> -n sim-shots
+# `ref` tests another pushed commit with this branch's workflow: runs started from main share main's caches (native part, driver).
+# `run` runs a command of its own instead of mac-sim-run.sh, in ~/Developer with $APP (the built .app), $DEVICE and $OUT (the folder
+# that is uploaded); `files` brings its scripts, unpacked there first. Everything here is public: demo data only, no secrets.
 
 on:
   workflow_dispatch:
     inputs:
+      ref:
+        description: Commit to build and run (default, the branch the workflow runs from)
+        type: string
+        default: ""
+      label:
+        description: Name of the run in the list
+        type: string
+        default: ""
+      run:
+        description: "Instead of routes: a bash command, run in ~/Developer with $APP, $DEVICE and $OUT"
+        type: string
+        default: ""
+      files:
+        description: "For run: a base64 tar.gz, unpacked in ~/Developer"
+        type: string
+        default: ""
       routes:
         description: "mac-sim-run.sh --routes: [name=]/path[::tap=A|B][::type=text][::scroll][::drag], comma-separated"
         type: string
@@ -60,10 +80,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: sim-shots
-  cancel-in-progress: false
-
 defaults:
   run:
     shell: bash
@@ -71,7 +87,7 @@ defaults:
 jobs:
   shots:
     runs-on: xcode-27
-    timeout-minutes: 50
+    timeout-minutes: 90
     env:
       XCODE: "27.2"
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -87,6 +103,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Routes and more
@@ -132,8 +149,11 @@ jobs:
           key: sim-rotator-${{ hashFiles('scripts/rotator/**') }}-xcode${{ env.XCODE }}
 
       - name: Tools
+        env:
+          RUN: ${{ inputs.run }}
         run: |
           tools=(bash coreutils gawk)
+          [ -z "$RUN" ] || tools+=(xcodegen)
           ls ~/Developer/studium-autopilot-rotator/*/dd/Build/Products/*.xctestrun > /dev/null 2>&1 || tools+=(xcodegen)
           brew install "${tools[@]}"
           pc=$RUNNER_TEMP/pc-bin
@@ -176,7 +196,7 @@ jobs:
 
       - name: Build
         id: build
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           export SA_MAC_PATH=$PATH PATH=$SA_PC_BIN:$PATH
           scripts/mac-build-sim.sh | tee "$RUNNER_TEMP/build.txt"
@@ -198,8 +218,42 @@ jobs:
           path: ~/Library/Caches/CocoaPods
           key: ${{ steps.pods.outputs.cache-primary-key }}
 
+      # After the build, never beside it: the first boot of a runner's simulator keeps all cores busy for minutes.
+      - name: Simulator ready
+        timeout-minutes: 25
+        run: |
+          start=$(date +%s)
+          udid=$(xcrun simctl list devices available | grep -F "    $DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          echo "booted after $(( $(date +%s) - start )) s"
+          # German, as the students' devices: system sheets, dates and the keyboard's keys are found by their German names. The
+          # first boot writes these settings itself, so they are changed after it and read by a second one.
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array de-DE
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale de_DE
+          xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array "de_DE@sw=QWERTZ-German;hw=Automatic" "emoji@sw=Emoji"
+          xcrun simctl shutdown "$udid"
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          xcrun simctl spawn "$udid" defaults read -g AppleLanguages | grep -q de-DE || echo "::warning::the simulator is not in German"
+          echo "booted in German after $(( $(date +%s) - start )) s, load $(sysctl -n vm.loadavg)"
+
+      - name: Own command
+        if: inputs.run != ''
+        timeout-minutes: 30
+        env:
+          RUN: ${{ inputs.run }}
+          APP_ID: ${{ steps.build.outputs.app }}
+        run: |
+          export OUT=$RUNNER_TEMP/shots APP=$HOME/Developer/studium-autopilot-apps/$APP_ID.app
+          mkdir -p "$OUT"
+          cd ~/Developer
+          # Read from the event, so that the log doesn't print it.
+          jq -r '.inputs.files // ""' "$GITHUB_EVENT_PATH" | base64 -D > "$RUNNER_TEMP/files.tgz"
+          [ ! -s "$RUNNER_TEMP/files.tgz" ] || tar -xzf "$RUNNER_TEMP/files.tgz"
+          bash -c "$RUN"
+
       - name: Shots
-        timeout-minutes: 20
+        if: inputs.run == ''
+        timeout-minutes: 35
         env:
           APP: ${{ steps.build.outputs.app }}
           APPEARANCE: ${{ inputs.appearance }}
@@ -213,8 +267,16 @@ jobs:
           flags=()
           [ "$LANDSCAPE" != true ] || flags+=(--landscape)
           [ "$DEMO" != true ] || flags+=(--demo)
-          scripts/mac-sim-run.sh ${flags[@]+"${flags[@]}"} --app "$APP" --devices "$DEVICE" --appearance "$APPEARANCE" \
-            --text-size "$TEXT_SIZE" --out "$RUNNER_TEMP/shots" --name "run-$GITHUB_RUN_ID" "${checked[@]}"
+          shots() { scripts/mac-sim-run.sh ${flags[@]+"${flags[@]}"} --app "$APP" --devices "$DEVICE" --appearance "$APPEARANCE" \
+            --text-size "$TEXT_SIZE" --out "$RUNNER_TEMP/shots" --name "run-$GITHUB_RUN_ID" "${checked[@]}" 2>&1 | tee "$RUNNER_TEMP/shots.txt"; }
+          # The driver's first start can be too slow for its limit; nothing was shot then, and the second start is quick.
+          shots || { grep -q "UI test driver didn't start" "$RUNNER_TEMP/shots.txt" && shots; }
+
+      # Where a test branch's driver writes films and pictures of its own (simctl and XCTest can't write into the run folder).
+      - name: Collect films
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -d /tmp/sa-dumps ]; then mkdir -p "$RUNNER_TEMP/shots" && cp -R /tmp/sa-dumps/. "$RUNNER_TEMP/shots/"; fi
 
       - name: UI test driver built?
         id: driver
@@ -238,11 +300,11 @@ jobs:
           name: sim-shots
           path: ${{ runner.temp }}/shots
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 2
           compression-level: 0
 
       - name: Upload the logs
-        if: ${{ failure() }}
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sim-logs
@@ -250,7 +312,7 @@ jobs:
             ~/Library/Logs/agents/studium-autopilot
             ${{ runner.temp }}/build.txt
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 2
 
       - name: Summary
         if: ${{ !cancelled() }}
