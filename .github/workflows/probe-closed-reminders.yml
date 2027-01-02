@@ -63,7 +63,7 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File ../probe-branch/probe/cost.ps1
   share:
     if: contains(github.event.head_commit.message, '[share]')
-    runs-on: windows-2025
+    runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
