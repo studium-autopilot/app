@@ -3,7 +3,7 @@
  * Safe to import from Node unit tests, widgets, and pure screen models (zero React Native runtime imports).
  */
 export { chipColours } from "./chipColours";
-export { CLEAR_COLOUR, SHADOW_BLACK, atLuminance, contrast, mix, over, withAlpha } from "./colour";
+export { CLEAR_COLOUR, SHADOW_BLACK, atLuminance, contrast, luminance, mix, over, withAlpha } from "./colour";
 export { ICON } from "./iconSize";
 export {
   BAND_FADE,
@@ -27,6 +27,7 @@ export {
 export { maturityColours, type MaturityKind } from "./maturityColours";
 export { OBSIDIAN_STRIP } from "./obsidianPalette";
 export { RADIUS, SYSTEM_RADIUS, appIconRadius, concentric, enclosing } from "./radius";
+export { EVENING_SKY, MORNING_SKY, RIVER, TREE_YEAR, type SkyFrame, type TreePaint } from "./riverPalette";
 export {
   CATEGORY_COLOURS,
   CATEGORY_EDGE,
