@@ -32,5 +32,5 @@ at 480 "off"; docker stop win > /dev/null; echo "$(date -u +%T) is off"
 at 930 "on"; docker start win > /dev/null
 for s in 960 990 1020 1080; do at $s "after C and D were missed"; shot "after-off-$s"; done
 at 1264 "E is due"; shot E-after-off; touch $work/share/click; at 1285 "clicked"; shot E-clicked
-at 2000 "the timed task had its chance"; shot end; logs
+for s in $(seq 1400 100 3000); do at $s "waiting for the timed task"; tr -d '\r\000' < $work/share/app.log | grep -q 'refresh done' && break; done; shot end; logs
 for f in setup app watch task; do echo "--- $f.log"; tr -d '\r' < "$out/$f.log" 2>/dev/null || true; done
