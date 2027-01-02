@@ -15,11 +15,11 @@ beforeEach(() => {
 });
 
 it("says so once the block has left the screen, and takes it back when it returns", () => {
-  const after = (offset: number) => {
+  const useAfter = (offset: number) => {
     scrolled.current?.(offset);
     return useOutOfSight(scrolled, 240);
   };
-  expect([-56, 240, 241, 900, 120].map(after)).toEqual([false, false, true, true, false]);
+  expect([-56, 240, 241, 900, 120].map(useAfter)).toEqual([false, false, true, true, false]);
 });
 
 it("lets go of the page's scroll when it goes", () => {
