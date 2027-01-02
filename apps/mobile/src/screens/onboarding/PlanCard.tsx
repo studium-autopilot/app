@@ -1,4 +1,4 @@
-import { isOtherProgramme, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
+import { isOtherProgramme, profileInCatalog, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
@@ -33,7 +33,13 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
-  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
+  // Where the study start decides the plan, the one the student has just picked.
+  const { track } = profileInCatalog(study.catalog, {
+    ...study.profile,
+    studyStart: draft.studyStart,
+    track: draft.track,
+  });
+  const plan = useMemo(() => (known ? planOf(study, track) : null), [known, study, track]);
   const now = started
     ? studySemesterNumber(
         { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },
@@ -41,7 +47,7 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
         semesterOfDate(today),
       )
     : null;
-  const id = known ? `${study.catalog.id} ${typeof draft.track === "string" ? draft.track : ""}` : "none";
+  const id = known ? `${study.catalog.id} ${typeof track === "string" ? track : ""}` : "none";
   const empty = other ? NO_PLAN : known ? NO_TRACK_PLAN : "Hier entsteht dein Musterstudienplan.";
   if (size === "strip")
     return (

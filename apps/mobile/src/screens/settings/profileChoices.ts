@@ -6,6 +6,7 @@ import {
   programmeFamilies,
   PROGRAMMES,
   semesterOfDate,
+  trackByStart,
   type Degree,
   type DegreeParts,
   type Faculty,
@@ -39,9 +40,9 @@ export function studyStartChoices(today: IsoDate, chosen: SemesterName | null = 
     : [...choices, chosen].sort((a, b) => compareSemesters(b, a));
 }
 
-/** The programme's Varianten and "noch offen"; none where it has a single Variante, which is chosen from the start. */
+/** The programme's Varianten and "noch offen"; none where it has a single one or the study start decides it. */
 export function trackChoices(catalog: Pick<ProgrammeCatalog, "tracks">): { key: TrackChoice; label: string }[] {
-  if (catalog.tracks.length < 2) return [];
+  if (catalog.tracks.length < 2 || trackByStart(catalog)) return [];
   return [...catalog.tracks.map((t) => ({ key: t.id, label: t.name })), { key: "open", label: TRACK_OPEN }];
 }
 
@@ -198,6 +199,17 @@ export function poMeta(po: PoValidity): string | null {
     po.onApplicationBy ? `nur mit Antrag bis ${fullDate(po.onApplicationBy)}` : null,
   );
   return line ? line.charAt(0).toUpperCase() + line.slice(1) : null;
+}
+
+/** What decides the PO under the PO step's rows, so the preselected one doesn't read as a guess. */
+export function poHint(family: ProgrammeFamily, choices: readonly Programme[], start: SemesterName): string | null {
+  const own = choices.filter(({ po }) => po.onApplicationBy === undefined).at(-1);
+  if (!own) return null;
+  const stay = choices.find(({ po }) => po.onApplicationBy !== undefined);
+  const unless = stay?.po.onApplicationBy
+    ? `hast bis ${fullDate(stay.po.onApplicationBy)} beantragt, in der ${poLabel(family, stay)} zu bleiben`
+    : "bist in eine neuere gewechselt";
+  return `Mit Studienbeginn ${start} studierst du nach der ${poLabel(family, own)}, außer du ${unless}.`;
 }
 
 /**

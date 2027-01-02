@@ -256,7 +256,8 @@ export interface ProgrammeCatalog {
   sources: readonly { id: string; title: string; url: string }[];
   modules: readonly ModuleFacts[];
   areas: readonly Area[];
-  tracks: readonly { id: TrackId; name: string }[];
+  /** `start`: the plan of those who begin in that term. Such tracks follow from the study start, so nobody chooses one (`profileInCatalog`). */
+  tracks: readonly { id: TrackId; name: string; start?: Term }[];
   /** The track whose rules apply while the student hasn't chosen: the one that keeps every choice possible. */
   undecidedTrack: TrackId;
   /** With more than one track: the study semester by whose start the student chooses one (EcoBA: the 3rd). */

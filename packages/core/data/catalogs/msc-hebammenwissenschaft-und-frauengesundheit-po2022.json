@@ -236,11 +236,13 @@
   "tracks": [
     {
       "id": "winter",
-      "name": "Start im Wintersemester"
+      "name": "Start im Wintersemester",
+      "start": "winter"
     },
     {
       "id": "sommer",
-      "name": "Start im Sommersemester"
+      "name": "Start im Sommersemester",
+      "start": "summer"
     }
   ],
   "undecidedTrack": "winter",
@@ -302,13 +304,26 @@
           "id": "forschung",
           "name": "Vertiefte Forschungskompetenz",
           "ects": {
-            "min": 33,
-            "max": 33
+            "min": 9,
+            "max": 9
           },
           "pool": {
             "kind": "modules",
             "codes": [
-              "HWFG-F1",
+              "HWFG-F1"
+            ]
+          }
+        },
+        {
+          "id": "masterarbeit",
+          "name": "Masterarbeit und Kolloquium",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
               "HWFG-F2"
             ]
           }
@@ -322,7 +337,8 @@
               "management",
               "hebammenkompetenz",
               "frauengesundheit",
-              "forschung"
+              "forschung",
+              "masterarbeit"
             ],
             "weight": 1
           }
@@ -461,13 +477,26 @@
           "id": "forschung",
           "name": "Vertiefte Forschungskompetenz",
           "ects": {
-            "min": 33,
-            "max": 33
+            "min": 9,
+            "max": 9
           },
           "pool": {
             "kind": "modules",
             "codes": [
-              "HWFG-F1",
+              "HWFG-F1"
+            ]
+          }
+        },
+        {
+          "id": "masterarbeit",
+          "name": "Masterarbeit und Kolloquium",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
               "HWFG-F2"
             ]
           }
@@ -481,7 +510,8 @@
               "management",
               "hebammenkompetenz",
               "frauengesundheit",
-              "forschung"
+              "forschung",
+              "masterarbeit"
             ],
             "weight": 1
           }

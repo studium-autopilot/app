@@ -8,6 +8,7 @@ import { catalogIssues } from "../rules/check";
 import { FACULTIES, ORIENTATION_KINDS, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
 import { FRAME_IDS } from "./frames/index";
 
+const term = v.picklist(["winter", "summer"]);
 const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const ects = v.pipe(v.number(), v.minValue(0));
@@ -24,7 +25,7 @@ const ModuleSchema = v.object({
   graded: v.boolean(),
   areas: v.array(v.string()),
   recommendedSemester: count,
-  offered: v.array(v.picklist(["winter", "summer"])),
+  offered: v.array(term),
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
@@ -108,7 +109,7 @@ const CatalogSchema = v.object({
   areas: v.array(
     v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.exactOptional(v.boolean()) }),
   ),
-  tracks: v.array(v.object({ id: v.string(), name: v.string() })),
+  tracks: v.array(v.object({ id: v.string(), name: v.string(), start: v.exactOptional(term) })),
   undecidedTrack: v.string(),
   trackChoiceStudySemester: v.exactOptional(count),
   rules: byId(TrackRulesSchema),

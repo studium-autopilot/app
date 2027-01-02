@@ -4,14 +4,17 @@
  * Master by start term, and who is under which Prüfungsordnung.
  */
 import { describe, expect, it } from "vitest";
+import { profileInCatalog } from "../catalog/lookup";
 import { bundledCatalog, type ProgrammeId } from "../catalog/registry";
 import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import { examForm } from "../regulations/examDates";
+import type { SemesterName } from "../semester/semesterName";
 import { calendar, profile } from "../testFixtures";
 import { catalogIssues } from "./check";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
+import { plannedStudySemester } from "./track";
 
 const passed = (code: string, grade?: number): ModuleState => ({
   code,
@@ -107,6 +110,16 @@ describe("M.Sc. Hebammenwissenschaft und Frauengesundheit", () => {
         all.filter((code) => code !== "HWFG-H3"),
       ),
     ).toBe(false);
+  });
+
+  it("has the plan of the study start's term without a choice, and is open only while the start is missing", () => {
+    const catalog = bundledCatalog(MASTER);
+    const trackOf = (studyStart: SemesterName | null) =>
+      profileInCatalog(catalog, { ...profile({ track: "open" }), studyStart }).track;
+    expect([trackOf("SS 2026"), trackOf("WS 2026/27"), trackOf(null)]).toEqual(["sommer", "winter", "open"]);
+    const h3 = catalog.modules.find((m) => m.code === "HWFG-H3");
+    if (!h3) throw new Error("no H3");
+    expect(["sommer", "winter"].map((track) => plannedStudySemester(catalog, h3, track))).toEqual([1, 2]);
   });
 
   it("plans each module in a term it is offered in, for both start terms", () => {

@@ -34,7 +34,9 @@ export {
   moduleShortCode,
   moduleShortName,
   printedModuleCode,
+  profileInCatalog,
   titleModuleCode,
+  trackByStart,
 } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, departmentsOf, inCentralDepartment } from "./catalog/department";
 export {
@@ -101,6 +103,7 @@ export {
   orientationKind,
   orientationRuleOf,
   placement,
+  plannedStudySemester,
   trackRules,
   type Assignment,
   type CountsInChoice,

@@ -1,5 +1,7 @@
 /** Lookups over a programme catalog. Plain scans: a catalog of a few hundred modules makes an index unnecessary. */
 import { asWord, moduleCodeInText, moduleCodesInText, type ModuleCode } from "../../moduleCode";
+import type { StudyProfile } from "../profile";
+import { parseSemesterName } from "../semester/semesterName";
 import type { ModuleFacts, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
 export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): ModuleFacts | undefined {
@@ -189,6 +191,21 @@ export function chosenTrack(catalog: { tracks: readonly { id: TrackId }[] }, tra
   if (catalog.tracks.some((t) => t.id === track)) return track;
   const [only, ...more] = catalog.tracks;
   return only && more.length === 0 ? only.id : null;
+}
+
+/** The study start decides the track (a plan each for winter and summer), so the student has none to choose. */
+export function trackByStart(catalog: Pick<ProgrammeCatalog, "tracks">): boolean {
+  return catalog.tracks.some((track) => track.start !== undefined);
+}
+
+/**
+ * The profile as the catalog's rules read it: with the track its study start decides (`trackByStart`), whatever track it stored;
+ * unchanged for every other catalog. Open while the start isn't entered.
+ */
+export function profileInCatalog(catalog: Pick<ProgrammeCatalog, "tracks">, profile: StudyProfile): StudyProfile {
+  if (!trackByStart(catalog)) return profile;
+  const term = profile.studyStart === null ? undefined : parseSemesterName(profile.studyStart)?.term;
+  return { ...profile, track: catalog.tracks.find((track) => track.start === term)?.id ?? "open" };
 }
 
 /** The value a per-track record holds for one track. The catalog check guarantees an entry for every track of the catalog. */
