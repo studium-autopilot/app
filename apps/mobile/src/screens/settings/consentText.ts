@@ -117,10 +117,10 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
       {
         symbol: "graduationcap",
         title: "Module, Noten, Fortschritt",
-        detail: "Status, ECTS, Zielnote, Versuche, geplante Semester, Studiengang, Fachsemester",
+        detail: "Status, ECTS oder Leistungen, Zielnote, Versuche, geplante Semester, Studiengang, Fachsemester",
         text: [
-          "Deinen Studiengang mit der gewählten Variante und dein Fachsemester. Deine Module mit Status, Noten, ECTS, Versuch, geplantem " +
-            "Semester und dem Bereich, in dem sie zählen, deine Zielnote und deinen Fortschritt im Studium.",
+          "Deinen Studiengang mit der gewählten Variante und dein Fachsemester. Deine Module mit Status, Noten, ECTS oder Leistungen, Versuch, " +
+            "geplantem Semester und dem Bereich, in dem sie zählen, deine Zielnote und deinen Fortschritt im Studium.",
         ],
       },
       {

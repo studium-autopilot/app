@@ -86,7 +86,7 @@ describe("the assistant's consent", () => {
         ?.rows.map((row) => `${row.title}: ${row.detail}`)
         .join("\n");
     expect(group("Was er liest")).toMatch(
-      /Noten[^]*Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Karteikarten mit Text[^]*Jede Karte[^]*Text deiner PDFs[^]*Seite für Seite/,
+      /Noten[^]*ECTS oder Leistungen, Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Karteikarten mit Text[^]*Jede Karte[^]*Text deiner PDFs[^]*Seite für Seite/,
     );
     expect(group("Was er ändert, ohne Nachfrage")).toMatch(
       /Haken und fehlende Kapitel: Im Lernplan[^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Karten ändern und löschen: [^\n]*höchstens 7 Tage[^]*Kartenstapel löschen: Samt Karten/,
