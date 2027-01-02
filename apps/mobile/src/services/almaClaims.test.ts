@@ -1,4 +1,5 @@
 import {
+  bundledCatalog,
   moduleProcedureOf,
   withdrawalDeadline,
   type ExamForm,
@@ -152,6 +153,12 @@ describe("the cases by name", () => {
       ).toEqual(["2027-02-02"]);
       expect(titles(data, check), title).toEqual([]);
     }
+    const numbered = study({
+      catalog: bundledCatalog("ba-erziehungswissenschaft-po2018"),
+      enrollments: page([entry({ title: "EWSA-14.7 Politikwissenschaft" })]),
+      own: own("Klausur EWSA 14.7"),
+    });
+    expect(numbered.events.map((event) => [event.source, event.moduleCode])).toEqual([["own", "EWSA-14.7"]]);
     for (const title of ["Klausur Spanisch", "Klausur GEO1", "Klausur GEO 1"])
       expect(
         study({ enrollments: check, own: own(title) }).events.map((event) => [event.source, event.moduleCode]),

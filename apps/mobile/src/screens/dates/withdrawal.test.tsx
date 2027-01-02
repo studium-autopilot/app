@@ -6,10 +6,22 @@ import {
   moduleProcedureOf,
   type Exam,
 } from "@studium-autopilot/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { cleanText, renderUi } from "../../ui/testing/renderUi";
+import { joinParts } from "../../ui/text";
+
+vi.mock("react-native", async () => (await import("../../ui/testing/rnMocks")).rnMocks.reactNative);
+vi.mock("react-native-safe-area-context", async () => (await import("../../ui/testing/rnMocks")).rnMocks.safeArea);
+vi.mock("expo-symbols", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoSymbols);
+vi.mock("expo-haptics", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoHaptics);
+vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoRouter);
+vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
+vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
+
 import { planNotifications } from "../../services/notificationPlan";
 import { notificationText } from "../../services/notificationText";
 import { DAY, exam, study } from "../../services/testing/almaStudy";
+import { DeadlineList } from "./DeadlineList";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { withdrawDay, withdrawText } from "./withdrawal";
 
@@ -38,17 +50,27 @@ describe("an exam that may be written or oral", () => {
     expect(row("2027-02-10")).toBeNull();
   });
 
-  it("stands among the Fristen on the same days", () => {
-    const fristen = (today: string) =>
-      decisionDeadlines({
+  it("stands among the Fristen on the same days, with the same reason", () => {
+    const fristen = (today: string) => {
+      const deadlines = decisionDeadlines({
         overview: examOverview(data, today),
         procedureOf: () => null,
         today,
         registered: () => true,
         withdrawBy: (one) => withdrawBy(one, today),
-      }).map((deadline) => deadline.date);
-    expect(fristen("2027-01-18")).toEqual(["2027-02-02"]);
-    expect(fristen("2027-02-03")).toEqual(["2027-02-09"]);
+      });
+      const list = renderUi(<DeadlineList deadlines={deadlines} catalog={catalog} today={today} />);
+      return [deadlines.map((deadline) => deadline.date), cleanText(list.text())];
+    };
+    const reason = "ohne Grund, Prüfung Mi 10.02.";
+    expect(fristen("2027-01-18")).toEqual([
+      ["2027-02-02"],
+      expect.stringContaining(joinParts("falls mündlich, sonst bis Di 09.02.", reason)),
+    ]);
+    expect(fristen("2027-02-03")).toEqual([
+      ["2027-02-09"],
+      expect.stringContaining(joinParts("falls schriftlich", reason)),
+    ]);
   });
 
   it("rings once, the evening before the earlier day, with both", () => {
