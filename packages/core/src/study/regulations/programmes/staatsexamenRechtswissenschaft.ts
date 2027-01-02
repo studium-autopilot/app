@@ -96,7 +96,7 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         title: "Bachelor of Laws (LL.B.)",
         wording:
-          "Auf Antrag beim Prüfungsamt der Fakultät, auch ohne bestandene Staatsprüfung und für alle, die vor dem WS 2026/27 begonnen haben oder nicht mehr eingeschrieben sind. Voraussetzungen: deine erste Zulassung zur Staatsprüfung ist nach dem 31. März 2019 erteilt, oder das Landesjustizprüfungsamt bescheinigt dir, dass du ihre Voraussetzungen nach diesem Tag erfüllt hast; du hast eine Studienarbeit oder Seminarleistung in Tübingen bestanden und warst hier mindestens zwei Semester eingeschrieben. In die Note gehen die sechs Übungen mit je 10 % ein, Grundlagen und Praxis mit 15 %, die Studienarbeit oder Seminarleistung mit 25 %",
+          "Auf Antrag beim Prüfungsamt der Fakultät, auch ohne bestandene Staatsprüfung und auch für alle, die vor dem WS 2026/27 begonnen haben oder nicht mehr eingeschrieben sind. Voraussetzungen: deine erste Zulassung zur Staatsprüfung ist nach dem 31. März 2019 erteilt, oder das Landesjustizprüfungsamt bescheinigt dir, dass du ihre Voraussetzungen nach diesem Tag erfüllt hast; du hast eine Studienarbeit oder Seminarleistung in Tübingen bestanden und warst hier mindestens zwei Semester eingeschrieben. In die Note gehen die sechs Übungen mit je 10 % ein, Grundlagen und Praxis mit 15 %, die Studienarbeit oder Seminarleistung mit 25 %",
         sources: [llb("§§ 2, 3, § 4 Abs. 1, § 6 Abs. 1", "S. 345–347"), llbPage],
       },
     ],

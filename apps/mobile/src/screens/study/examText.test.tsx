@@ -76,6 +76,9 @@ describe("Studium's Examen for law", () => {
     expect(text).toContain("Notenverbesserung");
     expect(text).not.toContain("Freiversuch");
     expect(text).not.toContain("nächste Anmeldung");
+    // Which exam that is hangs on when it was passed, so none is named.
+    expect(text).toContain("spätestens in der übernächsten Prüfung nach dem Bestehen");
+    expect(text).not.toMatch(/(?:Herbst|Frühjahr) 20\d\d|Meldefrist/);
   });
 
   it("stands on the pages of its Leistungen in any semester, and on no other", () => {
@@ -121,7 +124,10 @@ describe("a Schwerpunktbereich's page", () => {
     expect(page("4b").text()).not.toContain("Klausur am");
     expect(page("4b").text()).toContain("Mündliche Prüfung voraussichtlich 06.12.2027 bis 22.12.2027");
     expect(page("5").text()).toContain("Du wählst zwischen Klausur und Studienarbeit");
+    // 4a gives the Studienarbeit up: its last one is handed out before the ordinance's own last day.
     expect(page("4a").text()).toContain("gibt die Fakultät hier noch bis 16.06.2027 aus");
+    expect(page("4a").text()).toContain("Studienarbeit zugeteilt bis 16.06.2027");
+    expect(page("4a").text()).not.toMatch(/31\.07\.2027|31\. Juli/);
     expect(page("4b").text()).toContain("mindestens 3 der 4 Wahlpflichtfächer");
   });
 
@@ -161,7 +167,7 @@ describe("the Freiversuch's page", () => {
     expect(text).toContain("gezählt ab dem WS 2024/25 ohne Unterbrechung");
     expect(text).not.toContain("Urlaubssemester zählt");
     expect(text.match(/§ 22 Abs\. 2 Nr\. \d/g)).toHaveLength(7);
-    expect(text).toContain("Spätestens in der StaatsprüfungHerbst 2029");
+    expect(text).toContain("Beim ersten Mal bestehen, spätestens in der StaatsprüfungHerbst 2029");
   });
 
   it("with leave names both readings and who decides", () => {
@@ -179,6 +185,13 @@ describe("the Freiversuch's page", () => {
     expect(late).not.toMatch(/verloren|erlischt|zugelassen|nicht mehr möglich/);
     expect(page(studyOf("WS 2020/21"))).toContain("SS 2020 bis SS 2021 zählen nicht mit");
     expect(late).not.toContain("SS 2020 bis");
+  });
+
+  it("names no exam of the student's own for the repetition once the Staatsprüfung is passed", () => {
+    const text = page(studyOf("WS 2022/23", [{ code: "StP", status: "passed" }]));
+    expect(text).toContain("spätestens in der übernächsten Prüfung");
+    expect(text).toContain("Diese Semester zählen nicht mit");
+    expect(text).not.toMatch(/Dein Freiversuch|(?:Herbst|Frühjahr) 20\d\d/);
   });
 
   it("asks for the study start where it is missing", () => {

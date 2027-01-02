@@ -6,7 +6,7 @@ import { Card, DenseRow, RowGroup, Screen, SPACE, Txt } from "../../ui";
 import { RuleList } from "../model/RuleList";
 import { useNow } from "../model/useNow";
 import { topicHref } from "../settings/topics";
-import { freeAttemptGroups, improvementGroups, limitText, type LimitText } from "./examText";
+import { freeAttemptGroups, improvementGroups, limitText, statePassed, type LimitText } from "./examText";
 
 function Limit({ text }: { text: LimitText }) {
   return (
@@ -27,13 +27,32 @@ function Limit({ text }: { text: LimitText }) {
 /**
  * The Freiversuch and the Notenverbesserung (`/studium/freiversuch`): until which Staatsprüfung the student's would count, by the
  * JAPrO's own count and with what could move it, then the rule itself: what it brings, what it needs, and every reason for which
- * a semester isn't counted.
+ * a semester isn't counted. Once the Staatsprüfung is passed, only what its repetition for a better grade asks for.
  */
 export function FreeAttemptScreen() {
   const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const limits = attemptLimits(study.profile, today);
-  const office = study.catalog.sources.find((source) => source.id === "ljpa");
+  const url = study.catalog.sources.find((source) => source.id === "ljpa")?.url;
+  const office = url ? (
+    <RowGroup label="Offizielle Seiten">
+      <DenseRow
+        title="Staatsprüfung beim Landesjustizprüfungsamt"
+        end={{ kind: "safari" }}
+        onPress={() => void Linking.openURL(url)}
+      />
+    </RowGroup>
+  ) : null;
+  if (statePassed(study)) {
+    return (
+      <Screen head={{ title: "Notenverbesserung", back: true }}>
+        <Card>
+          <RuleList groups={[...improvementGroups(), ...freeAttemptGroups(limits, true)]} inset={0} />
+        </Card>
+        {office}
+      </Screen>
+    );
+  }
   return (
     <Screen head={{ title: "Freiversuch", back: true }}>
       <Card label="Dein Freiversuch">
@@ -55,15 +74,7 @@ export function FreeAttemptScreen() {
         {limits ? <Limit text={limitText(limits, "improvement")} /> : null}
         <RuleList groups={improvementGroups()} inset={0} />
       </Card>
-      {office ? (
-        <RowGroup label="Offizielle Seiten">
-          <DenseRow
-            title="Staatsprüfung beim Landesjustizprüfungsamt"
-            end={{ kind: "safari" }}
-            onPress={() => void Linking.openURL(office.url)}
-          />
-        </RowGroup>
-      ) : null}
+      {office}
     </Screen>
   );
 }

@@ -61,10 +61,13 @@ export function focusExamGroups(area: FocusArea, minSws: number, today: IsoDate)
     ? `, dazu mindestens ${area.minChoice} der ${area.courses.filter((c) => c.duty === "choice").length} Wahlpflichtfächer`
     : "";
   const papers = area.written !== "exam" || (area.paperUntil !== undefined && area.paperUntil >= today);
+  // An area that gives up the Studienarbeit hands out its last one on a day of its own.
+  const lastPaperDay = (day: IsoDate) =>
+    area.paperUntil !== undefined && area.paperUntil < day ? area.paperUntil : day;
   const days = universityExams(today).flatMap((exam): RuleLine[] => {
     const klausur = area.written === "paper" ? "" : `Klausur am ${fullDate(exam.written)}, `;
     const oral = `mündliche Prüfung voraussichtlich ${fullDate(exam.oral[0])} bis ${fullDate(exam.oral[1])}`;
-    const paper = papers ? `, Studienarbeit zugeteilt bis ${fullDate(exam.paperBy)}` : "";
+    const paper = papers ? `, Studienarbeit zugeteilt bis ${fullDate(lastPaperDay(exam.paperBy))}` : "";
     const registration = `Anmeldung ${exam.applyBy >= today ? "bis" : "war bis"} ${fullDate(exam.applyBy)}`;
     return [
       { text: `${sittingName(exam)}: ${registration}${paper}`, basis: null, sources: "" },
@@ -78,7 +81,12 @@ export function focusExamGroups(area: FocusArea, minSws: number, today: IsoDate)
   return [
     {
       title: "Anmeldung",
-      lines: [...days, said(FOCUS_RULES.deadline), ...(papers ? [said(FOCUS_RULES.paperDeadline)] : [])],
+      lines: [
+        ...days,
+        said(FOCUS_RULES.deadline),
+        ...(papers && !area.paperUntil ? [said(FOCUS_RULES.paperDeadline)] : []),
+        ...(papers ? [said(FOCUS_RULES.paperApply)] : []),
+      ],
     },
     {
       title: "Was du brauchst",
@@ -139,7 +147,12 @@ export function limitText(limits: AttemptLimits, kind: "freeAttempt" | "improvem
   const many = leave.length > 1;
   return {
     value: sittingName(limit),
-    label: limit.open ? "Spätestens in der Staatsprüfung" : "Letzter Termin nach Semestern gezählt",
+    label:
+      kind === "improvement"
+        ? "Beim ersten Mal bestehen, spätestens in der Staatsprüfung"
+        : limit.open
+          ? "Spätestens in der Staatsprüfung"
+          : "Letzter Termin nach Semestern gezählt",
     lines: [
       `Die Prüfung am Ende des ${n}. Semesters, gezählt ab dem ${limits.start} ohne Unterbrechung`,
       applyLine(limit),
@@ -153,13 +166,18 @@ export function limitText(limits: AttemptLimits, kind: "freeAttempt" | "improvem
   };
 }
 
-export function freeAttemptGroups(limits: AttemptLimits | null): RuleGroup[] {
+/** After the Staatsprüfung is passed only what its repetition needs of them: which semesters count, and the Meldefrist. */
+export function freeAttemptGroups(limits: AttemptLimits | null, passed = false): RuleGroup[] {
   const r = FREE_ATTEMPT_RULES;
   // Only who began before SS 2022 has such a semester.
   const pandemic = limits !== null && /^(?:WS 20(?:1\d|20|21)|SS 20(?:1\d|20|21))/.test(limits.start);
   return [
-    { title: "Was er bringt", lines: [said(r.what)] },
-    { title: "Was er voraussetzt", lines: r.conditions.map(said) },
+    ...(passed
+      ? []
+      : [
+          { title: "Was er bringt", lines: [said(r.what)] },
+          { title: "Was er voraussetzt", lines: r.conditions.map(said) },
+        ]),
     {
       title: "Diese Semester zählen nicht mit",
       lines: [...r.uncounted, r.uncountedMost, ...(pandemic ? [r.pandemic] : [])].map(said),
@@ -172,6 +190,9 @@ export const improvementGroups = (): RuleGroup[] => [
   { title: "Notenverbesserung", lines: [said(FREE_ATTEMPT_RULES.improvement), said(FREE_ATTEMPT_RULES.traineeship)] },
 ];
 
+export const statePassed = ({ modules }: Pick<StudyData, "modules">) =>
+  isDone(stateOf(modules, "StP")?.status ?? "open");
+
 export interface ExamRow {
   key: "focus" | "attempt";
   title: string;
@@ -180,21 +201,24 @@ export interface ExamRow {
 
 /**
  * Studium's "Examen" for law: the Schwerpunktbereich and the Freiversuch, each with where the student stands, from the semester
- * the Schwerpunkt matters or once one is chosen. Once the Staatsprüfung is passed its row is the Notenverbesserung's.
+ * the Schwerpunkt matters or once one is chosen. Once the Staatsprüfung is passed its row is the Notenverbesserung's, whose last exam
+ * hangs on when it was passed.
  */
 export function examRows(study: StudyData, today: IsoDate, studySemester: number | null): ExamRow[] {
   const { catalog, modules, profile } = study;
   if (!focusRelevant(catalog, modules, studySemester) || !catalog.focus) return [];
   const area = focusArea(catalog, modules);
   const limits = attemptLimits(profile, today);
-  const passed = isDone(stateOf(modules, "StP")?.status ?? "open");
-  const limit = limits?.[passed ? "improvement" : "freeAttempt"];
+  const passed = statePassed(study);
+  const limit = limits?.freeAttempt;
   const moved = limits?.withoutLeave ? "oder später, je nach Urlaubssemester" : null;
-  const when = limit
-    ? limit.open
-      ? joinParts(`spätestens ${sittingName(limit)}`, moved, limit.applyBy && `Meldefrist ${fullDate(limit.applyBy)}`)
-      : joinParts(`nach Semestern gezählt bis ${sittingName(limit)}`, moved)
-    : "Trag deinen Studienbeginn ein";
+  const when = passed
+    ? "spätestens in der übernächsten Prüfung nach dem Bestehen"
+    : limit
+      ? limit.open
+        ? joinParts(`spätestens ${sittingName(limit)}`, moved, limit.applyBy && `Meldefrist ${fullDate(limit.applyBy)}`)
+        : joinParts(`nach Semestern gezählt bis ${sittingName(limit)}`, moved)
+      : "Trag deinen Studienbeginn ein";
   const next = nextUniversityExam(today);
   const focusDone = isDone(stateOf(modules, catalog.focus.exam)?.status ?? "open");
   return [

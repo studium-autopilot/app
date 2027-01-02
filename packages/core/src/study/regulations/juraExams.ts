@@ -20,7 +20,7 @@ export const FOCUS_RULES = {
   /** The app names the number with the area's own compulsory courses. */
   minimum: rule("Mindestens 16 SWS einschließlich der Pflichtfächer", studPro("§ 11 Abs. 2", "S. 6")),
   admission: rule(
-    "Die Zwischenprüfung ist bestanden und der Belegbogen zeigt die Lehrveranstaltungen. Über die Zulassung entscheidet das Prüfungsamt der Fakultät",
+    "Für die Klausur und den mündlichen Teil ist die Zwischenprüfung bestanden, und der Belegbogen zeigt die Lehrveranstaltungen. Über die Zulassung entscheidet das Prüfungsamt der Fakultät",
     studPro("§ 12 Abs. 1, § 17 Abs. 2, 4 und 5", "S. 6, 10"),
   ),
   exam: rule("Klausur: fünf Stunden, nur über die Pflichtfächer", studPro("§ 18 Abs. 1 und 2", "S. 11")),
@@ -49,7 +49,11 @@ export const FOCUS_RULES = {
     studPro("§ 17 Abs. 3 S. 3", "S. 10"),
   ),
   paperDeadline: rule(
-    "Die Studienarbeit muss bis 31. Juli zugeteilt sein für die mündliche Prüfung im Herbst, bis 15. Februar für die im Frühjahr. Beantrage sie mindestens zwei Wochen davor bei der Person, die das Thema stellt",
+    "Die Studienarbeit muss bis 31. Juli zugeteilt sein für die mündliche Prüfung im Herbst, bis 15. Februar für die im Frühjahr",
+    studPro("§ 16 Abs. 2", "S. 9 f."),
+  ),
+  paperApply: rule(
+    "Beantrage die Studienarbeit mindestens zwei Wochen vor dem letzten Tag der Zuteilung bei der Person, die das Thema stellt, und gleichzeitig beim Prüfungsamt der Fakultät die Zulassung zum schriftlichen Teil",
     studPro("§ 16 Abs. 2", "S. 9 f."),
   ),
 } as const;

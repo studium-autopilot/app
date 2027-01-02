@@ -1,7 +1,7 @@
 /**
  * The Schwerpunktbereich a law student chose (`ProgrammeCatalog.focus`). The choice is the `countsIn` of the module that stands
- * for the Schwerpunktstudium, where every other catalog keeps the area a module counts in: it syncs and is told to a linked
- * assistant as that is, and an app that doesn't know it leaves it alone.
+ * for the Schwerpunktstudium, where every other catalog keeps the area a module counts in: it syncs as
+ * that does, and an app that doesn't know it leaves it alone.
  */
 import { stateOf, type ModuleState } from "../plan/status";
 import type { FocusArea, FocusCourse, ProgrammeCatalog, Term } from "./types";
