@@ -25,5 +25,7 @@ if (what === "plan") {
 if (what === "tell") { await run(`studiumDesktop.notifications.present({ title: "Neue Unterlagen", body: "3 neue Unterlagen in S100", route: ${JSON.stringify(rest[0])} })`); console.log(await run("location.pathname + ' history ' + history.length")); }
 if (what === "where") { console.log(await run("location.pathname + ' history ' + history.length")); await run("history.back()"); await sleep(1500); console.log("after one step back:", await run("location.pathname")); }
 if (what === "present") { await run(`studiumDesktop.notifications.present({ title: "Neue Unterlagen", body: "3 neue Unterlagen in S100", route: ${JSON.stringify(rest[0])} })`); await sleep(1500); }
+if (what === "size") console.log("size", JSON.stringify(await run(`studiumDesktop.window.zoom(${JSON.stringify(rest[0] ?? "get")})`)), "factor", await run("devicePixelRatio"));
+if (what === "network") console.log("the page hears:", await run("studiumDesktop.network.dataUse()"));
 if (what === "quit" || what === "plan" || what === "present") { await Promise.race([send("Browser.close"), sleep(3000)]); console.log("closed"); }
 process.exit(0);
