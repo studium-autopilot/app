@@ -95,6 +95,21 @@ describe("agent snapshot", () => {
     expect(parseAgentSnapshot("text")).toEqual({ kind: "invalid", path: "" });
   });
 
+  it("sends an exam from Alma as an own date with Alma's link: the connector refuses a source it doesn't know", () => {
+    const registered = exam("2027-02-08", "S100", {
+      id: "alma:WS 2026/27/s100/2027-02-08",
+      source: "alma",
+      sourceUrl: "https://alma.uni-tuebingen.de/",
+    });
+    const snapshot = agentSnapshot(
+      input({ study: studyData({ events: [registered] }) }),
+      clockAt("2026-11-13", "08:00"),
+    );
+    const [sent] = snapshot.dates.filter((date) => date.kind === "exam");
+    expect(sent).toMatchObject({ module: "S100", source: "own", link: "https://alma.uni-tuebingen.de/" });
+    expect(parseAgentSnapshot(JSON.parse(JSON.stringify(snapshot))).kind).toBe("ok");
+  });
+
   it("includes programme progress, lessons, dates, open todos and marks omitted optional parts", () => {
     expect(snapshot.progress.grade.current).toBe(2.3);
     expect(snapshot.lessons.map((l) => `${l.date} ${l.status}`)).toEqual(["2026-11-10 normal", "2026-11-17 cancelled"]);
@@ -103,6 +118,17 @@ describe("agent snapshot", () => {
     const { plan: _p, cards: _c, documents: _d, ...core } = input();
     const partial = agentSnapshot(core, clockAt("2026-11-17", "14:02"));
     expect(partial.omitted).toEqual(["plan", "cards", "documents"]);
+  });
+
+  it("carries every subject's text of an exam registration they share, uncut", () => {
+    const text = "Geschichte: Es gilt der allgemeine Zeitraum. ".repeat(9);
+    const shared = deadline("2026-12-07", "Prüfungsanmeldung Geschichte und Sport WS 2026/27", {
+      registration: { kind: "exam", from: "2026-12-07", until: "2027-01-18" },
+      info: text,
+      sharedBy: [],
+    });
+    const { dates } = agentSnapshot(input({ study: studyData({ events: [shared] }) }), clockAt("2026-11-17", "14:02"));
+    expect(dates.map((date) => [date.kind, date.info])).toEqual([["registration", text]]);
   });
 
   it("says which days its lessons and dates cover, and reads an older app's snapshot as the narrow ones", () => {
