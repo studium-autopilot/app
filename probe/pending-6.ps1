@@ -1,4 +1,4 @@
-﻿# Round 5: a look while it runs: the typeface, the board's version as the app reads it, the runtime's classes, what Windows recorded.
+﻿# Round 6: a look while it runs: the typeface, the board's version as the app reads it, the runtime's classes, what Windows recorded.
 param([string]$Out, [string]$Probe)
 . "$Probe\boardlib.ps1"
 '== the typeface beside the estimate'; $g = [Drawing.Graphics]::FromImage((New-Object Drawing.Bitmap 10, 10)); $g.PageUnit = 'Pixel'
