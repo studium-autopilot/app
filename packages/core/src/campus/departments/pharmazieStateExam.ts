@@ -59,7 +59,7 @@ export const PHARMAZIE_STATE_EXAM_CONTACTS: readonly Contact[] = [
     email: "sekretariat.pharmtech@uni-tuebingen.de",
     phone: "+49 7071 29-72462",
     web: `${STUDY}/ablauf/`,
-    source: { url: `${INSTITUTE}/pharmazeutische-technologie/`, checked: CHECKED },
+    source: { url: `${INSTITUTE}/pharmazeutische-technologie/sekretariat/`, checked: CHECKED },
   },
   {
     id: "pharmazie-staatsexamen-landespruefungsamt",

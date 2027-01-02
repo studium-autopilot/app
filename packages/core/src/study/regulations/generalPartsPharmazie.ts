@@ -46,7 +46,7 @@ export const PHARMAZIE_2008: ExamProcedure = {
     maxAttempts: 4,
     withinSemesters: [1],
     wording:
-      "Eine nicht bestandene Prüfung wiederholst du spätestens im folgenden Semester, sonst gilt auch die Wiederholung als nicht bestanden, es sei denn, du hast das nicht zu vertreten. Nach zwei Fehlversuchen musst du die ganze Lehrveranstaltung einmal neu belegen. Fehlversuche an anderen Universitäten zählen mit. Die Abschlussprüfung Pharmazeutische Chemie lässt sich dreimal ohne neuen Kurs wiederholen. In P2 und P3 geht jedes Fach zweimal",
+      "Eine nicht bestandene Prüfung wiederholst du spätestens im folgenden Semester, sonst gilt auch die Wiederholung als nicht bestanden, es sei denn, du hast das nicht zu vertreten. Nach zwei Fehlversuchen musst du die ganze Lehrveranstaltung einmal neu belegen. Fehlversuche an anderen Universitäten zählen mit. Die Abschlussprüfung Pharmazeutische Chemie lässt sich dreimal ohne neuen Kurs wiederholen. In P2 und P3 lässt sich jedes Fach zweimal wiederholen",
     graceWeeks: null,
     passedRepeatable: false,
     sources: [poPh("§ 16"), aappo("§ 15 Abs. 2 und 3")],

@@ -166,6 +166,10 @@ describe("the three Abschnitte", () => {
       "PHARM-P2 deadline 2029-06-20 Landesprüfungsamt Baden-Württemberg",
       "PHARM-P3 deadline 2030-09-01 Landesprüfungsamt Baden-Württemberg",
     ]);
+    expect(dates("2027-01-02", "WS 2022/23").slice(0, 2)).toEqual([
+      "PHARM-P1 deadline 2027-01-31 Pharmazeutisches Institut, Alternatives Prüfungsverfahren",
+      "PHARM-P1 deadline 2027-03-31 Pharmazeutisches Institut, Alternatives Prüfungsverfahren",
+    ]);
     const registered: ModuleState[] = [{ code: "PHARM-P3", status: "registered" }];
     expect(dates("2027-01-02", "WS 2021/22", registered)).toContain(
       "PHARM-P3 exam 2026-11-01 Landesprüfungsamt Baden-Württemberg",
@@ -177,5 +181,6 @@ describe("the three Abschnitte", () => {
     if (!procedure) throw new Error("no procedure");
     expect(retakeDeadline(procedure, "WS 2026/27")).toBe("SS 2027");
     expect(retakeDeadline(procedure, "SS 2027", 2)).toBeNull();
+    expect(procedure.illness?.certificate?.workingDays).toBe(3);
   });
 });

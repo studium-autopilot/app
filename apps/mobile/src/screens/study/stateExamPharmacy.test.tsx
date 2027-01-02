@@ -128,6 +128,12 @@ it("waits for an exam's date in every semester of a course, never for a Famulatu
   };
   expect(["PHARM-E1", "PHARM-K1", "PHARM-P2", "PHARM-P3"].every(waits)).toBe(true);
   expect(["PHARM-P1", "PHARM-FAM", "PHARM-PA", "PHARM-BU"].some(waits)).toBe(false);
+  for (const programme of ["stex-humanmedizin-po2016", "stex-zahnmedizin-po2022"]) {
+    const catalog = bundledCatalog(programme);
+    const exams = catalog.modules.filter(({ code }) => /-[MZ][123]$/.test(code));
+    expect(exams).toHaveLength(3);
+    expect(exams.every((module) => awaitsExam(catalog, "main", module))).toBe(true);
+  }
 });
 
 it("offers four attempts in a module and three in a state exam", () => {

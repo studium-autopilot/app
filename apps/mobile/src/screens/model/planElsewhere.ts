@@ -10,7 +10,6 @@ import {
   type ProgrammeCatalog,
   type TrackChoice,
 } from "@studium-autopilot/core";
-import { hasExam } from "../study/studyModel";
 
 export interface PlanElsewhere {
   timetable?: Portal;
@@ -45,9 +44,12 @@ export function loginCardText(catalog: ProgrammeCatalog): string {
 export const facultyExamines = ({ assessment }: Pick<ModuleFacts, "assessment">): boolean =>
   /prüfung|Klausur|Theorie|OSCE/i.test(assessment) && !/keine eigene Prüfung/.test(assessment);
 
-/** Whether an exam of its own may still get a date: in a programme with state exams not a Famulatur or the Praktisches Jahr. */
-export const awaitsExam = (catalog: ProgrammeCatalog, track: TrackChoice, module: ModuleFacts): boolean =>
-  hasExam(catalog, module) && (!trackRules(catalog, track).stateExams || facultyExamines(module));
+/** Whether an exam may still get a date: in a programme with state exams those of the state and what the faculty examines, no Famulatur. */
+export function awaitsExam(catalog: ProgrammeCatalog, track: TrackChoice, module: ModuleFacts): boolean {
+  const { stateExams } = trackRules(catalog, track);
+  if (!stateExams || facultyExamines(module)) return true;
+  return stateExams.some((exam) => exam.module === module.code && exam.decidedBy !== "university");
+}
 
 /** The sentence each list says it with; null where the app has everything itself. */
 export function elsewhereText(
