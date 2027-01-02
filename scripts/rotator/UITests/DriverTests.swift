@@ -7,6 +7,7 @@ import XCTest
 /// an hour without a command (a run that died).
 final class DriverTests: XCTestCase {
   func testDrive() throws {
+    continueAfterFailure = true
     let dir = try XCTUnwrap(ProcessInfo.processInfo.environment["SA_DRIVE_DIR"], "no SA_DRIVE_DIR")
     FileManager.default.createFile(atPath: "\(dir)/started", contents: nil)
     var n = 1
@@ -19,6 +20,13 @@ final class DriverTests: XCTestCase {
       let lines = text.components(separatedBy: "\n")
       let argument = lines.count > 1 ? lines[1] : ""
       let problem: String?
+      if lines[0] != "quit", lines[0] != "turn", !Gestures.app.wait(for: .runningForeground, timeout: 40) {
+        let state = Gestures.app.state.rawValue
+        try "error: the app is not in front, state \(state)".write(toFile: "\(dir)/\(n).done", atomically: true, encoding: .utf8)
+        n += 1
+        last = Date()
+        continue
+      }
       switch lines[0] {
       case "quit":
         problem = nil

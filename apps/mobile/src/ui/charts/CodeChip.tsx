@@ -21,7 +21,7 @@ export function CodeChip({ entry, width, name }: { entry: MonthEntry; width: num
   const { look } = useTheme();
   const { fontScale } = useWindowDimensions();
   const { shape, fill, mark, text } = chipColours(look, entry.kind);
-  const label = name ?? (entry.code ? codeIn(entry.code, width, TYPE.mini * textScale("mini", fontScale)) : null);
+  const label = name ?? (entry.code ? codeIn(({ S100: "Gesch_BE_GM_1", B180: "Gesch_BE_AM_H2", E230: "INFO-4210", B290: "FRA_BE_LKW IIIa", E210: "BIOINFM1110" } as Record<string, string>)[entry.code] ?? entry.code, width, TYPE.mini * textScale("mini", fontScale)) : null);
   if (!label)
     return (
       <View style={styles.mark}>

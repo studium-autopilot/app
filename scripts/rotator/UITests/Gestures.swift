@@ -24,6 +24,19 @@ enum Gestures {
         swipeBack()
         continue
       }
+      if label == "scroll-down" || label == "scroll-up" {
+        if label == "scroll-down" { app.swipeUp(velocity: .slow) } else { app.swipeDown(velocity: .slow) }
+        Thread.sleep(forTimeInterval: 1)
+        continue
+      }
+      if label == "dump" {
+        dump()
+        continue
+      }
+      if label.hasPrefix("swipe-"), let at = label.firstIndex(of: "@"), let y = Double(label[label.index(after: at)...]) {
+        swipeAside(String(label[..<at]), y: y)
+        continue
+      }
       var control = app.buttons[label].firstMatch
       if !control.waitForExistence(timeout: 5) {
         let named = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ",")
@@ -47,6 +60,30 @@ enum Gestures {
     let across = window.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
     edge.press(forDuration: 0.05, thenDragTo: across, withVelocity: .fast, thenHoldForDuration: 0)
     Thread.sleep(forTimeInterval: 1.5)
+  }
+
+  /// A finger's sideways swipe at the height `y` (0 to 1): "swipe-left", "swipe-right", "swipe-twice" (two to the left without a
+  /// pause), "swipe-half" (a fifth of the way to the left, held, let go: the page has to come back).
+  static func swipeAside(_ how: String, y: Double) {
+    let window = app.windows.firstMatch
+    let at = { (x: Double) in window.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+    if how == "swipe-half" {
+      at(0.55).press(forDuration: 0.05, thenDragTo: at(0.35), withVelocity: .slow, thenHoldForDuration: 0.5)
+    } else {
+      let (from, to) = how == "swipe-right" ? (0.12, 0.62) : (0.62, 0.12)
+      for _ in 0..<(how == "swipe-twice" ? 2 : 1) {
+        at(from).press(forDuration: 0.02, thenDragTo: at(to), withVelocity: .fast, thenHoldForDuration: 0)
+      }
+    }
+    Thread.sleep(forTimeInterval: 1.5)
+  }
+
+  /// What the accessibility tree holds now, which is what VoiceOver reads, into /tmp/sa-dumps on the Mac.
+  static func dump() {
+    let dir = "/tmp/sa-dumps"
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let name = "\(Int(Date().timeIntervalSince1970)).txt"
+    try? app.debugDescription.write(toFile: "\(dir)/\(name)", atomically: true, encoding: .utf8)
   }
 
   /// Types into the page's search field and presses Return, which closes the keyboard so the shot shows the results. The pages
