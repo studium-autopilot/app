@@ -117,7 +117,7 @@ export const STAATSEXAMEN_MEDIZIN_RULES: readonly StudyRules[] = [
       {
         title: "Fristen im Studium",
         wording:
-          "Mindestens ein Leistungsnachweis für das Z1 bis zum Ende des 2. Fachsemesters, das Z1 bestanden bis zum Ende des 8., das Z2 bis zum Ende des 12., zum Z3 angemeldet bis zum Ende des 20. Urlaubssemester zählen nicht. Hast du eine Verspätung nicht zu vertreten, entscheidet der Prüfungsausschuss",
+          "Mindestens ein Leistungsnachweis für das Z1 bis zum Ende des 2. Fachsemesters, das Z1 bestanden bis zum Ende des 8., das Z2 bis zum Ende des 12., zum Z3 angemeldet bis zum Ende des 20., sonst erlischt der Prüfungsanspruch. Urlaubssemester zählen nicht. Anders, wenn du die Verspätung nicht zu vertreten hast; darüber entscheidet der Prüfungsausschuss",
         sources: [stoZm("§ 25", "S. 660")],
       },
       {

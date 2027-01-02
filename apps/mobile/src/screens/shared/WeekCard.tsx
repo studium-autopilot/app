@@ -247,7 +247,7 @@ export function WeekCard({
         </>
       )}
       {elsewhere ? (
-        <View onLayout={(e) => setNoteHeight(e.nativeEvent.layout.height)}>
+        <View style={styles.note} onLayout={(e) => setNoteHeight(e.nativeEvent.layout.height)}>
           <ElsewhereNote place="week" />
         </View>
       ) : null}
@@ -260,6 +260,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", minHeight: 20, gap: SPACE.l },
   grow: { flex: 1, minWidth: 0 },
   fill: { flexGrow: 1 },
+  note: { paddingTop: SPACE.s },
   missing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   // The whole line is the button, 44 pt high, without making the card taller than its text.
   missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },

@@ -62,11 +62,11 @@ export const HUMANMEDIZIN_2022: ExamProcedure = {
     attemptsAtMost: 4,
     withinSemesters: [],
     wording:
-      "Jede Prüfung der Fakultät lässt sich zweimal wiederholen und muss bestanden sein: in der Vorklinik 18 Monate, in der Klinik 24 Monate nach Beginn der Lehrveranstaltung. Verlängerung auf Antrag möglich, etwa bei langer Krankheit oder Pflege. Einmal im ganzen Studium gibt es einen vierten Versuch: innerhalb eines Monats nach dem Ergebnis im Bereich Studium und Lehre anmelden, dann zum nächsten Termin. Staatsprüfungen: zweimal, das Landesprüfungsamt lädt selbst zum nächsten Termin",
+      "Jede Prüfung der Fakultät lässt sich zweimal wiederholen und muss bestanden sein: in der Vorklinik 18 Monate, in der Klinik 24 Monate nach Beginn der Lehrveranstaltung. Verlängerung auf Antrag möglich, etwa bei langer Krankheit oder Pflege. Einmal im ganzen Studium gibt es einen vierten Versuch: innerhalb eines Monats nach dem Ergebnis im Bereich Studium und Lehre anmelden, dann zum nächsten Termin. Ist eine Prüfung endgültig nicht bestanden, erlischt der Prüfungsanspruch. Staatsprüfungen: zweimal, das Landesprüfungsamt lädt selbst zum nächsten Termin",
     graceWeeks: null,
     passedRepeatable: false,
     sources: [
-      stoHm("§ 17 Abs. 1, 4 bis 7", "S. 344 f."),
+      stoHm("§ 17 Abs. 1, 4 bis 7, § 20", "S. 344 ff."),
       stoHm2022("§ 17 Abs. 2", "S. 676"),
       aeappro("§ 20 Abs. 1 und 2"),
     ],
@@ -116,10 +116,10 @@ export const ZAHNMEDIZIN_2022: ExamProcedure = {
     maxAttempts: null,
     withinSemesters: [],
     wording:
-      "Prüfungen lassen sich zweimal wiederholen, zum nächstmöglichen Termin. Nach Beginn der Lehrveranstaltung müssen sie bestanden sein: in der Vorklinik und in den zahnmedizinischen Kursen innerhalb von 18 Monaten, in den übrigen medizinischen Fächern innerhalb von 24. Praktische und mündliche Prüfungen in Kursen mit Patientinnen und Patienten lassen sich nicht einzeln wiederholen, sondern nur der ganze Kurs, einmal und im Folgesemester. Verlängerung auf Antrag möglich. Staatsprüfungen: jeder Teil zweimal, das Landesprüfungsamt lädt selbst zum nächsten Termin",
+      "Prüfungen lassen sich zweimal wiederholen, zum nächstmöglichen Termin. Nach Beginn der Lehrveranstaltung müssen sie bestanden sein: in der Vorklinik und in den zahnmedizinischen Kursen innerhalb von 18 Monaten, in den übrigen medizinischen Fächern innerhalb von 24. Praktische und mündliche Prüfungen in Kursen mit Patientinnen und Patienten lassen sich nicht einzeln wiederholen, sondern nur der ganze Kurs, einmal und im Folgesemester. Verlängerung auf Antrag möglich. Ist eine Prüfung endgültig nicht bestanden, erlischt der Prüfungsanspruch. Staatsprüfungen: jeder Teil zweimal, das Landesprüfungsamt lädt selbst zum nächsten Termin",
     graceWeeks: null,
     passedRepeatable: false,
-    sources: [stoZm("§ 24 Abs. 1, 2, 4 und 5", "S. 658 f."), zappro("§§ 38, 54, 78")],
+    sources: [stoZm("§ 15 Abs. 4, § 24 Abs. 1, 2, 4 und 5", "S. 653, 658 f."), zappro("§§ 38, 54, 78")],
   },
   passing: {
     passedUpTo: 4,

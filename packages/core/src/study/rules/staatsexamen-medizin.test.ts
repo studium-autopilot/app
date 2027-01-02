@@ -8,6 +8,7 @@ import { bundledCatalog } from "../catalog/registry";
 import { parseGrade } from "../plan/gradeInput";
 import type { ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
+import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { studyData } from "../testFixtures";
 import { studyProgress } from "../view/progress";
 import { catalogIssues } from "./check";
@@ -195,6 +196,15 @@ describe("Zahnmedizin's first proof", () => {
     const rules = dentistry.rules.winter;
     expect(rules && orientationRuleOf(rules, "ZM-09")).toBeUndefined();
   });
+});
+
+it("says what ends the right to be examined where the Studienordnung does, with Zahnmedizin's exception", () => {
+  const ends = "erlischt der Prüfungsanspruch";
+  for (const { id } of [medicine, dentistry])
+    expect(examProcedureOf(id)?.retake.wording).toContain(`endgültig nicht bestanden, ${ends}. Staatsprüfungen`);
+  const limits = studyRulesOf(dentistry.id)?.further?.[0]?.wording;
+  expect(limits).toContain(`zum Z3 angemeldet bis zum Ende des 20., sonst ${ends}.`);
+  expect(limits).toContain("Anders, wenn du die Verspätung nicht zu vertreten hast");
 });
 
 describe("grades", () => {

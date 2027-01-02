@@ -120,7 +120,9 @@ describe("state exams on Studium", () => {
     for (const catalog of [medicine, dentistry]) {
       const { study: _study, progress: _progress, ...said } = screens(catalog, "WS 2024/25", passed("HM-01", "ZM-01"));
       const text = JSON.stringify(said, (key, value: unknown) => (key === "ects" ? undefined : value));
-      expect(text).not.toMatch(/ECTS|bist (du )?zugelassen|Prüfungsanspruch|erlischt|verloren/i);
+      expect(text).not.toMatch(/ECTS|bist (du )?zugelassen/i);
+      // The ordinance's own rule may say what ends the right to be examined; the app never says it of the student.
+      expect(text.replace(JSON.stringify(said.rules), "")).not.toMatch(/Prüfungsanspruch|erlischt|verloren/i);
     }
   });
 });
