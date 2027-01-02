@@ -158,3 +158,27 @@ export const planHeight = (plan: readonly PlanSemester[], unit: AmountUnit = "ec
     unit === "ects" ? 30 : 1,
     ...plan.map((semester) => semester.blocks.reduce((sum, block) => sum + block.size, 0)),
   );
+
+/** Between two columns, and between two blocks that have the room. */
+export const GAP = 3;
+/** The narrowest column "4. jetzt" fits over, shrunk. */
+const NOW_COLUMN = 35;
+
+/** A semester's number over its column. The student's own says "jetzt" too where that fits; its ring says it anyway. */
+export const semesterLabel = (n: number, now: number | null, column: number): string =>
+  n === now && column >= NOW_COLUMN ? `${n}. jetzt` : `${n}.`;
+
+/**
+ * How high one unit of a plan is drawn in `area`, and the gap between its blocks. A Staatsexamen's fullest semester has up to
+ * eighteen of them: on a phone they stand closer, so that the lowest aren't cut off.
+ */
+export function blockScale(
+  plan: readonly PlanSemester[],
+  area: number,
+  unit: AmountUnit,
+): { scale: number; gap: number } {
+  if (unit === "ects") return { scale: area / planHeight(plan), gap: GAP };
+  // Less the ring's room above and below.
+  const scale = (area - 5) / planHeight(plan, unit);
+  return { scale, gap: scale >= 4 + GAP ? GAP : Math.max(0, Math.min(1, scale - 2)) };
+}

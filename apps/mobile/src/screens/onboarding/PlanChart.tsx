@@ -4,15 +4,16 @@ import { Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-n
 import { amount, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
 import {
   blockLines,
+  blockScale,
+  GAP,
   OPEN_LABEL,
-  planHeight,
+  semesterLabel,
   semesterLine,
   stretches,
   type PlanBlock,
   type PlanSemester,
 } from "./planModel";
 
-const GAP = 3;
 const DRAW_MS = 900;
 /** Each semester starts after the one before it, all within the one drawing. */
 const STAGGER = 0.09;
@@ -73,7 +74,7 @@ export function PlanChart({
   }, [id, reduce, drawn]);
   const columns = plan ?? EMPTY;
   const area = height - (numbered ? LABEL : 0);
-  const unit = area / planHeight(columns, counted);
+  const { scale, gap } = blockScale(columns, area, counted);
   const inside = width / columns.length - GAP - BLOCK_SIDES;
   const inPlan = columns.some((column) => column.n === now);
   const total = columns.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + b.ects, 0), 0);
@@ -114,14 +115,14 @@ export function PlanChart({
                       tabular
                       fit={0.7}
                     >
-                      {now === n ? `${n}. jetzt` : `${n}.`}
+                      {semesterLabel(n, now, width / columns.length)}
                     </Txt>
                   </View>
                 ))}
               </View>
             ) : null}
             <View style={[styles.track, { height: area }]}>
-              <Animated.View style={[styles.blocks, { opacity: shown, transform: [{ translateY: rise }] }]}>
+              <Animated.View style={{ gap, opacity: shown, transform: [{ translateY: rise }] }}>
                 {waits ? (
                   <View style={[styles.waits, { height: area - 5, backgroundColor: colors.surface2 }]}>
                     {(plan && names) || stretch.length > 1 ? (
@@ -135,7 +136,7 @@ export function PlanChart({
                     <Block
                       key={block.key}
                       block={block}
-                      height={Math.max(4, block.size * unit - GAP)}
+                      height={Math.max(gap === GAP ? 4 : 2, block.size * scale - gap)}
                       room={names ? inside : 0}
                       quiet={inPlan && now !== first.n}
                     />
@@ -209,7 +210,6 @@ const styles = StyleSheet.create({
   track: { padding: 2.5, overflow: "hidden" },
   ring: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 1.5, borderRadius: RADIUS.box },
   waits: { borderRadius: RADIUS.box, alignItems: "center", justifyContent: "center", padding: 4 },
-  blocks: { gap: GAP },
   over: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   sentence: { borderRadius: RADIUS.box, paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
   block: {

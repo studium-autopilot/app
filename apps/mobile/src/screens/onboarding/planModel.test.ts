@@ -8,7 +8,16 @@ import {
   type StudyProfile,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { blockLines, choosesThesisLater, namesFit, planOf as planOrNone, semesterLine, stretches } from "./planModel";
+import {
+  blockLines,
+  blockScale,
+  choosesThesisLater,
+  namesFit,
+  planOf as planOrNone,
+  semesterLabel,
+  semesterLine,
+  stretches,
+} from "./planModel";
 
 const study = (programme: string, parts?: StudyProfile["parts"]) => {
   const profile = { programme, ...(parts ? { parts } : {}) } as StudyProfile;
@@ -72,6 +81,22 @@ describe("the plan on the first start's stage", () => {
     // The app's default window on Windows, and a large iPad.
     expect([namesFit(law, 530, "proof"), namesFit(law, 618, "proof")]).toEqual([false, true]);
     expect(namesFit(planOf(ecoba, "economics"), 200, "ects")).toBe(true);
+  });
+
+  it("fits a Staatsexamen's fullest semester into a phone's card, and says \"jetzt\" only where it stands whole", () => {
+    const law = planOf(study("stex-rechtswissenschaft-po2019"), "winter");
+    const fullest = Math.max(...law.map((semester) => semester.blocks.length));
+    for (const area of [52, 76, 400]) {
+      const { scale, gap } = blockScale(law, area, "proof");
+      expect(fullest * scale).toBeLessThanOrEqual(area - 5);
+      expect(scale - gap).toBeGreaterThanOrEqual(2);
+    }
+    expect(blockScale(planOf(ecoba, "economics"), 76, "ects").gap).toBe(3);
+    expect([semesterLabel(4, 4, 25), semesterLabel(4, 4, 43), semesterLabel(5, 4, 43)]).toEqual([
+      "4.",
+      "4. jetzt",
+      "5.",
+    ]);
   });
 
   it("never says a Lehramt degree waits for a Variante: its thesis is one block, whichever subject it is written in", () => {
