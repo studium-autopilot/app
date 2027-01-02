@@ -46,6 +46,28 @@ export const firstStartJourneys = [
     ],
   },
   {
+    // The same way in the Windows app, over the road as a worker draws it: to the list on the ground and back, and down on Heute.
+    id: "einrichtung-moving",
+    area: "einrichtung",
+    covers: ["einr-start", "einr-login", "einr-confirm", "einr-finish"],
+    args: [
+      ...monday("14:00"),
+      "--viewport",
+      "ipad-11",
+      "--desktop",
+      "--moving-ground",
+      "--no-demo",
+      "--network",
+      "open",
+      ...aria('"Dein Semester als Weg: Heute'),
+      ...demoLogin,
+      ...expect("Economics and Business Administration", "Seit WS 2025/26, Prüfungsordnung 2023"),
+      "--tap-exact",
+      "Stimmt",
+      ...expect("Guten Tag", "Abgabe Übungsblatt 4"),
+    ],
+  },
+  {
     // By hand: nothing is chosen beforehand, and Heute says what comes with the Uni-Login.
     id: "einrichtung-by-hand",
     area: "einrichtung",

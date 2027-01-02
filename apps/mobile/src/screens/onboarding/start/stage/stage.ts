@@ -12,6 +12,12 @@ const LONGEST = 6000;
 /** Finer than that nobody sees it, and the graphics chip would. */
 const FINEST = 2;
 
+/** `?saGround=moves`, in the web harness's export only. Read as the page loads: the router changes the address later. */
+const ALWAYS =
+  process.env.EXPO_PUBLIC_SA_DEBUG === "1" &&
+  typeof location !== "undefined" &&
+  new URLSearchParams(location.search).get("saGround") === "moves";
+
 /** The page's side of the worker that draws the ground (`groundWorker.ts`). */
 export interface Stage {
   /** Lies on the page; what is on it comes from the worker. */
@@ -43,11 +49,15 @@ export function openStage(faces: Readonly<Record<Typeface, string | null>>): Sta
   const worker = new Worker(new URL("./groundWorker", import.meta.url));
   const tell = (said: ToStage, hand: Transferable[] = []) => worker.postMessage(said, hand);
   const answered = new Promise<boolean>((resolve) => {
-    worker.addEventListener("message", ({ data }: MessageEvent<FromStage>) => resolve(data.kind === "stands"));
+    worker.addEventListener("message", ({ data }: MessageEvent<FromStage>) => {
+      // The student has the pictures then and misses nothing; the journeys and the smoke test have to hear of it.
+      if (data.kind === "never" && data.broken) reportError(new Error(`The ground's worker: ${data.why}`));
+      resolve(data.kind === "stands");
+    });
     worker.addEventListener("error", () => resolve(false));
   });
   const skia = new URL(canvasKit, location.href).href;
-  tell({ kind: "begin", canvas, density: Math.min(FINEST, devicePixelRatio), skia, faces }, [canvas]);
+  tell({ kind: "begin", canvas, density: Math.min(FINEST, devicePixelRatio), skia, faces, always: ALWAYS }, [canvas]);
 
   /** The number of what lies with the worker already. */
   const roads = new WeakMap<RoadArt, number>();
@@ -81,7 +91,7 @@ export function openStage(faces: Readonly<Record<Typeface, string | null>>): Sta
     stand: (frame, coming) => {
       tell({ kind: "stand", frame: sent(frame), coming: coming.map(sent) });
       const late = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), LONGEST));
-      return Promise.race([answered, late]);
+      return ALWAYS ? answered : Promise.race([answered, late]);
     },
     show: (frame) => tell({ kind: "frame", frame: sent(frame) }),
     end: () => worker.terminate(),

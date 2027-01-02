@@ -142,6 +142,7 @@ export const pageQuery = (settings, scale) =>
     ...(settings.mensa !== null ? { saMensa: settings.mensa } : {}),
     ...(settings.mail !== null ? { saMail: settings.mail } : {}),
     ...(settings.reminder ? { saReminder: "1" } : {}),
+    ...(settings.ground ? { saGround: "moves" } : {}),
     ...(settings.runtime ? { saRuntime: settings.runtime } : {}),
     ...(settings.desktop ? { saDesktop: "1" } : {}),
     ...(scale !== null ? { saFontScale: String(scale) } : {}),

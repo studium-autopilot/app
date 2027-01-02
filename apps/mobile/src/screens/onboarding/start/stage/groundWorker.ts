@@ -19,10 +19,10 @@ import { paceOf, SMOOTH } from "./pace";
 type Begin = Extract<ToStage, { kind: "begin" }>;
 const answer = (said: FromStage) => postMessage(said);
 
-/** Asked for before Skia, and with what it asks for: a context that only a slow stand-in for a graphics chip could draw is none. */
+/** What Skia asks for. We ask before it is even loaded, and take no context that only a slow stand-in for a graphics chip would draw. */
 const CONTEXT = {
   ...{ alpha: true, premultipliedAlpha: true, antialias: false, depth: true, stencil: true },
-  ...{ preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: true },
+  preserveDrawingBuffer: false,
 } as const;
 
 // Hundreds of shapes a frame go this way (`world/sides.ts`). As it comes the library makes three lists of every point and copies
@@ -54,14 +54,14 @@ async function facesOf(api: typeof SkiaApi, { faces }: Begin): Promise<WorldFont
 
 async function begin(asked: Begin) {
   const { canvas, density } = asked;
-  const gl = canvas.getContext("webgl2", CONTEXT);
-  if (!gl) throw new Error("no graphics chip");
+  const gl = canvas.getContext("webgl2", { ...CONTEXT, failIfMajorPerformanceCaveat: !asked.always });
+  if (!gl) return "no graphics chip";
   const kit = await CanvasKitInit({ locateFile: () => asked.skia });
   const api = JsiSkApi(kit) as unknown as typeof SkiaApi;
   const painter = painterOf(api, await facesOf(api, asked), density);
   // The context from above once more: a canvas has only one.
   const chip = kit.MakeWebGLContext(kit.GetWebGLContext(canvas as unknown as HTMLCanvasElement));
-  if (!chip) throw new Error("Skia can't draw with this graphics chip");
+  if (!chip) return "Skia can't draw with this graphics chip";
   const make = () => kit.MakeOnScreenGLSurface(chip, canvas.width, canvas.height, kit.ColorSpace.SRGB);
   let screen: { surface: NonNullable<ReturnType<typeof make>>; fine: number; width: number; height: number } | null =
     null;
@@ -85,19 +85,20 @@ async function begin(asked: Begin) {
     on.restore();
     surface.flush();
   };
-  return { gl, painter, draw };
+  return { gl, painter, draw, always: asked.always };
 }
 
-let stage: Awaited<ReturnType<typeof begin>> | null = null;
+type Stage = Exclude<Awaited<ReturnType<typeof begin>>, string>;
+let stage: Stage | null = null;
 /** Pixels a point: fewer where the computer needs it. */
 let fine = 1;
 let next: SentFrame | null = null;
 let gone = false;
 
-const fail = (why: unknown) => {
+const never = (why: string, broken: boolean) => {
   if (gone) return;
   gone = true;
-  answer({ kind: "never", why: why instanceof Error ? why.message : String(why) });
+  answer({ kind: "never", why, broken });
 };
 
 /** Only the newest frame is drawn, as often as the screen shows one: one that came too late is nobody's any more. */
@@ -112,7 +113,7 @@ function show(frame: SentFrame): void {
   });
 }
 
-function stand({ gl, draw }: NonNullable<typeof stage>, frame: SentFrame, coming: readonly SentFrame[]): void {
+function stand({ gl, draw, always }: Stage, frame: SentFrame, coming: readonly SentFrame[]): void {
   const timed = (one: SentFrame, density: number) => {
     const began = performance.now();
     draw(one, density);
@@ -121,7 +122,7 @@ function stand({ gl, draw }: NonNullable<typeof stage>, frame: SentFrame, coming
     return performance.now() - began;
   };
   const pace = paceOf(coming, fine, timed);
-  if (pace.took > SMOOTH) return fail(`${Math.round(pace.took)} ms a frame`);
+  if (pace.took > SMOOTH && !always) return never(`${Math.round(pace.took)} ms a frame`, false);
   fine = pace.density;
   draw(frame, fine);
   // The next frame the screen shows has it.
@@ -131,7 +132,9 @@ function stand({ gl, draw }: NonNullable<typeof stage>, frame: SentFrame, coming
 async function hear(said: ToStage): Promise<void> {
   if (said.kind === "begin") {
     fine = said.density;
-    stage = await begin(said);
+    const begun = await begin(said);
+    if (typeof begun === "string") never(begun, false);
+    else stage = begun;
   } else if (!stage || gone) return;
   else if (said.kind === "look") stage.painter.look(said.look);
   else if (said.kind === "road") stage.painter.road(said);
@@ -143,5 +146,7 @@ async function hear(said: ToStage): Promise<void> {
 /** One after the other: what is said while Skia loads waits for it. */
 let heard: Promise<void> = Promise.resolve();
 addEventListener("message", ({ data }: MessageEvent<ToStage>) => {
-  heard = heard.then(() => hear(data)).catch(fail);
+  heard = heard
+    .then(() => hear(data))
+    .catch((error: unknown) => never(error instanceof Error ? error.message : String(error), true));
 });

@@ -26,6 +26,8 @@ export type ToStage =
       kind: "begin";
       canvas: OffscreenCanvas;
       density: number;
+      /** Drawn however slowly: for the web harness, whose machine has no graphics chip. */
+      always: boolean;
       /** Where Skia's WebAssembly and the faces are served; a face that isn't there is written in the display face. */
       skia: string;
       faces: Readonly<Record<Typeface, string | null>>;
@@ -37,5 +39,10 @@ export type ToStage =
   | { kind: "stand"; frame: SentFrame; coming: readonly SentFrame[] }
   | { kind: "frame"; frame: SentFrame };
 
-/** And what it answers, once: the first picture stands, or this computer doesn't draw the ground and why. */
-export type FromStage = { kind: "stands"; density: number; took: number } | { kind: "never"; why: string };
+/**
+ * And what it answers, once: the first picture stands, or this computer doesn't draw the ground and why. `broken`: that is no matter
+ * of the computer but a fault of ours.
+ */
+export type FromStage =
+  | { kind: "stands"; density: number; took: number }
+  | { kind: "never"; why: string; broken: boolean };
