@@ -52,6 +52,11 @@ cut) # As the first review's, but the power goes through QEMU itself: a killed c
   plan "A=60 B=320 C=1100 D=1300"; at 75 "A was shown"; ask "Wipe"; at 200 "still on"; at 230 "power cut"; qemu quit 1 > /dev/null; off 20; docker logs win 2>&1 | tail -2
   at 440 "on"; docker start win > /dev/null; missed B 500 1080; ask "$left"; at 1120 "C was shown"; shot C; ask "Wipe"; at 1150 "shut down as a student does"; ask "shutdown /s /t 0" 3 || true; off 75
   at 1420 "on"; docker start win > /dev/null; missed D 1480 2500; ask "$left"; ask "Wipe"; n2=$(($(date +%s) - t0)); for k in 200 400 600 800 1000 1200; do at $((n2 + k)) "nothing may come back"; done; ask "$left"; shot end;;
+sleep) # A real hibernation of a quarter of an hour, the clock left alone. A came due 12 min before waking, E 2 min before; B comes after. Nothing is wiped away.
+  plan "A=240 E=840 B=1500"; at 60 "hibernates"; ask "shutdown /h" 3 || true; off 60; docker stop win > /dev/null 2>&1 || true
+  at 960 "on again"; docker start win > /dev/null; at 1060 "awake"; ask "(Get-Date).ToUniversalTime().ToString('s'); $left"; shot sleep-after-waking
+  for s in 1300 1560 2000 2500 3000; do at $s "nothing wiped"; ask "$left"; done; shot sleep-later
+  ask "Open-App"; sleep 60; ask "$left"; shot sleep-app-opened;;
 esac
 ask "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power','Microsoft-Windows-Kernel-General','Microsoft-Windows-Winlogon','Microsoft-Windows-Power-Troubleshooter'} -MaxEvents 200 | ? { \$_.Id -in 12,13,41,42,107,506,507,7001,7002 } | % { \$_.TimeCreated.ToUniversalTime().ToString('HH:mm:ss') + ' ' + \$_.Id }"
 logs; echo '--- watch.log'; tr -d '\r' < "$out/watch.log"
