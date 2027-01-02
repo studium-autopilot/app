@@ -9,6 +9,7 @@ import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
+import { CHINESISCH_RUSSISCH_RULES } from "./chinesischRussisch";
 import { DEUTSCH_OLD_RULES } from "./deutschOld";
 import { DEUTSCH_RULES } from "./deutsch";
 import { EKW_RULES } from "./ekw";
@@ -24,6 +25,7 @@ import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
+import { JAPANOLOGIE_RULES } from "./japanologie";
 import { JURA_RULES } from "./jura";
 import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
@@ -39,6 +41,8 @@ import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
+import { SINOLOGIE_RULES } from "./sinologie";
+import { SLAVISTIK_RULES } from "./slavistik";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
@@ -64,6 +68,10 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
   ...ETHNOLOGIE_RULES,
   ...KOREANISTIK_RULES,
+  ...JAPANOLOGIE_RULES,
+  ...SINOLOGIE_RULES,
+  ...SLAVISTIK_RULES,
+  ...CHINESISCH_RUSSISCH_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_PART_RULES,
   ...POLITIKWISSENSCHAFT_ALT_RULES,

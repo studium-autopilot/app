@@ -1,0 +1,1179 @@
+{
+  "id": "ma-slavistik-po2023",
+  "programme": "M.A. Slavistik",
+  "university": "Universität Tübingen",
+  "department": "slavistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Slavistik (AmtlBek 2023 Nr. 10, S. 168-176)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2026",
+      "title": "Erste Änderungssatzung BT M.A. Slavistik (AmtlBek 2026 Nr. 11, S. 166-170)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Slavistik (1. Oktober 2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SLA_MA_A01",
+      "title": "Spezialisierungsmodul I (Erstsprache)",
+      "titleEn": "Spezialisierungsmodul I (Erstsprache)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (135 bis 180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_A02",
+      "title": "Spezialisierungsmodul Sprachwissenschaft",
+      "titleEn": "Spezialisierungsmodul Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (135 bis 180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_A05",
+      "title": "Spezialisierungsmodul II (Zweitsprache)",
+      "titleEn": "Spezialisierungsmodul II (Zweitsprache)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_A07",
+      "title": "Spezialisierungsmodul III (Erstsprache)",
+      "titleEn": "Spezialisierungsmodul III (Erstsprache)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_A10",
+      "title": "Masterarbeit (Abschlussmodul)",
+      "titleEn": "Masterarbeit (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (80 bis 100 Seiten, 20 CP, 60 %) und mündliche Prüfung (60 Min., 10 CP, 40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_B01",
+      "title": "Spezialisierungsmodul I (Erstsprache)",
+      "titleEn": "Spezialisierungsmodul I (Erstsprache)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (135 bis 180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_B02",
+      "title": "Spezialisierungsmodul Literatur- und Kulturwissenschaft",
+      "titleEn": "Spezialisierungsmodul Literatur- und Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (135 bis 180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_B05",
+      "title": "Spezialisierungsmodul II (Zweitsprache)",
+      "titleEn": "Spezialisierungsmodul II (Zweitsprache)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_B07",
+      "title": "Spezialisierungsmodul III (Erstsprache)",
+      "titleEn": "Spezialisierungsmodul III (Erstsprache)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_B10",
+      "title": "Masterarbeit (Abschlussmodul)",
+      "titleEn": "Masterarbeit (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (80 bis 100 Seiten, 20 CP, 60 %) und mündliche Prüfung (60 Min., 10 CP, 40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_03",
+      "title": "Sprachliches Spezialisierungsmodul I: Erstsprache",
+      "titleEn": "Sprachliches Spezialisierungsmodul I: Erstsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_04",
+      "title": "Sprachliches Spezialisierungsmodul II: Zweitsprache",
+      "titleEn": "Sprachliches Spezialisierungsmodul II: Zweitsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_04.1",
+      "title": "Sprachliches Spezialisierungsmodul III: Zweitsprache",
+      "titleEn": "Sprachliches Spezialisierungsmodul III: Zweitsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_06",
+      "title": "Vertiefungsmodul I",
+      "titleEn": "Vertiefungsmodul I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Klausur oder Hausarbeit (Regeln des gewählten Fachs)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_08",
+      "title": "Vertiefungsmodul II",
+      "titleEn": "Vertiefungsmodul II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung, Klausur oder Hausarbeit (Regeln des gewählten Fachs)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_09",
+      "title": "Praxismodul",
+      "titleEn": "Praxismodul",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht (10 bis 15 Seiten), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C01",
+      "title": "Spezialisierungsmodul I (Sprachwissenschaft)",
+      "titleEn": "Spezialisierungsmodul I (Sprachwissenschaft)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (135 bis 180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C02",
+      "title": "Übersetzungswissenschaft und Übersetzungspraxis",
+      "titleEn": "Übersetzungswissenschaft und Übersetzungspraxis",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C03",
+      "title": "Kontextwissen",
+      "titleEn": "Kontextwissen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schreibübungen; „Kreatives Schreiben“ nach den Regeln des Studios Literatur und Theater, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C04",
+      "title": "Sprachkompetenz I",
+      "titleEn": "Sprachkompetenz I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C05",
+      "title": "Spezialisierungsmodul II (Polnische Literatur und Kultur)",
+      "titleEn": "Spezialisierungsmodul II (Polnische Literatur und Kultur)",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C06",
+      "title": "Spezialisierungsmodul III (Interkulturelle Kommunikation)",
+      "titleEn": "Spezialisierungsmodul III (Interkulturelle Kommunikation)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C07",
+      "title": "Literaturkritik",
+      "titleEn": "Literaturkritik",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [],
+      "assessment": "Hausarbeit oder Klausur (Regeln der Universität Warschau)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C08",
+      "title": "Sprachkompetenz II",
+      "titleEn": "Sprachkompetenz II",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [],
+      "assessment": "mündliche Prüfung oder Klausur (Regeln der Universität Warschau)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C09",
+      "title": "Praxismodul",
+      "titleEn": "Praxismodul",
+      "ects": 7,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht (10 bis 15 Seiten), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_MA_C10",
+      "title": "Masterarbeit (Abschlussmodul)",
+      "titleEn": "Masterarbeit (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (80 bis 100 Seiten, 20 CP, 60 %) und mündliche Prüfung (60 Min., 10 CP, 40 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "literature",
+      "name": "Slavische Literatur- und Kulturwissenschaft"
+    },
+    {
+      "id": "linguistics",
+      "name": "Slavische Sprachwissenschaft"
+    },
+    {
+      "id": "germanPolish",
+      "name": "Deutsch-polnische transkulturelle Studien (Doppelabschluss mit Warschau)"
+    }
+  ],
+  "undecidedTrack": "literature",
+  "rules": {
+    "literature": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 18,
+      "blocks": [
+        {
+          "id": "specialisation",
+          "name": "Spezialisierungsmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_A01",
+              "SLA_MA_A05",
+              "SLA_MA_A07"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_A02",
+              "SLA_MA_06"
+            ]
+          }
+        },
+        {
+          "id": "language",
+          "name": "Sprachliche Spezialisierung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_03",
+              "SLA_MA_04.1"
+            ]
+          }
+        },
+        {
+          "id": "byPriorKnowledge",
+          "name": "Zweitsprache II (Start mit einer slavischen Sprache) oder Vertiefungsmodul II (Start mit zwei)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SLA_MA_04",
+              "SLA_MA_08"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "internship",
+          "name": "Praxismodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_09"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_A10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "specialisation",
+              "deepening",
+              "language",
+              "byPriorKnowledge"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "SLA_MA_A10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "SLA_MA_A01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SLA_MA_A02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA_MA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA_MA_04.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA_MA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA_MA_04.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "SLA_MA_A05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SLA_MA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "SLA_MA_A07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "byPriorKnowledge"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SLA_MA_09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SLA_MA_A10"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "linguistics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 18,
+      "blocks": [
+        {
+          "id": "specialisation",
+          "name": "Spezialisierungsmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_B01",
+              "SLA_MA_B05",
+              "SLA_MA_B07"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_B02",
+              "SLA_MA_06"
+            ]
+          }
+        },
+        {
+          "id": "language",
+          "name": "Sprachliche Spezialisierung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_03",
+              "SLA_MA_04.1"
+            ]
+          }
+        },
+        {
+          "id": "byPriorKnowledge",
+          "name": "Zweitsprache II (Start mit einer slavischen Sprache) oder Vertiefungsmodul II (Start mit zwei)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SLA_MA_04",
+              "SLA_MA_08"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "internship",
+          "name": "Praxismodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_09"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_B10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "specialisation",
+              "deepening",
+              "language",
+              "byPriorKnowledge"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "SLA_MA_B10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "SLA_MA_B01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SLA_MA_B02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA_MA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA_MA_04.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA_MA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA_MA_04.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "SLA_MA_B05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SLA_MA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "SLA_MA_B07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "byPriorKnowledge"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SLA_MA_09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SLA_MA_B10"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "germanPolish": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 18,
+      "blocks": [
+        {
+          "id": "specialisation",
+          "name": "Sprach- und Literaturwissenschaft",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_C01",
+              "SLA_MA_C05",
+              "SLA_MA_C06"
+            ]
+          }
+        },
+        {
+          "id": "translation",
+          "name": "Übersetzung und Literaturkritik",
+          "ects": {
+            "min": 20,
+            "max": 20
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_C02",
+              "SLA_MA_C07"
+            ]
+          }
+        },
+        {
+          "id": "language",
+          "name": "Sprachkompetenz",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_C04",
+              "SLA_MA_C08"
+            ]
+          }
+        },
+        {
+          "id": "context",
+          "name": "Kontextwissen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_C03"
+            ]
+          }
+        },
+        {
+          "id": "internship",
+          "name": "Praxismodul",
+          "ects": {
+            "min": 7,
+            "max": 7
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_C09"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_MA_C10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "specialisation",
+              "translation",
+              "language"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "SLA_MA_C10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "SLA_MA_C01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "SLA_MA_C02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SLA_MA_C03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA_MA_C04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SLA_MA_C02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA_MA_C04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SLA_MA_C05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "SLA_MA_C06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SLA_MA_C05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SLA_MA_C06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "SLA_MA_C07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SLA_MA_C08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 7,
+          "code": "SLA_MA_C09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SLA_MA_C10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "amendment2026",
+      "modules": [
+        "SLA_MA_03",
+        "SLA_MA_04",
+        "SLA_MA_04.1",
+        "SLA_MA_06",
+        "SLA_MA_08",
+        "SLA_MA_09"
+      ],
+      "note": "The amendment of 2026 has no transition rule, so its text applies to everybody in the PO of 2023 from WS 2026/27. SLA_MA_A03/B03 became SLA_MA_03, A04/B04 SLA_MA_04 or 04.1, A06/B06 SLA_MA_06, A08/B08 SLA_MA_08, A09/B09 SLA_MA_09 with the same titles and CP: a module passed under the old code is the new one."
+    },
+    {
+      "id": "secondLanguage",
+      "modules": [
+        "SLA_MA_04.1"
+      ],
+      "note": "What a student who began with two languages passed as A04 is SLA_MA_04.1 now (one module in the second language); the ordinance doesn't say it in so many words."
+    },
+    {
+      "id": "noHandbookPage",
+      "modules": [
+        "SLA_MA_04.1"
+      ],
+      "note": "SLA_MA_04.1 is new and has no handbook page; its exam is a Klausur by the ordinance."
+    },
+    {
+      "id": "internshipWeeks",
+      "modules": [
+        "SLA_MA_09",
+        "SLA_MA_C09"
+      ],
+      "note": "The handbook's page 20 names the Praxismodul 'mindestens 6 Wochen', page 40 (C09) 'mindestens 4 Wochen'."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Who began with one Slavic language takes SLA_MA_04 (FS 1 and 2) and SLA_MA_04.1 (FS 3 and 4); who began with two takes SLA_MA_08.",
+      "source": "BT 2026 § 5 Abs. 1 S. 2 (2026) (S. 169)"
+    },
+    {
+      "note": "The thesis needs 90 CP of the modules up to FS 3 for students who began with two languages, 81 for those with one.",
+      "source": "BT 2026 § 11 S. 1 (2026) (S. 170)"
+    },
+    {
+      "note": "The marks of the semester in Warsaw are converted by the ordinance's table.",
+      "source": "BT § 15 (S. 175)"
+    }
+  ]
+}

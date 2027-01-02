@@ -1,0 +1,766 @@
+{
+  "id": "ma-japanologie-po2020",
+  "programme": "M.A. Japanologie/Japanese Studies",
+  "university": "Universität Tübingen",
+  "department": "japanologie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Japanologie/Japanese Studies (AmtlBek 2012 Nr. 17, S. 1342-1346; geändert 2017 Nr. 14, S. 436-438 und 2019 Nr. 17, S. 497-500)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Japanologie (Februar 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT M.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 17, S. 1322-1341; zuletzt geändert 2019 Nr. 14, S. 382-384)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Masterprofillinie Digital Humanities (30.03.2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "JP-MA-30",
+      "title": "Religion in der Gesellschaft I",
+      "titleEn": "Religion in der Gesellschaft I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-31",
+      "title": "Technik in der Gesellschaft I",
+      "titleEn": "Technik in der Gesellschaft I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-32",
+      "title": "Sprache in der Gesellschaft I",
+      "titleEn": "Sprache in der Gesellschaft I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-33",
+      "title": "Modernes Japan I",
+      "titleEn": "Modernes Japan I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-36",
+      "title": "Religion in der Gesellschaft II",
+      "titleEn": "Religion in der Gesellschaft II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-37",
+      "title": "Technik in der Gesellschaft II",
+      "titleEn": "Technik in der Gesellschaft II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-38",
+      "title": "Sprache in der Gesellschaft II",
+      "titleEn": "Sprache in der Gesellschaft II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-39",
+      "title": "Modernes Japan II",
+      "titleEn": "Modernes Japan II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-41",
+      "title": "Religion in der Gesellschaft III",
+      "titleEn": "Religion in der Gesellschaft III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-42",
+      "title": "Technik in der Gesellschaft III",
+      "titleEn": "Technik in der Gesellschaft III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-43",
+      "title": "Sprache in der Gesellschaft III",
+      "titleEn": "Sprache in der Gesellschaft III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-44",
+      "title": "Modernes Japan III",
+      "titleEn": "Modernes Japan III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-34",
+      "title": "Vertiefungsmodul Methoden",
+      "titleEn": "Vertiefungsmodul Methoden",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-35",
+      "title": "Aufbaumodul Klassisches Japanisch",
+      "titleEn": "Aufbaumodul Klassisches Japanisch",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-40",
+      "title": "Reflexionsmodul Japanologie",
+      "titleEn": "Reflexionsmodul Japanologie",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-MA-45",
+      "title": "Prüfungsmodul Master",
+      "titleEn": "Prüfungsmodul Master",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 LP, 2/3) und mündliche Prüfung (10 LP, 1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Japanologie"
+    },
+    {
+      "id": "digitalHumanities",
+      "name": "Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "areas",
+          "name": "Bereichsmodule (fünf aus zwölf)",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "JP-MA-30",
+              "JP-MA-31",
+              "JP-MA-32",
+              "JP-MA-33",
+              "JP-MA-36",
+              "JP-MA-37",
+              "JP-MA-38",
+              "JP-MA-39",
+              "JP-MA-41",
+              "JP-MA-42",
+              "JP-MA-43",
+              "JP-MA-44"
+            ],
+            "count": 5
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Methoden und Klassisches Japanisch",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-MA-34",
+              "JP-MA-35"
+            ]
+          }
+        },
+        {
+          "id": "reflection",
+          "name": "Reflexionsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-MA-40"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul Master",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-MA-45"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "areas"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "JP-MA-45",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 24,
+          "blocks": [
+            "areas"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "JP-MA-34"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 24,
+          "blocks": [
+            "areas"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "JP-MA-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "JP-MA-40"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "areas"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "JP-MA-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "JP-MA-45"
+        }
+      ]
+    },
+    "digitalHumanities": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "areas",
+          "name": "Bereichsmodule (drei aus zwölf)",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "JP-MA-30",
+              "JP-MA-31",
+              "JP-MA-32",
+              "JP-MA-33",
+              "JP-MA-36",
+              "JP-MA-37",
+              "JP-MA-38",
+              "JP-MA-39",
+              "JP-MA-41",
+              "JP-MA-42",
+              "JP-MA-43",
+              "JP-MA-44"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Methoden und Klassisches Japanisch",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-MA-34",
+              "JP-MA-35"
+            ]
+          }
+        },
+        {
+          "id": "digitalHumanities",
+          "name": "Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul Master",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-MA-45"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "areas",
+              "digitalHumanities"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "JP-MA-45",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "areas"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "JP-MA-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "areas"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "JP-MA-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "areas"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "JP-MA-45"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "The module pages of JP-MA-30 to JP-MA-44 give no term, only 'fortlaufend angeboten': both terms are entered."
+    },
+    {
+      "id": "workload",
+      "modules": [
+        "JP-MA-40"
+      ],
+      "note": "JP-MA-40's page counts 360 h for its 6 CP (a copy error); ordinance and plan say 6 CP."
+    },
+    {
+      "id": "digitalHumanities",
+      "modules": [
+        "MA-DiHu-02"
+      ],
+      "note": "MA-DiHu-02 stands for 02.1 to 02.3, as in the other Masters with this profile."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An area's module II needs its I, III needs II.",
+      "source": "MHB JP-MA-36, Teilnahmevoraussetzungen (S. 13)"
+    },
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 18 Abs. 1 S. 1 (2019) (S. 383)"
+    },
+    {
+      "note": "Exams imported from other programmes follow those programmes' rules for withdrawal, absence and illness: the modules of the Profillinie Digital Humanities. An oral exam there may need six working days to withdraw (BRPO/MRPO 2021) instead of this general part's three; a written one needs one in both.",
+      "source": "AT § 25 Abs. 5 (S. 1339)"
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "id": "nf-sinologie-po2020",
+  "programme": "Nebenfach Sinologie/Chinese Studies (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "sinologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow2012-mf",
+    "role": "minor",
+    "subject": "sinologie",
+    "name": "Sinologie",
+    "sources": [
+      {
+        "doc": "BT B.A. Sinologie/Chinese Studies 2019",
+        "ref": "§ 3 Abs. 1 S. 1",
+        "page": "S. 459",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      },
+      {
+        "doc": "AT B.A. Asien- und Orientwissenschaften mit Flexibilitätsfenster 2012",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1 bis 3",
+        "page": "S. 1117 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT B.A. Sinologie/Chinese Studies, dreijährig (AmtlBek 2019 Nr. 16, S. 458-464)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Sinologie/Chinese Studies, Nebenfach (20.01.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT B.A. Asien- und Orientwissenschaften mit Flexibilitätsfenster (AmtlBek 2012 Nr. 15, S. 1116-1137; geändert 2013 Nr. 17, S. 872 und 2019 Nr. 14, S. 377-378)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SIN-BA3-2",
+      "title": "Grundlagen Sinologie/Chinese Studies",
+      "titleEn": "Grundlagen Sinologie/Chinese Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (3000 bis 3600 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-4",
+      "title": "China in der Geschichte",
+      "titleEn": "China in der Geschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-5",
+      "title": "China in der Gegenwart",
+      "titleEn": "China in der Gegenwart",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-15",
+      "title": "Modernes Chinesisch Nebenfach I",
+      "titleEn": "Modernes Chinesisch Nebenfach I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-16",
+      "title": "Modernes Chinesisch Nebenfach II",
+      "titleEn": "Modernes Chinesisch Nebenfach II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-17",
+      "title": "Modernes Chinesisch Nebenfach III",
+      "titleEn": "Modernes Chinesisch Nebenfach III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-18",
+      "title": "Modernes Chinesisch Nebenfach IV",
+      "titleEn": "Modernes Chinesisch Nebenfach IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-19",
+      "title": "Grundlagen chinesische Schriftsprache Nebenfach",
+      "titleEn": "Grundlagen chinesische Schriftsprache Nebenfach",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); weitere Klausur, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-20",
+      "title": "Vertiefungsmodul Sinologie/Chinese Studies",
+      "titleEn": "Vertiefungsmodul Sinologie/Chinese Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (6000 Wörter)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "modernChinese",
+          "name": "Modernes Chinesisch",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BA3-15",
+              "SIN-BA3-16",
+              "SIN-BA3-17"
+            ]
+          }
+        },
+        {
+          "id": "chineseStudies",
+          "name": "Sinologie/Chinese Studies",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BA3-2",
+              "SIN-BA3-4",
+              "SIN-BA3-5",
+              "SIN-BA3-20"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Modernes Chinesisch IV oder Schriftsprache",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-BA3-18",
+              "SIN-BA3-19"
+            ],
+            "count": 1
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "modernChinese",
+              "chineseStudies",
+              "elective"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "SIN-BA3-15",
+          "SIN-BA3-16"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SIN-BA3-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-BA3-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SIN-BA3-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-BA3-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SIN-BA3-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SIN-BA3-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SIN-BA3-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SIN-BA3-5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SIN-BA3-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SIN-BA3-20"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "sameTitle",
+      "modules": [
+        "SIN-BA3-20"
+      ],
+      "note": "SIN-BA3-13 (9 CP, Hauptfach) and SIN-BA3-20 (12 CP, Nebenfach) have the same title."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "The AT cuts the Bachelor-Note after two decimals (§ 29 Abs. 2 S. 2); no sentence says so for the Fachnote. Read as cutting the Fachnote too, as the app cuts every average; cut before the degree weighs it, it can move the Gesamtnote's last decimal."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "SIN-BA3-15",
+        "SIN-BA3-16"
+      ],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the exam procedure gives the AT's two retakes, so for these modules the app counts one attempt more than the student has."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once, in the next semester; all others twice.",
+      "source": "AT § 9 S. 2 (S. 1123)"
+    },
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 26 Abs. 1 S. 1 (2019) (S. 377)"
+    },
+    {
+      "note": "Students with Chinese as mother tongue take substitutes for SIN-BA3-15 to 18 or have to take 19, fixed in a learning agreement.",
+      "source": "BT § 3 Abs. 3 S. 3 (S. 461)"
+    },
+    {
+      "note": "SIN-BA3-20 needs SIN-BA3-4 and 5.",
+      "source": "MHB SIN-BA3-20, Teilnahmevoraussetzungen (S. 15)"
+    }
+  ]
+}

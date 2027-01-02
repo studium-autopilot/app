@@ -1,0 +1,664 @@
+{
+  "id": "hf-slavistik-po2026",
+  "programme": "B.A. Slavistik",
+  "university": "Universität Tübingen",
+  "department": "slavistik",
+  "faculty": "phil",
+  "codePrefix": "SLA26-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "slavistik",
+    "name": "Slavistik",
+    "sources": [
+      {
+        "doc": "BT Hauptfach Slavistik 2026",
+        "ref": "§ 3 Abs. 2, § 4",
+        "page": "S. 172",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT Hauptfach Slavistik (AmtlBek 2026 Nr. 11, S. 171-175)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "KRPO 2021 (AmtlBek 2021 Nr. 4, S. 90-112)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "web",
+      "title": "Slavisches Seminar: Studienanfänger (gelesen 02.01.2027)",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/neuphilologie/slavisches-seminar/institut/zielgruppen/studienanfaenger/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SLA26-SLA_BA_01",
+      "title": "Grundlagenmodul Sprache",
+      "titleEn": "Grundlagenmodul Sprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_02",
+      "title": "Grundlagenmodul Sprachwissenschaft",
+      "titleEn": "Grundlagenmodul Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_03",
+      "title": "Grundlagenmodul Literaturwissenschaft",
+      "titleEn": "Grundlagenmodul Literaturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA26-SLA_BA_04",
+      "title": "Aufbaumodul Sprache",
+      "titleEn": "Aufbaumodul Sprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_05",
+      "title": "Aufbaumodul Sprachwissenschaft",
+      "titleEn": "Aufbaumodul Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_06",
+      "title": "Aufbaumodul Literaturwissenschaft",
+      "titleEn": "Aufbaumodul Literaturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_07_a",
+      "title": "Spezialisierungsmodul Sprache",
+      "titleEn": "Spezialisierungsmodul Sprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_07_b",
+      "title": "Zweitsprache",
+      "titleEn": "Zweitsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_08_a",
+      "title": "Spezialisierungsmodul I: Sprachwissenschaft",
+      "titleEn": "Spezialisierungsmodul I: Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_08_b",
+      "title": "Spezialisierungsmodul I: Literatur- und Kulturwissenschaft",
+      "titleEn": "Spezialisierungsmodul I: Literatur- und Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_09_a",
+      "title": "Spezialisierungsmodul II: Sprachwissenschaft",
+      "titleEn": "Spezialisierungsmodul II: Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_09_b",
+      "title": "Spezialisierungsmodul II: Literatur- und Kulturwissenschaft",
+      "titleEn": "Spezialisierungsmodul II: Literatur- und Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_10",
+      "title": "Wissenschaftliche Kompetenzen",
+      "titleEn": "Wissenschaftliche Kompetenzen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Protokolle, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA26-SLA_BA_11",
+      "title": "Überfachliche Bildung",
+      "titleEn": "Überfachliche Bildung",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_12",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA26-SLA_BA_01",
+              "SLA_BA_02",
+              "SLA_BA_03"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA26-SLA_BA_04",
+              "SLA_BA_05",
+              "SLA_BA_06"
+            ]
+          }
+        },
+        {
+          "id": "languageFocus",
+          "name": "Sprache vertiefen oder Zweitsprache",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SLA_BA_07_a",
+              "SLA_BA_07_b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierungsmodule (zwei aus vier)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SLA_BA_08_a",
+              "SLA_BA_08_b",
+              "SLA_BA_09_a",
+              "SLA_BA_09_b"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "competences",
+          "name": "Wissenschaftliche Kompetenzen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_BA_10"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche Bildung",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SLA26-SLA_BA_11"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_BA_12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "basics",
+              "advanced",
+              "languageFocus",
+              "specialisation"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "SLA_BA_12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA26-SLA_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SLA_BA_02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA26-SLA_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SLA_BA_03"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SLA26-SLA_BA_04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SLA_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SLA_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SLA_BA_10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "SLA26-SLA_BA_04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SLA_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SLA_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SLA_BA_10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "languageFocus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 5,
+          "blocks": [
+            "languageFocus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "SLA_BA_12"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "noHandbook",
+      "modules": [],
+      "note": "No handbook for the PO of 2026 is published (exam office and department page, checked 02.01.2027: the newest is that of August 2024 for the PO of 2012). Modules, CP and kinds of exam come from the ordinance's own table; terms and lengths follow the handbook of 2024."
+    },
+    {
+      "id": "reusedCodes",
+      "modules": [
+        "SLA26-SLA_BA_01",
+        "SLA26-SLA_BA_04",
+        "SLA26-SLA_BA_11"
+      ],
+      "note": "In the PO of 2012 SLA_BA_11 is the Bachelorarbeit (here Überfachliche Bildung, 21 CP), and SLA_BA_01 and 04 have other titles (Erstsprache instead of Sprache). These catalogs write the three SLA26-SLA_BA_01, -04 and -11 (codePrefix); all others are the same modules in both and keep their codes, so a student who switches keeps them."
+    },
+    {
+      "id": "ungradedProtocols",
+      "modules": [
+        "SLA_BA_10"
+      ],
+      "note": "SLA_BA_10: the ordinance only says 'Pr' (Protokoll). It is kept ungraded, as in the handbook of 2024; § 12 (Nebenfach § 8) counts graded modules only and names no exception for it."
+    },
+    {
+      "id": "electives",
+      "modules": [],
+      "note": "§ 6 Abs. 2 lets students choose freely among all six modules, without saying how many of which; the CP leave room for three. The department's page fixes six language courses for the Hauptfach, so SLA_BA_01, 04 and one of 07_a and 07_b, which leaves two of the other four."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Who already knows the first language has its courses recognised and is placed by the test on 9 October 2026 or its successor.",
+      "source": "Seite „Studienanfänger“ des Slavischen Seminars, Einstufungstest"
+    }
+  ]
+}

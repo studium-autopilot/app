@@ -10,4 +10,11 @@ export const KOREANISTIK_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["KOR-BA-01", "KOR-BA-12", "KOR-BA-20"],
   },
+  {
+    // M.A. Koreanistik: KOR-MA-01 to 08, and the dual degree MAKES's own MAKES-01 to 09.
+    department: "koreanistik",
+    pattern: "(?:KOR-MA-0[1-8]|MAKES-0[1-9])",
+    inText: true,
+    examples: ["KOR-MA-01", "KOR-MA-08", "MAKES-01", "MAKES-09"],
+  },
 ];
