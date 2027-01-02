@@ -12,6 +12,7 @@ import { MATHNAT_INF_PSY_CONTACTS } from "./mathnatInfPsyContacts";
 import { MATHNAT_LINKS_A } from "./mathnatLinksA";
 import { MATHNAT_LINKS_B } from "./mathnatLinksB";
 import { MATHNAT_PLACES, MATHNAT_PORTALS } from "./mathnatPlaces";
+import { NANO_SCIENCE_CONTACTS, NANO_SCIENCE_LINKS, NANO_SCIENCE_PLACES, NANO_SCIENCE_PORTALS } from "./nanoScience";
 import { PHIL_ALTERTUM_CONTACTS } from "./philAltertumContacts";
 import { PHIL_AOI_CONTACTS } from "./philAoiContacts";
 import { PHIL_LINKS_A } from "./philLinksA";
@@ -34,6 +35,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...MATHNAT_BIO_PHY_CONTACTS,
   ...MATHNAT_CHEM_MATH_CONTACTS,
   ...MATHNAT_GEO_BIOCHEM_CONTACTS,
+  ...NANO_SCIENCE_CONTACTS,
   ...WISO_POL_SOZ_CONTACTS,
   ...WISO_EZW_EKW_CONTACTS,
   ...WISO_SPORT_CONTACTS,
@@ -50,6 +52,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
 export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...MATHNAT_LINKS_A,
   ...MATHNAT_LINKS_B,
+  ...NANO_SCIENCE_LINKS,
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
   ...LEHRAMT_LINKS,
@@ -59,6 +62,7 @@ export const DEPARTMENT_LINKS: readonly Portal[] = [
 
 export const DEPARTMENT_PLACES: readonly Place[] = [
   ...MATHNAT_PLACES,
+  ...NANO_SCIENCE_PLACES,
   ...WISO_OTHER_PLACES,
   ...LEHRAMT_PLACES,
   ...PHIL_PLACES,
@@ -66,6 +70,7 @@ export const DEPARTMENT_PLACES: readonly Place[] = [
 
 export const DEPARTMENT_PORTALS: readonly Portal[] = [
   ...MATHNAT_PORTALS,
+  ...NANO_SCIENCE_PORTALS,
   ...WISO_OTHER_PORTALS,
   ...LEHRAMT_PORTALS,
   ...PHIL_PORTALS,

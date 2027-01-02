@@ -5,6 +5,7 @@
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
 import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
+import { CHEMIE_MASTER_SHAPES } from "./codeShapes/chemieMaster";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
@@ -29,6 +30,7 @@ import { LA_PHYSIK_SHAPES } from "./codeShapes/laPhysik";
 import { LA_ROMANISTIK_SHAPES } from "./codeShapes/laRomanistik";
 import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
 import { MEDIENWISSENSCHAFT_SHAPES } from "./codeShapes/medienwissenschaft";
+import { NANO_SCIENCE_SHAPES } from "./codeShapes/nanoScience";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
 import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
@@ -252,6 +254,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["AL1", "AC4", "OC5", "PC2", "AN3", "CHE-P", "CHE-TC", "CHE-BA", "CHE-OC1", "CHE-AL", "CHE14-SK"],
   },
   ...LA_CHEMIE_SHAPES,
+  ...CHEMIE_MASTER_SHAPES,
   {
     // Biochemie B.Sc. (BC-1, BC-8a) and M.Sc. Biochemistry PO 2012 (BCM12-6a): numbered modules.
     department: "biochemie",
@@ -302,6 +305,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...LA_SPORT_SHAPES,
   ...SPORT_BACHELOR_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
+  ...NANO_SCIENCE_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,
   ...KOREANISTIK_SHAPES,
