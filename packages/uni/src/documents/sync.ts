@@ -23,7 +23,7 @@ import { atOnce, createTurns } from "./atOnce";
 import { dueForToday, type Attention } from "./attention";
 import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Phase, type Work } from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
-import { DOWNLOAD_LEASE_MS } from "./download";
+import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS } from "./download";
 import type { Transfers } from "./transfers";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
@@ -69,6 +69,11 @@ export interface SyncDeps {
   attention?: Attention;
   /** The biggest file to load over the network the device uses now; asked for every file, as that can change while a run goes. */
   fileMaxBytes?: () => number;
+  /**
+   * Asked once more right before a file of this size starts, where the system answers only after a moment: on false the file waits, and
+   * `fileMaxBytes` says so too from then on.
+   */
+  mayLoad?: (bytes: number) => Promise<boolean>;
   /** Reads only the folders the student opened, and loads their files: a page or two, for a folder opened while no sync runs. */
   openedOnly?: boolean;
   /** For trying a broken connection again (`again.ts`); without it a run ends at the first one. */
@@ -93,7 +98,12 @@ async function doWork(run: Run, work: Work): Promise<Stop | null> {
 }
 
 async function doPiece(run: Run, work: Work): Promise<Stop | null> {
-  if (work.kind === "download") return downloadOne(run, work.document);
+  if (work.kind === "download") {
+    const { id, size } = work.document;
+    if (!run.mayLoad || (await run.mayLoad(size ?? AUTO_DOWNLOAD_MAX_BYTES))) return downloadOne(run, work.document);
+    run.downloading.delete(id);
+    return null;
+  }
   let stop: Stop | null;
   try {
     stop = await listOne(run, work.row);
