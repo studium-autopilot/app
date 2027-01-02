@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Data.Json;
 using Windows.Foundation;
+using Windows.Foundation.Metadata;
 using Windows.Storage;
 
 /// <summary>Windows' interface for a desktop program's share window (shobjidl_core.h).</summary>
@@ -50,7 +51,7 @@ static class Share {
     Edges app;
     GetWindowRect(new IntPtr(long.Parse(what.GetNamedString("window"))), out app);
     Exception failure = null;
-    using (var cover = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Opacity = 0.01, Bounds = Rectangle.FromLTRB(app.Left, app.Top, app.Right, app.Bottom) })
+    using (var cover = Carrier(Rectangle.FromLTRB(app.Left, app.Top, app.Right, app.Bottom)))
     using (var longest = new System.Windows.Forms.Timer { Interval = LongestMs })
     using (var opens = new System.Windows.Forms.Timer { Interval = OpensWithinMs }) {
       Action end = () => cover.BeginInvoke(new Action(cover.Close));
@@ -66,6 +67,7 @@ static class Share {
           var manager = windows.GetForWindow(cover.Handle, ref managerId);
           manager.DataRequested += (sender, asked) => {
             cover.BeginInvoke(new Action(opens.Stop));
+            Console.Write("open");
             var data = asked.Request.Data;
             data.Properties.Title = what.GetNamedString("title");
             data.SetStorageItems(files);
@@ -81,6 +83,14 @@ static class Share {
       Application.Run(cover);
     }
     if (failure != null) throw failure;
+  }
+
+  /// <summary>Windows 11 places its share window over a window of one pixel as well, which leaves the app to the student.</summary>
+  static Form Carrier(Rectangle app) {
+    var carrier = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual };
+    if (ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 14)) carrier.Bounds = new Rectangle(app.Left + app.Width / 2, app.Top + app.Height / 2, 1, 1);
+    else { carrier.Opacity = 0.01; carrier.Bounds = app; }
+    return carrier;
   }
 
   static T Wait<T>(IAsyncOperation<T> running) {

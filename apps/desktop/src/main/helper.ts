@@ -7,10 +7,10 @@ const LIMIT_MS = 30_000;
 
 /** Resolves with what `exe` prints when it ends well; otherwise rejects with an error whose `code` is the program's own word for it, or Node's. */
 export const runHelper =
-  (exe: string, limitMs = LIMIT_MS) =>
+  (exe: string) =>
   (command: string, input: string): Promise<string> =>
     new Promise((resolve, reject) => {
-      const child = execFile(exe, [command], { timeout: limitMs, windowsHide: true }, (error, out, said) =>
+      const child = execFile(exe, [command], { timeout: LIMIT_MS, windowsHide: true }, (error, out, said) =>
         error ? reject(Object.assign(new Error("helper failed"), { code: said || error.code })) : resolve(out),
       );
       // A program that couldn't start or ended early closes the pipe; its end is reported above.

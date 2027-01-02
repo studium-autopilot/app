@@ -161,8 +161,8 @@ export interface DesktopFiles {
    */
   open(uri: string): Promise<"opened" | "missing">;
   /**
-   * Opens Windows' share window with the files (their `file://` URIs), or shows the first in Explorer where there is none; resolves when it
-   * is over, to how many were there. Outside the folder: refused.
+   * Opens Windows' share window with the files (their `file://` URIs), or shows the first in Explorer where there is none; resolves once it
+   * is there, to how many files were. Outside the folder: refused.
    */
   share(uris: readonly string[]): Promise<number>;
 }
