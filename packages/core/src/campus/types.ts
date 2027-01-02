@@ -111,6 +111,8 @@ export interface Portal {
   url: string;
   /** Only for these degrees (the Fachbereich's FAQ for Bachelor or Master); none: for everyone. */
   for?: readonly Degree[];
+  /** Only for these programmes, by their family, as for a contact (NwT's pages at the Fachbereich Physik). */
+  programmes?: readonly string[];
   source: Source;
 }
 

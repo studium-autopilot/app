@@ -20,6 +20,7 @@ import {
   EVENT_KIND_LABEL,
   eventKindOf,
   isPhaseKind,
+  sharedRegistration,
   shortDate,
   weekdayShort,
 } from "../../ui/text";
@@ -87,11 +88,12 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
  * The code alone ("12:00 S100") didn't say what was due (iPad, 11.11.). `short`: the title's name without its subtitle
  * (`shortTitle`), for a chip too narrow for the whole title in two lines; a course's registration names its module last there
  * ("Anmeldung B180"): a code stays with the word after it (`typeset`), and "B180 Anmeldung" ran out of an upright iPad's cell
- * at large text.
+ * at large text. A window several subjects share gives their number there, the names stand in the day's list.
  */
 export function chipLabel(event: StudyEvent, short = false): string {
   if (short && event.moduleCode && event.title.startsWith(`${REGISTRATION}: `))
     return `${REGISTRATION} ${event.moduleCode}`;
+  if (short && event.sharedBy) return sharedRegistration(event.sharedBy.length);
   const title = short ? shortTitle(eventTitle(event)) : eventTitle(event);
   return event.moduleCode && !title.includes(event.moduleCode) ? `${event.moduleCode} ${title}` : title;
 }

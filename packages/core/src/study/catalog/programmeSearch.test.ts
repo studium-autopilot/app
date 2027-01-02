@@ -52,6 +52,16 @@ describe("searchProgrammes", () => {
     );
   });
 
+  it("finds Lehramt subjects by the short and the English name students type", () => {
+    expect(names("nwt")).toEqual(
+      expect.arrayContaining(["B.Ed. Lehramt Gymnasium, Fach Naturwissenschaft und Technik"]),
+    );
+    expect(names("latin")).toEqual(expect.arrayContaining(["B.Ed. Lehramt Gymnasium, Fach Latein"]));
+    expect(names("catholic theology")).toEqual(
+      expect.arrayContaining(["M.Ed. Lehramt Gymnasium, Fach Katholische Theologie"]),
+    );
+  });
+
   it("wants every word typed", () => {
     expect(names("psychologie klinisch")).toEqual([
       "M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie",
