@@ -112,7 +112,7 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 2", page: "S. 12" }],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
@@ -154,7 +154,7 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
         { ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 3", page: "S. 12" },
       ],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {

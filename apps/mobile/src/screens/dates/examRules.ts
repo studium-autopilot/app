@@ -135,10 +135,31 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
 }
 
 /** "schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht". */
-function withdrawalText({ withdrawal }: ExamProcedure): string {
+function withdrawalText(withdrawal: ExamProcedure["withdrawal"]): string {
   const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
   const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
   return `schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`;
+}
+
+/**
+ * The last day to withdraw without a reason. Where it isn't certain (the B.Ed., or only its oral exams) the line says so with the
+ * ordinance's word, and that the university's website names later days only where an office the exams belong to does.
+ */
+function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
+  const { oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed } = withdrawal;
+  const saturday = saturdayCounts ? "" : ", Samstage zählen nicht";
+  const doubt = withdrawal.sources.some((source) => source.kind !== "ordinance")
+    ? "Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt"
+    : "Frag dein Prüfungsamt, ob das für dich gilt";
+  const unsure = (exams: string, until: string) =>
+    line(`${exams}: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}. ${doubt}`, null, withdrawal);
+  if (unconfirmed) return [unsure("Ohne Grund abmelden", withdrawalText(withdrawal))];
+  if (oralUnconfirmed && oralWorkingDays !== null)
+    return [
+      line(`Ohne Grund abmelden: ${withdrawalText({ ...withdrawal, oralWorkingDays: null })}`, withdrawal),
+      unsure("Ohne Grund von mündlichen Prüfungen abmelden", `bis ${before(oralWorkingDays)}${saturday}`),
+    ];
+  return [line(`Ohne Grund abmelden: ${withdrawalText(withdrawal)}`, withdrawal)];
 }
 
 /** The exams the ordinance sets apart from its general part, by name, for the groups they belong to (`moduleProcedureOf`). */
@@ -148,7 +169,7 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
   const imported = rules.flatMap(({ importedExams: exams }) => {
     const home = exams && generalPart(exams.procedure);
     if (!home) return [];
-    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${withdrawalText(home)}`;
+    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${withdrawalText(home.withdrawal)}`;
     return [line(text, exams, merged(exams, home.withdrawal))];
   });
   const orientation = rules.flatMap(({ orientationRetake: retake }) => {
@@ -169,7 +190,7 @@ export function examRuleGroups(procedure: ExamProcedure, catalog: ProgrammeCatal
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        line(`Ohne Grund abmelden: ${withdrawalText(procedure)}`, withdrawal),
+        ...withdrawalLines(withdrawal),
         illnessLine(procedure),
         line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
         ...imported,

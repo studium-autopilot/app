@@ -24,9 +24,9 @@ const SOURCE_LABEL = {
 /**
  * What a date offers wherever its details show (the event page, an exam's row opened on Prüfungen): the tick, hiding it, its
  * source's link, "Gruppe wählen" for a date one group of a course has, editing and deleting an own date, its stored note and
- * where it comes from.
+ * where it comes from. `subject`: whose entry of a shared exam registration it is (`SharedEntries`), named once it is hidden.
  */
-export function useEventActions(event: StudyEvent) {
+export function useEventActions(event: StudyEvent, subject?: string) {
   const { study, interests, courseGroups } = useSnapshotSelector(
     (s) => ({ study: s.study, interests: s.interests, courseGroups: s.courseGroups }),
     shallowEqual,
@@ -43,7 +43,7 @@ export function useEventActions(event: StudyEvent) {
   const hide = () => {
     void actions.study.setEventState(event.id, { hidden: true });
     toast({
-      text: "Ausgeblendet.",
+      text: subject ? `${subject} ausgeblendet.` : "Ausgeblendet.",
       action: { label: "Rückgängig", onPress: () => void actions.study.setEventState(event.id, { hidden: false }) },
     });
   };
