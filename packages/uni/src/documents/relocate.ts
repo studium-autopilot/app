@@ -161,7 +161,8 @@ export async function moveContents(
 
 /**
  * Puts `after` in place of `before` (new name or parent) and moves the folder on disk. Returns false and restores the tree
- * when the file system failed; the next listing tries again.
+ * when the file system failed, or the store (a full disk): then the folder goes back too. The pending move alone wouldn't bring
+ * its row along, as the run's next move replaces it. The next listing tries again.
  */
 export async function relocateContainer(
   deps: RelocateDeps,
@@ -172,20 +173,23 @@ export async function relocateContainer(
   setContainer(deps.tree, after);
   const to = containerPath(deps.tree, after.id);
   const moves = from !== null && to !== null && from !== to;
+  let moved: MoveResult = "same";
   try {
     if (moves) {
       const pending: PendingMove = { kind: "container", row: after, from };
       await setMoving(deps.store, pending);
-      const moved = await moveEntry(deps.fs, from, to, (temp) => setMoving(deps.store, { ...pending, temp }));
+      moved = await moveEntry(deps.fs, from, to, (temp) => setMoving(deps.store, { ...pending, temp }));
       if (moved === "occupied") await moveContents(deps, after.id, from, to);
     }
     await deps.store.putContainer(after);
-    if (moves) await setMoving(deps.store, null);
-    return true;
   } catch {
+    if (moves && moved === "moved") await moveEntry(deps.fs, to, from).catch(() => undefined);
     setContainer(deps.tree, before);
     return false;
   }
+  // The row is written: a pending move that stays is one the next run finds done.
+  if (moves) await setMoving(deps.store, null).catch(() => undefined);
+  return true;
 }
 
 /**
