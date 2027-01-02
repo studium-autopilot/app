@@ -18,6 +18,8 @@ export interface KeyListener {
   take: (press: PageKeyPress, place: KeyPlace) => boolean;
   /** It listens for a panel or sheet over the page: an open dialog to every other listener. */
   panel: boolean;
+  /** It takes Esc for the field being typed in, before the page or panel around it. */
+  field?: boolean;
 }
 
 const native = Platform.OS === "web" ? null : requireOptionalNativeModule<HardwareKeysModule>("HardwareKeys");
@@ -32,7 +34,8 @@ const tell = () => native?.take([...new Set([...listeners].flatMap((listener) =>
 // `modal` is an open `Modal` of the app's own, which its panel's listener closes (iOS; an Android one hears its keys itself).
 native?.addListener("onKey", ({ editing, typed, dialog, modal = false, ...press }) => {
   const heard = [...listeners];
-  const top = heard.findLast((listener) => listener.panel);
+  const panel = heard.findLast((listener) => listener.panel);
+  const top = press.key === "Escape" ? heard.findLast((listener) => listener.panel || listener.field) : panel;
   for (const listener of heard) {
     const covered = listener !== top && (modal || top !== undefined);
     listener.take(press, { editing, typed, picker: false, dialog: dialog || covered });
@@ -49,11 +52,12 @@ export function listenHardwareKeys(listener: KeyListener): () => void {
   };
 }
 
-/** Esc for a panel or sheet over the page (`EscapeKeyProvider`): of several, only the topmost hears it. */
-export function listenEscape(onEscape: () => void): () => void {
+/** Esc for a panel or sheet over the page, or a field in them (`EscapeKeyProvider`): of several, only the topmost hears it. */
+export function listenEscape(onEscape: () => void, field = false): () => void {
   return listenHardwareKeys({
     keys: ["Escape"],
-    panel: true,
+    panel: !field,
+    field,
     take: (press, place) => {
       if (press.key !== "Escape" || press.repeat || place.dialog) return false;
       onEscape();
