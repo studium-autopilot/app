@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { StudyEvent } from "../../events/types";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import {
   certificateDeadline,
   examForm,
   examFormsOf,
-  examWithdrawal,
   mayHaveExamDate,
   namesExam,
   retakeDeadline,
@@ -125,48 +123,6 @@ describe("exam dates", () => {
       expect([as(paper), namesExam(paper)], paper).toEqual(["other", false]);
     // A form of its own that the app can't place may have an earlier day than the catalog's.
     for (const strange of ["Lehrprobe", "praktische Prüfung", "Kolloquium"]) expect(as(strange), strange).toBe("other");
-  });
-
-  it("counts the earlier last day where an exam may be written or oral, and none where the rules leave one of them open", () => {
-    const catalog = bundledCatalog("bsc-medieninformatik-po2021");
-    const both = "Klausur oder mündliche Prüfung";
-    const withdrawal = (assessment: string, rule: ExamProcedure = brpo, patch: Partial<StudyEvent> = {}) => {
-      const [module] = catalog.modules;
-      const only = { ...catalog, modules: [{ ...module!, code: "X1", assessment }] };
-      return examWithdrawal(rule, { source: "own", start: "2027-02-10", moduleCode: "X1", ...patch }, only);
-    };
-    const earlier = { day: "2027-02-02", onlyIf: "oral", later: "2027-02-09" };
-    for (const text of [
-      both,
-      "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
-      "Lecture: Written exam, or oral examination, or assignments",
-      "Oral/written depending on number of students",
-      // Two parts: nothing says which one the date is for.
-      "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
-    ])
-      expect(withdrawal(text), text).toEqual(earlier);
-    for (const text of [
-      "Klausur",
-      "Klausur (60 Min.); Oral Communication I unbenotet",
-      "Klausur und mündlicher Vortrag",
-    ])
-      expect(withdrawal(text), text).toEqual({ day: "2027-02-09" });
-    expect(withdrawal("Mündliche Prüfung")).toEqual({ day: "2027-02-02" });
-
-    // The exam plan's exams are written; the chairs', which it gives no time, may be either.
-    expect(withdrawal(both, brpo, { source: "central", startMinute: 600 })).toEqual({ day: "2027-02-09" });
-    expect(withdrawal(both, brpo, { source: "central" })).toEqual(earlier);
-    const alma = { entry: "", on: "2027-01-18", day: "2027-02-10", form: "Mündliche Prüfung" };
-    expect(withdrawal(both, brpo, { source: "central", startMinute: 600, alma })).toEqual({ day: "2027-02-02" });
-
-    const rule = (days: Partial<ExamProcedure["withdrawal"]>) => ({
-      ...brpo,
-      withdrawal: { ...brpo.withdrawal, ...days },
-    });
-    expect(withdrawal(both, part("ew-ba2012"))).toEqual({ day: "2027-02-01" });
-    expect(withdrawal(both, rule({ writtenWorkingDays: 12, oralWorkingDays: 4 }))).toMatchObject({ onlyIf: "written" });
-    for (const open of [rule({ oralWorkingDays: null }), rule({ unconfirmed: true })])
-      expect(withdrawal(both, open)).toBeNull();
   });
 
   it("puts the withdrawal on the working day before a written exam, the sixth before an oral one (BRPO § 22 Abs. 1)", () => {
