@@ -44,7 +44,7 @@ export interface MirrorValues {
   mine: MirrorMine;
   /**
    * Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. Each
-   * counts only for the download it was made of (absent in those from before that was kept).
+   * counts only for the download it was made of (absent in those from before that was kept, which only the size and time place).
    */
   hashes: Readonly<Record<string, FileHash>>;
   /** Files the manifest names, and those with the ones still to go, after the last push. */

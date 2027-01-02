@@ -38,7 +38,7 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
     const info = await files.stat(candidate.path).catch(() => null);
     const { synced, downloadedAt } = candidate;
     const last = cache[candidate.id];
-    const cached = last && (last.downloadedAt ?? downloadedAt) === downloadedAt ? last : undefined;
+    const cached = last?.downloadedAt === downloadedAt ? last : undefined;
     if (info === null) {
       // Back as a placeholder, only this says that the student wrote into it.
       if (cached) hashes[candidate.id] = cached;
@@ -55,8 +55,10 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
       entries.push(mirrorEntry(candidate, { sha256: synced.sha256, size }));
       continue;
     }
-    const known = cached && cached.size === size && cached.modifiedAt === modifiedAt;
-    const sha256 = known ? cached.sha256 : await files.hashFile(candidate.path).catch(() => null);
+    // One from before its download was kept may be an earlier download's: only the file's own size and time say that it isn't.
+    const known =
+      last?.size === size && last.modifiedAt === modifiedAt && (last.downloadedAt ?? downloadedAt) === downloadedAt;
+    const sha256 = known ? last.sha256 : await files.hashFile(candidate.path).catch(() => null);
     // A file iCloud couldn't hand over in time is left for the next push.
     if (sha256 === null) {
       if (cached) hashes[candidate.id] = cached;

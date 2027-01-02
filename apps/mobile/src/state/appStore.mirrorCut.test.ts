@@ -6,6 +6,7 @@ import { renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
+import type { MirrorValues } from "../services/mirror/values";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
 import { closeStores, copied, pdfs, refreshed, shaOf } from "./testing/mirrorCopied";
 import { onServer, pushed } from "./testing/mirrorStore";
@@ -138,27 +139,48 @@ describe("a push that is cut off", () => {
     expectWhole(onServer(server));
   });
 
-  it("takes the notes of an earlier download for no version of a new one iCloud only shows a placeholder of", async () => {
-    const { env, state, server, open, documents, annotated, notes } = await copied();
-    await closeStores();
-    const db = openNodeDb(env.dbPath);
-    const rows = await db.all<{ id: string; data: string }>("SELECT id, data FROM doc_document");
-    const old = rows.find((row) => annotated.endsWith((JSON.parse(row.data) as { name: string }).name));
-    const data = JSON.stringify({ ...JSON.parse(old?.data ?? "{}"), downloadedAt: state.now });
-    await db.run("UPDATE doc_document SET data = ? WHERE id = ?", [data, old?.id ?? ""]);
-    await db.close();
+  it.each([
+    ["this version of the app", false],
+    ["an earlier one, which didn't keep the download", true],
+  ])(
+    "takes notes of an earlier download for no version of a new one iCloud only shows a placeholder of (%s)",
+    async (_, old) => {
+      const { env, state, server, open, documents, annotated, notes } = await copied();
+      await closeStores();
+      const db = openNodeDb(env.dbPath);
+      const rows = await db.all<{ id: string; data: string }>("SELECT id, data FROM doc_document");
+      const file = rows.find((row) => annotated.endsWith((JSON.parse(row.data) as { name: string }).name));
+      const data = JSON.stringify({ ...JSON.parse(file?.data ?? "{}"), downloadedAt: state.now });
+      await db.run("UPDATE doc_document SET data = ? WHERE id = ?", [data, file?.id ?? ""]);
+      if (old) {
+        const [row] = await db.all<{ value: string }>("SELECT value FROM device_value WHERE key = 'mirror'");
+        const {
+          mine: _mine,
+          named: _named,
+          unnamed: _unnamed,
+          hashes,
+          ...rest
+        } = JSON.parse(row?.value ?? "{}") as MirrorValues;
+        const before = Object.entries(hashes).map(([id, { downloadedAt: __, ...hash }]) => [id, hash]);
+        expect(before).not.toEqual([]);
+        await db.run("UPDATE device_value SET value = ? WHERE key = 'mirror'", [
+          JSON.stringify({ ...rest, hashes: Object.fromEntries(before) }),
+        ]);
+      }
+      await db.close();
 
-    const again = await open(env);
-    state.placeholder = basename(annotated);
-    // Without a change elsewhere nothing would go.
-    writeFileSync(pdfs(documents).sort()[1] ?? "", "other notes");
-    await refreshed(again, state);
-    state.placeholder = null;
-    writeFileSync(annotated, "notes on the new one");
-    await refreshed(again, state);
-    expect(onServer(server).blobs).toEqual(expect.arrayContaining([notes, shaOf("notes on the new one")]));
-    expectWhole(onServer(server));
-  });
+      const again = await open(env);
+      state.placeholder = basename(annotated);
+      // Without a change elsewhere nothing would go.
+      writeFileSync(pdfs(documents).sort()[1] ?? "", "other notes");
+      await refreshed(again, state);
+      state.placeholder = null;
+      writeFileSync(annotated, "notes on the new one");
+      await refreshed(again, state);
+      expect(onServer(server).blobs).toEqual(expect.arrayContaining([notes, shaOf("notes on the new one")]));
+      expectWhole(onServer(server));
+    },
+  );
 
   it("writes the manifest again when the server's isn't the one it last heard of", async () => {
     const { store, state, server, annotated, notes, before } = await copied();
