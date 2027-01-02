@@ -16,8 +16,9 @@ const MIDDLE = 2;
  * The Windows app and a browser show pictures of the road. Drawn live it held the page up there: a start one sees once is not worth
  * a slower button. Only the mark moves, by the same camera as on the phones.
  */
-export function useScene({ frame, still, step, reading, away, lift, spoken, list }: SceneInput): Scene {
-  const place = placeOf({ step, reading, away });
+export function useScene({ frame, still, step, reading, lift, spoken, list }: SceneInput): Scene {
+  // One picture for the sign-in, whether the university can be reached or not: the mark flies over that one.
+  const place = placeOf({ step, reading, away: false });
   const [begins] = useState(() => shotOf("start", frame, { today: MIDDLE, lane: 0, words: 0 }).cam);
   const world = useWorld(begins);
   const past = useSharedValue(0);

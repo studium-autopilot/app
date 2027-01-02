@@ -271,7 +271,8 @@ function AppStack() {
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
       <StartLinkOpener storeReady={ready} onboarded={onboarded} />
-      {newStart ? <StartStage /> : <ArrivalCover />}
+      <ArrivalCover />
+      {newStart ? <StartStage /> : null}
       {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>

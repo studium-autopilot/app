@@ -11,8 +11,10 @@ export interface Flow {
   page: Page;
   /** The pages one came by, for the way back. */
   trail: readonly Page[];
-  /** The university said it; else the student chose by hand. */
+  /** The university has said who they are; else the student says it by hand. */
   told: boolean;
+  /** The programme is the one it named, regulations included: not one the student has put in its place. */
+  named: boolean;
   /** The programme's name as the next page's title, and its first subject's alone. */
   title: string;
   head: string;
@@ -20,8 +22,6 @@ export interface Flow {
   semester: number | null;
   /** The semester whose road lies in the middle; the others lie beside it. */
   first: number;
-  /** The Variante has been said. */
-  tracked: boolean;
 }
 
 export type FlowEvent =
@@ -36,12 +36,11 @@ export type FlowEvent =
   /** The other subject; null for one the app doesn't have. */
   | { kind: "parted"; title: string | null }
   | { kind: "semester"; semester: number }
-  | { kind: "tracked" }
   | { kind: "finished" };
 
 export const BEGIN: Flow = {
-  ...{ page: "start", trail: [], told: false, title: "", head: "" },
-  ...{ semester: null, first: 1, tracked: false },
+  ...{ page: "start", trail: [], told: false, named: false, title: "", head: "" },
+  ...{ semester: null, first: 1 },
 };
 
 const onTo = (flow: Flow, page: Page): Pick<Flow, "page" | "trail"> => ({ page, trail: [...flow.trail, flow.page] });
@@ -56,8 +55,8 @@ export function flowAfter(flow: Flow, event: FlowEvent): Flow {
     }
     case "told":
       return {
-        ...{ page: "semester", trail: [], told: true, title: event.title, head: event.title },
-        ...{ semester: event.semester, first: event.semester ?? 1, tracked: false },
+        ...{ page: "semester", trail: [], told: true, named: true, title: event.title, head: event.title },
+        ...{ semester: event.semester, first: event.semester ?? 1 },
       };
     case "unsure":
       return { ...flow, page: "programme", trail: [] };
@@ -65,7 +64,7 @@ export function flowAfter(flow: Flow, event: FlowEvent): Flow {
       return {
         ...{ ...flow, ...onTo(flow, event.parts ? "part" : "semester"), title: event.title, head: event.title },
         // Who corrects the programme keeps the semester: the university named it, or the student has just said it.
-        ...{ first: flow.semester ?? 1, tracked: false },
+        ...{ named: false, first: flow.semester ?? 1 },
       };
     case "parted":
       return {
@@ -76,8 +75,6 @@ export function flowAfter(flow: Flow, event: FlowEvent): Flow {
       if (event.semester < 1 || event.semester === flow.semester) return flow;
       return { ...flow, semester: event.semester, first: flow.semester === null ? event.semester : flow.first };
     }
-    case "tracked":
-      return { ...flow, tracked: true };
     case "finished":
       return { ...flow, page: "week", trail: [] };
   }

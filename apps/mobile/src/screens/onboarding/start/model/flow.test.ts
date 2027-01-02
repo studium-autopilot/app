@@ -17,14 +17,20 @@ describe("the way through the first start", () => {
     expect(walk({ kind: "go", to: "login" }, { kind: "unsure" })).toMatchObject({ page: "programme", trail: [] });
   });
 
-  it("keeps the semester of who corrects the programme, and asks for the Variante again", () => {
+  it("keeps the semester of who corrects the programme", () => {
     const corrected = walk(
       { kind: "told", title: "Biologie", semester: 3 },
-      { kind: "tracked" },
       { kind: "go", to: "programme" },
       { kind: "picked", title: "Chemie", parts: false },
     );
-    expect(corrected).toMatchObject({ page: "semester", title: "Chemie", semester: 3, tracked: false });
+    expect(corrected).toMatchObject({
+      page: "semester",
+      title: "Chemie",
+      semester: 3,
+      first: 3,
+      told: true,
+      named: false,
+    });
   });
 
   it("asks for the other subject of two, and names both once it is said", () => {

@@ -1,20 +1,26 @@
 import * as Haptics from "expo-haptics";
-import { useCallback, useEffect, useReducer } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import { Keyboard, Linking, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { desktopScreens } from "../../../native/desktopPlatform";
 import { eduVpnLink } from "../../../runtime/eduVpn";
+import { useNow } from "../../model/useNow";
 import { useReduceMotion, useTheme } from "../../../ui";
+import type { From } from "./ground/scene";
 import { useScene } from "./ground/useScene";
 import { BEGIN, flowAfter, stepOf, type Page } from "./model/flow";
-import { useReach } from "./model/reading";
-import type { FirstStart } from "./model/useFirstStart";
+import { questionsOf } from "./model/questions";
+import { useReach, type Enrolled } from "./model/reading";
+import { startOf, type FirstStart } from "./model/useFirstStart";
 import { useLists } from "./model/useLists";
+import { useOwn } from "./model/useOwn";
+import { KnownPage } from "./pages/KnownPage";
 import { Opening } from "./pages/Opening";
 import { SearchHead } from "./pages/SearchHead";
 import { SignIn } from "./pages/SignIn";
 import { Waiting, type Words } from "./pages/Waiting";
+import { Which } from "./pages/Which";
 import { DegreeBar } from "./parts/DegreeBar";
 import { Key, type KeyProps } from "./parts/Key";
 import { barPlace, headTop, overBar } from "./parts/place";
@@ -25,6 +31,8 @@ import { useKeyboardLift } from "./parts/useKeyboardLift";
 
 /** Where the opening's words end before they have been measured. */
 const WORDS = 140;
+/** Where the words over the week end before they have been measured. */
+const KNOWN = 190;
 /** The degrees come once the keys have come together, in ms. */
 const TABS = 420;
 const NOT_IN_ALMA = "Angemeldet. In Alma stand dein Studiengang nicht eindeutig.";
@@ -38,9 +46,10 @@ export function Start({ start }: { start: FirstStart }) {
   const still = useReduceMotion();
   const frame = useFrame();
   const [flow, tell] = useReducer(flowAfter, BEGIN);
-  const { page, trail } = flow;
+  const { page, trail, semester, told, named } = flow;
   const step = stepOf(page);
   const { login, said } = start;
+  const { today } = useNow();
   const { reach, again, leavesForVpn } = useReach(step === "login");
   const away = reach === "outside" || reach === "offline";
   /** From "Verbinden" until the university has said what the student studies. */
@@ -53,57 +62,91 @@ export function Start({ start }: { start: FirstStart }) {
     tell({ kind: "go", to });
   };
   const lists = useLists({ page, degree: start.degree });
-  const choose = (key: string) => {
+  const [from, setFrom] = useState<From | null>(null);
+  const [foot, setFoot] = useState(headTop(frame) + KNOWN);
+  const choose = (key: string, flown: From | null) => {
     const picked = lists.listing.picks.get(key);
     if (!picked) return;
     if (picked.kind === "missing") return go("missing");
+    setFrom(flown);
     if (picked.kind === "named") {
       start.nameMissing(picked.name);
       return tell({ kind: "picked", title: picked.name, parts: false });
     }
     if (picked.kind === "part") {
-      start.pickPart(picked.family, flow.semester);
+      start.pickPart(picked.family, semester);
       return tell({ kind: "parted", title: picked.title });
     }
-    const parts = start.pickProgramme(picked.family, flow.semester);
+    const parts = start.pickProgramme(picked.family, semester);
     tell({ kind: "picked", title: picked.title, parts });
   };
   const list = {
     ...{ on: step === "programme", page: lists.key, onChoose: choose },
     ...{ items: lists.listing.items, note: lists.listing.note },
   };
-  const scene = useScene({ frame, still, asking: true, step, reading, away, lift, spoken, list });
+  const track = start.track ?? "open";
+  const own = useOwn({ semester: step === "semester" || step === "week" ? semester : null, first: flow.first, track });
+  const say = (n: number) => {
+    if (n < 1 || n === semester) return;
+    if (!named) start.followSemester(semester, n);
+    tell({ kind: "semester", semester: n });
+  };
+  const scene = useScene({
+    ...{ frame, still, asking: true, step, reading, away, lift, spoken, list, own, foot },
+    signed: said.kind !== "nothing",
+    onStep: (by) => semester !== null && say(semester + by),
+  });
 
+  const confirm = (one: Enrolled) => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setFrom(null);
+    start.enrol(one);
+    tell({ kind: "told", title: one.name, semester: one.semester });
+  };
+  /** Alma has more than one programme, and only the student knows which of them the app is for. */
+  const between = page === "login" && said.kind === "read" && said.certain && said.enrolled.length > 1;
   // The university's answer, once: what it is sure of is the student's programme, and everything else is theirs to say.
   useEffect(() => {
     if (said.kind !== "read" || step !== "login") return;
     const [one, two] = said.enrolled;
-    if (!said.certain || !one || two) return tell({ kind: "unsure" });
-    start.enrol(one);
-    tell({ kind: "told", title: one.name, semester: one.semester });
+    if (!said.certain || !one) tell({ kind: "unsure" });
+    else if (!two) confirm(one);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [said, page]);
 
+  const { questions, open } = questionsOf(start, own, named);
   const button: KeyProps | null =
     step === "start"
       ? { label: "Mit der Uni verbinden", onPress: () => go("login") }
-      : step !== "login"
-        ? null
-        : away
-          ? { label: "Studiengang selbst wählen", onPress: () => go("programme") }
-          : {
-              label: "Verbinden",
-              disabled: login.connect.disabled,
-              onPress: () => {
-                Keyboard.dismiss();
-                login.connect.onPress();
-              },
-            };
-  const waiting: Words | null = !reading
-    ? null
-    : said.kind === "nothing"
-      ? { title: "Anmelden …", text: null }
-      : { title: "Angemeldet.", text: "Die App sucht deinen Studiengang in Alma." };
+      : step === "semester"
+        ? {
+            label: told ? "Stimmt" : "Weiter",
+            disabled: semester === null || open,
+            onPress: () => {
+              if (semester === null) return;
+              Keyboard.dismiss();
+              tell({ kind: "finished" });
+              start.finish(semester);
+            },
+          }
+        : step !== "login"
+          ? null
+          : away
+            ? { label: "Studiengang selbst wählen", onPress: () => go("programme") }
+            : {
+                label: "Verbinden",
+                disabled: login.connect.disabled,
+                onPress: () => {
+                  Keyboard.dismiss();
+                  login.connect.onPress();
+                },
+              };
+  const waiting: Words | null =
+    !reading || between
+      ? null
+      : said.kind === "nothing"
+        ? { title: "Anmelden …", text: null }
+        : { title: "Angemeldet.", text: "Die App sucht deinen Studiengang in Alma." };
   const bar = barPlace(frame);
   const riding = useAnimatedStyle(() => ({
     transform: [{ translateY: -Math.max(0, lift.value - bar.bottom + 14) }],
@@ -135,7 +178,7 @@ export function Start({ start }: { start: FirstStart }) {
         early={step === "login"}
         still={still}
         frame={frame}
-        note={page === "programme" && said.kind === "read" && !flow.told ? NOT_IN_ALMA : null}
+        note={page === "programme" && said.kind === "read" && !told ? NOT_IN_ALMA : null}
         query={lists.query}
         onQuery={lists.setQuery}
       />
@@ -156,6 +199,23 @@ export function Start({ start }: { start: FirstStart }) {
           }}
         />
       </Show>
+      <Which on={between} still={still} frame={frame} between={between ? said.enrolled : []} onPick={confirm} />
+      <KnownPage
+        on={step === "semester"}
+        early={step === "programme" || reading}
+        still={still}
+        frame={frame}
+        title={flow.title}
+        from={from}
+        told={told}
+        semester={semester}
+        since={semester === null ? null : startOf(today, semester)}
+        po={named ? start.po : null}
+        questions={questions}
+        onSemester={say}
+        onTitle={() => go("programme")}
+        onFoot={setFoot}
+      />
       <Waiting said={waiting} still={still} frame={frame} onFoot={onFoot} />
       <Animated.View
         style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }, riding]}
