@@ -24,6 +24,7 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
   const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
   const item = props && props.items ? props.items[0] : undefined;
   const empty = props && props.empty ? props.empty : "Noch kein Stundenplan";
+  const outdated = props && props.outdated;
   if (family === "accessoryInline") {
     return <Text modifiers={[clear]}>{item ? item.inline : empty}</Text>;
   }
@@ -33,7 +34,7 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
         <AccessoryWidgetBackground />
         <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
           <Text modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}>
-            {item ? item.code : "–"}
+            {item ? item.code : outdated ? "App" : "–"}
           </Text>
           <Text
             modifiers={[
@@ -43,7 +44,7 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
               minimumScaleFactor(0.5),
             ]}
           >
-            {item ? item.start : "–"}
+            {item ? item.start : outdated ? "öffnen" : "–"}
           </Text>
           <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
             {item ? item.day : ""}

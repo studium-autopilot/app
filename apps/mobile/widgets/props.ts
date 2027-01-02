@@ -88,6 +88,8 @@ export interface DueItem {
 
 export interface NextProps {
   colours: WidgetColours;
+  /** In the last entry only (`withEnds`): the home-screen widget says this and nothing else, the round one "App öffnen". */
+  outdated?: string;
   items: DueItem[];
   /** Shown when `items` is empty. */
   empty: string;
@@ -117,6 +119,8 @@ export interface ClassItem {
 }
 
 export interface ClassProps {
+  /** As `NextProps.outdated`. */
+  outdated?: string;
   items: ClassItem[];
   /** Shown when `items` is empty: "vorlesungsfrei", "Keine Lehrveranstaltungen". */
   empty: string;
@@ -125,6 +129,8 @@ export interface ClassProps {
 /** "Lernen": what Heute's Lernen tile says, for the home screen and the lock screen. */
 export interface LearnProps {
   colours: WidgetColours;
+  /** As `NextProps.outdated`. */
+  outdated?: string;
   /** The large line: "25 Min.", "16 Karten" when only cards wait, "geschafft", "nichts eingeplant". */
   value: string;
   /** "16 Karten" under the minutes; "" when the value names the cards or none are due. */
