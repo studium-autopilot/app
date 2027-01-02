@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepOnServer, mineAfter, mineBefore, type MirrorKeepInput } from "./mirrorKeep";
+import { keepOnServer, mineAfter, mineBefore, notNamed, type MirrorKeepInput } from "./mirrorKeep";
 import { manifestFile, MIRROR_MAX_BYTES, type ManifestFile, type MirrorEntry } from "./mirrorManifest";
 
 const sha = (c: string) => c.repeat(64);
@@ -202,6 +202,13 @@ describe("what stays on the student's server", () => {
     // It never arrived, or the manifest did and only its answer got lost.
     expect(settle({ gone: new Set([sha("c")]) }).files).toEqual([["S100/1.pdf", "b", false]]);
     expect(settle({ server: [there(second)] })).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [] });
+  });
+
+  it("tells every document whose bytes are up or on their way without the manifest naming it", () => {
+    const entries = [entry("1", sha("a")), entry("2", sha("a")), entry("3", sha("b")), entry("4", sha("c"))];
+    const up = new Set([sha("a"), sha("b")]);
+    const server = [there(entry("1", sha("a"))), there(entry("3", sha("d")))];
+    expect(notNamed(entries, server, up).map((one) => one.id)).toEqual(["2", "3"]);
   });
 
   it("starts an annotated file's versions anew with another download", () => {

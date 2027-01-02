@@ -14,6 +14,7 @@ import {
   mineAfter,
   mineBefore,
   mirrorManifest,
+  notNamed,
   planMirror,
   readManifest,
   type ManifestFile,
@@ -227,16 +228,21 @@ async function contact(
   const current: MirrorEntry[] = [...entries];
   let { unnamed, mine } = m;
   const keep = () => keepOnServer({ entries: current, server, unnamed, deleted, replaced, known, gone, mine });
-  // Before they go: whenever this push ends, the next one knows what may be up without a name.
-  const announce = (uploads: readonly MirrorEntry[]) => {
-    const fresh = uploads.map((entry) => ({ file: manifestFile(entry), downloadedAt: entry.downloadedAt }));
-    const shas = new Set(uploads.map((entry) => entry.sha256));
-    unnamed = [...unnamed.filter((one) => !shas.has(one.file.sha256)), ...fresh];
-    mine = mineBefore(mine, uploads);
-    return write({ unnamed, mine });
+  // Before they go: whenever this push ends, the next one knows what may be up without a name, and for which documents.
+  const announce = async (uploads: readonly MirrorEntry[]) => {
+    const fresh = notNamed(current, server, new Set([...known, ...uploads.map((entry) => entry.sha256)]));
+    if (!fresh.length) return;
+    const keys = new Set(fresh.map((entry) => `${entry.id} ${entry.sha256}`));
+    unnamed = [
+      ...unnamed.filter(({ file }) => !keys.has(`${file.iliasId} ${file.sha256}`)),
+      ...fresh.map((entry) => ({ file: manifestFile(entry), downloadedAt: entry.downloadedAt })),
+    ];
+    mine = mineBefore(mine, fresh);
+    await write({ unnamed, mine });
   };
   const plan = planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() });
-  if (plan.length) await announce(plan);
+  await announce(plan);
+  const tried = new Set<string>();
   for (const planned of plan) {
     if (over()) break;
     const blob = await blobOf(rt, planned, hashes);
@@ -245,6 +251,7 @@ async function contact(
     if (known.has(blob.entry.sha256)) continue;
     if (blob.entry.sha256 !== planned.sha256) await announce([blob.entry]);
     live();
+    tried.add(blob.entry.sha256);
     const put = await http({
       method: "PUT",
       path: `blobs/${blob.entry.sha256}`,
@@ -297,7 +304,8 @@ async function contact(
     total: files.length + pending,
     hashes,
     treeSha,
-    unnamed: unnamed.filter(({ file }) => !known.has(file.sha256) && !gone.has(file.sha256)),
+    // One tried without an answer may have arrived, whatever the server said before it: the next push asks.
+    unnamed: unnamed.filter(({ file: { sha256: of } }) => !known.has(of) && (!gone.has(of) || tried.has(of))),
     mine: mineAfter(mine, current, known),
   });
 

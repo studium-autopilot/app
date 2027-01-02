@@ -111,6 +111,19 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
   return { files, pending: within.length - up.size, drops: [...dropped].filter((sha) => !blobs.has(sha)).sort() };
 }
 
+/**
+ * The entries the server's manifest doesn't name with these bytes, of those whose blob is in `up`: one may have gone up for another
+ * document with the same bytes, and only this document says that it is this one's too.
+ */
+export function notNamed(
+  entries: readonly MirrorEntry[],
+  server: readonly ManifestFile[],
+  up: ReadonlySet<string>,
+): MirrorEntry[] {
+  const named = new Set(server.map((file) => `${file.iliasId} ${file.sha256}`));
+  return withinMirrorLimit(entries).filter(({ id, sha256 }) => up.has(sha256) && !named.has(`${id} ${sha256}`));
+}
+
 /** `MirrorMine` before these entries go up: a push may end before the manifest names them. */
 export function mineBefore(mine: MirrorMine, uploads: readonly MirrorEntry[]): MirrorMine {
   const next = { ...mine };

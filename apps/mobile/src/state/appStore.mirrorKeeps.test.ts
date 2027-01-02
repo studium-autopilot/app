@@ -35,7 +35,14 @@ function pdfs(dir: string): string[] {
 /** A student's device with everything on their server, one file annotated. */
 async function copied({ inCloud = false } = {}) {
   const server = createWebMirror("up");
-  const state = { account: "a" as string | null, folder: "A" as string | null, marked: false, now: NOON, full: false };
+  const state = {
+    account: "a" as string | null,
+    folder: "A" as string | null,
+    marked: false,
+    now: NOON,
+    full: false,
+    losesAnswer: false,
+  };
   const open = async (env: TestEnvironment) => {
     const cloudFolder = (account: string) => join(env.root, `iCloud ${account}`, "Documents");
     const iCloud: ICloudDrive = {
@@ -58,10 +65,16 @@ async function copied({ inCloud = false } = {}) {
       autoRefresh: false,
       mirror: {
         // Full in the moment between the last upload and the manifest.
-        fetch: (url, init) =>
-          state.full && init.method === "PUT" && url.endsWith("manifest.json")
-            ? Promise.resolve({ status: 507, url, text: async () => "" })
-            : server.fetch(url, init),
+        fetch: async (url, init) => {
+          if (state.full && init.method === "PUT" && url.endsWith("manifest.json"))
+            return { status: 507, url, text: async () => "" };
+          const answer = await server.fetch(url, init);
+          if (!state.losesAnswer || init.method !== "PUT" || !url.includes("/blobs/")) return answer;
+          // The upload arrives, and the time for the push is over before its answer comes.
+          state.losesAnswer = false;
+          state.now += HOUR;
+          throw new TypeError("Network request failed");
+        },
         standIn: true,
       },
     });
@@ -218,6 +231,46 @@ describe("the copy on the student's server", () => {
       expect(new Set(manifest?.files.map((file) => file.sha256))).toEqual(new Set(blobs));
     },
   );
+
+  it.each(["the student's notes", "other notes"])(
+    "keeps notes two files share when one is deleted and the other out of reach (%s)",
+    async (text) => {
+      const { env, store, state, server, documents, annotated } = await copied();
+      const other = pdfs(documents).sort()[1] ?? "";
+      for (const file of [annotated, other]) writeFileSync(file, text);
+      state.full = true;
+      await refreshed(store, state);
+      rmSync(annotated);
+      await refreshed(store, state);
+
+      state.full = false;
+      await until(() => renameSync(documents, join(env.root, "Documents-out")));
+      state.folder = null;
+      await refreshed(store, state);
+      const { blobs, manifest } = onServer(server);
+      expect(blobs).toContain(shaOf(text));
+      expect(manifest?.files.filter((file) => file.sha256 === shaOf(text))).toHaveLength(1);
+    },
+  );
+
+  it("names an upload whose answer got lost, also when the file is out of reach by then", async () => {
+    const { env, store, state, server, documents, annotated, notes, before } = await copied();
+    writeFileSync(annotated, "the student's notes, and more of them");
+    const more = shaOf("the student's notes, and more of them");
+    state.losesAnswer = true;
+    await refreshed(store, state);
+    expect(onServer(server).blobs).toContain(more);
+    expect(onServer(server).manifest?.files.map((file) => file.sha256)).not.toContain(more);
+
+    await until(() => renameSync(documents, join(env.root, "Documents-out")));
+    state.folder = null;
+    await refreshed(store, state);
+    const { blobs, manifest } = onServer(server);
+    expect(blobs).toContain(more);
+    expect(blobs).not.toContain(notes);
+    expect(manifest?.files).toHaveLength(before.manifest?.files.length ?? 0);
+    expect(new Set(manifest?.files.map((file) => file.sha256))).toEqual(new Set(blobs));
+  });
 
   it("takes a file ILIAS has under a new id for the one it was", async () => {
     const { env, store, state, server, open, annotated, notes, before } = await copied();
