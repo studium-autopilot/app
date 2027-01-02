@@ -19,6 +19,7 @@
   "devDependencies": {
     "@electron/asar": "3.4.1",
     "@electron/fuses": "1.8.0",
+    "@hyzyla/pdfium": "3.0.1",
     "@playwright/test": "^1.65.1",
     "@studium-autopilot/bridge": "workspace:*",
     "@studium-autopilot/connector": "workspace:*",

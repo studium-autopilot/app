@@ -5,6 +5,9 @@
  * a POST to Alma's `/alma/rds`, each with `redirect: "manual"` so a 307/308 can't carry it on. Anything else that holds the
  * placeholder, or a password field aimed elsewhere, is refused before it is sent. A password the student just typed (the check of
  * a new login) passes the same target check; it was in the renderer anyway.
+ *
+ * The stored password goes only with the user name it was stored with. A login begun before another account was stored gets none:
+ * it ends as given up (`aborted`), before anything is sent and without a word to the login rules.
  */
 import { ALMA_HOST, ALMA_PATHS, IDP_HOST, UniError, hostOf, parseUrl, type FormField } from "@studium-autopilot/uni";
 import type { DesktopService } from "./services";
@@ -13,6 +16,8 @@ import type { DesktopService } from "./services";
 interface PasswordTarget {
   service: DesktopService;
   field: string;
+  /** The field of the same form with the user name. */
+  nameField: string;
   host: string;
   /** The path the POST must have (query ignored): exactly, or matching the pattern. */
   path: string | RegExp;
@@ -26,8 +31,8 @@ interface PasswordTarget {
 const IDP_LOGIN_PATH = /^\/idp\/profile(?:\/[A-Za-z0-9_-]+)+$/;
 
 const TARGETS: readonly PasswordTarget[] = [
-  { service: "ilias", field: "j_password", host: IDP_HOST, path: IDP_LOGIN_PATH },
-  { service: "alma", field: "fdsa", host: ALMA_HOST, path: ALMA_PATHS.loginAction },
+  { service: "ilias", field: "j_password", nameField: "j_username", host: IDP_HOST, path: IDP_LOGIN_PATH },
+  { service: "alma", field: "fdsa", nameField: "asdf", host: ALMA_HOST, path: ALMA_PATHS.loginAction },
 ];
 const PASSWORD_FIELDS = new Set(TARGETS.map((target) => target.field));
 
@@ -42,8 +47,8 @@ export interface OutgoingRequest {
 export interface PasswordGuardDeps {
   /** What the renderer reads in place of the stored password: random per run, so a page can't know it. */
   placeholder: string;
-  /** The stored password, decrypted now; null when none is stored. */
-  readStored(): Promise<string | null>;
+  /** The stored password, decrypted now; null when none is stored with this user name. */
+  readStored(userName: string): Promise<string | null>;
   /**
    * The login rules' claim on the stored password for this service (`loginWatch.ts`), taken before the vault is read: null when it
    * may not go now, so two POSTs at once can't both pass the rules.
@@ -93,13 +98,15 @@ export async function preparePasswordForm(request: OutgoingRequest, deps: Passwo
   if (!usesStored) return { form: request.form, usesStored: false };
   const claim = await deps.claim(request.service);
   if (!claim) throw refused(request.url);
-  const password = await deps.readStored().catch((error: unknown) => {
+  const nameField = TARGETS.find((target) => target.service === request.service)?.nameField;
+  const userName = request.form.find(([name]) => name === nameField)?.[1] ?? "";
+  const password = await deps.readStored(userName).catch((error: unknown) => {
     claim.release();
     throw error;
   });
   if (!password) {
     claim.release();
-    throw refused(request.url);
+    throw new UniError("aborted", { host: hostOf(request.url) });
   }
   return {
     form: request.form.map(([name, value]): FormField => [name, value === deps.placeholder ? password : value]),
