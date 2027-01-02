@@ -24,6 +24,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { knownEntry, knownTexts, textSource } from "./licenses-known.mjs";
 import { pdfReaderEntries } from "./licenses-pdfium.mjs";
+import { widgetsLibraryEntry } from "./licenses-widgets.mjs";
 import { bundleDir, exportBundles, exportEnv, PLATFORMS } from "./release-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -113,8 +114,8 @@ const FONTS = [{ name: "Vollkorn", version: "5.001", license: "OFL-1.1", text: "
 
 /**
  * What only the Windows app ships: Electron at the version the lock has and the Chromium it is built on (its DEPS file names
- * it), with their licence texts from GitHub, and the PDF reader. The licences of Chromium's and PDFium's own parts ship beside the
- * app (`LICENSES.chromium.html`, `LICENSES.pdfium.md`).
+ * it), with their licence texts from GitHub, Microsoft's library for the widgets with its own, and the PDF reader. The licences of
+ * Chromium's and PDFium's own parts ship beside the app (`LICENSES.chromium.html`, `LICENSES.pdfium.md`).
  */
 async function windowsEntries() {
   const desktopRequire = createRequire(join(root, "apps/desktop/package.json"));
@@ -142,6 +143,7 @@ async function windowsEntries() {
       text: await textFor("Chromium", chromium, `chromium/chromium/${chromium}/LICENSE`),
     },
   ];
+  entries.push(await widgetsLibraryEntry(knownTexts(committed), offline));
   for (const entry of entries)
     if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
   entries.push(...pdfReaderEntries(dirname(dirname(desktopRequire.resolve("@hyzyla/pdfium/pdfium.wasm")))));

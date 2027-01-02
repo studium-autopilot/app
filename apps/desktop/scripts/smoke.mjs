@@ -3,6 +3,8 @@ import { checkReminders } from "./remindersCheck.mjs";
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
+import { buildWidgets } from "./widgets.mjs";
+import { checkWidgets } from "./widgetsCheck.mjs";
 /**
  * The Windows app's smoke test (docs/desktop.md): builds the main process and preload, starts Electron from source
  * with a throwaway profile (`--sa-profile`, so the real app data and Documents folder stay untouched) in demo mode on Monday
@@ -32,6 +34,7 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  *   join); the page's secrets refuse the relay's items, and its bridge has the relay's calls, the setup steps' included. The join itself, against the relay's fake:
  *   `apps/mobile/src/native/desktopRelayKeeper.test.ts`.
  * - `reminders.exe`, which only the Store package carries, compiles and settles what became of a due reminder (`remindersCheck.mjs`).
+ * - `widgets.exe`, the Store package's too, compiles and hands over the app's card (`widgetsCheck.mjs`).
  * Exit 0 when all hold, 1 with the reason otherwise. Needs the web export (`npm run build -w apps/desktop -- --web` once);
  * `--web` here builds it first.
  */
@@ -72,6 +75,8 @@ const fail = (text) => {
 
 buildReminders();
 step(`reminders.exe compiles and settles ${checkReminders()} cases`);
+await buildWidgets();
+step(`widgets.exe compiles and hands over the right card in ${checkWidgets()} cases`);
 
 const documents = join(profile, "Documents", "Studium Autopilot");
 // What a crash in a move across drives leaves (the app's staging pattern), next to a student's file of a similar name.

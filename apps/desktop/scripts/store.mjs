@@ -4,8 +4,9 @@
  * hosts and updates it, so it carries no signature, no update source and no installer script of ours.
  */
 import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import { builderConfig } from "./installer.mjs";
-import { HELPERS } from "./storeExtensions.mjs";
+import { HELPERS, withPackageExtensions } from "./storeExtensions.mjs";
 
 /**
  * The placeholder identity: what `storeIdentity.mjs` holds until Philip sends Partner Center's values, and the identity a
@@ -136,6 +137,7 @@ export function storeConfig({
     extraMetadata: { ...release.extraMetadata, description: STORE_DESCRIPTION },
     directories: { output, buildResources: assets },
     extraFiles: [...release.extraFiles, ...HELPERS],
+    appxManifestCreated: (file) => writeFileSync(file, withPackageExtensions(readFileSync(file, "utf8")), "utf8"),
     win: { ...release.win, target: [{ target: "appx", arch: ["x64"] }] },
     appx: {
       identityName: identity.identityName,

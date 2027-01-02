@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { matchesGlob } from "node:path";
 import { APPLICATION_ID, MIN_VERSION, STORE_DESCRIPTION, storeVersion } from "./store.mjs";
-import { COM_SERVERS, HELPERS, extensionsXml } from "./storeExtensions.mjs";
+import { COM_SERVERS, HELPERS, PACKAGE_EXTENSIONS, ROOT_FILES, extensionsXml } from "./storeExtensions.mjs";
 
 /** The attributes of the manifest's first `<tag …>`, by name; null when there is none. */
 function attributes(xml, tag) {
@@ -70,7 +70,8 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
   // task, a protocol, a file type).
   const flat = (value) => value.replace(/\s+/g, " ").replace(/> </g, "><").trim();
   const extensions = [...xml.matchAll(/<(?:\w+:)?Extensions(?:\s[^>]*)?>(.*?)<\/(?:\w+:)?Extensions>/gs)];
-  if (extensions.length !== 1 || flat(extensions[0][1]) !== flat(extensionsXml()))
+  const found = extensions.map((match) => flat(match[1]));
+  if (found.join("\n") !== [extensionsXml(), PACKAGE_EXTENSIONS].map(flat).join("\n"))
     problems.push("the manifest's Extensions aren't exactly storeExtensions.mjs's");
   return problems;
 }
@@ -80,6 +81,10 @@ export const helperProblems = (files) =>
   [...new Set([...HELPERS.map(({ to }) => to), ...COM_SERVERS.map(({ executable }) => executable)])]
     .filter((file) => !files.includes(file))
     .map((file) => `app\\${file} is missing`);
+
+/** The files `storeExtensions.mjs` puts in the package's root (`files`, by name) that aren't there. */
+export const rootProblems = (files) =>
+  ROOT_FILES.filter(({ to }) => !files.includes(to)).map(({ to }) => `${to} is missing in the package's root`);
 
 /** A PNG's size from its header. */
 export const pngSize = (bytes) => ({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });

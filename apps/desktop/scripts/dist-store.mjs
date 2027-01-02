@@ -32,11 +32,20 @@ import { build as buildPackage, Platform } from "electron-builder";
 import { asarFiles, buildKinds } from "./checkCopy.mjs";
 import { appVersion, builderConfig, FUSES, fuseStates, NO_SIGNING_SEARCH, prepareRelease } from "./installer.mjs";
 import { identityProblems, PLACEHOLDER_IDENTITY, placeholdersLeft, storeConfig, storeVersion } from "./store.mjs";
-import { assetProblems, helperProblems, manifestImages, manifestProblems, packedFileProblems } from "./storeCheck.mjs";
+import {
+  assetProblems,
+  helperProblems,
+  manifestImages,
+  manifestProblems,
+  packedFileProblems,
+  rootProblems,
+} from "./storeCheck.mjs";
 import { extensionsXml } from "./storeExtensions.mjs";
 import { STORE_IDENTITY } from "./storeIdentity.mjs";
+import { packRootFiles } from "./storeRoot.mjs";
 import { buildReminders } from "./reminders.mjs";
 import { tileSpecs, writeTiles } from "./tiles.mjs";
+import { buildWidgets } from "./widgets.mjs";
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = join(here, "..", "..");
@@ -94,6 +103,7 @@ const assets = join(work, "build");
 const tiles = writeTiles(icon, assets);
 say(`${tiles.files.length} tile images drawn from ${icon}, background ${tiles.backgroundColor}`);
 buildReminders();
+await buildWidgets();
 const extensions = join(work, "extensions.xml");
 writeFileSync(extensions, extensionsXml(), "utf8");
 const config = storeConfig({
@@ -107,6 +117,7 @@ const config = storeConfig({
   placeholder,
   backgroundColor: tiles.backgroundColor,
 });
+packRootFiles(here);
 const built = await buildPackage({
   projectDir: here,
   targets: Platform.WINDOWS.createTarget(),
@@ -146,6 +157,7 @@ const problems = [];
 const manifest = readFileSync(join(unpacked, "AppxManifest.xml"), "utf8");
 problems.push(...manifestProblems(manifest, { identity, version, backgroundColor: tiles.backgroundColor }));
 problems.push(...helperProblems(readdirSync(join(unpacked, "app"))));
+problems.push(...rootProblems(readdirSync(unpacked)));
 const packed = new Map(
   readdirSync(join(unpacked, "assets")).map((file) => [file, readFileSync(join(unpacked, "assets", file))]),
 );
