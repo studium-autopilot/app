@@ -8,6 +8,7 @@ import {
   GAP,
   nameLines,
   OPEN_LABEL,
+  pastPlan,
   semesterLabel,
   semesterLine,
   stretches,
@@ -85,7 +86,7 @@ export function PlanChart({
         plan
           ? [
               `Musterstudienplan: ${columns.length} Semester, ${amount(total, counted)}`,
-              names ? semesterLine(plan, now ?? 1) : null,
+              names && !pastPlan(plan, now) ? semesterLine(plan, now ?? 1) : null,
             ]
               .filter(Boolean)
               .join(". ")

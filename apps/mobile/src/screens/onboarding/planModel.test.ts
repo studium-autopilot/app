@@ -38,11 +38,11 @@ describe("the plan on the first start's stage", () => {
     expect(shape("open", 4)).toEqual([[1], [2], [3], [4], [5], [6]]);
   });
 
-  it("names a semester's modules, says so where it is open, and nothing outside the plan", () => {
+  it("names a semester's modules, says so where it is open and where the plan has ended", () => {
     const plan = planOf(ecoba, "open");
     expect(semesterLine(plan, 1)).toBe("1. Semester: BWL, Mathe, Datenanalyse, VWL, Jahresabschluss");
     expect(semesterLine(plan, 3)).toBe("3. Semester: je nach Variante");
-    expect(semesterLine(plan, 9)).toBeNull();
+    expect(semesterLine(plan, 9)).toBe("Der Musterstudienplan endet mit dem 6. Semester, du bist im 9.");
   });
 
   it("has something to draw for every programme of the app", () => {
@@ -59,7 +59,7 @@ describe("the plan on the first start's stage", () => {
       const one = study(id);
       return [...one.catalog.tracks.map((track) => track.id), "open"].flatMap((track) => {
         const plan = planOf(one, track);
-        return plan.map(({ n }) => semesterLine(plan, n) ?? "");
+        return [...plan.map(({ n }) => n), 20].map((n) => semesterLine(plan, n) ?? "");
       });
     });
     expect(lines.filter((line) => line.length > 84)).toEqual([]);

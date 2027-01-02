@@ -25,7 +25,7 @@ import { loginBrings } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { afterFrames, holdInFront } from "./coverHold";
 import { numbersRow, PlanChart } from "./PlanChart";
-import { namesFit, planOf, semesterLine } from "./planModel";
+import { namesFit, pastPlan, planOf, semesterLine } from "./planModel";
 import { StageCard } from "./StageCards";
 import { useStageRoom } from "./stageRoom";
 import { useScreenReader } from "./useScreenReader";
@@ -170,7 +170,7 @@ function ArrivalPlan() {
   const tall = regular ? Math.min(420, height - WORDS) : 190;
   const area = { width: Math.min(WIDEST, width - 2 * SPACE.xl) - 2 * SPACE.m, height: tall - numbersRow(fontScale) };
   const named = regular && namesFit(plan, area, unit, fontScale);
-  const line = named ? null : semesterLine(plan, n ?? 1);
+  const line = named && !pastPlan(plan, n) ? null : semesterLine(plan, n ?? 1);
   return (
     <StageCard label={programme} end={n ? `${n}. Fachsemester` : undefined}>
       <PlanChart plan={plan} id="arrival" now={n} height={tall} names={named} unit={unit} />
