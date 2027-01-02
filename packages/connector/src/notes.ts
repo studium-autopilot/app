@@ -27,11 +27,11 @@ export const NOTES = {
     "semester the university's Studienordnung names for it; whoever may miss it should ask the faculty.",
   noGesamtnote: "The regulations form no Gesamtnote: every state exam keeps its own grade. Never average them.",
   intermediateExam:
-    "Unless a part was failed, the dates of orientation and intermediateExam are the last possible day, a repeat included. The regulations ask for the " +
+    "Unless a part of the Orientierungsprüfung was failed, the dates of orientation and intermediateExam are the last possible day, a repeat included. The regulations ask for the " +
     "Orientierungsprüfung by the end of study semester 2 and the Zwischenprüfung by the end of study semester 4, so tell the " +
-    "student that semester too where it ends before the date; after a failed part it can be the same day. The app doesn't know in " +
-    "which semester a part was failed: after a failed part the date is only the outer limit. The repeat belongs to the study semester " +
-    "right after the failure, so say that the last day can be a semester earlier and that the Prüfungsamt knows it.",
+    "student that semester too where it ends before the date. The app doesn't know in which semester a part was failed: after a failed " +
+    "part of the Orientierungsprüfung, and only there, orientation's date is the outer limit. That repeat belongs to the study " +
+    "semester right after the failure, so say that the last day can be a semester earlier and that the Prüfungsamt knows it.",
   examsApart:
     "There is no Gesamtnote until every exam it is made of has a grade: give each exam's own grade by its name, never as the Gesamtnote.",
   noOverall:

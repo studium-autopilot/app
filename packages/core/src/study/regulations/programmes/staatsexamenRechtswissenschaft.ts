@@ -4,7 +4,15 @@
  * the Staatsprüfung and the total grade. What only the Landesjustizprüfungsamt decides, the app says it decides.
  */
 import { announcement, japro, ljpa, studPro } from "../generalPartsJura";
-import type { StudyRules } from "../types";
+import type { RuleSource, StudyRules } from "../types";
+
+/** The faculty's notice of 17.12.2026 that Schwerpunktbereich 4a hands out its last Studienarbeiten. */
+const focusNotice: RuleSource = {
+  doc: "Juristische Fakultät",
+  ref: "Schwerpunktbereiche, Mitteilung vom 17.12.2026",
+  kind: "office",
+  url: "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/allgemeine-informationen-und-aktuelles/",
+};
 
 export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
   {
@@ -63,6 +71,7 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
           studPro("§ 15 Abs. 1, § 16 Abs. 2, § 17 Abs. 3 S. 3", "S. 9 f."),
           studPro("§ 21, § 23", "S. 12"),
           japro("§ 30", "S. 19"),
+          focusNotice,
         ],
       },
       {
