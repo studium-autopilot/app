@@ -35,6 +35,9 @@ export const firstStartJourneys = [
       "open",
       ...expect(...START),
       ...aria('heading "Dein Semester liegt vor dir."'),
+      // The pages after this one are made already; nobody may come upon their buttons here.
+      "--expect-aria-not",
+      ", ändern",
       ...tap("Mit der Uni verbinden"),
       ...expect("Dein Passwort wird verschlüsselt auf diesem Gerät gespeichert und nur an die Uni Tübingen gesendet."),
       ...tap("Zurück"),

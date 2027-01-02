@@ -222,6 +222,7 @@ export function useMoving(input: SceneInput): Scene & { never: boolean } {
             style={[styles.reach, { top: frame.height * REACH }]}
             onTouchStart={() => (touched.current = true)}
             accessible
+            accessibilityRole="image"
             accessibilityLabel={`Dein Semester als Weg: ${weeks.get(0) ?? ""}`}
             accessibilityHint="Ziehen bewegt dich durch das Semester."
           />

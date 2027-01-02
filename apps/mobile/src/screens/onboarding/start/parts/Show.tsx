@@ -17,6 +17,9 @@ export const FADES = { reduceMotion: ReduceMotion.Never } as const;
 export const LEAVE = 150;
 const APART = 55;
 
+/** A page made before it is shown: no screen reader reads it, and on Windows the Tab key passes it by (`inert`, which phones don't know). */
+export const hiddenUnless = (on: boolean) => ({ "aria-hidden": !on, inert: !on });
+
 /** While the ground is on its way into Heute nothing is taken down: iOS clearing away text fields would stop it in mid-air. */
 export const Linger = createContext(false);
 
@@ -75,7 +78,7 @@ export function Show({
   }));
   if (!there) return null;
   return (
-    <Animated.View style={[style, moving]} pointerEvents={on ? "box-none" : "none"} aria-hidden={!on}>
+    <Animated.View style={[style, moving]} pointerEvents={on ? "box-none" : "none"} {...hiddenUnless(on)}>
       {children}
     </Animated.View>
   );

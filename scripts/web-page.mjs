@@ -46,6 +46,7 @@ const TYPES = {
   ".png": "image/png",
   ".ttf": "font/ttf",
   ".json": "application/json",
+  ".wasm": "application/wasm",
 };
 
 /** A --resize value as a size: a viewport's name or `WxH` in points. */
