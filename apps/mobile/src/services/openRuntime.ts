@@ -125,6 +125,7 @@ export async function openRuntime(
       throttles: null,
       timeoutProbe: null,
       hostContact: null,
+      work: new AbortController(),
     },
     mensa: {
       loading: new Set(),

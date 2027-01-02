@@ -19,7 +19,13 @@ import { UniError, isUniError } from "../errors";
 import type { HostContact } from "./hostContact";
 import type { Lane, Throttle, Urgency } from "./throttle";
 import type { TimeoutProbe } from "./timeoutProbe";
-import type { AbortSignalLike, DownloadResponse, Transport, TransportRequest } from "./transport";
+import {
+  either,
+  type AbortSignalLike,
+  type DownloadResponse,
+  type Transport,
+  type TransportRequest,
+} from "./transport";
 import { assertAllowedUrl, encodeForm, hostOf, isAllowedUrl, toRequestUrl, type FormField } from "./url";
 
 const ACCEPT_PAGE = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
@@ -37,6 +43,8 @@ export interface SessionDeps {
   probe?: TimeoutProbe | null;
   /** When each host last answered, shared by the app's sessions; without it a request waits its whole limit for an answer. */
   contact?: HostContact | null;
+  /** Ends every request of this session, beside each request's own signal: the account's work is given up (signing out). */
+  signal?: AbortSignalLike;
 }
 
 export interface PageRequest {
@@ -200,7 +208,7 @@ export function createSession(deps: SessionDeps): Session {
 
     async fetchPage(request) {
       assertAllowedUrl(request.url, hosts);
-      const signal = request.signal ?? null;
+      const signal = either(request.signal ?? null, deps.signal ?? null);
       const base = baseRequest(request.url, ACCEPT_PAGE, signal);
       const body = request.form ? encodeForm(request.form) : null;
       const timeoutMs = request.timeoutMs ?? LIMITS.pageTimeoutMs;
@@ -246,7 +254,7 @@ export function createSession(deps: SessionDeps): Session {
 
     async download(request) {
       assertAllowedUrl(request.url, hosts);
-      const signal = request.signal ?? null;
+      const signal = either(request.signal ?? null, deps.signal ?? null);
       const track = tracking(request.url, request.onAnswer);
       try {
         const release = await guarded(request.url, signal, () =>

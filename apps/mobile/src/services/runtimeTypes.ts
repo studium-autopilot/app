@@ -166,6 +166,8 @@ export interface UniRuntime {
   throttles: Throttles | null;
   timeoutProbe: TimeoutProbe | null;
   hostContact: HostContact | null;
+  /** Fires when the student signs out: every request made for the account ends, logins too; a new one is there afterwards. */
+  work: AbortController;
 }
 
 /** In-flight Studierendenwerk meal plan fetches (`services/mensa.ts`). */

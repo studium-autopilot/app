@@ -4,6 +4,7 @@ import { UniError } from "../errors";
 import { createFakeTransport, html, redirect, routes, type FakeServer } from "./fakeTransport";
 import { createSession } from "./session";
 import { createThrottle } from "./throttle";
+import type { AbortSignalLike } from "./transport";
 import { isAllowedUrl } from "./url";
 
 const I = "https://ovidius.uni-tuebingen.de";
@@ -19,7 +20,12 @@ function testClock() {
   return { clock, sleep };
 }
 
-function setup(server: FakeServer, service: "ilias" | "alma" = "ilias", finalUrl: "report" | "omit" = "report") {
+function setup(
+  server: FakeServer,
+  service: "ilias" | "alma" = "ilias",
+  finalUrl: "report" | "omit" = "report",
+  signal?: AbortSignalLike,
+) {
   const transport = createFakeTransport(server, { finalUrl });
   const { clock, sleep } = testClock();
   const session = createSession({
@@ -27,9 +33,13 @@ function setup(server: FakeServer, service: "ilias" | "alma" = "ilias", finalUrl
     transport,
     throttle: createThrottle(THROTTLE[service], { clock, sleep }),
     userAgent: "UA/1",
+    ...(signal ? { signal } : {}),
   });
   return { transport, session, clock };
 }
+
+/** A signal that is only asked, never listened to: nothing here waits. */
+const stopper = () => ({ aborted: false, addEventListener: () => undefined, removeEventListener: () => undefined });
 
 const blocked = (error: unknown) => error instanceof UniError && error.kind === "blocked-host";
 
@@ -64,6 +74,21 @@ describe("createSession", () => {
     await expect(setup(() => html("x"), "ilias", "omit").session.fetchPage({ url: `${I}/x` })).rejects.toMatchObject({
       kind: "protocol",
     });
+  });
+
+  it("ends with its own signal or the request's, whichever comes first, and sends nothing after", async () => {
+    for (const first of ["session", "request"] as const) {
+      const stops = { session: stopper(), request: stopper() };
+      const { transport, session } = setup(() => html("x"), "ilias", "report", stops.session);
+      const request = { url: `${I}/a`, signal: stops.request };
+      await session.fetchPage(request);
+      stops[first].aborted = true;
+      await expect(session.fetchPage(request)).rejects.toMatchObject({ kind: "aborted" });
+      await expect(session.download({ ...request, destination: "f", maxBytes: 9 })).rejects.toMatchObject({
+        kind: "aborted",
+      });
+      expect(transport.sent).toHaveLength(1);
+    }
   });
 
   it("posts forms, handles manual redirects, enforces maxBytes/abort and wraps errors without secrets", async () => {

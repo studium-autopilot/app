@@ -24,6 +24,18 @@ export interface AbortSignalLike {
   removeEventListener(type: "abort", listener: () => void): void;
 }
 
+/** Fires with whichever of the two fires first. `AbortSignal.any` is missing in React Native. */
+export function either(a: AbortSignalLike | null, b: AbortSignalLike | null): AbortSignalLike | null {
+  if (!a || !b) return a ?? b;
+  return {
+    get aborted() {
+      return a.aborted || b.aborted;
+    },
+    addEventListener: (type, listener) => [a, b].forEach((signal) => signal.addEventListener(type, listener)),
+    removeEventListener: (type, listener) => [a, b].forEach((signal) => signal.removeEventListener(type, listener)),
+  };
+}
+
 export type HttpMethod = "GET" | "POST";
 
 export interface TransportRequest {

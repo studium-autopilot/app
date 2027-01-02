@@ -86,6 +86,8 @@ export interface UniAccessDeps {
   probe: TimeoutProbe;
   /** When each host last answered: a host silent for a while gets a short wait for its first answer. */
   contact: HostContact;
+  /** Ends every request of this access (`UniRuntime.work`). */
+  signal: AbortSignalLike;
 }
 
 export interface UniAccess {
@@ -113,6 +115,7 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
       ...(deps.lane ? { lane: deps.lane } : {}),
       probe: deps.probe,
       contact: deps.contact,
+      signal: deps.signal,
     });
   const iliasSession = session("ilias");
   const almaSession = session("alma");

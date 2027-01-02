@@ -1,13 +1,15 @@
 /**
- * Work begun while a sign-out still talks to ILIAS. The sign-out then clears the documents; whatever wrote its files and rows after
- * that would leave the account's files on the device, with no row above them that a later sync or sign-out could find them by.
+ * Work that meets a sign-out: begun while it still talks to ILIAS, or running when the student taps "Abmelden". The sign-out clears
+ * the documents; whatever wrote its files and rows after that would leave the account's files on the device, with no row above them
+ * that a later sync or sign-out could find them by.
  */
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { createDemoTransport } from "@studium-autopilot/demo";
+import type { TransportRequest } from "@studium-autopilot/uni";
 import { openNodeDb } from "../data/testing/nodeDb";
-import { createTestEnvironment } from "../services/testing/nodeDeps";
+import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { until } from "./testing/until";
 
@@ -19,8 +21,15 @@ afterEach(async () => {
   while (stores.length) await stores.pop()?.close();
 });
 
-/** A signed-in student whose files wait to be loaded, and a sign-out that is held at its first request. */
-async function signingOut() {
+const WORKS = ["a refresh", "a tapped file", "an opened folder"];
+
+interface Before {
+  page(request: TransportRequest): Promise<void>;
+  file(to: string, request: TransportRequest): Promise<void>;
+}
+
+/** A signed-in student whose files wait to be loaded; `before` holds their requests up. */
+async function student(before: Before) {
   const env = createTestEnvironment();
   const setUp = createAppStore({ ...env.deps(clock), autoRefresh: false });
   await setUp.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
@@ -31,31 +40,20 @@ async function signingOut() {
   const university = createDemoTransport({ clock, writeFile: (to, bytes) => deps.files.writeBytes(to, bytes) });
   const central = JSON.stringify({ schema: 1, erstellt: "2026-11-09", dateien: {}, pause: false });
   let filesLoad = false;
-  let began = () => {};
-  const downloading = new Promise<void>((resolve) => (began = resolve));
-  let release = () => {};
-  const released = new Promise<void>((resolve) => (release = resolve));
-  let hold: "off" | "next" | "held" = "off";
   const store = createAppStore({
     ...deps,
-    autoRefresh: false,
     sleep: async () => undefined,
     centralGet: async () => ({ status: 200, bytes: new TextEncoder().encode(central) }),
     transport: {
-      ...university,
       // The work that began meanwhile has a session of its own: the sign-out's end of it doesn't stop the files.
       clearCookies: async () => undefined,
       text: async (request) => {
-        if (hold === "next") {
-          hold = "held";
-          await released;
-        }
+        await before.page(request);
         return university.text(request);
       },
       download: async (request) => {
         if (!filesLoad) return { status: 404, headers: {}, url: request.url, bytes: 0, sha256: null };
-        began();
-        await out;
+        await before.file(request.destination, request);
         return university.download(request);
       },
     },
@@ -71,35 +69,75 @@ async function signingOut() {
     .find((one) => (documents.folder(one.id)?.files.length ?? 0) > 0);
   const file = documents.folder(folder?.id ?? "")?.files[0];
   if (!folder || !file) throw new Error("fixture: no folder with files");
-  hold = "next";
-  const out: Promise<void> = store.actions.account.removeUniLogin();
-  await until(() => expect(hold).toBe("held"));
-  return { env, store, out, release, downloading, folder: folder.id, file: file.id };
+  const { account, documents: actions } = store.actions;
+  const begin = (work: string): Promise<unknown> =>
+    work === "a refresh"
+      ? account.refresh()
+      : work === "a tapped file"
+        ? actions.downloadDocument(file.id)
+        : actions.visitFolders([folder.id]);
+  return { env, store, begin };
 }
 
-it.each(["a refresh", "a tapped file", "an opened folder"])(
-  "leaves nothing on the device after a sign-out when %s began meanwhile",
-  async (work) => {
-    const { env, store, out, release, downloading, folder, file } = await signingOut();
-    const { account, documents } = store.actions;
-    const meanwhile: Promise<unknown> =
-      work === "a refresh"
-        ? account.refresh()
-        : work === "a tapped file"
-          ? documents.downloadDocument(file)
-          : documents.visitFolders([folder]);
-    // Its download comes now, unless it waits for the sign-out.
-    await Promise.race([downloading, new Promise((resolve) => setTimeout(resolve, 1500))]);
-    release();
-    await Promise.all([out, meanwhile]);
+/** The documents the database knows, and the files of the account, finished or not. */
+async function left(env: TestEnvironment) {
+  const db = openNodeDb(env.dbPath);
+  const rows = await db.get<{ n: number }>("SELECT count(*) AS n FROM doc_document");
+  await db.close();
+  const files = ["Documents", "tmp"]
+    .map((name) => join(env.root, name))
+    .flatMap((root) => (existsSync(root) ? readdirSync(root, { recursive: true, withFileTypes: true }) : []))
+    .filter((entry) => entry.isFile());
+  return [rows?.n, files.map((entry) => entry.name)];
+}
 
-    const db = openNodeDb(env.dbPath);
-    const rows = await db.get<{ n: number }>("SELECT count(*) AS n FROM doc_document");
-    await db.close();
-    const root = join(env.root, "Documents");
-    const left = existsSync(root)
-      ? readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
-      : [];
-    expect([rows?.n, left.map((entry) => entry.name)]).toEqual([0, []]);
-  },
-);
+it.each(WORKS)("leaves nothing on the device after a sign-out when %s began meanwhile", async (work) => {
+  let began = () => {};
+  const downloading = new Promise<void>((resolve) => (began = resolve));
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  let hold: "off" | "next" | "held" = "off";
+  let out: Promise<void> = Promise.resolve();
+  const { env, store, begin } = await student({
+    page: async () => {
+      if (hold !== "next") return;
+      hold = "held";
+      await released;
+    },
+    file: async () => {
+      began();
+      await out;
+    },
+  });
+  hold = "next";
+  out = store.actions.account.removeUniLogin();
+  await until(() => expect(hold).toBe("held"));
+  const meanwhile = begin(work);
+  // Its download comes now, unless it waits for the sign-out.
+  await Promise.race([downloading, new Promise((resolve) => setTimeout(resolve, 1500))]);
+  release();
+  await Promise.all([out, meanwhile]);
+  expect(await left(env)).toEqual([0, []]);
+});
+
+it.each(WORKS)("stops %s that runs, its half file too, and then signs out without a login", async (work) => {
+  const files: string[] = [];
+  const posts: string[] = [];
+  const { env, store, begin } = await student({
+    page: async (request) => void (request.method === "POST" && posts.push(new URL(request.url).host)),
+    // A file so large that it would still load long after the tap.
+    file: async (to, request) => {
+      await env.deps(clock).files.writeBytes(to, new Uint8Array(9));
+      files.push(to);
+      await new Promise((_, fail) => request.signal?.addEventListener("abort", () => fail(new Error("stopped"))));
+    },
+  });
+  const running = begin(work);
+  await until(() => expect(files).not.toEqual([]));
+  posts.length = 0;
+  const asked = files.length;
+  await Promise.all([store.actions.account.removeUniLogin(), running]);
+  expect([files.length, posts]).toEqual([asked, []]);
+  expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, problem: null, lastSuccessAt: null });
+  expect(await left(env)).toEqual([0, []]);
+});
