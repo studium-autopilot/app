@@ -35,7 +35,7 @@ export interface RoadBox {
   y: number;
   width: number;
   height: number;
-  look: "lecture" | "outlined" | "change" | "quiet" | "later" | "maybe" | "many" | "due" | "exam" | "empty";
+  look: "lecture" | "outlined" | "change" | "quiet" | "later" | "maybe" | "more" | "due" | "exam" | "empty";
   /** The course it belongs to: the same one again keeps its tile. */
   of: string;
   /** Something in it is off or elsewhere this time. */
@@ -45,15 +45,15 @@ export interface RoadBox {
   /** The module's colour, 1–6. */
   colour: number;
   lines: readonly RoadLine[];
-  /** The colour bars of a shared box. */
-  bars: readonly { x: number; y: number; height: number; colour: number }[];
+  /** On a day gone by of this week: in paler colours, as Heute has it. */
+  past?: boolean;
 }
 
 export type RoadKind = "lecture" | "break" | "exam" | "free";
 
 export interface RoadWeek {
   monday: IsoDate;
-  /** Weeks from the one on the ground before us: 0 is this week. */
+  /** Weeks from the one at the student's feet (`roadBegins`). */
   index: number;
   kind: RoadKind;
   days: readonly RoadDay[];
