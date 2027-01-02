@@ -61,10 +61,8 @@ function nameFont(path) {
 /** The extension's own Resources phase: the library's lookup falls back to the app's, which would then copy the files twice. */
 function resources(project, target) {
   const phases = project.hash.project.objects.PBXResourcesBuildPhase ?? {};
-  return project
-    .pbxNativeTargetSection()
-    [target].buildPhases.map(({ value }) => phases[value])
-    .find((phase) => typeof phase === "object");
+  const { buildPhases } = project.pbxNativeTargetSection()[target];
+  return buildPhases.map(({ value }) => phases[value]).find((phase) => typeof phase === "object");
 }
 
 function withWidgetFiles(config) {
