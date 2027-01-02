@@ -55,6 +55,7 @@ beforeEach(() => {
         documentsFolder: documents,
         attachmentsFolder: attachments,
         remindersWhenClosed: false,
+        startedInBackground: false,
       },
       gate: {} as UniGate,
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
@@ -76,6 +77,7 @@ beforeEach(() => {
       setAppearance: () => undefined,
       reminders: { replace: () => undefined },
       toasts: { show: () => undefined, clicked: () => undefined, takeOpened: () => null },
+      background: { keep: () => undefined, done: () => undefined },
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
     },
   );

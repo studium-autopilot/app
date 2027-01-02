@@ -13,6 +13,10 @@ export const allowDetail = (desktop: boolean, whenClosed: boolean): string => {
     : "Solange die App offen ist, auch minimiert. Verpasstes der letzten 24 Stunden kommt beim nächsten Start.";
 };
 
-/** When "Neue Unterlagen" rings; the Windows app (`desktop`) has no background refresh. */
-export const newDocumentsDetail = (desktop: boolean): string =>
-  desktop ? "Wenn du gerade in einem anderen Fenster bist" : "Nach einer Aktualisierung im Hintergrund";
+/** When "Neue Unterlagen" rings; the Windows app (`desktop`) refreshes in the background only where it can ring while it is closed. */
+export const newDocumentsDetail = (desktop: boolean, whenClosed: boolean): string => {
+  if (!desktop) return "Nach einer Aktualisierung im Hintergrund";
+  return whenClosed
+    ? "Wenn die App geschlossen ist oder du in einem anderen Fenster bist"
+    : "Wenn du gerade in einem anderen Fenster bist";
+};

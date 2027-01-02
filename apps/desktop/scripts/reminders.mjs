@@ -8,7 +8,7 @@ export const REMINDERS_EXE = join(here, "dist", "reminders.exe");
 
 export const buildReminders = (output = REMINDERS_EXE) =>
   compileCSharp({
-    sources: ["Program.cs", "Plan.cs", "Presence.cs"].map((file) => join(here, "src", "reminders", file)),
+    sources: ["Program.cs", "Plan.cs", "Presence.cs", "Refresh.cs"].map((file) => join(here, "src", "reminders", file)),
     output,
-    winrt: ["Windows.ApplicationModel", "Windows.Data", "Windows.Foundation", "Windows.UI"],
+    winrt: ["Windows.ApplicationModel", "Windows.Data", "Windows.Foundation", "Windows.Networking", "Windows.UI"],
   });

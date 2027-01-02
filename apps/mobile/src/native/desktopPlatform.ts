@@ -7,6 +7,12 @@ export const desktopScreens = (): boolean => false;
 /** Whether reminders ring while the app is closed (`desktopPlatform.web.ts`): on the phones always. */
 export const remindersWhenClosed = (): boolean => true;
 
+/** The Windows app's refresh while it is closed (`desktopPlatform.web.ts`); the phones' is `services/backgroundTask.ts`. */
+export const refreshWithoutWindow = (_refresh: () => Promise<void>, _shown: () => Promise<void>): void => undefined;
+export const keepRefreshing = (_on: boolean): void => undefined;
+/** Whether there is a window to draw in: on the phones always. */
+export const useWindowShown = (): boolean => true;
+
 /** Darstellung for the Windows app's window (`desktopPlatform.web.ts`): iOS takes `Appearance.setColorScheme` alone. */
 export const setWindowAppearance = (_appearance: "system" | "light" | "dark"): void => undefined;
 

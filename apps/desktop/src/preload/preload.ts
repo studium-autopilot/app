@@ -35,6 +35,10 @@ function listenLive(run: (state: LiveState) => void): () => void {
   return () => void ipcRenderer.removeListener(CHANNELS.relayLiveState, listener);
 }
 
+/** Listened to from the start: the student can open the app before the page asks. */
+let away = info?.startedInBackground ?? false;
+ipcRenderer.once(CHANNELS.backgroundShown, () => void (away = false));
+
 const bridge: DesktopBridge = {
   version: 1,
   appVersion: info?.appVersion ?? "",
@@ -114,6 +118,16 @@ const bridge: DesktopBridge = {
     present: call(CHANNELS.notificationsPresent),
     takeOpened: call(CHANNELS.notificationsTakeOpened),
     onOpened: (listener) => listen(CHANNELS.notificationsOpened, listener),
+  },
+  background: {
+    started: away,
+    keep: call(CHANNELS.backgroundKeep),
+    onShown: (listener) => {
+      if (away) return listen(CHANNELS.backgroundShown, listener);
+      if (info?.startedInBackground) listener();
+      return () => undefined;
+    },
+    done: call(CHANNELS.backgroundDone),
   },
   relay: {
     availability: call(CHANNELS.relayAvailability),

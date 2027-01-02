@@ -23,6 +23,7 @@ async function onWindows() {
   const shown: DesktopNotification[] = [];
   const bridge = {
     uni: { onAnswered: () => () => undefined },
+    background: { started: false, onShown: () => () => undefined },
     notifications: {
       replace: async (next) => void plan.splice(0, plan.length, ...next),
       present: async (notification) => void shown.push(notification),

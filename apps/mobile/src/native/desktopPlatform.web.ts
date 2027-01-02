@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { desktopBridge, type DesktopAppearance, type DesktopZoom, type DesktopZoomChange } from "./desktopBridge";
 
 /** Whether the page runs inside the Windows app (`apps/desktop`, docs/desktop.md): its preload handed over the bridge. In a browser, false. */
@@ -18,6 +19,34 @@ export const desktopScreens = (): boolean => harnessDesktop || insideDesktopApp(
 
 /** Whether reminders ring while the app is closed: in the Store package, which the harness shows, not in the installer's app. */
 export const remindersWhenClosed = (): boolean => desktopBridge()?.remindersWhenClosed ?? true;
+
+/**
+ * Windows started the app without a window to refresh (docs/desktop.md › Refresh while closed): runs `refresh`, and the app quits
+ * after it. `shown` runs when the student opens the app meanwhile. At any other start nothing.
+ */
+export function refreshWithoutWindow(refresh: () => Promise<void>, shown: () => Promise<void>): void {
+  const background = desktopBridge()?.background;
+  if (!background?.started) return;
+  background.onShown(() => void shown().catch(() => undefined));
+  void refresh()
+    .catch(() => undefined)
+    .then(() => background.done())
+    .catch(() => undefined);
+}
+
+/** Whether Windows starts the app for a refresh while it is closed. */
+export const keepRefreshing = (on: boolean): void =>
+  void desktopBridge()
+    ?.background.keep(on)
+    .catch(() => undefined);
+
+/** False while the app refreshes without a window: no screen then draws, nor asks for what only a screen needs (the mailbox). */
+export function useWindowShown(): boolean {
+  const background = desktopBridge()?.background;
+  const [shown, setShown] = useState(background?.started !== true);
+  useEffect(() => background?.onShown(() => setShown(true)), [background]);
+  return shown;
+}
 
 /**
  * Darstellung for the Windows app's window: react-native-web has no `Appearance.setColorScheme`, and its `useColorScheme` follows

@@ -41,6 +41,7 @@ function fakeBridge(env: TestEnvironment) {
       },
     },
     uni: { onAnswered: () => () => undefined },
+    background: { started: false, onShown: () => () => undefined },
   } as unknown as DesktopBridge;
   return { bridge, read };
 }

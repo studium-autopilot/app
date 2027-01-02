@@ -60,8 +60,12 @@ export async function openDesktopSearchDb(db: DesktopDb): Promise<Db> {
 /** The web deps (`expoDeps.web.ts`) made the Windows app's: the stand-ins the web harness needs are left out. */
 export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): AppStoreDeps {
   const { connector: _connector, mirror: _mirror, sync: _sync, ...rest } = web;
+  // Without a window the store does as in the phones' background: only the task's refresh.
+  let shown = !bridge.background.started;
+  bridge.background.onShown(() => void (shown = true));
   return {
     ...rest,
+    inForeground: () => shown,
     openDb: () => openDesktopDb(bridge.db, "app"),
     openSearchDb: () => openDesktopSearchDb(bridge.db),
     secrets: desktopSecrets(bridge.secrets),
@@ -76,7 +80,7 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     postJson: desktopPost(bridge),
     // Versions before this one sent nothing and said nothing of it: what they kept waits for the student.
     olderRequestsStay: true,
-    // No background task continues a sync the foreground budget would cut off: the refresh syncs the documents to the end.
+    // No background task is sure to continue a sync the foreground budget would cut off: an own refresh syncs the documents to the end.
     noBackgroundRefresh: true,
     // So documents arrive while the window stays open behind others, not only when it comes to the front.
     refreshWhileOpenEveryMs: 60_000,

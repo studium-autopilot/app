@@ -40,6 +40,7 @@ export interface IpcDeps {
   setAppearance(appearance: DesktopAppearance): void;
   reminders: Pick<MainNotifier, "replace">;
   toasts: Toasts;
+  background: { keep(on: boolean): void | Promise<void>; done(): void };
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
 }
@@ -160,6 +161,9 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.notificationsReplace, (plan) => deps.reminders.replace(plan));
   handle(CHANNELS.notificationsPresent, (notification) => deps.toasts.show(notification));
   handle(CHANNELS.notificationsTakeOpened, () => deps.toasts.takeOpened());
+
+  handle(CHANNELS.backgroundKeep, (on) => deps.background.keep(on));
+  handle(CHANNELS.backgroundDone, () => deps.background.done());
 
   const relay = deps.relay;
   handle(CHANNELS.relayAvailability, () => relay.availability());

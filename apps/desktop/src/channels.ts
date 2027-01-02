@@ -53,6 +53,10 @@ export const CHANNELS = {
   notificationsTakeOpened: "notifications:take-opened",
   /** Main process to renderer, without arguments: a notification was clicked (`DesktopNotifications.onOpened`). */
   notificationsOpened: "notifications:opened",
+  backgroundKeep: "background:keep",
+  backgroundDone: "background:done",
+  /** Main process to renderer, without arguments: the student opened the app started without a window (`DesktopBackground.onShown`). */
+  backgroundShown: "background:shown",
   /** Main process to renderer, with a uni request's id alone: the university's answer to it is arriving (`DesktopUni.onAnswered`). */
   uniAnswered: "uni:answered",
   // The sync relay (`DesktopRelay`): S and T never cross, so none of these takes or returns them.
@@ -88,12 +92,14 @@ export interface DesktopInfo {
   documentsFolder: string;
   attachmentsFolder: string;
   remindersWhenClosed: boolean;
+  startedInBackground: boolean;
 }
 
 /** Channels the main process sends to the page (one-way, never invoked). */
 export type PushChannel =
   | typeof CHANNELS.uniAnswered
   | typeof CHANNELS.notificationsOpened
+  | typeof CHANNELS.backgroundShown
   | typeof CHANNELS.relayLiveState
   | typeof CHANNELS.relaySyncRequest
   | typeof CHANNELS.relayQuitting;
@@ -108,6 +114,7 @@ const NON_INVOKE: ReadonlySet<string> = new Set<PushChannel | SyncChannel>([
   CHANNELS.info,
   CHANNELS.uniAnswered,
   CHANNELS.notificationsOpened,
+  CHANNELS.backgroundShown,
   CHANNELS.relayLiveState,
   CHANNELS.relaySyncRequest,
   CHANNELS.relayQuitting,

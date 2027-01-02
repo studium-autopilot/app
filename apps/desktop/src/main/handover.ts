@@ -22,6 +22,7 @@ export interface HandedReminder {
 
 /** Marks a click on one of these among Electron's own ("type=click&tag=…"). */
 const LAUNCH = "page:";
+export const launchOfRoute = (route: string): string => `${LAUNCH}${route}`;
 
 export function handedOver({ id, at, title, body, route }: DesktopReminder): HandedReminder {
   const midnight = berlinToUtc(addDays(toBerlin(at).date, 1), 0);
@@ -38,7 +39,7 @@ export function handedOver({ id, at, title, body, route }: DesktopReminder): Han
     at,
     title,
     body,
-    launch: `${LAUNCH}${route}`,
+    launch: launchOfRoute(route),
     late: [late(midnight, "heute"), late(at + KEPT_MS, "gestern")],
   };
 }

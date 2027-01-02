@@ -33,9 +33,10 @@ class Reminder {
 static class Plan {
   public const long GraceMs = 60000;
 
-  static string File { get {
-    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Studium Autopilot", "data", "windows-reminders.json");
+  public static string Folder { get {
+    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Studium Autopilot", "data");
   } }
+  static string File { get { return Path.Combine(Folder, "windows-reminders.json"); } }
 
   public static List<Reminder> Parse(string json) {
     return JsonArray.Parse(json).Select(one => new Reminder(one.GetObject())).ToList();
@@ -49,7 +50,7 @@ static class Plan {
   public static void Save(IEnumerable<Reminder> plan) {
     var all = new JsonArray();
     foreach (var one in plan) all.Add(one.Json);
-    Directory.CreateDirectory(Path.GetDirectoryName(File));
+    Directory.CreateDirectory(Folder);
     System.IO.File.WriteAllText(File + ".new", all.Stringify());
     if (System.IO.File.Exists(File)) System.IO.File.Replace(File + ".new", File, null); else System.IO.File.Move(File + ".new", File);
   }

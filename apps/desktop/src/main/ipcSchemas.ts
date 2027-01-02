@@ -111,6 +111,8 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.notificationsReplace]: args(reminderListSchema),
   [CHANNELS.notificationsPresent]: args(notificationSchema),
   [CHANNELS.notificationsTakeOpened]: noArgs,
+  [CHANNELS.backgroundKeep]: args(v.boolean("bad switch")),
+  [CHANNELS.backgroundDone]: noArgs,
 
   [CHANNELS.relayAvailability]: noArgs,
   [CHANNELS.relayList]: args(sinceSchema),
@@ -190,6 +192,8 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.notificationsReplace]: void;
   [CHANNELS.notificationsPresent]: void;
   [CHANNELS.notificationsTakeOpened]: string | null;
+  [CHANNELS.backgroundKeep]: void;
+  [CHANNELS.backgroundDone]: void;
 
   [CHANNELS.relayAvailability]: SyncAvailability;
   [CHANNELS.relayList]: SyncList;
