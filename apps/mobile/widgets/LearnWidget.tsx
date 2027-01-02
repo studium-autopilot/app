@@ -84,6 +84,22 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
     );
   }
   const c = environment.colorScheme === "dark" ? props.colours.dark : props.colours.light;
+  if (props.outdated) {
+    return (
+      <VStack
+        alignment="leading"
+        spacing={4}
+        modifiers={[
+          frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }),
+          containerBackground(c.card, "widget"),
+        ]}
+      >
+        <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted)]}>Lernen</Text>
+        <Spacer />
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted)]}>{props.outdated}</Text>
+      </VStack>
+    );
+  }
   return (
     <VStack
       alignment="leading"

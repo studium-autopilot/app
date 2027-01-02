@@ -7,7 +7,8 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { widgetColours } from "./colours";
-import { widgetTimelines } from "./timeline";
+import { OUTDATED, widgetTimelines, withEnds } from "./timeline";
+import type { NextProps } from "./props";
 import { nextProps } from "./today";
 
 const colours = widgetColours();
@@ -106,5 +107,53 @@ describe("widget timeline invariants", () => {
     for (const entry of [...next, ...today, ...week, ...nextClass, ...learn]) {
       expect(leaves(entry.props).filter((value) => value === null || value === undefined)).toEqual([]);
     }
+  });
+});
+
+describe("the end of what the entries know", () => {
+  const generatedAt = berlinToUtc("2026-11-09", 9 * 60 + 30);
+  const empty: WidgetSnapshot = { generatedAt, today: "2026-11-09", weeks: [], due: [] };
+  const weekEnd = berlinToUtc("2026-11-16", 9 * 60 + 30);
+  const ends = (snapshot: WidgetSnapshot, cards: { from: number; count: number }[] = []) =>
+    withEnds(widgetTimelines(snapshot, { plan: [], cards }), generatedAt);
+
+  it("asks for the app on every widget, in place of a last entry that stays as if it were current", () => {
+    const cards = [{ from: generatedAt, count: 3 }];
+    const plain = widgetTimelines(empty, { plan: [], cards });
+    const ended = ends(empty, cards);
+    for (const name of ["next", "today", "week", "nextClass", "learn"] as const) {
+      expect(ended[name].slice(0, -1), name).toEqual(plain[name]);
+      expect(ended[name].at(-1)?.date.getTime(), name).toBe(weekEnd);
+    }
+    expect(ended.next.at(-1)?.props).toMatchObject({ items: [], empty: "App öffnen", outdated: OUTDATED });
+    expect(ended.today.at(-1)?.props).toMatchObject({ sessions: [], deadline: [], noDeadline: "", empty: OUTDATED });
+    expect(ended.week.at(-1)?.props).toMatchObject({ days: [], hours: [], empty: OUTDATED });
+    expect(ended.nextClass.at(-1)?.props).toEqual({ items: [], empty: "App öffnen" });
+    expect(ended.learn.at(-1)?.props).toMatchObject({ inline: "App öffnen", count: "–", outdated: OUTDATED });
+  });
+
+  it("lets Nächste Frist count on to the last date it knows, at most four weeks", () => {
+    const at = (entries: { date: Date; props: NextProps }[], ms: number) =>
+      entries.findLast((entry) => entry.date.getTime() <= ms)?.props;
+    const { next } = ends({ ...empty, due: [due("deadline", "2026-11-20", "2026-11-20", { startMinute: 720 })] });
+    expect(at(next, berlinToUtc("2026-11-18", 600))?.items[0]?.countdown).toBe("in 2 Tagen");
+    expect(at(next, berlinToUtc("2026-11-20", 719))?.items[0]?.countdown).toBe("heute, 12:00");
+    expect(at(next, berlinToUtc("2026-11-20", 720))).toMatchObject({ items: [], outdated: OUTDATED });
+    const exam = ends({ ...empty, due: [due("exam", "2027-02-08", "2027-02-08")] }).next;
+    expect(exam.at(-2)?.props.items[0]?.countdown).toBe("in 63 Tagen");
+    expect(exam.at(-1)).toMatchObject({
+      date: new Date(berlinToUtc("2026-12-07", 570)),
+      props: { outdated: OUTDATED },
+    });
+  });
+
+  it("comes with the last entry where the list was cut at its limit", () => {
+    const cards = Array.from({ length: 101 }, (_, i) => ({ from: generatedAt + i * 3_600_000, count: i }));
+    const { learn } = ends(empty, cards);
+    expect(learn).toHaveLength(60);
+    expect(learn.at(-1)).toMatchObject({
+      date: new Date(generatedAt + 59 * 3_600_000),
+      props: { outdated: OUTDATED },
+    });
   });
 });

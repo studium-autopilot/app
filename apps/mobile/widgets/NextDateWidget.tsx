@@ -114,7 +114,7 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
       <VStack alignment="leading" spacing={4} modifiers={[fill, containerBackground(c.card, "widget")]}>
         <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted)]}>Nächste Frist</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted)]}>{props.empty}</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted)]}>{props.outdated || props.empty}</Text>
       </VStack>
     );
   }
