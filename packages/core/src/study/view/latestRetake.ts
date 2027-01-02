@@ -1,7 +1,8 @@
 /**
  * The latest semester a failed exam may be repeated in: the exam rules' (`retakeDeadline`), and never one after the semester the
  * Orientierungsprüfung, or a module deadline, has to be passed in. An exam of the 2nd study semester may be repeated "spätestens im
- * zweiten Semester" after it, the 4th, but where its module has to be passed by the end of the 3rd the claim is lost before.
+ * zweiten Semester" after it, the 4th, but where its module has to be passed by the end of the 3rd the claim is lost before. One of
+ * several modules to choose from keeps its own retake's semester, whichever of them the student has passed.
  */
 import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";

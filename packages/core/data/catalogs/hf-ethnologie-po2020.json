@@ -876,6 +876,15 @@
   },
   "gaps": [
     {
+      "id": "orientationDeadline",
+      "modules": [
+        "ETH-EIN",
+        "ETH-LES-1",
+        "ETH-METH-1"
+      ],
+      "note": "AT § 9 S. 1 and 3 (S. 1094): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
       "id": "gradeFromSemester3",
       "modules": [],
       "note": "BT § 12 (1) counts, besides the thesis (30 %), the graded modules 'die nach § dieser Ordnung für das 3. bis 6. Fachsemester empfohlen sind' (the paragraph number is missing; read as § 3). That leaves out LES-1 and ANT-Gr (FS 1–2) and the ÜK modules QUALI and KREA, which are ungraded."

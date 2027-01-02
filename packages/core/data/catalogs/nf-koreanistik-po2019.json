@@ -320,6 +320,13 @@
   },
   "gaps": [
     {
+      "id": "orientationDeadline",
+      "modules": [
+        "KOR-BA-14"
+      ],
+      "note": "AT § 9 S. 1 and 3 (S. 1094): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
       "id": "planSemesters",
       "modules": [
         "KOR-BA-17",

@@ -506,6 +506,14 @@
   },
   "gaps": [
     {
+      "id": "orientationDeadline",
+      "modules": [
+        "KOR-BA-02",
+        "KOR-BA-08"
+      ],
+      "note": "AT § 9 S. 1 and 3 (S. 1094): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
       "id": "keySkills",
       "modules": [],
       "note": "The 21 CP of überfachliche berufsfeldorientierte Kompetenzen are the BT's 'Modul BQ Interkulturelle Kompetenz' (§ 3 Abs. 2 S. 2 as amended 2019, S. 502): Vorbereitungskurs Interkulturalität (3 CP, FS 3), Auslandspraxis und Projektarbeit in Korea (15 CP: Praktikum 9, Projektarbeit 6, FS 4–5) and Nachbereitungskurs Interkulturalität (3 CP, FS 6). They are courses the student enters and stay out of the Fachnote (BT § 12 Abs. 1)."

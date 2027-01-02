@@ -36,7 +36,7 @@ const AT = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url:
 const ONCE = { maxAttempts: 2, withinSemesters: [2] };
 const AT_RETAKE = [
   { ...AT, ref: "§ 9 S. 2 und 3", page: "S. 181" },
-  { ...AT, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190" },
+  { ...AT, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190 f." },
 ];
 
 export const ANGLISTIK_AMERIKANISTIK_RULES: readonly StudyRules[] = [

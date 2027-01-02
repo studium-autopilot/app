@@ -15,8 +15,8 @@ const BT_GER_HF_2022 = { doc: "BT Hauptfach Germanistik 2022", kind: "ordinance"
 const BT_GER_NF_2022 = { doc: "BT Nebenfach Germanistik 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: `${AMTLBEK}2017/` };
 /**
- * Two of the three Grundmodule make up the Orientierungsprüfung, and only their exams have one retake; for which two the ordinance
- * doesn't say, so a third attempt at one of them stays open.
+ * Two of the three Grundmodule make up the Orientierungsprüfung, whose exams have one retake, all three the Zwischenprüfung, whose
+ * exams have two (AT § 13 S. 2). Which two the first rule is for the ordinance doesn't say, so a third attempt stays open.
  */
 const TWO_OF_THREE = {
   maxAttempts: 3,

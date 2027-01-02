@@ -28,7 +28,7 @@ const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as 
 const ONCE = { maxAttempts: 2, withinSemesters: [2] };
 const AT_RETAKE = [
   { ...AT_NEUPHIL_BA, ref: "§ 9 S. 2 und 3", page: "S. 181" },
-  { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190" },
+  { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190 f." },
 ];
 const MHB_CL_MA = { doc: "Modulhandbuch M.A. Computerlinguistik", kind: "handbook" as const, url: ORDINANCES };
 

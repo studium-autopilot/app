@@ -1,4 +1,10 @@
-import { bundledCatalog, examProcedureOf, moduleProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  catalogOf,
+  examProcedureOf,
+  moduleProcedureOf,
+  type ExamProcedure,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { examRuleGroups, illnessLine, inspectionLine, partRuleLines } from "./examRules";
 
@@ -160,6 +166,16 @@ describe("exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => 
       ["hf-geschichtswissenschaft-po2012", /^Orientierungsprüfung \(.+\): höchstens 2 Versuche, weil alle vier/],
     ] as const)
       expect(retakeTexts(id).at(-1), id).toMatch(wording);
+    expect(retakeTexts("hf-germanistik-po2012").at(-1)).toMatch(
+      /\. Bestanden sein muss die Orientierungsprüfung bis zum Ende des 3\. Fachsemesters$/,
+    );
+  });
+
+  it("name each part's Orientierungsprüfung where both parts share one general part", () => {
+    const parts = ["hf-koreanistik-po2019", "nf-ethnologie-po2020"];
+    const catalog = catalogOf({ programme: parts[0]!, parts });
+    const lines = examRuleGroups(procedureOf(parts[0]!), catalog).find(({ title }) => title === "Wiederholen")!.lines;
+    expect(lines.filter((line) => line.text.startsWith("Orientierungsprüfung"))).toHaveLength(2);
   });
 
   it("name no last study semester where the catalog has none (B.Sc. Physik 2013)", () => {
