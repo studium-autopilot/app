@@ -50,7 +50,7 @@ export function QuietWeek({ monday, empty, today, onShowWeek }: QuietWeekProps) 
       ? { title: `Stundenplan in ${elsewhere.timetable.name}`, meta: "" }
       : noSessions && missing.timetable
         ? { title: "Stundenplan noch nicht geladen", meta: "" }
-        : quietWeekText(empty, quiet, today);
+        : quietWeekText(empty, quiet, today, elsewhere.partner !== undefined);
   const next = quiet.nextTeachingWeek;
   const leads = next !== null && onShowWeek !== undefined;
   const [expanded, setExpanded] = useState(false);

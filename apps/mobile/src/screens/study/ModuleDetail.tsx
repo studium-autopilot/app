@@ -18,6 +18,7 @@ import { newCount } from "../documents/treeModel";
 import { useTreeMemory } from "../documents/useTreeOpen";
 import { facultyExamines, planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { ModuleColumns, useSideBySide } from "./ModuleColumns";
 import { moduleHeadline } from "./moduleHeadline";
 import { ModuleInfoRow } from "./ModuleInfoRow";
@@ -92,6 +93,7 @@ export function ModuleDetail({
   );
   const overview = (
     <View style={{ gap: area }}>
+      {module.taughtAt ? <ElsewhereNote place="module" /> : null}
       {agenda.length || week ? (
         <ModuleNext
           agenda={agenda}

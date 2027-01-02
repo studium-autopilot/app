@@ -15,7 +15,7 @@ import {
   weekdayShort,
 } from "../src/ui/text";
 import type { ClassItem, ClassProps } from "./props";
-import { emptyWeekText } from "./today";
+import { ALMA_ONLY, emptyWeekText } from "./today";
 
 /** The session that hasn't ended at `at`, soonest first; cancelled and placeholder sessions don't count. */
 export function nextSession(snapshot: WidgetSnapshot, at: BerlinTime): WidgetSession | null {
@@ -29,7 +29,8 @@ export function nextSession(snapshot: WidgetSnapshot, at: BerlinTime): WidgetSes
   return next;
 }
 
-function classItem(session: WidgetSession, at: BerlinTime): ClassItem {
+/** `onlyAlma`: a class on a day to come, before which another university may have one. */
+function classItem(session: WidgetSession, at: BerlinTime, onlyAlma = false): ClassItem {
   const kind = COURSE_KIND_LABEL[session.kind];
   const code = session.moduleCode ?? kind;
   const today = session.date === at.date;
@@ -53,7 +54,7 @@ function classItem(session: WidgetSession, at: BerlinTime): ClassItem {
     when,
     start: time(session.startMinute),
     day,
-    room: joinParts(room, unofficialLabel(session.unofficial)),
+    room: joinParts(room, unofficialLabel(session.unofficial), onlyAlma && ALMA_ONLY.trim()),
     changed: session.exception,
     // The chat's word after the room, in words: the lock screen has no ⓘ to tap. The room in the week's shortest form ("HS 21"):
     // the line above the clock ends at about 25 characters, and "Kupferbau, Hörsa…" named no room (review 13.12.).
@@ -64,7 +65,10 @@ function classItem(session: WidgetSession, at: BerlinTime): ClassItem {
 export function classProps(snapshot: WidgetSnapshot, at: BerlinTime): ClassProps {
   const next = nextSession(snapshot, at);
   const week = snapshot.weeks.find((w) => w.monday === planWeek(at.date).monday);
-  return { items: next ? [classItem(next, at)] : [], empty: emptyWeekText(week?.empty ?? null, at.date) };
+  return {
+    items: next ? [classItem(next, at, snapshot.onlyAlma && next.date !== at.date)] : [],
+    empty: emptyWeekText(week?.empty ?? null, at.date, snapshot.onlyAlma),
+  };
 }
 
 /** Instants within the timeline at which the shown session changes: each start ("jetzt") and end. */

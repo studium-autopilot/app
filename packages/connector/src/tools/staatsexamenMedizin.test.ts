@@ -50,3 +50,23 @@ describe("a student of medicine or dentistry", () => {
     expect(milestones).toContainEqual(expect.objectContaining({ kind: "stateExamLatest", part: "Z1" }));
   });
 });
+
+describe("a student of a degree two universities run together", () => {
+  it.each(["overview", "timetable", "dates"])("is told by %s what may be missing", async (tool) => {
+    expect((await answer("bsc-medizintechnik-po2025", tool)).note).toMatch(
+      /Universität Stuttgart.*C@MPUS.*Never call a day without entries free.*registered in Alma/,
+    );
+    const nursing = (await answer("bsc-pflege-po2025", tool)).note;
+    expect(nursing).toMatch(/Hochschule Esslingen.*Praxiseinsätze.*may be missing here/);
+    expect(nursing).not.toContain("are in Hochschule");
+    expect((await answer("bsc-informatik-po2021", tool)).note ?? "").not.toContain("free");
+  });
+});
+
+it("tells a student of theology what moves the Zwischenprüfung, and never what a missed one means", async () => {
+  const { milestones, orientation, note } = await answer("evtheol-diplom-po2019", "study_progress");
+  expect(orientation).toBeUndefined();
+  expect(milestones).toContainEqual(expect.objectContaining({ kind: "intermediateExam", date: "2029-09-30" }));
+  expect(note).toContain(NOTES.languageSemesters);
+  expect(note).not.toContain(NOTES.intermediateExam);
+});

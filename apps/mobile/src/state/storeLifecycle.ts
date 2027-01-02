@@ -1,5 +1,6 @@
 /** Widget updates, storage settling, sync merge reaction, and foreground hooks for the app store. */
-import { berlinToday, campusDirectory, widgetSnapshot, type StudyData } from "@studium-autopilot/core";
+import { berlinToday, widgetSnapshot, type StudyData } from "@studium-autopilot/core";
+import { planElsewhere } from "../screens/model/planElsewhere";
 import { settleStorage } from "../services/documentStorage";
 import { countUnread } from "../services/mail";
 import { replanNotifications } from "../services/notifications";
@@ -26,14 +27,10 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
   function writeWidgets(r: Runtime): void {
     if (!d.deps.widgets) return;
     const after = d.builder.snapshot(r);
+    const { timetable, partner } = planElsewhere(after.study.catalog);
     try {
       d.deps.widgets(
-        widgetSnapshot(
-          after.study,
-          after.timetable,
-          d.deps.clock,
-          campusDirectory(after.study.catalog).portals.find((portal) => portal.holds === "timetable")?.name,
-        ),
+        widgetSnapshot(after.study, after.timetable, d.deps.clock, timetable?.name, partner !== undefined),
         widgetLearning(r, after, berlinToday(d.deps.clock), d.deps.clock.now()),
         r.device.colourSet,
       );

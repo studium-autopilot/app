@@ -42,9 +42,24 @@ export const NOTES = {
     "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",
 } as const;
 
-/** Where lessons or the faculty's exams are kept in a portal the app doesn't read (medicine): an empty day isn't a free one. */
+/**
+ * Where lessons or the faculty's exams are kept in a portal the app doesn't read (medicine), or a partner university's share of a
+ * joint degree is (Medizintechnik, Pflege): an empty day isn't a free one.
+ */
 export function elsewhereNote(programme: string): string | undefined {
   const { portals } = campusDirectory(programme);
+  const shared = portals.find((portal) => portal.partner && portal.holds === "timetable");
+  if (shared?.partner) {
+    const { name, also, unsure } = shared.partner;
+    return (
+      `This degree is run with the ${name}. Its courses${also ? ` and the ${also}` : ""} ` +
+      (unsure
+        ? "may be missing here: no public source says whether Alma has them. "
+        : `are in ${shared.name} and its files in its own ILIAS, which the app doesn't read. `) +
+      "Never call a day without entries free or a module without documents one without any; say what may be missing. " +
+      "All exams are registered in Alma."
+    );
+  }
   const timetable = portals.find((portal) => portal.holds === "timetable")?.name;
   if (timetable === undefined) return undefined;
   const exams = portals.find((portal) => portal.holds === "exams")?.name;

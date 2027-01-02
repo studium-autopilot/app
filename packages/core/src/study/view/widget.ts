@@ -70,6 +70,8 @@ export interface WidgetSnapshot {
   /** Instant of writing (ms since epoch). */
   generatedAt: number;
   today: IsoDate;
+  /** Another university teaches part of the degree: the sessions are Alma's, and every day and week says so. */
+  onlyAlma?: true;
   /** The plan week and the two after it. */
   weeks: readonly {
     monday: IsoDate;
@@ -104,6 +106,7 @@ export function widgetSnapshot(
   timetable: Timetable,
   clock: Clock,
   timetableIn?: string,
+  onlyAlma = false,
 ): WidgetSnapshot {
   const generatedAt = clock.now();
   const now = toBerlin(generatedAt);
@@ -145,5 +148,5 @@ export function widgetSnapshot(
         dueRow(data, exam.interimTest ? "interimTest" : "exam", exam.event, exam.date, exam.sitting === "resit"),
       ),
   ];
-  return { generatedAt, today, weeks, due };
+  return { generatedAt, today, ...(onlyAlma ? { onlyAlma } : {}), weeks, due };
 }

@@ -13,7 +13,8 @@ export function LoginCard() {
     (s) => ({ uniLogin: s.connections.uniLogin, putAway: s.settings.loginCardPutAway }),
     shallowEqual,
   );
-  const elsewhere = useSnapshotSelector((s) => planElsewhere(s.study.catalog).timetable !== undefined);
+  const catalog = useSnapshotSelector((s) => s.study.catalog);
+  const { timetable, partner } = planElsewhere(catalog);
   const actions = useActions();
   const toast = useToast();
   const lock = loginLock(uniLogin);
@@ -25,7 +26,7 @@ export function LoginCard() {
   return (
     <LockCard
       title="Mit der Uni verbinden"
-      text={`Mit deinem Uni-Login kommen Abgaben und Unterlagen aus ILIAS${elsewhere ? "" : " und dein Stundenplan aus Alma"} dazu.`}
+      text={`Mit deinem Uni-Login kommen Abgaben und Unterlagen aus ${partner ? "dem Tübinger ILIAS" : "ILIAS"}${timetable ? "" : " und dein Stundenplan aus Alma"} dazu.`}
       lock={lock}
       onLater={lock === "none" ? later : undefined}
     />

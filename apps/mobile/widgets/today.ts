@@ -127,8 +127,15 @@ function sessionRow(session: WidgetSession, width: number, index: number): Sessi
   };
 }
 
+/** After a heading or a day whose sessions are only Alma's (`WidgetSnapshot.onlyAlma`). */
+export const ALMA_ONLY = " laut Alma";
+
 /** One sentence for a week without sessions. */
-export function emptyWeekText(empty: WidgetSnapshot["weeks"][number]["empty"], today: IsoDate): string {
+export function emptyWeekText(
+  empty: WidgetSnapshot["weeks"][number]["empty"],
+  today: IsoDate,
+  onlyAlma = false,
+): string {
   switch (empty?.kind) {
     case "break":
       return (
@@ -146,7 +153,7 @@ export function emptyWeekText(empty: WidgetSnapshot["weeks"][number]["empty"], t
     case "elsewhere":
       return `Stundenplan: ${empty.portal}`;
     default:
-      return "Keine Lehrveranstaltungen";
+      return `Keine Lehrveranstaltungen${onlyAlma ? ALMA_ONLY : ""}`;
   }
 }
 
@@ -179,11 +186,11 @@ export function todayProps(
   const hidden = list.length - rows;
   return {
     colours,
-    heading,
+    heading: `${heading}${snapshot.onlyAlma ? ALMA_ONLY : ""}`,
     sessions: list.slice(0, rows).map((session, index) => sessionRow(session, rowWidth(sizes.medium), index)),
     rowGap: gap,
     more: hidden > 0 ? `+ ${hidden} weitere` : "",
-    empty: emptyWeekText(week?.empty ?? null, at.date),
+    empty: emptyWeekText(week?.empty ?? null, at.date, snapshot.onlyAlma),
     deadline: dueItems(snapshot, at, ["deadline"], 1, {
       title: (note) => tileTitleRoom(sizes.medium, note),
       sizes: FIT_LAYOUT.tile.sizes,
