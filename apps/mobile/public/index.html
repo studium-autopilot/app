@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!--
+      On the first start the graphics process has nothing to do while the scripts load, and then compiles the drawing programs of the
+      first page all at once, which holds the page for a third of a second. So every kind of shape that page has lies here first,
+      white on the window's white, and is gone as soon as the app puts anything on the page.
+    -->
+    <style id="warm-up">
+      #warm {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: -1;
+        pointer-events: none;
+        color: #fff;
+        font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+      }
+      #root:not(:empty) ~ #warm {
+        display: none;
+      }
+      #warm p {
+        margin: 8px;
+        font-size: 16px;
+      }
+      #warm .title {
+        font-size: 42px;
+        font-weight: bold;
+      }
+      #warm .key {
+        margin: 20px;
+        width: 320px;
+        border-radius: 16px;
+        padding-bottom: 5px;
+        background: #fffffe;
+        box-shadow: 1px 6px 12px rgba(255, 255, 255, 0.3);
+      }
+      #warm .top {
+        border-radius: 16px;
+        border-bottom: 1px solid #fefefe;
+        min-height: 56px;
+        background: #fffeff;
+      }
+      #warm .wing {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 48px;
+        height: 96px;
+        overflow: hidden;
+        will-change: transform;
+        transform: rotate(3deg) skewY(4deg);
+      }
+      #warm img {
+        width: 96px;
+        height: 96px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+    <div id="warm" aria-hidden="true">
+      <p class="title">Aa</p>
+      <p>Aa</p>
+      <div class="key">
+        <div class="top"><p>Aa</p></div>
+      </div>
+      <div class="wing">
+        <img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAE0lEQVR42mP4////CXyYYWQoAACB7PFBvK3eUQAAAABJRU5ErkJggg==" />
+      </div>
+    </div>
+  </body>
+</html>
