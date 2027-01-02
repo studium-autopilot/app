@@ -4,19 +4,7 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useMemo, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshotSelector } from "../../../state/store";
-import {
-  Card,
-  joinParts,
-  monthShort,
-  RIVER,
-  SPACE,
-  textScale,
-  Txt,
-  TYPE,
-  useLayout,
-  useReduceMotion,
-  useTheme,
-} from "../../../ui";
+import { Card, joinParts, monthShort, RIVER, SPACE, textScale, Txt, TYPE, useLayout, useTheme } from "../../../ui";
 import { useOpenExam } from "../../dates/useOpenExam";
 import { eventHref } from "../../model/events";
 import { useNow } from "../../model/useNow";
@@ -37,6 +25,7 @@ import { PanoramaHead, usePanoramaHead } from "./PanoramaHead";
 import { PanoramaScene } from "./PanoramaScene";
 import { Ports } from "./Ports";
 import { useOutOfSight, type Scrolled } from "./useOutOfSight";
+import { useStill } from "./useStill";
 import { useWeekScrub } from "./useWeekScrub";
 
 export interface PanoramaCardProps {
@@ -64,7 +53,7 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
   const { colors } = useTheme();
   const missing = useMissingData();
   const focused = useIsFocused();
-  const still = useReduceMotion();
+  const still = useStill();
   const openExam = useOpenExam();
   const sky = useSky(ms);
   const [width, setWidth] = useState(first);
