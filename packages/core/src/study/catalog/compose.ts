@@ -198,6 +198,14 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
   };
 }
 
+/** The modules a part's blocks name, in any track; without those of variants for another second subject (`Block.beside`). */
+const namedBy = ({ rules }: ProgrammeCatalog): ReadonlySet<ModuleCode> =>
+  new Set(
+    Object.values(rules).flatMap(({ blocks }) =>
+      blocks.flatMap(({ pool: p }) => (p.kind === "modules" || p.kind === "choose" ? p.codes : [])),
+    ),
+  );
+
 /** The catalog of a degree from its parts' catalogs, in the frame's order; `missing`: the slots the app has no catalog for. */
 export function composedCatalog(
   frame: Frame,
@@ -210,13 +218,17 @@ export function composedCatalog(
   const [head] = parts;
   if (!head) throw new Error("A degree needs a part");
   const modules = new Map<ModuleCode, ProgrammeCatalog["modules"][number]>();
-  // The part each module counts in: the first that lists it.
+  // The part each module counts in: the first that lists it, unless only a later one names it in its blocks (Physik lists
+  // Elektronik for students of Mathematik; beside NwT it is NwT's).
+  const named = parts.map(namedBy);
   const counted = parts.map((): ModuleCode[] => []);
   parts.forEach((part, index) => {
     for (const module of part.modules) {
-      if (modules.has(module.code)) continue;
-      counted[index]?.push(module.code);
-      modules.set(module.code, module);
+      const { code } = module;
+      if (modules.has(code) || (!named[index]?.has(code) && named.slice(index + 1).some((own) => own.has(code))))
+        continue;
+      counted[index]?.push(code);
+      modules.set(code, module);
     }
   });
   const tracks = composedTracks(frame, parts, missing);

@@ -234,6 +234,18 @@ describe("a block the other subject settles", () => {
     expect(forecast("NWT-BA")).toMatchObject({ kind: "behind", cause: "retake" });
   });
 
+  it("leaves a module only an unused variant names to the other subject: Elektronik beside NwT stays NwT's, in FS 6", () => {
+    for (const parts of [
+      ["bed-physik-po2025", nwt],
+      [nwt, "bed-physik-po2025"],
+    ]) {
+      const catalog = catalogOf({ programme: parts[0] as string, parts });
+      expect(catalog.modules.find((m) => m.code === "BNWT11")?.recommendedSemester).toBe(6);
+      const owner = catalog.composition?.parts.find((p) => p.modules.includes("BNWT11"));
+      expect(owner?.id).toBe(nwt);
+    }
+  });
+
   it("names only subjects the app has", () => {
     const subjects = new Set(PROGRAMMES.flatMap((p) => p.part?.subject ?? []));
     const named = PROGRAMMES.filter((p) => p.part).flatMap((p) =>
