@@ -230,7 +230,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Klausur (60 Min.)",
+      "assessment": "Klausur (60 Min.); Teilnahme am Seminar Versuchstierkunde",
       "countsTowardDegree": true
     },
     {
@@ -333,7 +333,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Klausur (90 Min.)",
+      "assessment": "Klausur (90 Min.); Präsentation der Versuchsergebnisse",
       "countsTowardDegree": true
     },
     {
@@ -984,7 +984,7 @@
       "title": "Pharmakologische/toxikologische Prinzipien bei Diabetes und Adipositas – from bench to bedside",
       "titleEn": "Pharmakologische/toxikologische Prinzipien bei Diabetes und Adipositas – from bench to bedside",
       "ects": 3,
-      "graded": false,
+      "graded": true,
       "areas": [],
       "recommendedSemester": 7,
       "offered": [
@@ -994,7 +994,7 @@
         "de",
         "en"
       ],
-      "assessment": "Anwesenheit (unbenotet)",
+      "assessment": "Mündliche Prüfung (30 Min.); Anwesenheit",
       "countsTowardDegree": true
     }
   ],

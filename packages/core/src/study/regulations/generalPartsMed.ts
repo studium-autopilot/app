@@ -177,7 +177,7 @@ export const MED_GENERAL_PARTS: readonly ExamProcedure[] = [
       illness: ["§ 23 Abs. 2 und 4", "S. 13"],
       noShow: ["§ 23 Abs. 3, § 24 Abs. 1", "S. 13 f."],
       retake: ["§ 27 Abs. 1, 2, 6 und 7, § 40", "S. 15 f., 21"],
-      passing: ["§ 21 Abs. 3, § 22 Abs. 1", "S. 11 f."],
+      passing: ["§ 21 Abs. 3, § 22 Abs. 1", "S. 12"],
       inspection: ["§ 26 Abs. 2", "S. 15"],
       disadvantage: ["§ 20 Abs. 3", "S. 11"],
     }),

@@ -4,7 +4,7 @@
 const amtlBek = (year: number) =>
   `https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/${year}/`;
 const PST =
-  "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/pharmaceutical-science-and-technologies/";
+  "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/pharmaceutical-science-and-technologies-msc/";
 
 const ordinance = (doc: string, url: string) => ({ doc, kind: "ordinance" as const, url });
 

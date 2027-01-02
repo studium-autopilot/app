@@ -104,6 +104,8 @@ describe("B.Sc. Molekulare Medizin", () => {
     // (9 · 1,0 + 6 · 1,7 + 12 · 1,3) / 27 = 34,8 / 27 = 1,2888…, cut to 1,28.
     expect(gradeOf("bsc-molekulare-medizin-po2023", grades("MM"))).toBe(1.28);
     expect(gradeOf("bsc-molekulare-medizin-po2017", grades("MM17"))).toBe(1.28);
+    // The elective WPM 17 is graded: (34,8 + 3 · 3,0) / 30 = 1,46.
+    expect(gradeOf("bsc-molekulare-medizin-po2017", [...grades("MM17"), passed("MM17-WPM 17", 3.0)])).toBe(1.46);
   });
 });
 

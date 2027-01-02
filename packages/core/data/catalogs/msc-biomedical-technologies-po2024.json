@@ -87,9 +87,7 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 2,
-      "offered": [
-        "summer"
-      ],
+      "offered": [],
       "languages": [
         "en"
       ],
@@ -388,7 +386,7 @@
       "languages": [
         "en"
       ],
-      "assessment": "Presentation",
+      "assessment": "Presentation in the seminar and reflection paper",
       "countsTowardDegree": true
     },
     {
@@ -725,6 +723,13 @@
         "BMT-E17"
       ],
       "note": "'Annual', without a term: the catalog names none."
+    },
+    {
+      "id": "m4Term",
+      "modules": [
+        "BMT-M4"
+      ],
+      "note": "The handbook says it starts in winter and recommends semester 2, which is a summer: the catalog keeps the plan's semester 2 and names no term."
     },
     {
       "id": "e13",
