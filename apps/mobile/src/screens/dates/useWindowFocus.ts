@@ -15,7 +15,7 @@ export function useWindowFocus(ready: boolean) {
   const waiting = useRef(ab === "laeuft");
   const bringIntoSight = () => {
     const content = scroll.current?.getInnerViewRef();
-    if (!ready || !waiting.current || !group.current || !content) return;
+    if (!waiting.current || !group.current || !content) return;
     waiting.current = false;
     group.current.measureLayout(content, (_x, y) =>
       scroll.current?.scrollTo({ y: Math.max(0, y - SPACE.l), animated: true }),
@@ -36,7 +36,9 @@ export function useWindowFocus(ready: boolean) {
       ref: (view: HostInstance | null) => {
         group.current = view;
       },
-      onLayout: bringIntoSight,
+      onLayout: () => {
+        if (ready) bringIntoSight();
+      },
     },
   };
 }
