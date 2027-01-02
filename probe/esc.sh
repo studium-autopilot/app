@@ -21,6 +21,9 @@ start() { adb shell am force-stop $app; adb shell am start -W -a android.intent.
 say() { printf '%-4s %-8s %-46s %s\n' "$api" "$apk" "$1" "$2" | tee -a "$out/results.txt"; }
 api=$1; apk=$2; n=0
 
+# The demo's very first start signs in and lands on Heute, whatever page it was asked for.
+start /; await 'Guten |Gute Nacht' 180 || { n=0; shot first-start; say "first start" "NO PAGE"; }
+sleep 10
 # name, route, what opens it, what shows only while it is open, the key
 round() {
   n=$((n + 1)); start "$2"

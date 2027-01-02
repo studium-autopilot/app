@@ -43,7 +43,7 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
+    strategy: { fail-fast: false, matrix: { api: [34, 36], apk: [before, after] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -61,13 +61,13 @@ jobs:
           export ANDROID_AVD_HOME=$HOME/avd; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n probe -k "$image" --force > /dev/null
           printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=420\n' >> $ANDROID_AVD_HOME/probe.avd/config.ini
-          emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -cores 3 -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15
           adb root > /dev/null; adb wait-for-device; sleep 3
           for k in $(adb shell ime list -s | tr -d '\r'); do adb shell pm disable-user --user 0 ${k%%/*}; done
-          for a in before after; do timeout 900 bash probe/esc.sh ${{ matrix.api }} $a; done
-          cat out/*/results.txt
+          timeout 1500 bash probe/esc.sh ${{ matrix.api }} ${{ matrix.apk }}
+          adb get-state; tail -20 emulator.log; free -m; cp emulator.log out/; cat out/*/results.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "out-${{ matrix.api }}", path: out, retention-days: 7 }
+        with: { name: "out-${{ matrix.api }}-${{ matrix.apk }}", path: out, retention-days: 7 }
