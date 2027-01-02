@@ -30,7 +30,7 @@ import { dayLabel, monthEntries } from "./calendarModel";
 import { DatesSwitch } from "./DatesSwitch";
 import { dayLectures } from "./dayLectures";
 import { dayPhases } from "./dayPhases";
-import { missingGroups } from "./groups";
+import { useMissingGroups } from "./useMissingGroups";
 import { TopicSheet } from "./TopicSheet";
 import { useWindowFocus } from "./useWindowFocus";
 
@@ -48,12 +48,11 @@ const DAY_ROOM = 200;
  * "Pflicht | Alles" and the topics (`DatesSwitch`).
  */
 export function CalendarScreen() {
-  const { study, interests, timetable, courseGroups, stored } = useSnapshotSelector(
+  const { study, interests, timetable, stored } = useSnapshotSelector(
     (s) => ({
       study: s.study,
       interests: s.interests,
       timetable: s.timetable,
-      courseGroups: s.courseGroups,
       stored: s.settings.datesView,
     }),
     shallowEqual,
@@ -74,15 +73,15 @@ export function CalendarScreen() {
   const events = useMemo(() => (view === "all" ? all : all.filter(isRequired)), [all, view]);
   const entries = useMemo(() => monthEntries(events, study), [events, study]);
   const phases = useMemo(() => dayPhases(all, study.calendar), [all, study.calendar]);
+  const missing = useMissingGroups(today);
   const lecturesOn = useMemo(() => {
-    const missing = missingGroups(courseGroups, semester);
     const days = new Map<IsoDate, ReturnType<typeof dayLectures>>();
     return (day: IsoDate) => {
       const known = days.get(day) ?? dayLectures(timetable, missing, day, phases.lectureFree(day) !== null);
       days.set(day, known);
       return known;
     };
-  }, [timetable, courseGroups, semester, phases]);
+  }, [timetable, missing, phases]);
   const step = (delta: number) =>
     setMonth(({ year, month: m }) => {
       const index = year * 12 + (m - 1) + delta;
