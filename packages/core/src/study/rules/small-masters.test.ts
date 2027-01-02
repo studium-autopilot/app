@@ -75,6 +75,7 @@ describe("M.Sc. Medizinische Strahlenwissenschaften", () => {
 
   it("takes 27 CP of electives and 15 CP of specialisation in the AI profile, and no module in both", () => {
     expect(open(MRS, "ki", ...electives, "MRS-PM1")).toEqual([]);
+    expect(open(MRS, "ki", ...electives, "MRS-PM1", "MRS-BM7")).toEqual([["electives", "over"]]);
     const specialised = transcript(["MRS-BM16"], ["MRS-BM23"], ["MRS-BM25"]);
     const plan = completePlan(bundledCatalog(MRS), "ki", ...electives);
     // BM16, BM23 and BM25 stand in both areas: 15 CP once the student puts them into the specialisation.
