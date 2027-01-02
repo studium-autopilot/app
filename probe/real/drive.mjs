@@ -25,10 +25,9 @@ if (what === "plan") {
 if (what === "tell") { await run(`studiumDesktop.notifications.present({ title: "Neue Unterlagen", body: "3 neue Unterlagen in S100", route: ${JSON.stringify(rest[0])} })`); console.log(await run("location.pathname + ' history ' + history.length")); }
 if (what === "where") { console.log(await run("location.pathname + ' history ' + history.length")); await run("history.back()"); await sleep(1500); console.log("after one step back:", await run("location.pathname")); }
 if (what === "present") { await run(`studiumDesktop.notifications.present({ title: "Neue Unterlagen", body: "3 neue Unterlagen in S100", route: ${JSON.stringify(rest[0])} })`); await sleep(1500); }
-if (what === "click") {
-  const place = await run(`(() => { const e = [...document.querySelectorAll('[role=button],button')].find((one) => one.innerText.replace(/[\u00ad\u2060]/g, "").trim() === ${JSON.stringify(rest[0])}); e?.scrollIntoView({ block: "center" }); const r = e?.getBoundingClientRect(); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`);
-  if (place) for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, ...place, button: "left", clickCount: 1 });
-  console.log(place ? `clicked ${rest[0]}` : `no ${rest[0]}`);
+if (what === "place") {
+  const place = await run(`(() => { const e = [...document.querySelectorAll('[role=button],button')].find((one) => one.innerText.replace(/[\\u00ad\\u2060]/g, "").includes(${JSON.stringify(rest[0])})); if (!e) return null; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(), side = (outerWidth - innerWidth) / 2; return [screenX + side + r.x + r.width / 2, screenY + outerHeight - innerHeight - side + r.y + r.height / 2].map(Math.round).join(" "); })()`);
+  console.log(place ?? "none");
 }
 if (what === "share") console.log("shared:", await Promise.race([run(`studiumDesktop.files.share(${JSON.stringify(rest)}).then((n) => "over, " + n, (e) => e.message)`), sleep(3000).then(() => "open")]));
 if (what === "size") console.log("size", JSON.stringify(await run(`studiumDesktop.window.zoom(${JSON.stringify(rest[0] ?? "get")})`)), "factor", await run("devicePixelRatio"));

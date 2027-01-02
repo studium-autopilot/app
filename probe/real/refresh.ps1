@@ -31,7 +31,7 @@ function Watch-Run($seconds) { $t = Get-Date; while (-not (Runs) -and ((Get-Date
 function Say($t) { Set-Content C:\film\caption.txt $t; "$(Time) $t" }
 function Keys([byte[]]$k) { foreach ($x in $k) { [Hand]::keybd_event($x, 0, 0, [IntPtr]::Zero) }; [array]::Reverse($k); foreach ($x in $k) { [Hand]::keybd_event($x, 0, 2, [IntPtr]::Zero) } }
 function Press($x, $y) { [void][Hand]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 600; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
-function Clear-Desk { Get-Process wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process | ? MainWindowTitle -eq 'System Properties' | Stop-Process -Force -ErrorAction SilentlyContinue; Keys 0x5B, 0x4D }
+function Clear-Desk { Get-Process wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process | ? MainWindowTitle -eq 'System Properties' | Stop-Process -Force -ErrorAction SilentlyContinue; (New-Object -ComObject Shell.Application).MinimizeAll() }
 function Film { New-Item -ItemType Directory -Force C:\film | Out-Null; [void](Start-Process conhost.exe 'powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -WindowStyle Hidden); Start-Sleep 3 }
 function End-Film { New-Item C:\film\stop -ItemType File | Out-Null; Start-Sleep 2; "$(@(Get-ChildItem C:\film\*.jpg).Count) pictures"; tar -cf "$Out\film.tar" -C C:\film . }
 Open-App '/'; Drive state | Out-Null; Start-Sleep 5; "file after the first start: $(Test-Path $stamp)"; Drive quit; Start-Sleep 6; "app runs: $([bool](Runs))"
@@ -71,19 +71,21 @@ if ($What -eq 'act') {
 } elseif ($What -eq 'share') {
   Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
   function Helper { "reminders.exe runs: $([bool](Get-Process reminders -ErrorAction SilentlyContinue))" }
+  # The real mouse, so that the app is in front as with a student.
+  function Tap($name) { $at = Drive place $name; if ($at -notmatch '^(\d+) (\d+)$') { return "no $name" }; Press 300 15; Start-Sleep 1; Press ([int]$Matches[1]) ([int]$Matches[2]); "clicked $name at $at" }
   # Clicks something in Windows' share window by its name.
   function Pick($name) { $all = [Windows.Automation.Condition]::TrueCondition
     foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all)) { if ($w.Current.Name -notmatch '^Share') { continue }
       foreach ($e in $w.FindAll('Descendants', $all)) { if ($e.Current.Name -eq $name) { $r = $e.Current.BoundingRectangle; Press ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)); return "clicked $name in '$($w.Current.Name)'" } } }; "no $name in the share window" }
   New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. New documents of a module.'; Film; Open-App '/unterlagen/neu'; Drive state; Start-Sleep 3
-  Say 'Alle teilen: the share window of Windows has every file.'; Drive click 'Alle teilen'; Start-Sleep 6; Shot '1-share-all'; Helper
+  Say 'Alle teilen: the share window of Windows has every file.'; Tap 'Alle teilen'; Start-Sleep 6; Shot '1-share-all'; Helper
   Say 'Closed with Esc.'; Keys 0x1B; Start-Sleep 3; Helper
-  Say 'Again, and closed with a click beside it.'; Drive click 'Alle teilen'; Start-Sleep 5; Press 60 420; Start-Sleep 3; Shot '2-clicked-beside'; Helper
-  Say 'Again, and closed with its X.'; Drive click 'Alle teilen'; Start-Sleep 5; Pick 'Close'; Start-Sleep 3; Shot '3-closed'; Helper
-  Say 'Again, and a program picked.'; Drive click 'Alle teilen'; Start-Sleep 5; Pick 'Notepad'; Start-Sleep 9; Shot '4-notepad'; Helper; Start-Sleep 20; Helper
+  Say 'Again, and closed with a click beside it.'; Tap 'Alle teilen'; Start-Sleep 5; Press 60 420; Start-Sleep 3; Shot '2-clicked-beside'; Helper
+  Say 'Again, and closed with its X.'; Tap 'Alle teilen'; Start-Sleep 5; Pick 'Close'; Start-Sleep 3; Shot '3-closed'; Helper
+  Say 'Again, and a program picked.'; Tap 'Alle teilen'; Start-Sleep 5; Pick 'Notepad'; Start-Sleep 9; Shot '4-notepad'; Helper; Start-Sleep 20; Helper
   Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
   '--- one file, one from outside the folder'; $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
-  Say 'One file.'; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 5; Shot '5-share-one'; Helper
+  Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 5; Shot '5-share-one'; Helper
   '--- the app quits with the share window open'; Drive quit; Start-Sleep 5; Helper; "app runs: $([bool](Runs))"; Shot '6-after-quit'; Get-Process reminders -ErrorAction SilentlyContinue | Stop-Process -Force
   Open-App '/unterlagen/neu'; Drive share 'file:///C:/Windows/win.ini'; Helper; End-Film
 } elseif ($What -eq 'film') {
