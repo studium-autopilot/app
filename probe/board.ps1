@@ -9,7 +9,11 @@ Start-Sleep 3; Get-ChildItem "$env:LOCALAPPDATA\Packages\$($p.PackageFamilyName)
 function Board { [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) | ? { (Get-Process -Id $_.Current.ProcessId -ErrorAction SilentlyContinue).ProcessName -match 'widget' } | Select-Object -First 1 }
 function Names { $b = Board; if (-not $b) { 'no board window'; return }; foreach ($e in $b.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) { $c = $e.Current; if ($c.Name) { "  $($c.ControlType.ProgrammaticName -replace 'ControlType.') '$($c.Name)' $($c.BoundingRectangle)" } } }
 function Press($pattern) { $b = Board; if (-not $b) { "no board for $pattern"; return }; foreach ($e in $b.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.Name -match $pattern -and $e.Current.BoundingRectangle.Width -gt 0) { $r = $e.Current.BoundingRectangle; "press '$($e.Current.Name)' $r"; Click ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)); return } }; "nothing matches $pattern" }
-Keys 0x5B, 0x57; Start-Sleep 12; Shot '1-board'; 'board:'; Names | Select-Object -First 60
-Press 'Add widget|Widgets hinzu'; Start-Sleep 5; Shot '2-picker'; 'picker:'; Names | Select-Object -First 80
+function Until($pattern, $seconds) { $t = [Diagnostics.Stopwatch]::StartNew(); while ($t.Elapsed.TotalSeconds -lt $seconds) { if ((Names) -match $pattern) { "'$pattern' after $([int]$t.Elapsed.TotalSeconds) s"; return }; Start-Sleep 2 }; "no '$pattern' in $seconds s" }
+Keys 0x5B, 0x57; Start-Sleep 3; Until 'Add widget|Get started|Sign in|Continue|Retry|Try again' 60; Shot '1-board'; 'board:'; Names | Select-Object -First 70
+Press 'Add widget'; Until 'Frist Probe' 15; Shot '2-picker'; 'picker:'; Names | Select-Object -First 90
+foreach ($w in 'Frist Probe', 'Link Probe', 'Alt Probe', 'Klein Kontrolle') { Press $w; Start-Sleep 2; Press '^Pin'; Start-Sleep 3; Shot "3-$($w -replace ' ')"; if (-not ((Names) -match '^  \w+ .Pin')) { Press 'Add widget'; Start-Sleep 3 } }
+Shot '4-after'; 'after:'; Names | Select-Object -First 90
+'msedgewebview2: ' + @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count
 'provider log:'; Get-Content C:\ProgramData\sa-probe\provider.log -ErrorAction SilentlyContinue
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-5) } -MaxEvents 5 -ErrorAction SilentlyContinue | % { $_.Message.Substring(0, [Math]::Min(300, $_.Message.Length)) }
