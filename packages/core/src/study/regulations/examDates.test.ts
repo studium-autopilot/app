@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline } from "./examDates";
+import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
+import {
+  certificateDeadline,
+  examForm,
+  examFormOf,
+  mayHaveExamDate,
+  namesExam,
+  retakeDeadline,
+  withdrawalDeadline,
+} from "./examDates";
 import { GENERAL_PARTS } from "./generalParts";
 import { examProcedureOf } from "./registry";
 import type { ExamProcedure } from "./types";
@@ -8,6 +17,59 @@ const part = (id: string) => GENERAL_PARTS.find((p) => p.id === id) as ExamProce
 const brpo = part("brpo2021");
 
 describe("exam dates", () => {
+  it("expects no exam date only where the wording names other forms alone, and in doubt expects one", () => {
+    for (const none of [
+      "Hausarbeit",
+      "Portfolioprüfung (Seminar)",
+      "Referat, Hausarbeit",
+      "keine Prüfung",
+      "unbenotet",
+    ])
+      expect(mayHaveExamDate(none), none).toBe(false);
+    for (const exam of [
+      "",
+      "Klausur oder Hausarbeit",
+      "Mündliche Prüfung (20 Min.)",
+      "Hausarbeit oder mündliche Prüfung (Seminar)",
+      "Bachelorarbeit (12 CP) und mündliche Abschlussprüfung (30 Min., 6 CP)",
+      "Master's thesis (75 %) and oral exam (45 min., 25 %); colloquium",
+      "Schriftliche Ausarbeitung im Seminar oder Vorlesungsprüfung",
+      "je nach Veranstaltung",
+      "Portfolio (75 %) und praktische Prüfung (25 %)",
+      "Wird noch bekannt gegeben.",
+      "Prüfungsleistung nach Modulhandbuch",
+      "Depends on chosen course (table: W/T/P)",
+      "Portfolio: Tests in Harmonielehre II (50 %) und Kontrapunkt II (50 %)",
+      "Test in Werkanalyse I",
+      "siehe Modulhandbuch des gewählten Faches",
+      "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+    ])
+      expect(mayHaveExamDate(exam), exam).toBe(true);
+  });
+
+  it("drops no catalog's wording that speaks of an exam unread: a new one here is read before it joins the list", () => {
+    const denied =
+      /(?:keine|ohne|no)\s+(?:(?:module|studienbegleitende)\s+)?(?:modul)?(?:prüfung|exam)\p{L}*|portfolioprüfung/giu;
+    const wordings = PROGRAMMES.flatMap(({ id }) => bundledCatalog(id).modules.map((m) => m.assessment));
+    const speaksOfExam = [...new Set(wordings)].filter(
+      (text) => !mayHaveExamDate(text) && /prüfung|klausur|\bexam|\btest(?!ament)/i.test(text.replace(denied, "")),
+    );
+    expect(speaksOfExam.sort()).toEqual([
+      "Formative Prüfung (zwei Textanalysen und ein Essay)",
+      "Hausarbeit; mindestens eine Modulprüfung in DLT-MA-06 oder DLT-MA-07",
+      "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet",
+      "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet (in einem akademischen Labor in Tübingen)",
+      "Module exam: theory-based research design (study paper)",
+      "Modulprüfung Hausarbeit oder Portfolio (in M3.2 oder M3.3); zwei Semester (3.1 Wintersemester, 3.2/3.3 Sommersemester)",
+      "Modulprüfung Hausarbeit oder Projektarbeit (im Lehrforschungsseminar 2)",
+      "Modulprüfung Hausarbeit und Präsentation, Referat oder Werkstück (im Lehrforschungsseminar 3)",
+      "Praktikumsbericht und Praktikumszeugnis, Anerkennung durch den Prüfungsausschuss, unbenotet",
+      "Praktikumsnachweis: alle Versuche protokolliert, unbenotetes Testat",
+      "Studienleistungen (Testate, Übungsblätter), unbenotet; 7 CP frei wählbare Veranstaltungen",
+    ]);
+  });
+
   it("reads an assessment as oral only where it names nothing written or other non-oral form, and classifies pure non-exams as other", () => {
     expect(examForm("Lecture: Oral Exam")).toBe("oral");
     expect(examForm("Mündliche Prüfung (20 Min.)")).toBe("oral");
@@ -34,6 +96,30 @@ describe("exam dates", () => {
     expect(examForm("Mündliche Präsentation und schriftliche Ausarbeitung")).toBe("other");
     expect(examForm("keine")).toBe("other");
     expect(withdrawalDeadline(brpo, "2027-02-01", "other")).toBeNull();
+  });
+
+  it("takes the form Alma names before the catalog's, the catalog's where Alma names none, and no day for a word it doesn't know", () => {
+    const catalog = bundledCatalog("bsc-medieninformatik-po2021");
+    const moduleCode = catalog.modules.find((m) => m.assessment !== "" && examForm(m.assessment) === "written")!.code;
+    const as = (form?: string) => {
+      const alma = { entry: "", on: "2027-01-18", day: "2027-02-01", ...(form === undefined ? {} : { form }) };
+      return examFormOf({ moduleCode, alma }, catalog);
+    };
+    expect(as("Mündliche Prüfung")).toBe("oral");
+    expect(as("Hausarbeit")).toBe("other");
+    for (const oral of ["mdl. Prüfung", "Mündliche Prüfung, Termin wird noch bekannt gegeben"])
+      expect(as(oral), oral).toBe("oral");
+    const open = [
+      "Prüfungsform unbekannt",
+      "TBD",
+      "wird noch bekannt gegeben",
+      "Modulprüfung",
+      "Elektronische Prüfung",
+    ];
+    for (const form of [undefined, ...open]) expect(as(form), form).toBe("written");
+    for (const form of open) expect(namesExam(form), form).toBeNull();
+    // A form of its own that the app can't place may have an earlier day than the catalog's.
+    for (const strange of ["Lehrprobe", "praktische Prüfung", "Kolloquium"]) expect(as(strange), strange).toBe("other");
   });
 
   it("puts the withdrawal on the working day before a written exam, the sixth before an oral one (BRPO § 22 Abs. 1)", () => {
