@@ -7,7 +7,7 @@ export const systemFace = (os: string): string => (os === "android" ? "sans-seri
 export type WorldFonts = (face: Typeface, size: number) => SkFont;
 /** What is written on the programmes' keys, in hundredths of a unit. */
 export const ROW_TYPE = {
-  name: { face: "display", size: 32 },
+  large: { face: "display", size: 32 },
   small: { face: "display", size: 27 },
   fine: { face: "display", size: 22 },
   degree: { face: "bold", size: 18 },
