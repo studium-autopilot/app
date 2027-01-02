@@ -109,7 +109,9 @@ export function orientationLine(status: Pick<OrientationStatus, "kind" | "met" |
 }
 
 /** What the regular semesters are called: with the practical training after them they are more than the Regelstudienzeit (Pharmazie). */
-export const studyTimeName = ({ trainingSemesters }: Pick<ReturnType<typeof trackRules>, "trainingSemesters">): string =>
+export const studyTimeName = ({
+  trainingSemesters,
+}: Pick<ReturnType<typeof trackRules>, "trainingSemesters">): string =>
   trainingSemesters ? "Ausbildungszeit" : "Regelstudienzeit";
 
 type NamedMilestone = "degree" | "thesis" | "thesisAllocation" | "stateExamApplication" | "stateExamLatest";
