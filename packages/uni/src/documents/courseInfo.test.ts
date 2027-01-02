@@ -93,6 +93,7 @@ describe("myIliasGroups", () => {
     await row("16", "15", "fold", "b");
     await row("17", "16", "sess", "2026-10-23, 14:15 - 15:45: Übung 1");
     await row("12", "100", "sess", "2026-10-21, 08:15 - 09:45: Vorlesung");
+    await row("18", "8", "sess", "2026-10-20, 10:15 - 2026-10-21, 11:45: Workshop");
     await store.putGroups([group("8", "Gruppe 3")]);
     expect((await myIliasGroups(store, bundledCatalog("ecoba-po2023")))[0]?.dates).toEqual([
       { date: "2026-10-20", startMinute: 615, endMinute: 705 },

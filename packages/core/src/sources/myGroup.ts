@@ -87,6 +87,12 @@ const ROOM_NUMBER = /[A-Z]?\s?\d+(?:[.,]\d+)?[A-Z]?/i;
 /** A room without its word right after the time ("14 - 16, E02"): only with a letter, or it could be any number. */
 const BARE_ROOM =
   /^[\s,;:–—-]*(?:Uhr\b)?[\s,;:–—-]*(?:[cs]\.?\s?t\.?)?[\s,;:–—-]*([A-Z]\s?\d+(?:[.,]\d+)?[A-Z]?)(?![A-Za-z\d])/;
+/** What may stand between the weekday and a start without making it unclear: a date ("ab 20.10.") and a room ("HS 21"). */
+const DATE = /\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?/g;
+const ROOM = new RegExp(`${ROOM_WORD.source}\\s*${ROOM_NUMBER.source}`, "gi");
+/** A second hour right behind a start ("10 Uhr oder 12", "8 Uhr - 13"), not a date ("10 Uhr bis 16.12."). */
+const SECOND_HOUR =
+  /^\s*(?:Uhr\b)?\s*(?:[cs]\.?\s?t\b\.?)?\s*(?:[-–—/&+]|bis\b|to\b|oder\b|or\b|und\b|and\b)\s*(?!\d{1,2}\.\s?\d)\d/i;
 const NAME_WORD = "(Übungsgruppe|Tutoriengruppe|Tutorengruppe|Gruppe|Tutorium|Übung|Group|Tutorial)";
 const NAME = new RegExp(`^\\s*${NAME_WORD}\\s*(?:Nr\\.?\\s*)?(\\d{1,3}[a-zA-Z]?)(?![\\dA-Za-z])`, "i");
 /** "04 - Tutorium: Donnerstag …": the number first. */
@@ -95,7 +101,8 @@ const NUMBER_FIRST = new RegExp(`^\\s*0*(\\d{1,3})\\s*[-–—.:]\\s*${NAME_WORD
 /**
  * Weekday, time and room from an ILIAS group's title and description. Brackets are dropped first (they hold tutors' names, and
  * "Montag" can be a surname). Exactly one weekday and one plausible span (07:00–22:00, 30 min to 4 h) must remain, or without
- * any span one start ("Dienstag 10 Uhr"); a dotted time only counts on the quarter hour, so "14.10 - 16.12" stays a date range.
+ * any span one start ("Dienstag 10 Uhr"), with no other hour it could mean ("8 oder 10 Uhr", or "8 - 13 Uhr", too long for a
+ * span); a dotted time only counts on the quarter hour, so "14.10 - 16.12" stays a date range.
  * English titles too ("Thursday 2 pm - 4 pm"): the courses held in English name their groups so.
  */
 export function parseGroupSlot(text: string): GroupSlot | null {
@@ -131,18 +138,23 @@ export function parseGroupSlot(text: string): GroupSlot | null {
 }
 
 function startOnly(weekday: number, text: string): GroupSlot | null {
-  const starts = new Map<number, number>();
+  const starts = new Map<number, { from: number; to: number }>();
   for (const match of text.matchAll(START)) {
     const [, h, separator, m = "00", bare, half] = match;
+    const from = match.index ?? 0;
     if (separator === "." && !QUARTERS.includes(m)) continue;
     const start = minuteOf(h ?? bare ?? "", m, half);
-    if (start !== null && start >= FIRST_START && start < LAST_END)
-      starts.set(start, (match.index ?? 0) + match[0].length);
+    if (start !== null && start >= FIRST_START && start < LAST_END && !starts.has(start))
+      starts.set(start, { from, to: from + match[0].length });
   }
   const [only] = [...starts];
   if (starts.size !== 1 || !only) return null;
-  const room = roomIn(text.slice(only[1]));
-  return { weekday, startMinute: only[0], ...(room ? { room } : {}) };
+  const [startMinute, { from, to }] = only;
+  const before = text.slice(0, from).replace(DATE, " ").replace(ROOM, " ");
+  const after = text.slice(to);
+  if (/\d/.test(before) || SECOND_HOUR.test(after)) return null;
+  const room = roomIn(after);
+  return { weekday, startMinute, ...(room ? { room } : {}) };
 }
 
 /** A dated session of a group ("2026-10-20, 10:15 - 11:45"), as ILIAS lists it inside the group. */
