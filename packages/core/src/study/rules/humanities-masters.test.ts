@@ -194,17 +194,23 @@ describe("the Gesamtnote, cut to two decimals", () => {
       expect(gradeOf(id, "standard", { ...Object.fromEntries(electives), "PHIL-MA_06": 1.0 }), id).toBe(1.58);
   });
 
-  it("of M.A. Allgemeine Rhetorik: 60 % Prüfungsmodul, three Schwerpunktmodule 20 %, the Profilbereich 20 %, in every PO", () => {
-    for (const po of ["po2026", "po2023", "po2019"]) {
-      const code = (n: number) => `RHT_MA-${po === "po2026" ? String(n).padStart(2, "0") : n}`;
-      const grades = (list: readonly number[]) =>
-        Object.fromEntries([1, 2, 3, 11, 12, 13, 14].map((n, i) => [code(n), list[i] as number]));
-      const id = `ma-allgemeine-rhetorik-${po}`;
-      // 0,6 · 1,3 + 0,2 · (2,0 + 1,7 + 2,3) / 3 + 0,2 · (1,0 + 1,3 + 2,0) / 3 = 0,78 + 0,4 + 0,2866… = 1,4666….
-      expect(gradeOf(id, "praxis", grades([2.0, 1.7, 2.3, 1.0, 1.3, 2.0, 1.3])), id).toBe(1.46);
-      // A third kept in full: equal grades stay what they are instead of being cut to 1,99.
-      expect(gradeOf(id, "praxis", grades([2, 2, 2, 2, 2, 2, 2])), id).toBe(2);
-    }
+  it("of M.A. Allgemeine Rhetorik: 60 % Prüfungsmodul, three Schwerpunktmodule 20 %, the Profilbereich 20 %, in every PO and Profil", () => {
+    const profiles = [
+      ["theorie", 5],
+      ["kultur", 8],
+      ["praxis", 11],
+    ] as const;
+    for (const po of ["po2026", "po2023", "po2019"])
+      for (const [track, first] of profiles) {
+        const code = (n: number) => `RHT_MA-${po === "po2026" ? String(n).padStart(2, "0") : n}`;
+        const grades = (list: readonly number[]) =>
+          Object.fromEntries([1, 2, 3, first, first + 1, first + 2, 14].map((n, i) => [code(n), list[i] as number]));
+        const id = `ma-allgemeine-rhetorik-${po}`;
+        // 0,6 · 1,3 + 0,2 · (2,0 + 1,7 + 2,3) / 3 + 0,2 · (1,0 + 1,3 + 2,0) / 3 = 0,78 + 0,4 + 0,2866… = 1,4666….
+        expect(gradeOf(id, track, grades([2.0, 1.7, 2.3, 1.0, 1.3, 2.0, 1.3])), id).toBe(1.46);
+        // A third kept in full: equal grades stay what they are instead of being cut to 1,99.
+        expect(gradeOf(id, track, grades([2, 2, 2, 2, 2, 2, 2])), id).toBe(2);
+      }
   });
 
   it("of M.A. Internationale Literaturen weighs the Abschlussmodul only 25 %", () => {
