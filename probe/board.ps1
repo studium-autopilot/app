@@ -13,6 +13,12 @@ function Open { Get-Process wsl, WindowsTerminal -ErrorAction SilentlyContinue |
 function Until($pattern, $seconds) { $t = [Diagnostics.Stopwatch]::StartNew(); while ($t.Elapsed.TotalSeconds -lt $seconds) { Open; if ((Names) -match $pattern) { "'$pattern' after $([int]$t.Elapsed.TotalSeconds) s"; return }; if ([int]$t.Elapsed.TotalSeconds % 20 -lt 3) { Shot "wait-$([int]$t.Elapsed.TotalSeconds)" }; Start-Sleep 2 }; "no '$pattern' in $seconds s" }
 # The board needs Microsoft's Widgets Platform Runtime, which a fresh image lacks.
 $id = '9N3RK8ZV2ZR8'; $winget = Join-Path (Get-AppxPackage Microsoft.DesktopAppInstaller).InstallLocation 'winget.exe'; $t = [Diagnostics.Stopwatch]::StartNew()
+# GitHub's image switches off services that a Store install needs (0x800706d9: no endpoint). Only on this throwaway machine.
+foreach ($n in 'mpssvc', 'BFE', 'wuauserv', 'UsoSvc', 'DoSvc', 'BITS', 'InstallService', 'ClipSVC', 'AppXSvc', 'WaaSMedicSvc') {
+  $sv = Get-Service $n -ErrorAction SilentlyContinue; if (-not $sv) { "service ${n}: none"; continue }; $was = "$($sv.Status)/$($sv.StartType)"
+  if ($sv.StartType -eq 'Disabled') { Set-Service $n -StartupType Manual -ErrorAction SilentlyContinue; if ((Get-Service $n).StartType -eq 'Disabled') { Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$n" Start 3 -ErrorAction SilentlyContinue } }
+  if ($sv.Status -ne 'Running') { Start-Service $n -ErrorAction SilentlyContinue }; "service ${n}: $was -> $((Get-Service $n).Status)" }
+Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore' -ErrorAction SilentlyContinue | Select-Object * -ExcludeProperty PS* | Format-List | Out-String
 if ($Way -eq 'winget') {
   'winget show:'; & $winget show --id $id --source msstore --accept-source-agreements --disable-interactivity 2>&1 | ? { $_ -match '\w' } | Select-Object -First 14
   'winget install:'; & $winget install --id $id --source msstore --accept-source-agreements --accept-package-agreements --disable-interactivity 2>&1 | ? { $_ -match '[a-z]{3}' } | Select-Object -Last 6 }
