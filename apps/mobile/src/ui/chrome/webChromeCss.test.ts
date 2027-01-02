@@ -15,4 +15,10 @@ describe("webChromeCss", () => {
   it("keeps the ring of every other control where the keyboard put it", () => {
     expect(css).toContain(":focus-visible { outline: 2px solid #223344;");
   });
+
+  it("draws a slider's ring over the picture that fills it", () => {
+    expect(css).toMatch(
+      /\[role="slider"\]:focus-visible::after \{ content: ""; position: absolute; .*outline: 2px solid #223344;/,
+    );
+  });
 });

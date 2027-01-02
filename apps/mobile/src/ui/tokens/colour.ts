@@ -127,7 +127,7 @@ export function shade(colour: string, lightness: number): string {
 }
 
 /**
- * The `shade` of `colour` whose luminance is `target`: marks set by brightness first (`theme.marks`, the semester strip) that
+ * The `shade` of `colour` whose luminance is `target`: marks set by brightness first (`theme.marks`) that
  * stay as colourful as their text colour.
  */
 export function atLuminance(colour: string, target: number): string {

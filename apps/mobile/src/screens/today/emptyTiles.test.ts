@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { PlanTotals } from "../learning/todayModel";
-import { learnTile, noDeadline, noExam, NOT_LOADED } from "./emptyTiles";
+import { noDeadline, noExam, NOT_LOADED } from "./emptyTiles";
 import { noticeRows } from "./notices";
 
 const loaded = { dates: false, central: false, timetable: false, ilias: false, login: true };
-const plan = { today: [], done: [], spent: 0, minutes: 120 } as unknown as PlanTotals;
 
 describe("Heute's empty tiles", () => {
   it('say "keine" only for loaded data', () => {
@@ -12,18 +10,6 @@ describe("Heute's empty tiles", () => {
     expect(noDeadline({ ...loaded, dates: true })).toEqual({ value: NOT_LOADED });
     expect(noExam(loaded, "toFollow")).toEqual({ value: "Termin folgt" });
     expect(noExam({ central: true }, "toFollow")).toEqual({ value: NOT_LOADED });
-    expect(learnTile(plan, 0, { central: true })).toEqual({ value: NOT_LOADED });
-    expect(learnTile(plan, 0, loaded).value).toBe("nichts eingeplant");
-  });
-
-  it("ask where the student stands while the Lernplan knows nothing of them, but not over what is there", () => {
-    expect(learnTile(plan, 0, loaded, true)).toEqual({ value: "einrichten", sub: "Wo stehst du?" });
-    expect(learnTile(plan, 13, loaded, true).value).toBe("13 Karten");
-    expect(learnTile(plan, 0, { central: true }, true)).toEqual({ value: NOT_LOADED });
-  });
-
-  it("keep what the student has without the central data", () => {
-    expect(learnTile(plan, 13, { central: true }).value).toBe("13 Karten");
   });
 
   it("say that ILIAS's deadlines are missing without the login", () => {

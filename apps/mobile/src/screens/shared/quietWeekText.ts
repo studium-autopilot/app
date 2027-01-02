@@ -7,7 +7,7 @@ const SITTING = { main: "Haupttermin", resit: "Nachholtermin" } as const;
 /**
  * A week without sessions in the week card's words: what the week is (`title`: "Vorlesungsfrei", "Weihnachtspause",
  * "Vorlesungen ab Mo 12.10.") and what the calendar says about it (`meta`, empty when nothing): the break's dates, the exam
- * period it lies in as the semester strip marks it ("Prüfungsphase Nachholtermin 30.03. – 10.04. (geschätzt)"), and after the
+ * period it lies in as the semester's exam periods name it ("Prüfungsphase Nachholtermin 30.03. – 10.04. (geschätzt)"), and after the
  * lectures when they begin again. "vorlesungsfrei" alone told a student nothing they could plan by (Philip, 18.11.).
  */
 export function quietWeekText(empty: EmptyWeek, quiet: QuietWeek, today: IsoDate): { title: string; meta: string } {

@@ -120,8 +120,7 @@ export type MarkKey = Category | "good" | "warn" | "bad" | "info" | "event";
 /**
  * Marks that sit side by side (bars, cells, timelines, legend swatches) part by brightness first and hue second, so neighbours
  * stay apart without colour vision too (Philip, 11.11.: "Farben haben keinen Kontrast"). The text colours can't: two of them
- * 3:1 apart and both 4.5:1 on a white card would leave one near black. Two steps, each 3:1 from the card and 3:1 from the other
- * (the semester strip set them first): `strong`, dark in light mode and bright in dark mode, for teaching and done; `middle` for
+ * 3:1 apart and both 4.5:1 on a white card would leave one near black. Two steps, each 3:1 from the card and 3:1 from the other: `strong`, dark in light mode and bright in dark mode, for teaching and done; `middle` for
  * the rest. Amber changes sides with the scheme: between dark's card and its bright step an amber is a brown (a burnt orange
  * that read as rust on the slate, review o5), so there it takes the bright step, the text amber's own brightness. The marks of
  * one step part by hue, so give them their own lane or shape where they meet. Marks carry no small text; their words go beside
@@ -277,7 +276,7 @@ export const CATEGORY_EDGE = 3;
 export const TAP = 44;
 
 export interface Theme {
-  /** The colour set in its scheme: what colour helpers outside the theme take (`chipColours`, `stripColours`). */
+  /** The colour set in its scheme: what colour helpers outside the theme take (`chipColours`). */
   look: Look;
   scheme: Scheme;
   colourSet: ColourSet;

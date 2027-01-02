@@ -9,7 +9,6 @@ import {
   DayBars,
   grade,
   GradeScale,
-  moduleColour,
   Poster,
   ProgressBar,
   RADIUS,
@@ -27,7 +26,6 @@ import {
   Txt,
   useTheme,
   useToast,
-  WeekBox,
 } from "../../ui";
 
 const DAY_VALUES = [12, 8, 15, 4, 0, 9, 6];
@@ -40,7 +38,7 @@ const STYLE_ENTRIES = [
 
 export function ChromeChartsSection() {
   const theme = useTheme();
-  const { colors, look } = theme;
+  const { colors } = theme;
   const toast = useToast();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetNote, setSheetNote] = useState("Beispieltext im Sheet");
@@ -175,9 +173,6 @@ export function ChromeChartsSection() {
           ]}
         />
         <View style={styles.weeks}>
-          <WeekBox look={{ fill: theme.tint(moduleColour(look, 1), "lecture") }} style={styles.weekBox} />
-          <WeekBox look={{ outline: colors.borderStrong, hatch: colors.borderStrong }} style={styles.weekBox} />
-          <WeekBox look={{ rule: colors.borderStrong }} style={styles.weekBox} />
           <StyleLegend entries={STYLE_ENTRIES} />
         </View>
       </Card>
@@ -215,5 +210,4 @@ const styles = StyleSheet.create({
   weeks: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   poster: { height: 620, borderRadius: RADIUS.card, overflow: "hidden" },
   disc: { borderRadius: RADIUS.pill, borderWidth: SPACE.xl },
-  weekBox: { width: 24, height: 18, borderRadius: RADIUS.cell, overflow: "hidden" },
 });

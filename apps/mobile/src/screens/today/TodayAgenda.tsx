@@ -9,7 +9,6 @@ import {
   FitRows,
   heldHeight,
   releasedHeight,
-  RowGroup,
   Segmented,
   SPACE,
   useHeldHeight,
@@ -98,14 +97,11 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
       ]}
     />
   );
-  const empty = (text: string) =>
-    panel ? (
-      <View style={{ paddingHorizontal: pad }}>
-        <EmptyState text={text} />
-      </View>
-    ) : (
+  const empty = (text: string) => (
+    <View style={{ paddingHorizontal: pad }}>
       <EmptyState text={text} />
-    );
+    </View>
+  );
   const rows = (
     items: readonly { key: string; node: ReactNode }[],
     more: (hidden: number) => string,
@@ -122,17 +118,15 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
         endNote={end}
       />
     ) : (
-      <RowGroup>
-        <FitRows rows={items} expanded={expanded} onExpand={setExpanded} moreLabel={more} limit={limit} />
-      </RowGroup>
+      <FitRows rows={items} expanded={expanded} onExpand={setExpanded} moreLabel={more} limit={limit} />
     );
-  const dueRows = due.map((row) => {
+  const dueRows = due.map((row, i) => {
     const key = `${row.kind}-${agendaEvent(row).id}`;
-    return { key, node: <CompactAgendaRow key={key} row={row} today={today} /> };
+    return { key, node: <CompactAgendaRow key={key} row={row} today={today} next={i === 0} /> };
   });
-  const eventRows = events.map((row) => {
+  const eventRows = events.map((row, i) => {
     const key = row.kind === "event" ? row.event.id : row.date;
-    return { key, node: <CompactAgendaRow key={key} row={row} today={today} /> };
+    return { key, node: <CompactAgendaRow key={key} row={row} today={today} next={i === 0} /> };
   });
   const list =
     tab === "deadlines" ? (
@@ -161,7 +155,7 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
       <TodoList
         todos={todos}
         today={today}
-        fit={panel ? { expanded, onExpand: setExpanded, height: listRoom } : undefined}
+        fit={{ expanded, onExpand: setExpanded, ...(panel ? { height: listRoom } : { limit: todos.length }) }}
       />
     );
 
@@ -177,8 +171,10 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
             if (!expanded) setHeld((old) => heldHeight(old, height));
           }}
         >
-          {control}
-          {list}
+          <Card flush>
+            <View style={{ padding: pad }}>{control}</View>
+            {list}
+          </Card>
           {footer}
         </View>
       </View>

@@ -44,7 +44,6 @@ export { StepButton } from "./primitives/StepButton";
 export { RichText } from "./richText/RichText";
 export { Txt, textLine, textScale, type TextVariant, type TextWeight, type TxtProps } from "./primitives/Text";
 export { TextField, type TextFieldProps } from "./primitives/TextField";
-export { CategoryEdge, Tile, type TileProps } from "./primitives/Tile";
 export { TileGrid, tileColumns } from "./primitives/TileGrid";
 export { ToastProvider, useToast } from "./primitives/Toast";
 export { ToggleChips } from "./primitives/ToggleChips";

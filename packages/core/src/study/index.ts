@@ -120,6 +120,7 @@ export {
 export { gradeGroups, overallGrade, type GradeGroup, type GroupMean, type OverallGrade } from "./rules/grade";
 export { targetOutlook, type TargetOutlook } from "./rules/targetOutlook";
 export {
+  asGoodAs,
   bestGrade,
   isPoints,
   moduleScale,
