@@ -95,7 +95,7 @@ describe("B.Sc. Medizintechnik", () => {
   it("wants the certificate within a week, and dates the first retake only", () => {
     for (const year of [2020, 2024, 2025]) {
       const procedure = examProcedureOf(`bsc-medizintechnik-po${year}`)!;
-      expect(procedure.illness.certificate?.calendarDays, String(year)).toBe(7);
+      expect(procedure.illness.certificate, String(year)).toMatchObject({ calendarDays: 7 });
       expect(procedure.retake, String(year)).toMatchObject({ withinSemesters: [2], maxAttempts: 3 });
     }
   });
