@@ -142,6 +142,16 @@ export function blockLines(block: Pick<PlanBlock, "name" | "brief">, width: numb
   return whole ? [whole] : lines;
 }
 
+/** The narrowest column whose blocks can say what they are in a Staatsexamen. */
+const NAMED_COLUMN = 72;
+
+/**
+ * Whether a plan `width` wide has the room for its modules' names. Only asked for a Staatsexamen: its eight to twelve semesters of
+ * many small blocks left most of them blank on a smaller iPad or window. Then the plan is drawn as on a phone, with the semester in words.
+ */
+export const namesFit = (plan: readonly PlanSemester[], width: number, unit: AmountUnit): boolean =>
+  unit === "ects" || width / plan.length >= NAMED_COLUMN;
+
 /** The tallest semester, in ECTS at least a full one's: what the stage's height stands for. */
 export const planHeight = (plan: readonly PlanSemester[], unit: AmountUnit = "ects"): number =>
   Math.max(

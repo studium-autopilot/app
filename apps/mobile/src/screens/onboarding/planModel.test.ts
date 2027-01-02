@@ -8,7 +8,7 @@ import {
   type StudyProfile,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { blockLines, choosesThesisLater, planOf as planOrNone, semesterLine, stretches } from "./planModel";
+import { blockLines, choosesThesisLater, namesFit, planOf as planOrNone, semesterLine, stretches } from "./planModel";
 
 const study = (programme: string, parts?: StudyProfile["parts"]) => {
   const profile = { programme, ...(parts ? { parts } : {}) } as StudyProfile;
@@ -65,6 +65,13 @@ describe("the plan on the first start's stage", () => {
     expect(said("FB BesVerwR", 56)).toEqual(["BesVerwR"]);
     expect(said("ÜF StR", 300)).not.toEqual(["ÜF StR"]);
     expect(planOf(ecoba, "economics").flatMap((semester) => semester.blocks.filter((b) => b.brief))).toEqual([]);
+  });
+
+  it("names a Staatsexamen's blocks only in columns wide enough, and every other degree's as before", () => {
+    const law = planOf(study("stex-rechtswissenschaft-po2019"), "winter");
+    // The app's default window on Windows, and a large iPad.
+    expect([namesFit(law, 530, "proof"), namesFit(law, 618, "proof")]).toEqual([false, true]);
+    expect(namesFit(planOf(ecoba, "economics"), 200, "ects")).toBe(true);
   });
 
   it("never says a Lehramt degree waits for a Variante: its thesis is one block, whichever subject it is written in", () => {

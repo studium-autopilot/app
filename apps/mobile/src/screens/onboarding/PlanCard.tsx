@@ -13,7 +13,7 @@ import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
 import { PlanChart } from "./PlanChart";
-import { planOf, semesterLine } from "./planModel";
+import { namesFit, planOf, semesterLine } from "./planModel";
 import { Marks, MarkTiles, StageCard } from "./StageCards";
 
 /** The strip on a phone's programme step: the whole plan at a glance, and the list keeps the page. */
@@ -35,7 +35,7 @@ export type PlanSize =
 export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
-  const [room, setRoom] = useState(0);
+  const [room, setRoom] = useState({ width: 0, height: 0 });
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
@@ -82,27 +82,31 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
       </StageCard>
     );
   const total = plan?.reduce((sum, s) => sum + s.blocks.reduce((of, block) => of + block.ects, 0), 0) ?? 0;
-  const named = size === "named";
+  const wide = size === "named";
+  const named = wide && (!plan || !room.width || namesFit(plan, room.width, unit));
   const line = plan && !named ? semesterLine(plan, now ?? 1) : null;
   return (
     <StageCard
       label={name}
       end={
         plan
-          ? named
+          ? wide
             ? `${count(plan.length, "Semester", "Semester")}, ${amount(total, unit)}`
             : amount(total, unit)
           : undefined
       }
       style={styles.fill}
     >
-      <View style={styles.chart} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
-        {room ? (
+      <View
+        style={styles.chart}
+        onLayout={({ nativeEvent: { layout } }) => setRoom({ width: layout.width, height: layout.height })}
+      >
+        {room.height ? (
           <PlanChart
             plan={plan}
             id={id}
             now={now}
-            height={room}
+            height={room.height}
             names={named}
             numbered={plan !== null || unanswered}
             empty={empty}
