@@ -18,7 +18,7 @@ import {
 } from "../../ui";
 import { drawnEnd, leastBlock } from "./blockHeight";
 import { CrowdBox } from "./CrowdBox";
-import { MIDNIGHT } from "./dayItems";
+import { DAY_HOURS, MIDNIGHT } from "./dayItems";
 import { newDateOn } from "./openItem";
 import { TimeBlock } from "./TimeBlock";
 import type { Calendar } from "./useCalendar";
@@ -38,9 +38,10 @@ const LEAST_LANE = 46;
 const MOST_ROWS = 3;
 
 /**
- * An iPad's week: the days' heads, under each what is due that day, then all seven on one time axis that fills the canvas. Hours
- * no day uses fold together, so a talk on Monday evening doesn't push the week off the screen; a week still too full for a low
- * window scrolls under its heads. A free place starts a new date.
+ * An iPad's week: the days' heads, under each what is due that day, then all seven on one time axis that fills the canvas: a
+ * whole day's hours, used or not. What is free before or after them folds together, so a talk on Monday evening doesn't push the
+ * week off the screen, and in a window too low for the day its free hours fold as well; a week still too full scrolls under its
+ * heads. A long press on a free place starts a new date.
  */
 export function WeekCanvas({
   monday,
@@ -94,15 +95,17 @@ export function WeekCanvas({
       fontScale,
     );
   const axis = elasticAxis(items.flat(), {
+    day: DAY_HOURS,
     hour: LEAST_HOUR,
     most: MOST_HOUR,
     gap: GAP,
     fill: height - head - due - 2 * line,
   });
-  const scrolls = axis !== null && axis.height + 2 * line > height - head - due;
+  const scrolls = axis.height + 2 * line > height - head - due;
+  // Folded, the morning is a stripe across the top: the free days' names stand under it.
+  const stripe = axis.gaps[0]?.top === 0 ? GAP : 0;
   const nowDay = days.indexOf(today);
-  const nowY = axis && nowDay >= 0 ? axis.y(minute) : null;
-  const inside = nowY !== null && axis !== null && nowY > 0 && nowY < axis.height ? nowY : null;
+  const nowY = nowDay >= 0 && axis.shows(minute) ? axis.y(minute) : null;
   return (
     <View>
       <View style={[styles.row, { height: head, marginLeft: gutter }]}>
@@ -170,104 +173,102 @@ export function WeekCanvas({
               ]}
             >
               {free.ground[i] ? (
-                <Txt variant="small" tone="muted" center style={styles.free}>
+                <Txt variant="small" tone="muted" center style={[styles.free, { marginTop: SPACE.xl + stripe }]}>
                   {free.ground[i]}
                 </Txt>
               ) : null}
             </View>
           ))}
         </View>
-        {axis ? (
-          <ScrollView
-            scrollEnabled={scrolls}
-            nestedScrollEnabled
-            contentContainerStyle={{ paddingTop: line / 2, paddingBottom: line }}
-          >
-            <View style={{ height: axis.height }}>
-              {axis.hours.map(({ minute: at, y }) => (
-                <View key={at} style={[styles.hour, { top: y }]} pointerEvents="none">
-                  <Txt
-                    variant="small"
-                    tone="faint"
-                    tabular
-                    style={{ width: gutter - 6, marginTop: -line / 2, paddingLeft: 6 }}
-                  >
-                    {inside !== null && Math.abs(inside - y) < line ? "" : time(at)}
-                  </Txt>
-                  <View style={[styles.rule, { backgroundColor: colors.border }]} />
-                </View>
-              ))}
-              {axis.gaps.map((gap) => (
-                <View
-                  key={gap.from}
-                  style={[
-                    styles.fold,
-                    { top: gap.top, height: gap.height, left: gutter, backgroundColor: colors.surface2 },
-                  ]}
-                  pointerEvents="none"
-                />
-              ))}
-              {inside !== null ? (
-                <View style={[styles.now, { top: inside }]} pointerEvents="none">
-                  <View style={[styles.nowTime, { backgroundColor: colors.accentText, marginTop: -line / 2 }]}>
-                    <Txt variant="label" tabular style={{ color: colors.bg }}>
-                      {time(minute)}
-                    </Txt>
-                  </View>
-                  <View style={[styles.nowRule, { backgroundColor: colors.accentText }]} />
-                  <View
-                    style={[
-                      styles.nowDay,
-                      { left: gutter + nowDay * cell, width: cell, backgroundColor: colors.accentText },
-                    ]}
-                  />
-                </View>
-              ) : null}
-              {days.map((day, i) => (
-                <View
-                  key={day}
-                  style={{ position: "absolute", left: gutter + i * cell, width: cell, height: axis.height }}
+        <ScrollView
+          scrollEnabled={scrolls}
+          nestedScrollEnabled
+          contentContainerStyle={{ paddingTop: line / 2, paddingBottom: line }}
+        >
+          <View style={{ height: axis.height }}>
+            {axis.hours.map(({ minute: at, y }) => (
+              <View key={at} style={[styles.hour, { top: y }]} pointerEvents="none">
+                <Txt
+                  variant="small"
+                  tone="faint"
+                  tabular
+                  style={{ width: gutter - 6, marginTop: -line / 2, paddingLeft: 6 }}
                 >
-                  <FreePlaces day={day} axis={axis} />
-                  {columnPieces(items[i] ?? [], Math.max(1, Math.floor(cell / LEAST_LANE)), (item) =>
-                    drawnEnd(item, axis.perMinute, fontScale),
-                  ).map((piece) => {
-                    const start = piece.kind === "one" ? piece.item.start : piece.start;
-                    const end = piece.kind === "one" ? piece.item.end : piece.end;
-                    const top = axis.y(start) + 1;
-                    const box = { top, height: Math.max(leastBlock(fontScale), axis.y(end) - top - 1) };
-                    const past = day < today ? false : day === today && end <= minute;
-                    if (piece.kind === "many")
-                      return <CrowdBox key={`many-${start}`} items={piece.items} {...box} width={cell - 4} />;
-                    const each = (cell - 4 - LANE_GAP * (piece.lanes - 1)) / piece.lanes;
-                    return (
-                      <TimeBlock
-                        key={piece.item.key}
-                        item={piece.item}
-                        colours={colourOf(piece.item)}
-                        {...box}
-                        left={2 + piece.lane * (each + LANE_GAP)}
-                        width={each}
-                        past={past}
-                        {...(day === today && start < minute && minute < end && nowY !== null
-                          ? { gone: nowY - top }
-                          : {})}
-                        timed={false}
-                      />
-                    );
-                  })}
+                  {nowY !== null && Math.abs(nowY - y) < line ? "" : time(at)}
+                </Txt>
+                <View style={[styles.rule, { backgroundColor: colors.border }]} />
+              </View>
+            ))}
+            {axis.gaps.map((gap) => (
+              <View
+                key={gap.from}
+                style={[
+                  styles.fold,
+                  { top: gap.top, height: gap.height, left: gutter, backgroundColor: colors.surface2 },
+                ]}
+                pointerEvents="none"
+              />
+            ))}
+            {nowY !== null ? (
+              <View style={[styles.now, { top: nowY }]} pointerEvents="none">
+                <View style={[styles.nowTime, { backgroundColor: colors.accentText, marginTop: -line / 2 }]}>
+                  <Txt variant="label" tabular style={{ color: colors.bg }}>
+                    {time(minute)}
+                  </Txt>
                 </View>
-              ))}
-            </View>
-          </ScrollView>
-        ) : null}
+                <View style={[styles.nowRule, { backgroundColor: colors.accentText }]} />
+                <View
+                  style={[
+                    styles.nowDay,
+                    { left: gutter + nowDay * cell, width: cell, backgroundColor: colors.accentText },
+                  ]}
+                />
+              </View>
+            ) : null}
+            {days.map((day, i) => (
+              <View
+                key={day}
+                style={{ position: "absolute", left: gutter + i * cell, width: cell, height: axis.height }}
+              >
+                <FreePlaces day={day} axis={axis} />
+                {columnPieces(items[i] ?? [], Math.max(1, Math.floor(cell / LEAST_LANE)), (item) =>
+                  drawnEnd(item, axis.perMinute, fontScale),
+                ).map((piece) => {
+                  const start = piece.kind === "one" ? piece.item.start : piece.start;
+                  const end = piece.kind === "one" ? piece.item.end : piece.end;
+                  const top = axis.y(start) + 1;
+                  const box = { top, height: Math.max(leastBlock(fontScale), axis.y(end) - top - 1) };
+                  const past = day < today ? false : day === today && end <= minute;
+                  if (piece.kind === "many")
+                    return <CrowdBox key={`many-${start}`} items={piece.items} {...box} width={cell - 4} />;
+                  const each = (cell - 4 - LANE_GAP * (piece.lanes - 1)) / piece.lanes;
+                  return (
+                    <TimeBlock
+                      key={piece.item.key}
+                      item={piece.item}
+                      colours={colourOf(piece.item)}
+                      {...box}
+                      left={2 + piece.lane * (each + LANE_GAP)}
+                      width={each}
+                      past={past}
+                      {...(day === today && start < minute && minute < end && nowY !== null
+                        ? { gone: nowY - top }
+                        : {})}
+                      timed={false}
+                    />
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+        </ScrollView>
       </View>
     </View>
   );
 }
 
 /** A column's free ground: a tap starts a date at that hour. A screen reader has the head's "Neuer Termin" instead. */
-function FreePlaces({ day, axis }: { day: IsoDate; axis: NonNullable<ReturnType<typeof elasticAxis>> }) {
+function FreePlaces({ day, axis }: { day: IsoDate; axis: ReturnType<typeof elasticAxis> }) {
   return (
     <Pressable
       style={StyleSheet.absoluteFill}
@@ -298,7 +299,7 @@ const styles = StyleSheet.create({
   column: { flex: 1 },
   grounds: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row" },
   // As wide as its day: 4 pt at either side broke "Weihnachtspau-se" on an 11" iPad.
-  free: { marginTop: SPACE.xl, paddingHorizontal: 1 },
+  free: { paddingHorizontal: 1 },
   hour: { position: "absolute", left: 0, right: 0, flexDirection: "row" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
   fold: { position: "absolute", right: 0 },

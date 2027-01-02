@@ -2,13 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { fitFloor, fitScale, watchFit } from "./fitText.js";
 
 /** A one-line text `ems` wide in its font size, in a box `box` px wide, laid out as a browser would. */
-function line(ems, box) {
+function line(ems, box, padding = 0) {
   const style = { fontSize: "13px" };
+  const text = () => ({ width: ems * Number.parseFloat(style.fontSize) });
   return {
     style,
-    clientWidth: box,
-    get scrollWidth() {
-      return Math.max(box, Math.ceil(ems * Number.parseFloat(style.fontSize)));
+    getBoundingClientRect: () => ({ width: box }),
+    ownerDocument: {
+      createRange: () => ({ selectNodeContents: () => undefined, getBoundingClientRect: text }),
+      defaultView: { getComputedStyle: () => ({ paddingLeft: `${padding}px`, paddingRight: `${padding}px` }) },
     },
   };
 }
@@ -24,6 +26,19 @@ describe("fitScale (adjustsFontSizeToFit on the web)", () => {
     expect(scale).toBeLessThan(1);
     expect(10 * 13 * scale).toBeLessThanOrEqual(120);
     expect(node.style.fontSize).toBe("13px");
+  });
+
+  it("shrinks a text that runs over by a fraction of a pixel, which cut its last letters", () => {
+    const scale = fitScale(line(21.03 / 13, 20.89), 13, 0.5);
+    expect(21.03 * scale).toBeLessThanOrEqual(20.89);
+  });
+
+  it("counts the box without its padding", () => {
+    expect(10 * 13 * fitScale(line(10, 130, 5), 13, 0.5)).toBeLessThanOrEqual(120);
+  });
+
+  it("keeps the size in a box that isn't laid out yet", () => {
+    expect(fitScale(line(10, 0), 13, 0.5)).toBe(1);
   });
 
   it("stops at the floor it is given", () => {

@@ -7,8 +7,22 @@
 import React from "react";
 import WebText from "react-native-web/dist/exports/Text";
 
-/** Steps at most: each sets the size the last one's overflow asks for; widths are whole pixels, so one more settles it. */
+/** Steps at most: each sets the size the last one's overflow asks for; letters don't shrink quite evenly, so one more settles it. */
 const STEPS = 4;
+/** Browsers lay out in 64ths of a pixel: a box as wide as its own text can come out this much narrower. */
+const ROUNDING = 1 / 64;
+
+/**
+ * How wide the text in `node` runs and how wide its box is, to the fraction of a pixel: `scrollWidth` and `clientWidth` are whole,
+ * and a text 21.03 px wide in a box of 20.89 "fitted" and lost its end ("S1…" in the semester view).
+ */
+export function textAndBox(node) {
+  const range = node.ownerDocument.createRange();
+  range.selectNodeContents(node);
+  const { paddingLeft, paddingRight } = node.ownerDocument.defaultView.getComputedStyle(node);
+  const padding = (Number.parseFloat(paddingLeft) || 0) + (Number.parseFloat(paddingRight) || 0);
+  return { text: range.getBoundingClientRect().width, box: node.getBoundingClientRect().width - padding };
+}
 
 /**
  * The share of `size` at which the text in `node` fits its box, at least `least`: 1 where it fits as it is. Reads the layout at
@@ -18,8 +32,10 @@ export function fitScale(node, size, least) {
   const before = node.style.fontSize;
   let scale = 1;
   node.style.fontSize = `${size}px`;
-  for (let i = 0; i < STEPS && node.clientWidth > 0 && node.scrollWidth > node.clientWidth && scale > least; i++) {
-    scale = Math.max(least, scale * (node.clientWidth / node.scrollWidth) * 0.995);
+  for (let i = 0; i < STEPS && scale > least; i++) {
+    const { text, box } = textAndBox(node);
+    if (box <= 0 || text <= box + ROUNDING) break;
+    scale = Math.max(least, scale * (box / text) * 0.995);
     node.style.fontSize = `${size * scale}px`;
   }
   node.style.fontSize = before;

@@ -1,5 +1,5 @@
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from "react-native";
-import { chipColours, type ChipKind, type ChipShape } from "../tokens/chipColours";
+import { chipColours, unsureExamChip, type ChipKind, type ChipShape } from "../tokens/chipColours";
 import type { DateKind } from "../text/labels";
 import { Txt } from "../primitives/Text";
 import { useTheme } from "../tokens/useTheme";
@@ -30,9 +30,10 @@ const EDGE = 3;
 const PAD_Y = 1;
 const LEAST = 18;
 
-/** A chip's height with `text` points of label: a deadline's frame comes on top of it. */
-export function chipHeight(kind: ChipKind, text: number): number {
-  return Math.max(LEAST, text + 2 * PAD_Y + (kind === "deadline" ? 2 * FRAME : 0));
+/** A chip's height with `text` points of label: a frame comes on top of it. */
+export function chipHeight(kind: ChipKind, text: number, unsure = false): number {
+  const framed = kind === "deadline" || (kind === "exam" && unsure);
+  return Math.max(LEAST, text + 2 * PAD_Y + (framed ? 2 * FRAME : 0));
 }
 
 /** The event's diamond in a chip, centred on the label's first line (small text: 16 pt, growing up to 1.6 times). */
@@ -52,6 +53,7 @@ export function EventChip({
   label,
   lines = 1,
   bar,
+  unsure,
   continuesLeft,
   continuesRight,
 }: {
@@ -61,11 +63,13 @@ export function EventChip({
   lines?: number;
   /** A period across its days: filled, so it reads as one bar. */
   bar?: boolean;
+  /** Not published yet (`MonthEntry`). */
+  unsure?: boolean;
   continuesLeft?: boolean;
   continuesRight?: boolean;
 }) {
   const { look } = useTheme();
-  const { shape, fill, mark, text } = chipColours(look, kind);
+  const { shape, fill, mark, text } = kind === "exam" && unsure ? unsureExamChip(look) : chipColours(look, kind);
   const { fontScale } = useWindowDimensions();
   const dotTop = (Math.round(LINE * Math.min(fontScale, 1.6)) - CHIP_DOT) / 2;
   const open = [continuesLeft ? styles.openLeft : null, continuesRight ? styles.openRight : null];
@@ -75,7 +79,7 @@ export function EventChip({
         styles.chip,
         { backgroundColor: shape === "diamond" && !bar ? CLEAR_COLOUR : fill },
         SHAPE_STYLE[shape],
-        { borderColor: mark },
+        { borderColor: mark, borderStyle: unsure && shape === "frame" ? "dashed" : "solid" },
         open,
       ]}
     >
