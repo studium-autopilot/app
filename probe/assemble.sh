@@ -4,7 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); to=$1; mkdir -p "$to/pkg/app" "$to/pkg/assets"
 curl -fsSL -o /tmp/e.zip https://github.com/electron/electron/releases/download/v45.3.2/electron-v45.3.2-win32-x64.zip
 curl -fsSL https://github.com/electron/electron/releases/download/v45.3.2/SHASUMS256.txt | grep 'electron-v45.3.2-win32-x64.zip$' | sed 's#\*.*#*/tmp/e.zip#' | sha256sum -c -
-unzip -q /tmp/e.zip -d "$to/pkg/app"; mv "$to/pkg/app/electron.exe" "$to/pkg/app/Probe.exe"; rm -f "$to/pkg/app/resources/default_app.asar"
+if command -v unzip > /dev/null; then unzip -q /tmp/e.zip -d "$to/pkg/app"; else 7z x -bd -y /tmp/e.zip "-o$to/pkg/app" > /dev/null; fi; mv "$to/pkg/app/electron.exe" "$to/pkg/app/Probe.exe"; rm -f "$to/pkg/app/resources/default_app.asar"
 mkdir "$to/pkg/app/resources/app"; cp "$here/main.js" "$to/pkg/app/resources/app/"; echo '{"name":"probe","version":"1.0.0","main":"main.js"}' > "$to/pkg/app/resources/app/package.json"
 "$(command -v python3 || command -v python)" - "$to/pkg/assets/logo.png" <<'P'
 import struct,sys,zlib
