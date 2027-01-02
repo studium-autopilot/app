@@ -271,6 +271,11 @@ describe("the humanities programmes' deadlines", () => {
     }
   });
 
+  it("tell every student of Geschichtswissenschaft 2024 that the advice on the Profillinie is compulsory", () => {
+    for (const rules of Object.values(bundledCatalog("ma-geschichtswissenschaft-po2024").rules))
+      expect(rules?.blocks.filter((block) => block.name.includes("im 1. Semester Pflicht"))).toHaveLength(1);
+  });
+
   it("let a student withdraw as many working days before as the general part says, over a weekend and Easter", () => {
     const procedure = (id: string) => {
       const found = examProcedureOf(id);
