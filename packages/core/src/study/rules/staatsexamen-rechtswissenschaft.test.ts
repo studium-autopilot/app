@@ -170,6 +170,19 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     expect(zp("ZP ZR", "ZP StR", "ZP ÖR")).toBe(true);
   });
 
+  it("reached the Orientierungsprüfung in the semester the third part was passed, whatever field came later", () => {
+    const at = (plannedSemester: string, ...codes: string[]) =>
+      passed(...codes).map((state) => ({ ...state, plannedSemester }));
+    const reached = (...modules: ModuleState[]) =>
+      studyProgress(data(modules, { studyStart: "WS 2025/26" }), TODAY).milestones[0];
+    const first = at("WS 2025/26", "OP GL", "OP ZR", "OP StR");
+    expect(reached(...first, ...at("SS 2026", "OP ÖR"))).toMatchObject({ done: true, reached: "2026-03-31" });
+    // Three fields don't do without the Grundlagenfach, which a repeat brought in the second semester.
+    const fields = at("WS 2025/26", "OP ZR", "OP StR", "OP ÖR");
+    expect(reached(...fields, ...at("SS 2026", "OP GL"))).toMatchObject({ done: true, reached: "2026-09-30" });
+    expect(reached(...first.slice(0, 2), { code: "OP StR", status: "failed" })).toMatchObject({ done: false });
+  });
+
   it("marks both exams in the Studienverlauf, reached where their last part was passed", () => {
     const placed = passed("ZP ZR", "ZP StR", "ZP ÖR").map((state) => ({ ...state, plannedSemester: "WS 2025/26" }));
     const progress = studyProgress(data(placed, { studyStart: "SS 2025" }), TODAY);

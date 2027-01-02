@@ -59,6 +59,18 @@ export interface IllnessRule extends Sourced {
   wording?: string;
 }
 
+/**
+ * Why one number of retakes doesn't hold for each module of an Orientierungsprüfung; the app says it in words. `twoOfThree`: two of
+ * the three modules make it up, and the ordinance doesn't say which. `oneExamOfModule`: only `exam`, one of the module's two, has the
+ * one retake. `notStated`: no paragraph says how often, since the amendment of that year. `intermediateToo`: all its modules make up
+ * the Zwischenprüfung as well, whose exams have one retake too but a later semester; `fixed` is the one that always counts for both.
+ */
+export type OpenRetake =
+  | { kind: "twoOfThree" }
+  | { kind: "oneExamOfModule"; exam: string }
+  | { kind: "notStated"; since: number }
+  | { kind: "intermediateToo"; fixed?: string };
+
 export interface RetakeRule extends Sourced {
   /** Null where the exams differ (a Staatsexamen's Zwischenprüfung and its Übungen): `wording` says each, and no exam counts as used up. */
   maxAttempts: number | null;
@@ -78,6 +90,8 @@ export interface RetakeRule extends Sourced {
    * tell apart); `withinSemesters` is then empty, so no retake gets a date.
    */
   wording?: string;
+  /** Only for the exams of an Orientierungsprüfung: why one number of retakes doesn't hold for each of its modules. */
+  open?: OpenRetake;
   /** A retake in the first weeks of the next semester counts for the one before, for the Orientierungsprüfung and the final deadline (BRPO § 26 Abs. 6: 4). */
   graceWeeks: number | null;
   passedRepeatable: boolean;
@@ -148,8 +162,8 @@ export interface PartAdditional {
 
 /**
  * The exams of the Orientierungsprüfung where the ordinance gives them another retake rule than the programme's other exams, or
- * leaves open which it gives them: `wording` then says it in place of the number of attempts, and `maxAttempts` is the most a
- * student may have.
+ * leaves open which it gives them: `open` then says so in place of the number of attempts, and `maxAttempts` is the most a student
+ * may have.
  */
 export interface OrientationRetake extends RetakeRule {
   modules: readonly ModuleCode[];

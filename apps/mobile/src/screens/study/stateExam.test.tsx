@@ -30,7 +30,7 @@ import { GradeCard } from "./GradeCard";
 import { journeyView, type MilestoneName } from "./journeyModel";
 import { moduleRowParts } from "./moduleRowParts";
 import { modelPlanGrid, planColumns } from "./semesterPlan";
-import { moduleItems, semesterGroups } from "./studyModel";
+import { moduleItems, orientationSlots, semesterGroups } from "./studyModel";
 import { studyRuleGroups } from "./studyRules";
 import { StudySummary } from "./StudySummary";
 
@@ -102,7 +102,17 @@ describe("Studium of a Staatsexamen", () => {
   });
 
   it("fills two of three slots for three Klausuren without the Grundlagenfach", () => {
-    const { progress } = screens(passed("OP ZR", "OP StR", "OP ÖR"));
+    const { study, progress } = screens(passed("OP ZR", "OP StR", "OP ÖR"));
+    expect(orientationSlots(study, progress.ects.orientation!)).toEqual(["OP ZR", "OP StR", null]);
+    // Once it is passed none stays empty, also with a field more than it asks for.
+    for (const codes of [
+      ["OP GL", "OP ZR", "OP ÖR"],
+      ["OP GL", "OP ZR", "OP StR", "OP ÖR"],
+    ]) {
+      const done = screens(passed(...codes));
+      expect(done.progress.ects.orientation?.met).toBe(true);
+      expect(orientationSlots(done.study, done.progress.ects.orientation!)).toEqual(codes.slice(0, 3));
+    }
     expect(progress.ects.orientation).toMatchObject({ met: false, ects: 2, required: 3 });
     expect(deadlinesLine(progress.ects)).toBe("OP 2 / 3 · ZP 0 / 3");
   });

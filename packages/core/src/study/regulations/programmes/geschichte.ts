@@ -36,11 +36,7 @@ const AT_RETAKE = [
   { ...AT_BA_2012, ref: "§ 9 S. 2, § 13 S. 2", page: "S. 547 f." },
   { ...AT_BA_2012, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 555" },
 ];
-const grundmodule = (orientation: string) => ({
-  maxAttempts: 2,
-  withinSemesters: [],
-  wording: `höchstens 2 Versuche, weil alle vier Grundmodule zur Zwischenprüfung gehören. ${orientation} wiederholst du im Semester nach der Prüfung, die übrigen spätestens im 2. Semester danach`,
-});
+const ONCE = { maxAttempts: 2, withinSemesters: [] };
 /** The office page still lists the PO 2012's ordinances and handbooks beside the BTs of 2024. */
 const OFFICE: RuleSource = {
   doc: "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
@@ -218,7 +214,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
     procedure: "geschichte-ba2012",
     orientationRetake: orientationRetake(
       GRUNDMODULE,
-      grundmodule("Grundmodul 1 und das zweite Modul der Orientierungsprüfung"),
+      { ...ONCE, open: { kind: "intermediateToo", fixed: "Grundmodul 1" } },
       [...AT_RETAKE, { ...BT_BA_2012, ref: "§ 8 Abs. 3, § 9 Abs. 3", page: "S. 566" }],
     ),
     allExamsBy: null,
@@ -262,7 +258,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "geschichte-ba2012",
-    orientationRetake: orientationRetake(GRUNDMODULE, grundmodule("Die Module der Orientierungsprüfung (12 CP)"), [
+    orientationRetake: orientationRetake(GRUNDMODULE, { ...ONCE, open: { kind: "intermediateToo" } }, [
       ...AT_RETAKE,
       { ...BT_BA_2012, ref: "§ 8 Abs. 4, § 9 Abs. 4", page: "S. 566" },
     ]),

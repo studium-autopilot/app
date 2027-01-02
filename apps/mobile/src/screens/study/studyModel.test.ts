@@ -132,6 +132,12 @@ describe("gradeParts' decimals", () => {
   });
 });
 
+/** The slots once these modules are passed. */
+const slots = (study: ReturnType<typeof studyOf>, ...passed: string[]) => {
+  const ects = study.catalog.modules.filter((m) => passed.includes(m.code)).reduce((sum, m) => sum + m.ects, 0);
+  return orientationSlots(study, { passed, ects });
+};
+
 describe("orientationSlots", () => {
   const ecoba = bundledCatalog("ecoba-po2023");
 
@@ -145,6 +151,29 @@ describe("orientationSlots", () => {
         { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 },
       ),
     ).toEqual(["B110", null]);
+  });
+
+  it("gives each module one slot where all are needed, so none stays empty once they are passed", () => {
+    // 12, 9 and 9 ECTS: four slots of the smallest would fill only three.
+    const study = studyOf(bundledCatalog("hf-politikwissenschaft-po2019"), "standard");
+    expect(slots(study)).toEqual([null, null, null]);
+    expect(slots(study, "APOL-M1")).toEqual(["APOL-M1", null, null]);
+    expect(slots(study, "APOL-M1", "POL-M2", "POL-M3")).toEqual(["APOL-M1", "POL-M2", "POL-M3"]);
+  });
+});
+
+describe("orientationSlots where one module of each group is needed", () => {
+  it("gives each group one slot, filled by any of its modules and by one only", () => {
+    // 12 and 9 ECTS: three slots of the smallest would leave one empty once both are passed.
+    const study = studyOf(bundledCatalog("bsc-physik-po2013"), "standard");
+    expect(slots(study)).toEqual([null, null]);
+    expect(slots(study, "PGK1", "PGK2")).toEqual(["PGK1", null]);
+    expect(slots(study, "MP2", "PGK2")).toEqual(["PGK2", "MP2"]);
+  });
+
+  it("does so for one fixed module and one of three (Geschichtswissenschaft 2012)", () => {
+    const study = studyOf(bundledCatalog("hf-geschichtswissenschaft-po2012"), "standard");
+    expect(slots(study, "Gesch_BA_GM_3")).toEqual([null, "Gesch_BA_GM_3"]);
   });
 });
 
