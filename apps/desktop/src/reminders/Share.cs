@@ -9,7 +9,6 @@ using System.Windows.Forms;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Data.Json;
 using Windows.Foundation;
-using Windows.Foundation.Metadata;
 using Windows.Storage;
 
 /// <summary>Windows' interface for a desktop program's share window (shobjidl_core.h).</summary>
@@ -88,7 +87,7 @@ static class Share {
   /// <summary>Windows 11 places its share window over a window of one pixel as well, which leaves the app to the student.</summary>
   static Form Carrier(Rectangle app) {
     var carrier = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual };
-    if (ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 14)) carrier.Bounds = new Rectangle(app.Left + app.Width / 2, app.Top + app.Height / 2, 1, 1);
+    if (Windows.Foundation.Metadata.ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 14)) carrier.Bounds = new Rectangle(app.Left + app.Width / 2, app.Top + app.Height / 2, 1, 1);
     else { carrier.Opacity = 0.01; carrier.Bounds = app; }
     return carrier;
   }
