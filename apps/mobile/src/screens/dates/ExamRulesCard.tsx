@@ -1,4 +1,4 @@
-import type { ExamProcedure } from "@studium-autopilot/core";
+import type { ExamProcedure, ProgrammeCatalog } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { RuleList } from "../model/RuleList";
@@ -11,11 +11,19 @@ import { Icon, ICON, joinParts, RADIUS, SPACE, Txt, useLayout, useTheme } from "
  * withdrawal, retakes, passing, inspection and Nachteilsausgleich with their paragraphs and pages (`RuleList`). In a degree whose
  * parts follow different general parts, one card each, led by the names of its parts (`parts`; empty where there is one card).
  */
-export function ExamRulesCard({ procedure, parts }: { procedure: ExamProcedure; parts: readonly string[] }) {
+export function ExamRulesCard({
+  procedure,
+  parts,
+  catalog,
+}: {
+  procedure: ExamProcedure;
+  parts: readonly string[];
+  catalog: ProgrammeCatalog;
+}) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   const [open, setOpen] = useState(false);
-  const groups = useMemo(() => examRuleGroups(procedure), [procedure]);
+  const groups = useMemo(() => examRuleGroups(procedure, catalog), [procedure, catalog]);
   const contents = groups.map((g) => g.title).join(", ");
   const named = parts.join(", ");
   return (

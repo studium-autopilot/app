@@ -1,6 +1,6 @@
 import type { NativeStackNavigationOptions } from "expo-router";
 import { statusBarStyle } from "./systemAppearance";
-import { DISPLAY_FONT, type Palette, type Theme, TYPE, TYPE_COMPACT } from "../ui/tokens";
+import { DISPLAY_FONT, type Palette, type Scheme, type Theme, TYPE, TYPE_COMPACT } from "../ui/tokens";
 
 /** The native large title in the display serif, smaller on a phone (`TYPE_COMPACT`). */
 export function largeTitleStyle(colors: Palette, regular: boolean) {
@@ -27,6 +27,14 @@ export function rootStackOptions(theme: Theme, regular: boolean, stage: boolean)
     headerLargeTitleStyle: largeTitleStyle(colors, regular),
     headerShadowVisible: false,
   };
+}
+
+/**
+ * The first start's bar: light on its dark stage. When the database can't be opened, `StartFailure` lies over it in the page's
+ * colour, and on Android, where no fallback sets the bar (`FallbackStatusBar`), the page's style has to come from here.
+ */
+export function firstStartBar(scheme: Scheme, failed: boolean, os: string) {
+  return failed && os === "android" ? statusBarStyle(scheme) : "light";
 }
 
 /**

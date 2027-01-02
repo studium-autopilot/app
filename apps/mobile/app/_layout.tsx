@@ -8,9 +8,8 @@ import {
   type ErrorBoundaryProps,
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Appearance, AppState, StyleSheet, View } from "react-native";
+import { Appearance, AppState, Platform, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import { desktopScreens, onWindowClosing, setWindowAppearance } from "../src/native/desktopPlatform";
@@ -24,12 +23,13 @@ import { store } from "../src/state/current";
 import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "../src/state/store";
 import { useArrival } from "../src/runtime/arrival";
 import { copyText } from "../src/platform/copyText";
+import { FallbackStatusBar } from "../src/runtime/FallbackStatusBar";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
 import { goBack, openPage } from "../src/runtime/navigation";
 import { deepLinkStack } from "../src/runtime/pages";
 import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
-import { rootStackOptions } from "../src/runtime/stackOptions";
-import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
+import { firstStartBar, rootStackOptions } from "../src/runtime/stackOptions";
+import { windowColorScheme } from "../src/runtime/systemAppearance";
 import { useBackKeys } from "../src/runtime/usePageKeys";
 import {
   ColourSetProvider,
@@ -219,9 +219,8 @@ function AppStack() {
 
   return (
     <ThemeProvider value={navTheme}>
-      {/* The screens draw the bar (`rootStackOptions`). This is React Native's own style, a fallback: only the root view
-          controller (asked when no screen is) and a full-screen `Modal` use it. A `Sheet` is a page sheet: the page under it decides. */}
-      <StatusBar style={statusBarStyle(theme.scheme)} />
+      {/* The screens draw the system's bar (`rootStackOptions`). */}
+      <FallbackStatusBar scheme={theme.scheme} />
       <Stack screenOptions={rootStackOptions(theme, regular, arrival || poster)}>
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
@@ -255,7 +254,11 @@ function AppStack() {
           {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
           <Stack.Screen
             name="einrichtung"
-            options={{ headerShown: false, title: "Willkommen", statusBarStyle: "light" }}
+            options={{
+              headerShown: false,
+              title: "Willkommen",
+              statusBarStyle: firstStartBar(theme.scheme, failed !== null, Platform.OS),
+            }}
           />
           {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
           <Stack.Protected guard={desktopScreens()} redirectTo="/">
