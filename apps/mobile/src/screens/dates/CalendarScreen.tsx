@@ -1,7 +1,8 @@
-import { parseIsoDate, semesterDates, semesterOfDate, type IsoDate } from "@studium-autopilot/core";
+import { parseIsoDate, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shallowEqual, useActions, useSnapshotSelector, type DatesView } from "../../state/store";
 import {
   Card,
@@ -16,18 +17,16 @@ import {
   useLayout,
   useScreenRest,
 } from "../../ui";
-import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { VpnNotice } from "../shared/VpnNotice";
-import { calendarDates, hiddenCount, isRequired } from "./calendarDates";
-import { DateLists } from "./DateLists";
+import { Agenda } from "./Agenda";
+import { hiddenCount } from "./calendarDates";
 import { CALENDAR_BUTTON_INSET, CalendarHeaderIcon } from "./CalendarHeaderIcon";
-import { dayLabel, monthEntries } from "./calendarModel";
+import { dayLabel } from "./calendarModel";
 import { DatesSwitch } from "./DatesSwitch";
-import { dayLectures } from "./dayLectures";
-import { dayPhases } from "./dayPhases";
-import { missingGroups } from "./groups";
+import { DayList } from "./DayList";
 import { TopicSheet } from "./TopicSheet";
+import { useCalendar } from "./useCalendar";
 import { useWindowFocus } from "./useWindowFocus";
 
 /**
@@ -39,51 +38,31 @@ const DAY_ROOM = 276;
 const LEAST_MONTH = 480;
 /**
  * Termine: the month across the full width (titles on an iPad, module codes on a phone; the exam periods and the time without
- * lectures as the ground of their days), the selected day under it with its lectures, every window open today by its closing day
- * ("Läuft": the registrations, whose own page this replaces), then "Später · N Termine" (the next eight, the rest on a tap) and
- * "Vergangen · N Termine" (the semester's, folded), as Obsidian's page ended; a row opens the event. Over it all the switch
- * "Pflicht | Alles" and the topics (`DatesSwitch`).
+ * lectures as the ground of their days), the selected day under it with its lectures, then the agenda: every window open today by
+ * its closing day ("Läuft": the registrations, whose own page this replaces), what comes week by week, and the semester's past,
+ * folded. Over it all the switch "Pflicht | Alles" and the topics (`DatesSwitch`).
  */
 export function CalendarScreen() {
-  const { study, interests, timetable, courseGroups, stored } = useSnapshotSelector(
-    (s) => ({
-      study: s.study,
-      interests: s.interests,
-      timetable: s.timetable,
-      courseGroups: s.courseGroups,
-      stored: s.settings.datesView,
-    }),
+  const { interests, stored } = useSnapshotSelector(
+    (s) => ({ interests: s.interests, stored: s.settings.datesView }),
     shallowEqual,
   );
   const actions = useActions();
-  const { today } = useNow();
   const { regular, gap } = useLayout();
   const { fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
   const canvas = rest.value !== null ? Math.max(LEAST_MONTH, rest.value - DAY_ROOM) : null;
-  const focus = useWindowFocus(!regular || canvas !== null);
+  const focus = useWindowFocus({ ready: !regular || canvas !== null, covered: insets.top });
   const [width, setWidth] = useState(0);
   const refresh = useRefresh();
+  const [view, setView] = useState<DatesView>(stored);
+  const calendar = useCalendar(view);
+  const { today, events, entries, phases, lecturesOn } = calendar;
   const start = parseIsoDate(today) ?? { year: 2026, month: 1, day: 1 };
   const [month, setMonth] = useState({ year: start.year, month: start.month });
   const [selected, setSelected] = useState<IsoDate>(today);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [view, setView] = useState<DatesView>(stored);
-  const semester = semesterOfDate(today);
-  const semesterStart = semesterDates(study.calendar, semester).start;
-  const all = useMemo(() => calendarDates(study, today), [study, today]);
-  const events = useMemo(() => (view === "all" ? all : all.filter(isRequired)), [all, view]);
-  const entries = useMemo(() => monthEntries(events, study, today), [events, study, today]);
-  const phases = useMemo(() => dayPhases(all, study.calendar), [all, study.calendar]);
-  const lecturesOn = useMemo(() => {
-    const missing = missingGroups(courseGroups, semester);
-    const days = new Map<IsoDate, ReturnType<typeof dayLectures>>();
-    return (day: IsoDate) => {
-      const known = days.get(day) ?? dayLectures(timetable, missing, day, phases.lectureFree(day) !== null);
-      days.set(day, known);
-      return known;
-    };
-  }, [timetable, courseGroups, semester, phases]);
   const step = (delta: number) =>
     setMonth(({ year, month: m }) => {
       const index = year * 12 + (m - 1) + delta;
@@ -103,7 +82,7 @@ export function CalendarScreen() {
 
   // The month is the page's main object: its name in the serif of a card's head (`section`, as Lernplan's "Heute"), not a caps
   // label (review o4: "NOVEMBER 2026" at 11 pt was the weakest head on the page); it wraps rather than shrinks at larger text.
-  const calendar = (
+  const monthCard = (
     <Card>
       <View style={styles.monthHead}>
         <View accessibilityRole="header" style={styles.monthName}>
@@ -165,21 +144,13 @@ export function CalendarScreen() {
               setView(next);
               void actions.settings.setDatesView(next);
             }}
-            hidden={hiddenCount(all, semesterStart)}
+            hidden={hiddenCount(calendar.all, calendar.semesterStart)}
             topicsOff={interests.hiddenTopics.size}
             onTopics={() => setFilterOpen(true)}
           />
-          <View onLayout={rest.measure}>{calendar}</View>
-          <DateLists
-            all={all}
-            events={events}
-            selected={selected}
-            today={today}
-            semesterStart={semesterStart}
-            phases={phases}
-            lectures={lecturesOn(selected)}
-            windowPlace={focus.place}
-          />
+          <View onLayout={rest.measure}>{monthCard}</View>
+          <DayList day={selected} calendar={calendar} />
+          <Agenda calendar={calendar} selected={selected} panel windowPlace={focus.place} />
         </View>
       </Screen>
       <TopicSheet visible={filterOpen} onClose={() => setFilterOpen(false)} />

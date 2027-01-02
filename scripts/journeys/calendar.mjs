@@ -29,7 +29,7 @@ export const calendarJourneys = [
       ...expect("3 Prüfungen nicht angemeldet noch 4 Tage"),
       "--link",
       "/termine",
-      ...expect("LÄUFT · ", "Prüfungsanmeldung Haupttermin WS 2026/27", "seit Mo 07.12. · Alma"),
+      ...expect("Läuft", "Prüfungsanmeldung Haupttermin WS 2026/27 noch 4 Tage"),
       ...tap("Prüfungsanmeldung Haupttermin WS 2026/27, läuft"),
       ...expect("Erledigt"),
       "--back",
@@ -103,7 +103,7 @@ export const calendarJourneys = [
       ...tap("Hinzufügen"),
       ...expect("November 2026"),
       ...tap("Mi 18., "),
-      ...expect("Testtermin m1 in 2 Tagen · 18:00–19:15"),
+      ...expect("Testtermin m1 bis 19:15 18:00"),
     ],
   },
   {

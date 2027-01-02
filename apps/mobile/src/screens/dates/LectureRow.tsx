@@ -2,9 +2,11 @@ import type { ProgrammeCatalog } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { DenseRow, sessionStyle, StyleSample, Txt, useLayout } from "../../ui";
-import { KIND_DISC } from "../shared/EventRow";
 import { useModuleColour } from "../model/modules";
 import { lectureWords, type DayLecture } from "./dayLectures";
+
+/** As wide as a date's symbol (`DateLine`), so every name of the day starts on one line. */
+const SAMPLE = 20;
 
 /**
  * A lecture among the selected day's dates: its box as the week draws it where a date has its symbol, and a tap opens the
@@ -21,7 +23,7 @@ export function LectureRow({ lecture, catalog }: { lecture: DayLecture; catalog:
       titleLines={0}
       strike={words.struck}
       leading={
-        <View style={[styles.slot, { width: regular ? KIND_DISC.regular : KIND_DISC.compact }]} accessible={false}>
+        <View style={styles.slot} accessible={false}>
           <StyleSample style={sessionStyle(series.kind, session.online)} colour={colourOf(series.moduleCode)} />
         </View>
       }
@@ -48,4 +50,4 @@ export function LectureRow({ lecture, catalog }: { lecture: DayLecture; catalog:
   );
 }
 
-const styles = StyleSheet.create({ slot: { alignItems: "center" } });
+const styles = StyleSheet.create({ slot: { width: SAMPLE, alignItems: "center" } });

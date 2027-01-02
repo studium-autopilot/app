@@ -1,7 +1,7 @@
 import type { StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { calendarDates, hiddenCount, isRequired } from "./calendarDates";
-import { closesToday, eventsAfter, eventsBefore, eventsOn, monthEntries, openWindows } from "./calendarModel";
+import { comingDates, eventsBefore, eventsOn, monthEntries, openWindows } from "./calendarModel";
 import { examWindow, GENERAL, registrationStudy } from "./testing/registrationStudy";
 
 const TODAY = "2026-11-16";
@@ -45,7 +45,8 @@ describe("Termine holds every registration of the former page Anmeldungen", () =
       "Anmeldung: Übung zu Jahresabschluss, Gruppe 3",
       "Tutorien-Anmeldung ohne Ende",
     ]);
-    expect(titles(eventsAfter(dates, TODAY))).toEqual(["Vortrag Versicherungen", GENERAL.title]);
+    const running = new Set(openWindows(dates, TODAY, TODAY, () => false, SEMESTER));
+    expect(titles(comingDates(dates, TODAY, running))).toEqual(["Vortrag Versicherungen", GENERAL.title]);
     expect(titles(eventsBefore(dates, TODAY, SEMESTER))).toEqual(["Tutorien-Anmeldung"]);
   });
 
@@ -67,7 +68,7 @@ describe("Termine holds every registration of the former page Anmeldungen", () =
   it("one that closes today stands in the day's list alone", () => {
     const day = "2026-11-30";
     const then = calendarDates(study, day);
-    expect(eventsOn(then, day).filter((date) => closesToday(date, day))).toHaveLength(1);
+    expect(eventsOn(then, day).filter((date) => date.window?.closes === day)).toHaveLength(1);
     expect(titles(openWindows(then, day, day, () => false, SEMESTER))).toEqual(["Tutorien-Anmeldung ohne Ende"]);
   });
 

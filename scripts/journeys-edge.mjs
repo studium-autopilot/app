@@ -51,7 +51,7 @@ export const EDGE_JOURNEYS = [
       "--back",
       ...expect("November 2026"),
       "--tap-exact",
-      "Abgabe Übungsblatt 4, Mi 18.11. · in 2 Tagen · 12:00 · S100",
+      "Abgabe Übungsblatt 4, Mi 18.11. · in 2 Tagen · 12:00 · S100 Mathe",
       ...tap("Erledigt", "Zurück"),
       ...expect("November 2026"),
       ...tap("S100 Mathe: Abgabe Übungsblatt 4"),
@@ -73,7 +73,7 @@ export const EDGE_JOURNEYS = [
       "--route",
       "/termine",
       ...aria(
-        'button "B180 Jahresabschluss: Abgabe Übungsblatt 5 (Tutorium Di), geschätzt, je nach Gruppe, So 29.11. · in 2 Tagen · 12:00 · B180"',
+        'button "B180 Jahresabschluss: Abgabe Übungsblatt 5 (Tutorium Di), geschätzt, je nach Gruppe, So 29.11. · in 2 Tagen · 12:00"',
       ),
       ...tap("Übungsblatt 5 (Tutorium Di)"),
       ...expect("in 2 Tagen · geschätzt · je nach Gruppe"),
