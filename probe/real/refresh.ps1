@@ -70,9 +70,9 @@ if ($What -eq 'act') {
   Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
   # A fresh Windows holds banners back ("Do not disturb"): its bell in the notification centre turns that off.
   Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-before'; Press ($wide - 112) 33; Start-Sleep 2; Press ($wide - 62) 33; Start-Sleep 2; Shot 'centre-after'; Keys 0x5B, 0x4E; Start-Sleep 2; Wipe
-  function Clear-Desk { Get-Process wsl, WindowsTerminal -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Keys 0x5B, 0x4D }
+  function Clear-Desk { Get-Process wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process | ? MainWindowTitle -eq 'System Properties' | Stop-Process -Force -ErrorAction SilentlyContinue; Keys 0x5B, 0x4D }
   New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. The app is open.'
-  $camera = Start-Process powershell '-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -PassThru; Start-Sleep 3
+  $camera = Start-Process conhost.exe 'powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -WindowStyle Hidden -PassThru; Start-Sleep 3
   Open-App '/einstellungen/mitteilungen'; Drive state | Out-Null; Start-Sleep 7
   if (Test-Path $stamp) {
     Say 'The student closes the app.'; Drive quit; Clear-Desk; Start-Sleep 5; Wipe; Set-Content $stamp 0 -NoNewline
