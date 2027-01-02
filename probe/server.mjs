@@ -59,6 +59,7 @@ try {
   await refresh(); s = await server(); check("the next refresh brings the newer one whole, then the older one goes", whole(s, "dav.example.org") && blobs(s, "dav.example.org").some(([, f]) => f.sha === second) && !blobs(s, "dav.example.org").some(([, f]) => f.sha === first));
 
   await go("/eigener-server"); await shows("Passwort (neu eingeben)"); await fill("https://other.example.org/neu"); await click("Sichern"); said = answer("Bestätigen", "6-other-address"); check("another address asks again", /other\.example\.org/.test(said));
+  await sleep(2500); await go("/einstellungen/daten");
   check("the copy goes to the new server", await shows("other.example.org/neu") && await shows("vollständig", 120_000)); check("whole there too", whole(await server(), "other.example.org") && blobs(await server(), "other.example.org").length === there.length); shot("7-other");
   await page.getByText("Auf dem Server löschen").last().click(); await sleep(1000); shot("8-delete"); await page.getByRole("button", { name: "Löschen", exact: true }).last().click(); await shows("Auf dem Server gelöscht."); s = await server();
   check("deleted there, and only there", blobs(s, "other.example.org").length === 0 && blobs(s, "dav.example.org").length === there.length);
