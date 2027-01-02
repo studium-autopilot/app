@@ -9,3 +9,8 @@ function Flip($pattern) { foreach ($e in (Elements (SettingsWindow))) { if ($e.C
 function Invoke-El($pattern) { foreach ($e in (Elements (SettingsWindow))) { if ($e.Current.Name -match $pattern) { $t = $null; if ($e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$t)) { $t.Invoke(); Start-Sleep 3; return "pressed '$($e.Current.Name)'" } } }; "nothing to press matches $pattern" }
 function Files { Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -File -ErrorAction SilentlyContinue | % { "  $($_.Name) $($_.Length)" } }
 function Rate($bytes) { & curl.exe -s "http://172.17.0.1:8700/rate/$bytes" }
+# The app's own sign-in with an invented name at the invented university ("demo" would open the demo).
+function Uni-Steps { [void](Names (App)); Start-Sleep 2; foreach ($i in 1..20) { if (Has 'Studiengang suchen') { break }; Press '^Los geht' (App); Start-Sleep 3 }; Press '^Studiengang suchen' (App); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('Economics and Business'); Start-Sleep 2; Press '^B\.Sc\. Economics and Busi' (App); Start-Sleep 1
+  foreach ($i in 1..7) { if (Has 'Edit .Benutzername') { break }; Press '^Weiter$' (App); Start-Sleep 2 }
+  $say = @('zxprb01', 'Erfunden-4711'); $n = 0; foreach ($one in (Elements (App) | ? { $_.Current.ControlType.ProgrammaticName -match 'Edit' })) { $r = $one.Current.BoundingRectangle; Click ([int]($r.X + 60)) ([int]($r.Y + $r.Height / 2)); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait($say[[Math]::Min($n, 1)]); $n++; Start-Sleep 1 }; Press '^Verbinden$' (App) }
+function Close-Settings { Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
