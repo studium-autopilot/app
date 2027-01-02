@@ -38,9 +38,12 @@ export const KOREANISTIK_RULES: readonly StudyRules[] = [
     thesis: {
       admission: {
         wording:
-          "Regelmäßige und erfolgreiche Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters und bestandene Zwischenprüfung",
+          "Regelmäßige und erfolgreiche Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, bestandene Zwischenprüfung und 21 LP überfachliche Kompetenzen",
         ects: null,
-        sources: [{ ...BT, ref: "§ 10 Abs. 1", page: "S. 1181 f." }],
+        sources: [
+          { ...BT, ref: "§ 10 Abs. 1", page: "S. 1181 f." },
+          { ...AT, ref: "§ 23 Nr. 4", page: "S. 1100" },
+        ],
       },
       allocation: null,
     },

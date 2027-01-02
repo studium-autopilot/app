@@ -40,10 +40,11 @@ export const KUNSTGESCHICHTE_RULES: readonly StudyRules[] = [
     thesis: {
       admission: {
         wording:
-          "KUG-BA-01 bis 06 bestanden, regelmäßige Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, Englisch auf Niveau B2",
+          "KUG-BA-01 bis 06 bestanden, regelmäßige Teilnahme an den Lehrveranstaltungen des 5. Fachsemesters, 15 CP überfachliche Kompetenzen bei der Anmeldung, Englisch auf Niveau B2",
         ects: null,
         sources: [
           { ...BT, ref: "§ 8 Abs. 1", page: "S. 29" },
+          { ...AT, ref: "§ 23 Nr. 4", page: "S. 999" },
           { ...MHB_HF, ref: "2.7 Hinweise zur Bachelor-Arbeit", page: "S. 3" },
         ],
       },

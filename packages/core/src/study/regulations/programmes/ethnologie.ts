@@ -26,9 +26,12 @@ export const ETHNOLOGIE_RULES: readonly StudyRules[] = [
     thesis: {
       admission: {
         wording:
-          "Die Lehrveranstaltungen des 5. Semesters und 85 der 99 CP, ohne Schlüsselqualifikationen und Sprachkurse",
+          "Die Lehrveranstaltungen des 5. Semesters, 85 der 99 CP des Fachs (ohne Schlüsselqualifikationen und Sprachkurse) und 21 CP überfachliche Kompetenzen",
         ects: 85,
-        sources: [{ ...BT, ref: "§ 10 Abs. 1", page: "S. 118" }],
+        sources: [
+          { ...BT, ref: "§ 10 Abs. 1", page: "S. 118" },
+          { ...AT, ref: "§ 23 Nr. 4", page: "S. 1100" },
+        ],
       },
       allocation: null,
     },
