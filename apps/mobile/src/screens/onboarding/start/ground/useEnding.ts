@@ -21,6 +21,8 @@ import type { useRoads } from "./useRoads";
 
 /** The camera's way from the road to straight above this week, in ms. */
 const SWOOP = 1250;
+/** By then the other weeks are gone: before the greeting stands. */
+const GOES = 480;
 const LAND = Easing.bezier(0.5, 0, 0.12, 1);
 const CLOSER = { mass: 1, stiffness: 44, damping: 13 } as const;
 /** How long the finished week stands before the camera goes to what is news in it, or before it tips up. */
@@ -99,7 +101,7 @@ export function useEnding(input: Input) {
       if (!live) return;
       let { news } = latest.current.heute.facts;
       const comes = roads.complete(road, news?.of ?? null);
-      setSaid(weekSaid(latest.current.heute, signed, road.dated));
+      setSaid(weekSaid(latest.current.heute, signed, holdsHours(road)));
       // By hand nothing comes that isn't there already.
       await pace.wait(comes ? COMES : 700);
       if (!live) return;
@@ -144,11 +146,14 @@ export function useEnding(input: Input) {
       setSaid(null);
       clearFor(world, null);
       world.flags.value = withTiming(0, { duration: 320 });
+      // The weeks behind this one would come to lie where Heute's greeting and its picture are.
+      world.alone.value = withDelay(80, withTiming(1, { duration: GOES, easing: Easing.inOut(Easing.quad) }));
       away.value = withTiming(1, { duration: 820, easing: Easing.in(Easing.quad) });
       greets.value = withDelay(500, withSpring(1, { mass: 1, stiffness: 150, damping: 22 }));
       // It has landed before Heute's own greeting shows under it.
       settled.value = withDelay(360, withTiming(1, { duration: 640, easing: LAND }));
-      if (grid && road.dated) {
+      const lands = grid && road.dated;
+      if (lands) {
         const tall = grid.height - 3;
         world.stretch.value = withTiming(tall / (road.depth * look.column), { duration: SWOOP, easing: LAND });
         swoop(world, landed(frame, lane, road.depth, { grid, column: look.column, tall }), SWOOP, LAND);
@@ -157,11 +162,12 @@ export function useEnding(input: Input) {
         const { column } = latest.current;
         swoop(world, shotOf("reading", frame, { today: column, lane, words: 0 }).cam, SWOOP, LAND);
       }
-      world.haze.value = withDelay(320, withTiming(0, { duration: 560 }));
+      if (lands) world.haze.value = withDelay(320, withTiming(0, { duration: 560 }));
       setTimeout(() => live && void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft), SWOOP - 240);
       clear(upper, SWOOP - 320);
-      clear(lower, SWOOP - 60);
-      clear(solid, SWOOP + 40);
+      // Where nothing comes down on Heute's hours, the road goes as one picture: its bare keys would lie across the cards.
+      clear(lower, lands ? SWOOP - 60 : SWOOP - 320);
+      clear(solid, lands ? SWOOP + 40 : SWOOP - 320);
       end(SWOOP + 340);
     };
     void play();
@@ -192,6 +198,10 @@ function placeOf(road: Road, news: News | null, column: number): { x: number; y:
   const box = week.boxes.find((one) => one.of.split("|").includes(of));
   return box ? { x: (box.x + box.width / 2) / column, y: road.depth - (box.y + box.height / 2) / column } : null;
 }
+
+/** Whether anything with an hour lies in this week. */
+const holdsHours = (road: Road): boolean =>
+  road.dated && road.weeks.some((week) => week.index === 0 && week.boxes.length > 0);
 
 /** This week once nothing changes it any more: Heute taking in new hours while the ground comes down on it would stop it in mid-air. */
 async function settledRoad(read: () => Road, looks: number): Promise<Road> {

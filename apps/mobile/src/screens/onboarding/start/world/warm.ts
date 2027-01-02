@@ -128,7 +128,7 @@ export function warmRest(
       { art, view: atRest(frame, at("semester"), { lid, lidded: 1 }) },
       { art, view: atRest(frame, at("week"), { boxes: 0.4 }) },
       { art, view: atRest(frame, closeShot(frame, 0, { x: 1.5, y: 1.6 }).cam, {}) },
-      { art, view: atRest(frame, { ...at("semester"), pitch: 74 }, { haze: 0.4, flags: 0.4 }) },
+      { art, view: atRest(frame, { ...at("semester"), pitch: 74 }, { haze: 0.4, flags: 0.4, alone: 0.5 }) },
       {
         art,
         view: atRest(frame, { ...at("semester"), pitch: 90 }, { haze: 0, flags: 0, stretch: 1.02 }),

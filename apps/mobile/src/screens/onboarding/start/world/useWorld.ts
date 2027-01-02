@@ -62,6 +62,8 @@ export interface World {
   /** The one tile the camera goes close to, and how far those before it have made way. */
   spot: SharedValue<{ x: number; y: number } | null>;
   cleared: SharedValue<number>;
+  /** How far the other weeks are gone, as this one comes down on Heute's. */
+  alone: SharedValue<number>;
   /** 1 where the page stands on the keyboard: the road goes up with it. */
   gives: SharedValue<number>;
 }
@@ -103,13 +105,14 @@ export function useWorld(first: Camera): World {
   const flagsAt = useSharedValue(0);
   const spot = useSharedValue<{ x: number; y: number } | null>(null);
   const cleared = useSharedValue(0);
+  const alone = useSharedValue(0);
   const gives = useSharedValue(0);
   // Shared values are the same objects for as long as the page lives.
   const [world] = useState<World>(() => ({
     cam: { tx, ty, px, py, dist, pitch, focal },
     ...{ open, boxes, haze, stretch, sunk, ahead, aside, heading, lanes },
     ...{ names, list, moved, roll, press, down, hush, lit, chosen, wave, swell, act },
-    ...{ deep, lid, lidded, sky, flags, flagsAt, spot, cleared, gives },
+    ...{ deep, lid, lidded, sky, flags, flagsAt, spot, cleared, alone, gives },
   }));
   return world;
 }

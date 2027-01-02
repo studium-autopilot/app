@@ -23,11 +23,12 @@ export function ownRoad(
   const week = { ...source, catalog, today };
   const common = { ...measures, catalog, modules };
   const known = heute ? { measure: heute, colours: moduleColours(heute, semesterOfDate(today)) } : {};
-  if (!own.open) return buildRoad({ ...common, ...known, timetable: startWeek(week, profile) });
-  const { timetable, maybe, colours } = openWeek(week, profile);
+  // Once they say that the Variante is open, what only some have goes from the road as it will from Heute.
+  const { timetable, ...possible } =
+    own.open && own.unsaid ? openWeek(week, profile) : { timetable: startWeek(week, profile) };
   // Nothing is published, and what the semester holds hangs on the Variante: its places stay empty until that is said.
-  if (timetable.series.length === 0 && modules.length === 0) return emptyRoad(own, measures);
-  return buildRoad({ ...common, colours, ...known, timetable, maybe });
+  if (own.open && timetable.series.length === 0 && modules.length === 0) return emptyRoad(own, measures);
+  return buildRoad({ ...common, ...possible, ...known, timetable });
 }
 
 /** The road as Heute will have it: what is off this week turns over from what was planned, and the next dates have their flags. */

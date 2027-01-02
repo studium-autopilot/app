@@ -7,9 +7,9 @@ export const LOOKS = 1200;
 
 const LATER = "Zeiten, Räume und Abgaben kommen dazu, sobald du dich verbindest.";
 
-/** What stands over the finished week: what it holds, counted. */
-export const weekSaid = ({ facts }: Heute, signed: boolean, dated: boolean): Words => ({
-  title: dated ? "Deine Woche." : "Dein Semester.",
+/** What stands over the finished week: what it holds, counted. Where no hour lies in it (`holds`) it is the semester that is theirs. */
+export const weekSaid = ({ facts }: Pick<Heute, "facts">, signed: boolean, holds: boolean): Words => ({
+  title: holds ? "Deine Woche." : "Dein Semester.",
   text: facts.counted ?? (signed ? null : LATER),
 });
 

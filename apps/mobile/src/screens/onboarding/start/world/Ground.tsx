@@ -29,7 +29,7 @@ const KEYBOARD = 250;
 export function Ground({ world, paints, width, height, under, foot, lift, words }: GroundProps) {
   const { cam, open, boxes, haze, stretch, sunk, ahead, aside, lanes } = world;
   const { names, list, moved, roll, press, down, hush, lit, chosen, wave, swell, act } = world;
-  const { deep, lid, lidded, sky, flags, flagsAt, spot, cleared, gives } = world;
+  const { deep, lid, lidded, sky, flags, flagsAt, spot, cleared, alone, gives } = world;
   const picture = useDerivedValue(() => {
     const recorder = Skia.PictureRecorder();
     const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, width, height));
@@ -74,6 +74,7 @@ export function Ground({ world, paints, width, height, under, foot, lift, words 
       flagsAt: flagsAt.value,
       spot: spot.value,
       cleared: cleared.value,
+      alone: alone.value,
     };
     const first = lanes.value[0];
     const now = Math.ceil(act.value);

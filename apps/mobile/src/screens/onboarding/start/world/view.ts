@@ -63,6 +63,8 @@ export interface WorldView {
   /** The one tile the camera is close to, by its middle on the ground, and how far those before it have made way (0 to 1). */
   spot: { x: number; y: number } | null;
   cleared: number;
+  /** How far the other weeks are gone: in Heute's card stands this one alone. */
+  alone: number;
 }
 
 /** Nearer than this before the camera nothing can be drawn. */

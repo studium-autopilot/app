@@ -2,7 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native-reanimated", () => ({ ReduceMotion: { Never: "never" } }));
 
-import { pauses } from "./ending";
+import { pauses, weekSaid } from "./ending";
+
+describe("what stands over the finished week", () => {
+  const facts = (counted: string | null) => ({ facts: { counted, news: null } });
+
+  it("is what the week holds", () =>
+    expect(weekSaid(facts("2 Vorlesungen."), true, true)).toEqual({ title: "Deine Woche.", text: "2 Vorlesungen." }));
+
+  it("never calls an empty road a week", () => {
+    expect(weekSaid(facts(null), false, false)).toMatchObject({
+      title: "Dein Semester.",
+      text: expect.stringContaining("sobald du dich verbindest"),
+    });
+    expect(weekSaid(facts(null), true, false)).toEqual({ title: "Dein Semester.", text: null });
+  });
+});
 
 describe("the pauses of the ending", () => {
   beforeEach(() => void vi.useFakeTimers());
