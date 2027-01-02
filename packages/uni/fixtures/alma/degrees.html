@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Invented page after Alma's "Studienservice" with the tab "Meine Studiengänge" open, as measured on 29.12.2026: the ids of the
+     form, the tab's button, the degree's block and its cells are Alma's, the frame around them is reduced and every value is made
+     up. The page names the student above the tabs. -->
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de">
+<head><meta charset="utf-8"><title>Studienservice</title></head>
+<body>
+<div id="header">
+  <a class="topMenuLink mainnavLink link_simple" href="/alma/rds?state=user&amp;type=3&amp;category=auth.logout" id="widgetRender:1:burgerNavi:logoutLink">Abmelden</a>
+</div>
+<form id="studyserviceForm" name="studyserviceForm" method="post" action="https://alma.uni-tuebingen.de:443/alma/pages/cm/stu/studyService/start.xhtml?_flowId=studyservice-flow&amp;_flowExecutionKey=e1s2">
+  <input type="hidden" name="activePageElementId" value="">
+  <h1>Studienservice</h1>
+  <div id="studyserviceForm:personalData" class="boxStandard"><h2>Persönliche Daten</h2><span>Erika Musterfrau</span></div>
+  <div class="tabs">
+    <button type="submit" id="studyserviceForm:stgStudent_TabBtn" name="studyserviceForm:content.2" class="tabButton active"><span>Meine Studiengänge</span></button>
+    <button type="submit" id="studyserviceForm:report_TabBtn" name="studyserviceForm:content.5" class="tabButton"><span>Bescheide / Bescheinigungen</span></button>
+  </div>
+  <div id="studyserviceForm:stgStudent:0:fieldsetDegreeProgram_1" class="boxStandard">
+    <div class="box_title"><h2>Bachelor - Erststudium</h2></div>
+    <div class="box_content"><fieldset><legend>Bachelor - Erststudium</legend>
+    <table class="tableWithBorder">
+      <thead><tr><th>Fach</th><th>Fachkennzeichen</th><th>Prüfungsordnungsversion</th><th>Fachsemester</th></tr></thead>
+      <tbody><tr>
+        <td><span id="studyserviceForm:stgStudent:0:table:0:subjectOutputtext">International Economics</span></td>
+        <td><span id="studyserviceForm:stgStudent:0:table:0:subjectIndicatorOutputtext">Hauptfach</span></td>
+        <td><span id="studyserviceForm:stgStudent:0:table:0:examinationVersionOutputtext">Prüfungsordnungsversion 2023</span></td>
+        <td><span id="studyserviceForm:stgStudent:0:table:0:studysemesterOutputtext">3,0</span></td>
+      </tr></tbody>
+    </table></fieldset></div>
+  </div>
+  <input type="hidden" name="studyserviceForm_SUBMIT" value="1">
+  <input type="hidden" name="jakarta.faces.ViewState" value="e1s2">
+</form>
+</body>
+</html>

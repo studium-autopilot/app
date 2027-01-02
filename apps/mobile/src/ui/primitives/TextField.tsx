@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentRef } from "react";
+import { useEffect, useRef, type ComponentRef, type Ref } from "react";
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { selectionColours } from "../tokens/selectionColours";
 import { Txt } from "./Text";
@@ -68,7 +68,35 @@ export function TextField({ label, problem, hint, lines, multiline, autoFocus, .
   );
 }
 
+/** The field itself, to give it the focus. */
+export type FieldRef = ComponentRef<typeof TextInput>;
+
+export interface BareFieldProps extends Omit<TextInputProps, "style" | "placeholder"> {
+  ref?: Ref<FieldRef>;
+  /** Says what the field takes, in it and to a screen reader: it has no label beside it. */
+  name: string;
+  height: number;
+}
+
+/** A text input without a frame of its own, for a surface that is the frame. */
+export function BareField({ name, height, ...rest }: BareFieldProps) {
+  const { colors, scheme } = useTheme();
+  return (
+    <TextInput
+      placeholder={name}
+      accessibilityLabel={name}
+      keyboardAppearance={scheme}
+      placeholderTextColor={colors.muted}
+      {...selectionColours(colors, Platform.OS)}
+      maxFontSizeMultiplier={1.3}
+      style={[styles.bare, { height, color: colors.text }]}
+      {...rest}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  bare: { fontSize: TYPE.body, paddingHorizontal: 18 },
   field: { gap: SPACE.xs },
   input: {
     fontSize: TYPE.body,

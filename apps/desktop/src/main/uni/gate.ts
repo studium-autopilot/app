@@ -43,7 +43,8 @@ export interface UniGateDeps {
   /** Opens a download's destination (an app path under `tmp/`, confined by `files/documents.ts`). */
   openWriter(destination: string): Promise<ByteWriter>;
   placeholder: string;
-  readStoredPassword(): Promise<string | null>;
+  /** The stored password if it was stored with this user name. */
+  readStoredPassword(userName: string): Promise<string | null>;
   watch: LoginWatch;
 }
 
@@ -115,6 +116,7 @@ export function createUniGate(deps: UniGateDeps): UniGate {
           url: request.url,
           ...(prepared.form ? { form: prepared.form } : {}),
           redirect: request.redirect,
+          ...(request.anonymous ? { anonymous: true } : {}),
           maxBytes: stored ? Math.max(request.maxBytes, LIMITS.pageMaxBytes) : request.maxBytes,
           timeoutMs: stored ? Math.max(request.timeoutMs, LIMITS.pageTimeoutMs) : request.timeoutMs,
           signal,

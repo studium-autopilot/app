@@ -20,5 +20,6 @@ export function readLaunchArgs(): LaunchArgs {
     route: route?.startsWith("/") ? route : null,
     date: isIsoDate(date) ? date : null,
     network: launchNetwork(query.get("saNetwork")),
+    ...(query.get("saStart") === "1" ? { start: true } : {}),
   };
 }

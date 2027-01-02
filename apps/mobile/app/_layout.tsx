@@ -16,6 +16,7 @@ import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import { desktopScreens, onWindowClosing, setWindowAppearance } from "../src/native/desktopPlatform";
 import { useConnectionAlerts } from "../src/screens/settings/useConnectionAlerts";
 import { ArrivalCover } from "../src/screens/onboarding/ArrivalCover";
+import { StartStage, useNewStart } from "../src/screens/onboarding/start/StartStage";
 import { SheetSyncNote } from "../src/screens/shell/SyncNote";
 import { CrashScreen, RenderGuard } from "../src/screens/shared/CrashScreen";
 import { StartFailure } from "../src/screens/shared/StartFailure";
@@ -27,6 +28,7 @@ import { copyText } from "../src/platform/copyText";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
 import { goBack, openPage } from "../src/runtime/navigation";
 import { deepLinkStack } from "../src/runtime/pages";
+import { splashIsHeld } from "../src/runtime/splashHold";
 import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
 import { rootStackOptions } from "../src/runtime/stackOptions";
 import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
@@ -127,6 +129,7 @@ function AppStack() {
   // The arrival's cover, or a page that is a poster: the system's bar is light on both.
   const arrival = useArrival() !== null;
   const poster = usePosterUp();
+  const newStart = useNewStart();
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
@@ -149,7 +152,8 @@ function AppStack() {
 
   useEffect(() => {
     if (!waiting) {
-      void SplashScreen.hideAsync();
+      // The new first start lets go of it once its own mark stands under the splash's.
+      if (!splashIsHeld()) void SplashScreen.hideAsync();
       return;
     }
     const id = setTimeout(() => void SplashScreen.hideAsync(), SPLASH_LIMIT_MS);
@@ -255,7 +259,7 @@ function AppStack() {
           {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
           <Stack.Screen
             name="einrichtung"
-            options={{ headerShown: false, title: "Willkommen", statusBarStyle: "light" }}
+            options={{ headerShown: false, title: "Willkommen", ...(newStart ? {} : { statusBarStyle: "light" }) }}
           />
           {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
           <Stack.Protected guard={desktopScreens()} redirectTo="/">
@@ -267,7 +271,7 @@ function AppStack() {
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
       <StartLinkOpener storeReady={ready} onboarded={onboarded} />
-      <ArrivalCover />
+      {newStart ? <StartStage /> : <ArrivalCover />}
       {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>

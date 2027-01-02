@@ -41,12 +41,15 @@ export interface Hop {
   method: string;
   body: string | null;
   redirect: string;
+  /** The Cookie header, "" without one. */
+  cookie: string;
 }
 
 export interface Reply {
   status?: number;
   body?: string;
   location?: string;
+  setCookie?: string;
 }
 
 export type Route = (hop: Hop) => Reply;
@@ -58,13 +61,20 @@ export const redirect = (location: string, status = 302): Reply => ({ status, lo
 /** A fake `fetch` answering by "METHOD host/path"; anything unknown is a 404. */
 export function fakeFetch(routes: Record<string, Route | Reply>, hops: Hop[]): FetchLike {
   return async (url, init) => {
-    hops.push({ url, method: init.method, body: init.body, redirect: init.redirect });
+    hops.push({
+      url,
+      method: init.method,
+      body: init.body,
+      redirect: init.redirect,
+      cookie: init.headers.cookie ?? "",
+    });
     const { host, pathname } = new URL(url);
     const route = routes[`${init.method} ${host}${pathname}`];
     const reply =
       typeof route === "function" ? route(hops[hops.length - 1] as Hop) : (route ?? { status: 404, body: "" });
     const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
     if (reply.location) headers.set("location", reply.location);
+    if (reply.setCookie) headers.append("set-cookie", reply.setCookie);
     return new Response(reply.body ?? "", { status: reply.status ?? 200, headers }) as unknown as Awaited<
       ReturnType<FetchLike>
     >;

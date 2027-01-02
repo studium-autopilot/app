@@ -52,11 +52,21 @@ export interface UniLogin {
   /** "In ILIAS öffnen" or the eduVPN app after the answer that needs it; null otherwise. */
   remedy: ReactNode;
   connect: { busy: boolean; disabled: boolean; onPress: () => void };
+  /** What the fields hold, for a page that draws its own. */
+  form: {
+    userName: string;
+    onUserName: (text: string) => void;
+    password: string;
+    onPassword: (text: string) => void;
+    problem: string | null;
+  };
 }
 
 interface LoginAtFirstStart {
   /** What must be done before the password leaves the device: the place for the documents stored. */
   before: () => Promise<void>;
+  /** The page waits for what Alma says about the student (`readDegrees`). */
+  degreesFirst?: boolean;
 }
 
 /**
@@ -87,7 +97,7 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?
     const done = await run("run", async () => {
       try {
         await firstStart?.before();
-        return await actions.account.saveUniLogin(userName.trim(), password);
+        return await actions.account.saveUniLogin(userName.trim(), password, firstStart?.degreesFirst);
       } finally {
         if (alive()) setPassword("");
       }
@@ -154,6 +164,10 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?
         />
       ) : null,
     connect: { busy, disabled: !userName.trim() || !password, onPress: () => void submit() },
+    form: {
+      ...{ userName, onUserName: setUserName, password, onPassword: setPassword },
+      problem: problem ? LOGIN_PROBLEM_TEXT[problem] : null,
+    },
   };
 }
 
