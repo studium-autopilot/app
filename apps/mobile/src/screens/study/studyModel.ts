@@ -195,6 +195,8 @@ export function semesterGroups(
             const until = placed && runsUntil(study, placed);
             return until === undefined ? i : { ...i, until };
           }),
+        // One set back to "offen" has a state but no semester of its own: it stays where the plan has it.
+        ...items.filter((i) => i.semester === null && lectures.includes(i.module.code)),
         ...study.catalog.modules
           .filter((m) => lectures.includes(m.code) && !listed.has(m.code))
           .map((module) => itemOf(study, progress.timeline, module)),
@@ -208,7 +210,8 @@ export function semesterGroups(
   const shown = groups.filter(
     (g) => g.semester?.when !== "future" || g.items.length || g.milestones.length || g.choosable.length,
   );
-  const open = items.filter((i) => i.semester === null);
+  const placed = new Set(groups.flatMap((g) => g.items.map((i) => i.module.code)));
+  const open = items.filter((i) => i.semester === null && !placed.has(i.module.code));
   return open.length ? [...shown, { key: "none", semester: null, items: open, choosable: [], milestones: [] }] : shown;
 }
 
@@ -239,13 +242,15 @@ export const hasResitChoice = (catalog: ProgrammeCatalog, module: ModuleFacts): 
 /**
  * The attempts the module page's "Versuch" offers: up to the module's own part's limit (two under the AT B.A. Computerlinguistik),
  * and one stored beyond it as well, so the row still shows it. Where the limit isn't one number, the most any exam allows
- * (`attemptsAtMost`), except for a state exam, which the Landesprüfungsamt lets nobody take more than three times.
+ * (`attemptsAtMost`), except for a state exam, which the Landesprüfungsamt lets nobody take more than three times. Where the rules
+ * set no limit for every exam (the law faculty's Übungen), always one more than is stored.
  */
 export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
+  const used = stored ?? 1;
   const retake = moduleProcedureOf(catalog, code)?.retake;
-  const limit =
-    (isStateExam(catalog, code) ? undefined : (retake?.maxAttempts ?? retake?.attemptsAtMost)) ?? DEFAULT_ATTEMPTS;
-  const max = Math.max(limit, stored ?? 1);
+  const limit = isStateExam(catalog, code) ? DEFAULT_ATTEMPTS : (retake?.maxAttempts ?? retake?.attemptsAtMost);
+  const max =
+    retake && limit === undefined ? Math.max(DEFAULT_ATTEMPTS, used + 1) : Math.max(limit ?? DEFAULT_ATTEMPTS, used);
   return Array.from({ length: max }, (_, index) => String(index + 1));
 }
 

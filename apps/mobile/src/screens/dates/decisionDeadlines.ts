@@ -31,6 +31,9 @@ export interface DeadlineInput {
   withdrawBy: (exam: Exam) => IsoDate | null;
 }
 
+/** A Staatsprüfung's papers are written at the start of March or September; its oral part follows from June or January (Landesjustizprüfungsamt). */
+const WRITTEN_MONTH = /-(03|09)-/;
+
 const lastDay = (window: Registration): IsoDate | undefined => window.closes ?? window.until;
 
 export function decisionDeadlines({
@@ -70,8 +73,10 @@ export function decisionDeadlines({
   const applications = exams.flatMap((exam) => {
     const rule = procedureOf(exam)?.disadvantage;
     const own = exam.moduleCode ? rule?.weeksBeforeOf?.[exam.moduleCode] : undefined;
-    // A state exam's papers are one exam: the weeks count from its first day, never again from the next paper's.
-    if (own !== undefined && exams.some((e) => e.moduleCode === exam.moduleCode && e.date < exam.date)) return [];
+    // A state exam's papers are one exam: the weeks count from the first of them, never from the next one or the oral part.
+    const paperBefore = (e: Exam) =>
+      e.moduleCode === exam.moduleCode && e.date < exam.date && e.date.slice(0, 7) === exam.date.slice(0, 7);
+    if (own !== undefined && (!WRITTEN_MONTH.test(exam.date) || exams.some(paperBefore))) return [];
     const weeks = own ?? rule?.weeksBefore;
     const date = weeks ? addDays(exam.date, -7 * weeks) : null;
     return weeks && date && !exam.estimated && date >= today
