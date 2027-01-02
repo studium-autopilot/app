@@ -78,8 +78,10 @@ const launch = launchOf(process.argv, {
 });
 
 // Node's fetch; the package types the signal by what it uses.
+// PROBE, never merged: the university's addresses are answered by the invented one on the virtual PC's host.
+const probeUrl = (url: string) => url.replace(/^https:\/\/([\w.-]*uni-tuebingen\.de)\//, "http://172.17.0.1:8700/$1/");
 const nodeFetch: FetchLike = (url, init) =>
-  fetch(url, {
+  fetch(probeUrl(url), {
     method: init.method,
     headers: init.headers,
     redirect: init.redirect,

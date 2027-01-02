@@ -1,7 +1,7 @@
-name: Probe, sharing
+name: Probe, metered network
 on:
   push:
-    branches: [probe/windows-share-test]
+    branches: [probe/windows-data-test]
 permissions: { contents: read, actions: read }
 jobs:
   build:
@@ -14,11 +14,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with: { node-version: "24", cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: node apps/desktop/scripts/dist.mjs
       - run: node apps/desktop/scripts/dist-store.mjs --placeholder-identity
-      - run: node probe/build-recv.mjs
       - shell: bash
-        run: mkdir -p pkg && cp -r artifacts/desktop-store/unpacked pkg/store && cp artifacts/desktop/*.exe pkg/setup.exe && cp -r probe/recv pkg/recv && du -sh pkg/*
+        run: mkdir -p pkg && cp -r artifacts/desktop-store/unpacked pkg/store && du -sh pkg/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: pkg, path: pkg, retention-days: 1 }
   windows10:
@@ -27,6 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: bash probe/livevm.sh start 10
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: { node-version: "24", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          PROBE_UNI=/tmp/uni.jsonl setsid nohup pnpm exec vitest run --project mobile apps/mobile/src/state/testing/probeUniversity.test.ts > /tmp/uni.log 2>&1 < /dev/null &
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8700/rate/3000000 && break; sleep 1; done; cat /tmp/uni.log /tmp/uni.jsonl
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           for i in $(seq 200); do gh run download "$GITHUB_RUN_ID" -n pkg -D /mnt/win/share/in/pkg 2>/dev/null && break; sleep 8; done; ls /mnt/win/share/in/pkg
@@ -60,30 +65,19 @@ jobs:
       - run: bash probe/livevm.sh round 10 10
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: w10-10, path: out/10, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 10 11
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w10-11, path: out/11, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 10 12
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w10-12, path: out/12, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 10 13
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w10-13, path: out/13, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 10 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w10-14, path: out/14, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 10 15
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w10-15, path: out/15, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 10 16
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w10-16, path: out/16, retention-days: 7, if-no-files-found: ignore }
   windows11:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: bash probe/livevm.sh start 11
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: { node-version: "24", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          PROBE_UNI=/tmp/uni.jsonl setsid nohup pnpm exec vitest run --project mobile apps/mobile/src/state/testing/probeUniversity.test.ts > /tmp/uni.log 2>&1 < /dev/null &
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8700/rate/3000000 && break; sleep 1; done; cat /tmp/uni.log /tmp/uni.jsonl
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           for i in $(seq 200); do gh run download "$GITHUB_RUN_ID" -n pkg -D /mnt/win/share/in/pkg 2>/dev/null && break; sleep 8; done; ls /mnt/win/share/in/pkg
@@ -117,21 +111,3 @@ jobs:
       - run: bash probe/livevm.sh round 11 10
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: w11-10, path: out/10, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 11 11
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w11-11, path: out/11, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 11 12
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w11-12, path: out/12, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 11 13
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w11-13, path: out/13, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 11 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w11-14, path: out/14, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 11 15
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w11-15, path: out/15, retention-days: 7, if-no-files-found: ignore }
-      - run: bash probe/livevm.sh round 11 16
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: w11-16, path: out/16, retention-days: 7, if-no-files-found: ignore }

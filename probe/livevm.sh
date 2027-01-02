@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One virtual Windows for several rounds. livevm.sh start 10|11 | round 10|11 <n>; a round waits for probe/live<10|11>/<n>.ps1 on the branch probe/windows-share-live-$GITHUB_RUN_ID.
+# One virtual Windows for several rounds. livevm.sh start 10|11 | round 10|11 <n>; a round waits for probe/live<10|11>/<n>.ps1 on the branch probe/windows-data-live-$GITHUB_RUN_ID.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); work=/mnt/win; win=$2
 if [ "$1" = start ]; then
@@ -10,7 +10,7 @@ if [ "$1" = start ]; then
 fi
 n=$3; mkdir -p "out/$n"; [ -e $work/stopped ] && exit 0; d=probe/live$win
 for i in $(seq 600); do
-  git fetch -q --depth 1 origin probe/windows-share-live-$GITHUB_RUN_ID 2>/dev/null || true
+  git fetch -q --depth 1 origin probe/windows-data-live-$GITHUB_RUN_ID 2>/dev/null || true
   git cat-file -e FETCH_HEAD:$d/stop 2>/dev/null && { touch $work/stopped $work/share/stop; echo stopped; exit 0; }
   git cat-file -e "FETCH_HEAD:$d/$n.ps1" 2>/dev/null && break; sleep 4
   [ "$i" -lt 600 ] || { touch $work/stopped; echo "no round $n"; exit 0; }
@@ -21,3 +21,4 @@ touch "$work/share/in/$n.ready"
 for i in $(seq 900); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
 cp -r "$work/share/out/$n/." "out/$n/" || echo "round $n gave nothing"; tr -d '\r\000' < "out/$n/log.txt" | head -150 || true; cat "out/$n/errors.txt" "out/$n/limit.txt" 2>/dev/null | head -20 || true
 [ -e $work/tap ] && { gzip -c $work/tap/flows.jsonl > "out/$n/flows.jsonl.gz"; cp $work/tap/tap.log "out/$n/"; sudo chmod -R a+r "out/$n"; } || true
+cp /tmp/uni.jsonl "out/$n/" || true
