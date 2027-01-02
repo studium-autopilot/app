@@ -7,5 +7,5 @@ CheckLinks
 # The screens, on the install check's copy (the release but for the one value that lets it take a demo profile).
 $exe = "$PWD\artifacts\desktop-check\win-unpacked\Studium Autopilot.exe"
 Set-ItemProperty 'HKCU:\Software\Classes\studiumautopilot\shell\open\command' '(default)' "`"$exe`" `"--sa-profile=$env:TEMP\links`" `"--sa-query=?saDemo=1&saDate=2026-11-16`" `"--remote-debugging-port=9444`" `"%1`""
-node probe/pages.mjs; Check 'pages by link' ($LASTEXITCODE -eq 0)
+$env:CHECK_EXE = $exe; node probe/pages.mjs; Check 'pages by link' ($LASTEXITCODE -eq 0)
 StopApp; Done

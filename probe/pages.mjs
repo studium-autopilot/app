@@ -1,9 +1,13 @@
 // A start by link and links to the running app, on the screen: where each leads.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(new URL("../apps/desktop/package.json", import.meta.url))("@playwright/test");
 const follow = (link) => spawnSync("powershell", ["-NoProfile", "-Command", `Start-Process '${link}'`], { stdio: "inherit" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// First a start as from the Start menu, so the profile is set up (in the demo); then the app is closed.
+const first = spawn(process.env.CHECK_EXE, [`--sa-profile=${process.env.TEMP}\\links`, "--sa-query=?saDemo=1&saDate=2026-11-16"], { stdio: "ignore" });
+await sleep(25_000); spawnSync("taskkill", ["/PID", String(first.pid)], { stdio: "inherit" }); await sleep(6000);
+console.log(`set up, and closed: ${first.exitCode}`);
 follow("studiumautopilot://termine");
 let page;
 for (let i = 0; i < 60 && !page; i++) {
@@ -13,7 +17,11 @@ for (let i = 0; i < 60 && !page; i++) {
 }
 await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 });
 const at = async (wanted) => {
-  await page.waitForFunction((to) => location.pathname + location.search === to, wanted, { timeout: 20_000 });
+  await page.waitForFunction((to) => location.pathname + location.search === to, wanted, { timeout: 20_000 }).catch(async (error) => {
+    console.log(`wanted ${wanted}, at ${await page.evaluate(() => location.href)}`);
+    await page.screenshot({ path: "out/failed-page.png" });
+    throw error;
+  });
   await sleep(1500);
   await page.screenshot({ path: `out/page-${wanted.replace(/\W+/g, "-").slice(0, 30)}.png` });
   console.log(`at ${wanted}`);

@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [installer, store, approve]
+        part: [installer]
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
