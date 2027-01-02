@@ -21,9 +21,9 @@
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     },
     {
-      "id": "mhbMusa",
-      "title": "Modulhandbuch Profillinie Museum und Sammlungen (November 2017)",
-      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      "id": "mhbMuSa",
+      "title": "Modulhandbuch M.A. Empirische Kulturwissenschaft (Juli 2026), Masterprofillinie Museum und Sammlungen",
+      "url": "https://uni-tuebingen.de/de/243046"
     }
   ],
   "modules": [
@@ -182,7 +182,7 @@
         "de",
         "en"
       ],
-      "assessment": "Klausur (90 Min., 50 %) und Hausarbeit, Referat, mündliche Prüfung, Dokumentation oder Portfolio (50 %)",
+      "assessment": "Klausur (90 Min., 50 %); Hausarbeit, Referat, mündliche Prüfung, Dokumentation, Portfolio oder Präsentation (50 %)",
       "countsTowardDegree": true
     },
     {
@@ -201,7 +201,7 @@
         "de",
         "en"
       ],
-      "assessment": "Portfolio, Präsentation oder Dokumentation",
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
       "countsTowardDegree": true
     },
     {
@@ -213,14 +213,13 @@
       "areas": [],
       "recommendedSemester": 3,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de",
         "en"
       ],
-      "assessment": "Referat, mündliche Prüfung, Portfolio, Präsentation, Essay oder Dokumentation",
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Präsentation, Essay, Dokumentation oder multimediale Prüfung",
       "countsTowardDegree": true
     }
   ],
@@ -664,7 +663,7 @@
         "MA-MuSa-02",
         "MA-MuSa-03"
       ],
-      "note": "The Profillinie's own handbook (November 2017, p. 8–10) gives terms and exams of its three modules; MA-MuSa-02 is offered once a year and runs over two semesters. The M.A. Empirische Kulturwissenschaft's newer handbook says winter only for the same modules; these degrees refer to the Profillinie's own."
+      "note": "The Profillinie's modules carry the terms and exam forms of the newest handbook that describes them (M.A. Empirische Kulturwissenschaft, July 2026, p. 8 and 23–28), which names this degree too; the Profillinie's own handbook of November 2017 has fewer forms and other terms."
     },
     {
       "id": "profileDay",
