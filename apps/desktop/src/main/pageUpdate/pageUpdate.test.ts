@@ -249,7 +249,6 @@ describe("urgent fixes of the page", () => {
       folder: join(root, "page-update"),
       builtIn: join(root, "web"),
       version: "2.0.0",
-      userAgent: "StudiumAutopilot/2.0.0-windows",
       fetch: async (url) => {
         asked.push(url);
         const answer = site.get(url);

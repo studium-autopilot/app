@@ -115,17 +115,14 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     // One still open in another program: the next start takes it.
   }
   mkdirSync(attachments, { recursive: true });
-  const builtIn = join(__dirname, "web");
   const page = createPageLoader({
     source: SA_PAGE_SOURCE,
     folder: join(profile.data, "page-update"),
-    builtIn,
+    builtIn: join(__dirname, "web"),
     version: app.getVersion(),
-    userAgent: userAgent(`${app.getVersion()}-windows`),
     fetch: nodeFetch,
-    log: (line) => console.info(`Studium Autopilot: ${line}`),
   });
-  protocol.handle(APP_SCHEME, serveExport(builtIn, net, switches, page.files));
+  protocol.handle(APP_SCHEME, serveExport(join(__dirname, "web"), net, switches, page.files));
 
   const placeholder = `sa-stored-password-${randomBytes(24).toString("hex")}`;
   const vault = createVault(join(profile.data, "secrets.json"), {
