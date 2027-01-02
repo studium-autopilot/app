@@ -1,7 +1,8 @@
 import { expect, it } from "vitest";
 import { bundledCatalog } from "@studium-autopilot/core";
+import type { SyncReport } from "@studium-autopilot/uni";
 import { refreshIliasCalendar, type FeedDeps } from "./feeds";
-import { iliasFound } from "./refreshDocuments";
+import { coursesRead, iliasFound, NO_DOCUMENTS } from "./refreshDocuments";
 
 /** A calendar without a stored link, read beside documents that ask ILIAS (`asked`). */
 function calendar(asked: boolean) {
@@ -32,4 +33,13 @@ it("asks for it once ILIAS answered the documents, and at once where they aren't
   const alone = calendar(false);
   await alone.read;
   expect([beside.renewals, alone.renewals]).toEqual([["ilias-calendar"], ["ilias-calendar"]]);
+});
+
+it("has read the courses only when no page of theirs is left for later, files aside", () => {
+  const report = (containers: number, downloads: number) =>
+    ({ stop: { reason: "budget" }, pending: { containers, downloads } }) as SyncReport;
+  expect(coursesRead({ ...NO_DOCUMENTS, report: report(3, 0) })).toBe(false);
+  expect(coursesRead({ ...NO_DOCUMENTS, report: report(0, 12) })).toBe(true);
+  expect(coursesRead({ ...NO_DOCUMENTS, report: report(0, 0), problem: "offline" })).toBe(false);
+  expect(coursesRead(NO_DOCUMENTS)).toBe(false);
 });

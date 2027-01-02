@@ -152,7 +152,7 @@ export interface ConnectionsSnapshot {
     /** Of any scope: the first start's central fetch and Unterlagen's own refresh count too, `feedsReadAt` says what was read. */
     lastSuccessAt: number | null;
     feedsReadAt: FeedsReadAt;
-    /** When a refresh last read this account's ILIAS courses to its end, without a problem there; null: never. */
+    /** When a refresh last read every page of this account's ILIAS courses that was due (`coursesRead`); null: never. */
     documentsReadAt: number | null;
     problem: RefreshProblem | null;
     /** Set with the problem "vpn-required", else null. */

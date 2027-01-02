@@ -22,7 +22,7 @@ import { backgroundBudget, backgroundStop, leftFor, logRun, RUNS_KEPT, type Back
 import { applyCentral, centralStatus, forgetOtherReader, liveCentralSource } from "./central";
 import { noteTimetableChanges, tellChanges } from "./changes";
 import { demoCentralSourceOf } from "./demoCentral";
-import { documentStep, iliasFound, NO_DOCUMENTS, type DocumentStepResult } from "./refreshDocuments";
+import { coursesRead, documentStep, type DocumentStepResult, iliasFound, NO_DOCUMENTS } from "./refreshDocuments";
 import { NO_ENROLLMENTS } from "./enrollments";
 
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
@@ -231,7 +231,7 @@ export async function runRefresh(
       downloads = documents.downloads;
       unknownItems = documents.unknownItems;
       left = leftFor(documents.report, request.expired);
-      documentsRead = documents.report !== null && documents.problem === null && !request.expired?.aborted;
+      documentsRead = coursesRead(documents);
       if (documents.report && documents.report.listed + documents.report.downloaded > 0) reached++;
       problems.push(documents.problem);
       closed = closing(closed, "ilias", documents.problem);
@@ -290,7 +290,7 @@ export async function runRefresh(
     const marks = {
       feedsReadAt,
       ...(problem === null && !cut ? { lastSuccessAt: clock.now() } : {}),
-      ...(documentsRead && !cut ? { documentsReadAt: clock.now() } : {}),
+      ...(documentsRead ? { documentsReadAt: clock.now() } : {}),
       lastProblem: problem,
       lastClosed: shut,
     };

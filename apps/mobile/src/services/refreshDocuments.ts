@@ -23,6 +23,10 @@ export interface DocumentStepResult {
 
 export const NO_DOCUMENTS: DocumentStepResult = { problem: null, report: null, downloads: 0, unknownItems: 0 };
 
+/** Every course page due was read: no problem at ILIAS, and none left for later when the time ran out. Files may still be. */
+export const coursesRead = ({ problem, report }: DocumentStepResult): boolean =>
+  problem === null && report !== null && report.pending.containers === 0;
+
 /**
  * What the documents found at ILIAS, for a part beside them that would ask it anew: whether it answered, or that there is no way
  * to it. A new calendar link waits for `known`, or a closed network would cost its wait twice.
