@@ -8,7 +8,10 @@ import { bundledCatalog, type ProgrammeId } from "../catalog/registry";
 import { catalogModuleInText } from "../catalog/lookup";
 import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
+import { calendar, profile } from "../testFixtures";
+import { areaCheck } from "./areas";
 import { catalogIssues } from "./check";
+import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
 
@@ -83,21 +86,26 @@ describe("B.Sc. Nano-Science", () => {
       `${shared} NANO18-CII NANO18-NII NANO18-NIII NANO18-ETH NANO18-MI NANO18-MII NANO18-SQ`.split(" "),
   } as const;
 
-  it.each(["bsc-nano-science-po2025", "bsc-nano-science-po2018"] as const)("%s: needs every module", (id) => {
-    expect(failing(id, plans[id])).toEqual([]);
-    expect(
-      failing(
-        id,
-        plans[id].filter((code) => code !== "NANOQM"),
-      ),
-    ).toEqual(["compulsory"]);
-    expect(
-      failing(
-        id,
-        plans[id].filter((code) => code !== "NANOOM"),
-      ),
-    ).toEqual(["options"]);
-  });
+  it.each(["bsc-nano-science-po2025", "bsc-nano-science-po2018"] as const)(
+    "%s: is complete with every module only",
+    (id) => {
+      expect(failing(id, plans[id])).toEqual([]);
+      const complete = (codes: readonly string[]) =>
+        ectsSummary(
+          {
+            catalog: bundledCatalog(id),
+            calendar,
+            profile: profile({ track: "standard" }),
+            modules: codes.map((code) => passed(code)),
+            courses: [],
+          },
+          "2027-03-01",
+        ).complete;
+      expect(complete(plans[id])).toBe(true);
+      for (const missing of ["NANOQM", "NANOOM", "NANOB"])
+        expect(complete(plans[id].filter((code) => code !== missing)), missing).toBe(false);
+    },
+  );
 
   it("counts the thesis with 20 %, the other graded modules with 80 %, and never the Optionsmodul", () => {
     const transcript = [passed("NANOPI", 1.3), passed("NANOCI", 2.0), passed("NANOOM", 4.0), passed("NANOB", 1.0)];
@@ -124,7 +132,10 @@ describe.each(["msc-nano-science-po2025", "msc-nano-science-po2014"] as const)("
   it("passes three Focus Modules from two or three departments, and fails with three from one", () => {
     expect(failing(id, [...fixed, "BWMA", "BWMB", "CWMA"])).toEqual([]);
     expect(failing(id, [...fixed, "BWMA", "CWMA", "PWMA"])).toEqual([]);
-    expect(failing(id, [...fixed, "BWMA", "BWMB", "BWMC"])).toEqual(["focus"]);
+    const areas = (codes: readonly string[]) => areaCheck(bundledCatalog(id), codes.map(planned), "standard")?.ok;
+    expect(areas(["BWMA", "BWMB", "CWMA"])).toBe(true);
+    expect(areas(["BWMA", "CWMA", "PWMA"])).toBe(true);
+    expect(areas(["BWMA", "BWMB", "BWMC"])).toBe(false);
   });
 
   it("counts the thesis with 40 %, and neither Independent Studies nor the Master Seminar", () => {

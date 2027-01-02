@@ -268,7 +268,7 @@
       "countsTowardDegree": true
     },
     {
-      "code": "BCH",
+      "code": "CHE-BCH",
       "title": "Biochemie (Haupt-Modul)",
       "titleEn": "Biochemie (Haupt-Modul)",
       "ects": 15,
@@ -830,9 +830,10 @@
       "id": "codePrefix",
       "modules": [
         "CHE-MA",
-        "CHE-ZQM"
+        "CHE-ZQM",
+        "CHE-BCH"
       ],
-      "note": "The handbook prints MA and ZQM; the catalog puts CHE- before them (codePrefix)."
+      "note": "The handbook prints MA, ZQM and BCH; the catalog puts CHE- before them (codePrefix), since other degrees have these codes, too."
     },
     {
       "id": "semesters",
