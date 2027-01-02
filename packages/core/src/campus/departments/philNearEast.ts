@@ -106,8 +106,7 @@ export const PHIL_NEAR_EAST_CONTACTS: readonly Contact[] = [
         name: "Prof. Dr. Heidrun Eichner",
         role: "Studienfachberatung",
         email: "heidrun.eichner@uni-tuebingen.de",
-        phone: "+49 7071 29-78533",
-        room: "Raum 109",
+        room: "Liebermeisterstraße 12, Raum 228",
       },
       {
         name: "Prof. Dr. Regula Forster",
