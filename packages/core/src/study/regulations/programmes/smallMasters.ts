@@ -109,7 +109,7 @@ export const SMALL_MASTER_RULES: readonly StudyRules[] = [
     },
     additional: {
       maxEcts: null,
-      wording: "ohne Höchstzahl",
+      wording: "aus den Modulen des Studiengangs",
       sources: [{ ...MRS, ref: "§ 3 Abs. 3", page: "S. 273" }],
     },
   },

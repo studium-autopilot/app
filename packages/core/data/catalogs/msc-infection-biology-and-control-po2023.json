@@ -574,6 +574,13 @@
       "note": "'Principles of Pathogen Genomics' in the ordinance, 'Principles of Genetics and Genomics' in the handbook of 2026 (used)."
     },
     {
+      "id": "thesisWeight",
+      "modules": [
+        "IBC401"
+      ],
+      "note": "The handbook (p. 15) counts the thesis double and allows up to 30 CP beyond the degree; the ordinance weighs every module by its CP (§ 12) and names no further CP: the ordinance is used."
+    },
+    {
       "id": "graded",
       "modules": [
         "IBC106",

@@ -40,9 +40,12 @@ export const ISLAMWISSENSCHAFT_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Alle Module bis zum 5. Fachsemester, ohne die überfachlichen Kompetenzen (ISL-BA-15)",
+        wording: "Alle Module bis zum 5. Fachsemester und 21 CP der überfachlichen Kompetenzen (ISL-BA-15)",
         ects: null,
-        sources: [{ ...BT_2020, ref: "§ 10 Abs. 1", page: "S. 68" }],
+        sources: [
+          { ...BT_2020, ref: "§ 10 Abs. 1", page: "S. 68" },
+          { ...AT, ref: "§ 23 Nr. 4", page: "S. 1129" },
+        ],
       },
       allocation: null,
     },

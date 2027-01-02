@@ -9,7 +9,7 @@ import { AOW_MF_2012 } from "../catalog/frames/aowMf2012";
 import { IANES_2012 } from "../catalog/frames/ianes2012";
 import { bundledCatalog, type ProgrammeId } from "../catalog/registry";
 import { withdrawalDeadline, retakeDeadline } from "../regulations/examDates";
-import { examProcedureOf } from "../regulations/registry";
+import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { catalogIssues } from "./check";
 import { completePlan, outOfTerm, ownCourses, transcript, unmet, withAdditional } from "./completePlans";
 import { overallGrade } from "./grade";
@@ -132,6 +132,12 @@ describe("Sprachen, Geschichte und Kulturen des Nahen Ostens", () => {
     // (30 + 18 + 9 · 1,7) / 39 = 1,6230…; with the second language (30 + 18 + 9 · 5,0) / 48 = 1,9375.
     expect(grade(NF_SGKNO, transcript(...ISLAM, ["ISL-BA-10", 1.7], ["ISL-BA-13"]), "arabic")).toBe(1.62);
     expect(grade(NF_SGKNO, transcript(...ISLAM, ["ISL-BA-11", 2.3], ["ISL-BA-12", 2.7]), "secondLanguage")).toBe(1.93);
+  });
+
+  it("asks for 21 CP of überfachliche Kompetenzen before the thesis, as the general part does", () => {
+    const admission = studyRulesOf("hf-sgkno-po2020")?.thesis?.admission;
+    expect(admission?.wording).toContain("21 CP der überfachlichen Kompetenzen");
+    expect(admission?.sources.map((source) => source.ref)).toEqual(["§ 10 Abs. 1", "§ 23 Nr. 4"]);
   });
 
   it("asks the Hauptfach for both Orientierungsprüfung modules of the first year and the Nebenfach for the Arabic ones", () => {

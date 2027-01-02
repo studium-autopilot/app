@@ -189,7 +189,7 @@
       "languages": [
         "en"
       ],
-      "assessment": "Masterarbeit (4 Monate, 50 %) und mündliche Prüfung (30 Min., 50 %)",
+      "assessment": "Masterarbeit (4 Monate, 80 %) und mündliche Prüfung (30 Min., 20 %)",
       "countsTowardDegree": true
     }
   ],
@@ -358,13 +358,6 @@
       "id": "nextOrdinance",
       "modules": [],
       "note": "The programme's page announces a new Besonderer Teil for who starts in WS 2027/28 or later (notice of 22.12.2026, not published yet) and has a handbook of 23.09.2026 for them, which counts the Practicum with a third of its CP. Everyone before stays on this version, with the handbook of 29.07.2025 and the plain mean by CP (§ 13)."
-    },
-    {
-      "id": "oral",
-      "modules": [
-        "PBM-10"
-      ],
-      "note": "30 minutes in the ordinance (§ 9 Abs. 5), 60 in the handbook: the ordinance is used."
     },
     {
       "id": "title3",

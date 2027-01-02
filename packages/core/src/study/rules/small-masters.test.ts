@@ -100,6 +100,11 @@ it("counts the Practicum of Population-Based Medicine with all its CP, as the or
   expect(grade(PBM, transcript(["PBM-1", 1.7], ["PBM-2", 2.3], ["PBM-9", 1.3], ["PBM-10", 1.0]))).toBe(1.32);
 });
 
+it("weighs the thesis module of Population-Based Medicine as the handbook of everyone before WS 2027/28 does, 80 to 20", () => {
+  const thesis = bundledCatalog(PBM).modules.find((m) => m.code === "PBM-10");
+  expect(thesis?.assessment).toBe("Masterarbeit (4 Monate, 80 %) und mündliche Prüfung (30 Min., 20 %)");
+});
+
 it.each<[ProgrammeId, number]>([
   [CMEPS, 7],
   [IBC, 8],
