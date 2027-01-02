@@ -126,3 +126,8 @@ it("sends \"Fehlt etwas?\" with the app's version, to no address but the receive
   await expect(postJson?.("https://other.example/v1/wunsch", "{}")).rejects.toThrow("receiver only");
   expect(sent).toHaveLength(2);
 });
+
+it("keeps what an earlier version saved unsent until the student names it again", () => {
+  const env = createTestEnvironment();
+  expect(createDesktopDeps(webDeps(env), fakeBridge(env).bridge).olderRequestsStay).toBe(true);
+});
