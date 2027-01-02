@@ -1,0 +1,6 @@
+param([string]$Out, [string]$Probe)
+. "$Probe\share.ps1"; "UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA)"; App-Again; Clear-Desk; Tall; Front; $q = (Docs | Select-Object -First 2 | % { "`"$_`"" }) -join ' '; $n = 0
+function Look($kind, $at, $what, $end) { $script:n++; $log = "C:\t\m$n.log"; "--- $n $what, end by $end"; Front; Start-Process C:\t\carry.exe "$kind $at $log $q"; Start-Sleep 5; Shot ('{0:d2}-{1}' -f $n, ("$what $end" -replace '\W+', '-')); "under the middle: $(Who ([Wins]::At(960, 700)))"; "$(Get-Date -Format HH:mm:ss.fff) now $end"
+  switch ($end) { 'esc' { [Windows.Forms.SendKeys]::SendWait('{ESC}') } 'x' { PressSheet '^Close$' } 'beside, on the app' { Click 380 1250 } 'beside, on the desktop' { Click 100 300 } 'inside the carrier' { Click 530 960 } }; Start-Sleep 3; (Get-Content $log) -join ', '; Shot ('{0:d2}-after' -f $n); Get-Process carry -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
+Look 'titled' '640,350,640,720' 'titled 640 x 720' 'esc'; Look 'titled' '750,380,420,680' 'titled 420 x 680' 'esc'; Look 'titled' '760,550,400,300' 'titled 400 x 300' 'esc'; Look 'titled' '860,650,200,100' 'titled 200 x 100' 'esc'
+foreach ($e in 'x', 'beside, on the app', 'beside, on the desktop', 'inside the carrier') { Look 'titled' '500,200,900,800' 'titled 900 x 800' $e }
