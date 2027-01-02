@@ -149,7 +149,9 @@ describe("B.Sc. Pflege", () => {
       for (const module of catalog.modules.filter(({ code }) => codes.includes(code)))
         expect(withdrawalDeadline(procedure, "2029-07-16", examForm(module.assessment)), module.code).toBeNull();
       expect(withdrawalDeadline(procedure, "2027-02-01", "written")).toBe("2027-01-29");
-      expect(procedure.retake.withinSemesters).toEqual([]);
+      // Six working days before a Monday, neither Saturdays nor Sundays counted.
+      expect(withdrawalDeadline(procedure, "2027-02-01", "oral")).toBe("2027-01-22");
+      expect(procedure.retake).toMatchObject({ withinSemesters: [], maxAttempts: 3 });
     }
   });
 });
