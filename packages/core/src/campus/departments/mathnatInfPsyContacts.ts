@@ -152,7 +152,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
     id: "psychologie-studienfachberatung",
     department: "psychologie",
     name: "Studienbüro Psychologie",
-    about: "Studienfachberatung B.Sc. und M.Sc. Psychologie sowie Klinische Psychologie",
+    about: "Studienfachberatung für Psychologie, Klinische Psychologie und Schulpsychologie",
     address: tuebingen("Schleichstraße 4", "72076"),
     room: "Raum 4.432",
     hours: [
@@ -187,6 +187,13 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
   {
     id: "psychologie-pruefungsamt",
     department: "psychologie",
+    // Schulpsychologie has another person there, with their own address and number (`hectorInstitutContacts.ts`).
+    programmes: [
+      "bsc-psychologie",
+      "bsc-psychologie-polyvalent",
+      "msc-psychologie",
+      "msc-klinische-psychologie-und-psychotherapie",
+    ],
     name: "Prüfungsamt Psychologie (ZPA)",
     about: "Prüfungsanmeldung, Atteste, Anerkennungen und Abschlussarbeiten",
     address: tuebingen("Wilhelmstraße 19"),
@@ -200,13 +207,6 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         role: "B.Sc., M.Sc. Psychologie & KliPP",
         email: "pruefungsamt.psychologie2@uni-tuebingen.de",
         phone: "+49 7071 29-75091",
-      },
-      {
-        name: "Claudia Döring",
-        role: "M.Sc. Schulpsychologie",
-        email: "pruefungsamt.psychologie@uni-tuebingen.de",
-        phone: "+49 7071 29-77349",
-        for: ["master"],
       },
     ],
     email: "pruefungsamt.psychologie2@uni-tuebingen.de",

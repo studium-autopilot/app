@@ -162,6 +162,50 @@ describe("campusDirectory", () => {
     expect(ids(deptLinks)).toContain("neuphilologie-downloads-master");
   });
 
+  it("shows each education programme its own adviser and the person of the Prüfungsamt who looks after it", () => {
+    const offices = (id: string) => {
+      const { contacts } = campusDirectory(id);
+      const own = contacts.filter(
+        (c) => c.department !== undefined && /-(studienfachberatung|pruefungsamt)$/.test(c.id),
+      );
+      return own.map((c) => [c.id, ...(c.people ?? []).map((person) => person.name)]);
+    };
+    const ife = (suffix: string) => `erziehungswissenschaft-${suffix}studienfachberatung`;
+    const jagiela = ["erziehungswissenschaft-pruefungsamt", "Weronika Jagiela"];
+    const kratzer = ["erziehungswissenschaft-pruefungsamt", "Susanne Kratzer-Binder"];
+    const bildung = [ife("bildung-"), "Lukas Ahlhaus, M.A.", "Dr. Laura Böckmann", "Flora Petrik"];
+    const sozial = [ife("sozialpaedagogik-"), "Prof. Dr. Petra Bauer", "Prof. Dr. Barbara Stauber"];
+    const schule = [ife("schulforschung-"), "Prof. Dr. Britta Kohler"];
+    const offers: readonly (readonly [string, string[], string[]])[] = [
+      ["ma-bildung-und-erziehung-kultur-politik-gesellschaft-po2017", jagiela, bildung],
+      ["ma-erwachsenenbildung-weiterbildung-po2025", kratzer, [ife("erwachsenenbildung-"), "Dr. Sabine Digel"]],
+      ["ma-forschung-und-entwicklung-sozialpaedagogik-soziale-arbeit-po2025", jagiela, sozial],
+      ["ma-forschung-und-entwicklung-sozialpaedagogik-soziale-arbeit-teilzeit-po2025", jagiela, sozial],
+      ["ma-schulforschung-und-schulentwicklung-teilzeit-po2012", kratzer, schule],
+      ["ba-soziale-arbeit-und-weiterbildung-po2026", kratzer, [ife(""), "Thorsten Zachary"]],
+    ];
+    for (const [id, office, adviser] of offers) expect(offices(id).sort(), id).toEqual([office, adviser].sort());
+
+    const ebpp = offices("bsc-empirische-bildungsforschung-und-paedagogische-psychologie-po2025");
+    expect(ebpp.map(([id]) => id)).toEqual([
+      "hector-institut-bachelor-studienfachberatung",
+      "hector-institut-pruefungsamt",
+    ]);
+  });
+
+  it("gives Schulpsychologie its own person at the Prüfungsamt, and the other programmes of the Fachbereich theirs", () => {
+    const office = (id: string) => campusDirectory(id).contacts.filter((c) => c.id.endsWith("-pruefungsamt"));
+    expect(office("msc-schulpsychologie-po2024").map((c) => c.email)).toEqual([
+      "pruefungsamt.psychologie@uni-tuebingen.de",
+    ]);
+    for (const id of ["bsc-psychologie-po2026", "bsc-psychologie-polyvalent-po2021", "msc-psychologie-po2024"])
+      expect(
+        office(id).map((c) => c.email),
+        id,
+      ).toEqual(["pruefungsamt.psychologie2@uni-tuebingen.de"]);
+    expect(office("msc-klinische-psychologie-und-psychotherapie-po2023")).toHaveLength(1);
+  });
+
   it("does not encode non-weekly meetings such as chemie-fachschaft as WeeklySlots", () => {
     const chemie = campusDirectory("bsc-chemie-po2025").contacts.find((c) => c.id === "chemie-fachschaft");
     expect(chemie).toBeDefined();
