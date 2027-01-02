@@ -165,7 +165,8 @@ export function ParallelBox({
           ]}
         >
           {off ? (
-            <Txt variant="label" tone="muted" fit={SHRINK} style={line}>
+            // Larger text takes it onto a second line, as in a box of its own: `fit` would keep it on one and cut it.
+            <Txt variant="label" tone="muted" style={line}>
               {allOffLine(items.length, room)}
             </Txt>
           ) : (
