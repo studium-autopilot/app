@@ -191,7 +191,7 @@ describe("the Freiversuch's page", () => {
     const text = page(studyOf("WS 2022/23", [{ code: "StP", status: "passed" }]));
     expect(text).toContain("spätestens in der übernächsten Prüfung");
     expect(text).toContain("Diese Semester zählen nicht mit");
-    expect(text).not.toMatch(/Dein Freiversuch|(?:Herbst|Frühjahr) 20\d\d/);
+    expect(text).not.toMatch(/Dein Freiversuch|Staatsprüfung(?:Herbst|Frühjahr)|Meldefrist (?:bis|war)/);
   });
 
   it("asks for the study start where it is missing", () => {

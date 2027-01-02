@@ -187,7 +187,10 @@ export function freeAttemptGroups(limits: AttemptLimits | null, passed = false):
 }
 
 export const improvementGroups = (): RuleGroup[] => [
-  { title: "Notenverbesserung", lines: [said(FREE_ATTEMPT_RULES.improvement), said(FREE_ATTEMPT_RULES.traineeship)] },
+  {
+    title: "Für eine bessere Note wiederholen",
+    lines: [said(FREE_ATTEMPT_RULES.improvement), said(FREE_ATTEMPT_RULES.traineeship)],
+  },
 ];
 
 export const statePassed = ({ modules }: Pick<StudyData, "modules">) =>
