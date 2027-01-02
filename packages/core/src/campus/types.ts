@@ -114,9 +114,10 @@ export interface Portal {
   for?: readonly Degree[];
   /**
    * What of a student's plan is only in this portal, which the app doesn't read: their lectures (`timetable`) or the university's
-   * exam dates and registration (`exams`). The app's own lists then say so, since an empty day isn't a free one.
+   * exam dates and registration (`exams`), or most of their courses' files (`documents`). The app's own lists then say so, since an
+   * empty day isn't a free one.
    */
-  holds?: "timetable" | "exams";
+  holds?: "timetable" | "exams" | "documents";
   source: Source;
 }
 

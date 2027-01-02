@@ -36,7 +36,7 @@ interface Sitting {
 
 interface ExamDates {
   module: string;
-  application?: { title: string; info: string; url: string };
+  application?: { title: string; info: string; url: string; source?: string };
   sittings: readonly Sitting[];
 }
 
@@ -127,7 +127,7 @@ export function stateExamEvents(data: StateExamData, today: IsoDate): StudyEvent
               start: applyBy,
               info: application.info,
               url: application.url,
-              source: "Approbationsordnung",
+              source: application.source ?? "Approbationsordnung",
             }),
           ]
         : []),

@@ -19,7 +19,14 @@ vi.mock("../../state/store", () => ({
 import { Cover } from "./ArrivalCover";
 
 const cover = (connected: boolean) =>
-  renderUi(<Cover title="Willkommen, Lena." connected={connected} onEnd={() => undefined} />);
+  renderUi(
+    <Cover
+      title="Willkommen, Lena."
+      connected={connected}
+      brings="Unterlagen, Stundenplan und Postfach"
+      onEnd={() => undefined}
+    />,
+  );
 
 describe("the end of the first start", () => {
   it("says what comes now: the first documents after a sign-in, else that the login can follow", () => {

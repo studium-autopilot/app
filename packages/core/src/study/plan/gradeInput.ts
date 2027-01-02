@@ -15,11 +15,11 @@ const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value *
 const POINTS_PATTERN = /^(?:0|[1-9]\d?)(\.\d{1,2})?$/;
 
 /**
- * A grade one exam or module can have: a step of the German scale; on the points scale 0 to 18 with up to two decimals, since a
+ * A grade one exam or module can have: a step of the German scale, or any two decimals where the ordinance averages (`twoDecimals`); on the points scale 0 to 18 with up to two decimals, since a
  * module of several exams has their CP-weighted mean, two decimals, the rest cut (AT Nebenfach Rechtswissenschaft § 18 (3)).
  */
 export function isValidGrade(value: number, scale: GradeScale): boolean {
-  if (isPoints(scale)) return withinScale(scale, value) && twoDecimals(value);
+  if (isPoints(scale) || scale.twoDecimals) return withinScale(scale, value) && twoDecimals(value);
   return scale.steps.some((step) => Math.abs(step - value) < EPSILON);
 }
 

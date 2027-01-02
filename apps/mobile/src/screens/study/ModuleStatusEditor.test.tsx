@@ -81,9 +81,30 @@ it("offers no Nachholtermin where the exam days are the state's or stand in the 
     rows("stex-humanmedizin-po2016", "HM-M1"),
     rows("stex-humanmedizin-po2016", "HM-06"),
     rows("stex-zahnmedizin-po2022", "ZM-Z3"),
+    rows("stex-pharmazie-po2008", "PHARM-P3"),
   ]) {
     expect(shown).toContain("Versuch");
     expect(shown).not.toContain("Haupttermin");
   }
   expect(rows("stex-rechtswissenschaft-po2019", "OP GL")).toContain("Haupttermin");
+  expect(rows("stex-pharmazie-po2008", "PHARM-1.1")).toContain("Haupttermin");
+});
+
+it("keeps the mean of two examiners as it was typed: the field showed 2,2 and saved it over the 2,15", () => {
+  setModuleState.mockClear();
+  const catalog = bundledCatalog("stex-pharmazie-po2008");
+  const module = catalog.modules.find((m) => m.code === "PHARM-1.2");
+  if (!module) throw new Error("PHARM-1.2");
+  const tree = renderUi(
+    <ModuleStatusEditor
+      module={module}
+      state={{ code: module.code, status: "passed", grade: 2.15 }}
+      catalog={catalog}
+      track="main"
+      semesters={[]}
+    />,
+  );
+  expect(tree.findByType("TextInput").props.value).toBe("2,15");
+  press(tree.findByLabel("Sichern"));
+  expect(setModuleState).not.toHaveBeenCalled();
 });

@@ -38,6 +38,7 @@ import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { HUMANMEDIZIN_2022, ZAHNMEDIZIN_2022 } from "./generalPartsMedizin";
 import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
+import { PHARMAZIE_2008 } from "./generalPartsPharmazie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
 import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRhetorik";
 import { SOZ_BA_2018 } from "./generalPartsSoziologie";
@@ -100,6 +101,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   JURA_STUDPRO_2019,
   HUMANMEDIZIN_2022,
   ZAHNMEDIZIN_2022,
+  PHARMAZIE_2008,
   SOZ_BA_2018,
   ...MATHNAT_GENERAL_PARTS,
   ...ALTERTUM_GENERAL_PARTS,

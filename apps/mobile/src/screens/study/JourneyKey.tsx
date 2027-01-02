@@ -13,9 +13,9 @@ const KEY: readonly { state: DiamondState; label: string }[] = [
 
 /**
  * What the path's looks mean, only those it shows (a visual says what it shows): the diamonds' states, and the amber of the
- * semesters the forecast adds past the regular study time (its rings, names, path and goal; review o2: not in the key).
+ * semesters the forecast adds past the regular study time, called `extra` (its rings, names, path and goal; review o2: not in the key).
  */
-export function JourneyKey({ states, extra }: { states: readonly DiamondState[]; extra: boolean }) {
+export function JourneyKey({ states, extra }: { states: readonly DiamondState[]; extra: string | null }) {
   const theme = useTheme();
   const { colors } = theme;
   const shown = KEY.filter((item) => states.includes(item.state));
@@ -23,7 +23,7 @@ export function JourneyKey({ states, extra }: { states: readonly DiamondState[];
   if (!diamonds.length && !extra) return null;
   const spoken = [
     diamonds.length ? `Rauten: ${diamonds.map((item) => item.label).join(", ")}` : null,
-    extra ? `Semester ${EXTRA_LABEL}` : null,
+    extra ? `Semester über der ${extra}` : null,
   ];
   return (
     <View style={styles.key} accessible accessibilityLabel={spoken.filter(Boolean).join("; ")}>
@@ -44,15 +44,13 @@ export function JourneyKey({ states, extra }: { states: readonly DiamondState[];
             ]}
           />
           <Txt variant="small" tone="muted">
-            {EXTRA_LABEL}
+            {`über der ${extra}`}
           </Txt>
         </View>
       ) : null}
     </View>
   );
 }
-
-const EXTRA_LABEL = "über der Regelstudienzeit";
 
 const styles = StyleSheet.create({
   key: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },

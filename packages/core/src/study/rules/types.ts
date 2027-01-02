@@ -41,13 +41,14 @@ export interface CatalogPart {
 
 /**
  * A grade scale. `grade`, where `kind` is absent: the German grades, lower is better, valid
- * `steps` (1,0, 1,3 … 5,0) up to the pass limit `passedUpTo`. `points`: the juristische Punkte, higher is better, a grade from 0 to
+ * `steps` (1,0, 1,3 … 5,0) up to the pass limit `passedUpTo`, with `twoDecimals` any grade between them (an ordinance that takes the
+ * mean of two examiners and keeps two decimals). `points`: the juristische Punkte, higher is better, a grade from 0 to
  * `max` with up to two decimals (a module of several exams is their CP-weighted mean), passed from `passedFrom`; `toGrade` is the
  * ordinance's table from Punkte to German grades, the first entry whose `from` a value reaches, highest `from` first: read only
  * for the Lernplan's share by target grade (`targetAsGrade`), never for a grade. `decimals`: those the scale's Gesamtnote (a part's Fachnote) keeps, cut.
  */
 export type GradeScale =
-  | { kind?: "grade"; steps: readonly number[]; passedUpTo: number; decimals: number }
+  | { kind?: "grade"; steps: readonly number[]; twoDecimals?: true; passedUpTo: number; decimals: number }
   | {
       kind: "points";
       max: number;
@@ -81,10 +82,13 @@ export interface Composition {
  * cut to its own decimals, weighted with the others by `weight` (scaled to the parts that have grades, as groups are).
  * `part`: the index in `Composition.parts`, or `thesis` where the frame weighs the thesis on its own (Lehramt). `scale`: the
  * part's own where it isn't the degree's; the Fachnote is formed and cut on it, and the degree has no Gesamtnote
- * (`OverallGrade.mixedScales`).
+ * (`OverallGrade.mixedScales`). `name`: in a Staatsexamen whose Gesamtnote is made of its parts' (Pharmazie's three Abschnitte), what
+ * the part is called, since there is no composition to name it; `groupDecimals`: each group is a Fachnote of its own, cut first.
  */
 export interface GradePart {
   part: number | "thesis";
+  name?: string;
+  groupDecimals?: number;
   groups: readonly number[];
   weight: number;
   weighting?: "share" | "factor";
@@ -118,6 +122,8 @@ export interface ModuleFacts {
   short?: string;
   ects: number;
   graded: boolean;
+  /** The module's printed share of its block's grade (Pharmazie's Kursfaktor), where that isn't its amount; a block's add up to 1. */
+  gradeWeight?: number;
   /** Areas the module can count in, the default first (the handbook's "Anrechnung in"). */
   areas: readonly AreaId[];
   /** The study semester the handbook suggests; placement falls back to it once the student chooses the module. */
@@ -128,6 +134,11 @@ export interface ModuleFacts {
   assessment: string;
   /** False for courses outside the regulations (a preparatory course): never in a plan, ECTS or grade. */
   countsTowardDegree: boolean;
+  /**
+   * Numbers and titles of its courses in Alma, where those don't carry the module's own code or title (Pharmazie): how a lesson of the
+   * timetable finds its module.
+   */
+  courses?: readonly string[];
 }
 
 export interface Area {
@@ -222,10 +233,12 @@ export interface StateExamRule {
   /** The blocks whose Leistungen the application has to show. */
   requires: readonly BlockId[];
   /**
-   * The days of the year an application has to have arrived by, as the Approbationsordnung prints them ("01-10" and "06-10"). The
+   * The days of the year an application has to have arrived by, as the Approbationsordnung or the office prints them ("01-10" and "06-10"). The
    * one in the exam's semester counts.
    */
   applyBy: readonly string[];
+  /** The university decides on the application (Pharmazie's Erster Abschnitt); absent: the Landesprüfungsamt. */
+  decidedBy?: "university";
   /** The study semester by whose end the university's ordinance wants it passed, or only applied for (`applied`). */
   latest?: { studySemester: number; applied?: true };
 }
@@ -233,6 +246,8 @@ export interface StateExamRule {
 export interface TrackRules {
   totalEcts: number;
   regularStudySemesters: number;
+  /** How many of them, at the end, are practical training after the Regelstudienzeit (Pharmazie's year before the Dritter Abschnitt). */
+  trainingSemesters?: number;
   /** All exams by the end of this study semester; null where the ordinance sets no such semester (some older general parts). */
   maxStudySemesters: number | null;
   /** Zusatzleistungen beyond the degree, outside the grade; null where the ordinance allows them without a limit. */

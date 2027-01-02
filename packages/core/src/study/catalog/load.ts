@@ -23,12 +23,14 @@ const ModuleSchema = v.object({
   short: v.exactOptional(v.string()),
   ects,
   graded: v.boolean(),
+  gradeWeight: v.exactOptional(v.pipe(v.number(), v.gtValue(0), v.maxValue(1))),
   areas: v.array(v.string()),
   recommendedSemester: count,
   offered: v.array(term),
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
+  courses: v.exactOptional(v.pipe(v.array(v.string()), v.minLength(1))),
 });
 
 const PoolSchema = v.variant("kind", [
@@ -64,6 +66,7 @@ const OrientationSchema = v.object({
 const TrackRulesSchema = v.object({
   totalEcts: ects,
   regularStudySemesters: count,
+  trainingSemesters: v.exactOptional(count),
   maxStudySemesters: v.nullable(count),
   additionalMaxEcts: v.nullable(ects),
   blocks: v.array(v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema })),
@@ -71,6 +74,19 @@ const TrackRulesSchema = v.object({
   grade: v.object({
     groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })),
     weighting: v.exactOptional(v.picklist(["share", "factor"])),
+    // Only a Staatsexamen's own parts: a degree made of parts gets them when it is composed.
+    parts: v.exactOptional(
+      v.array(
+        v.object({
+          part: count,
+          name: v.string(),
+          groups: v.array(count),
+          weight: v.number(),
+          decimals: count,
+          groupDecimals: v.exactOptional(count),
+        }),
+      ),
+    ),
   }),
   orientation: v.exactOptional(OrientationSchema),
   furtherDeadlines: v.exactOptional(v.array(OrientationSchema)),
@@ -79,7 +95,11 @@ const TrackRulesSchema = v.object({
       v.object({
         module: code,
         requires: v.array(v.string()),
-        applyBy: v.pipe(v.array(v.pipe(v.string(), v.regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d)$/))), v.minLength(1)),
+        applyBy: v.pipe(
+          v.array(v.pipe(v.string(), v.regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/))),
+          v.minLength(1),
+        ),
+        decidedBy: v.exactOptional(v.literal("university")),
         latest: v.exactOptional(v.object({ studySemester: count, applied: v.exactOptional(v.literal(true)) })),
       }),
     ),
@@ -131,6 +151,7 @@ const CatalogSchema = v.object({
     v.object({
       kind: v.exactOptional(v.literal("grade")),
       steps: v.array(v.number()),
+      twoDecimals: v.exactOptional(v.literal(true)),
       passedUpTo: v.number(),
       decimals: count,
     }),

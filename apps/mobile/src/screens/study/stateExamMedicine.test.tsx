@@ -30,7 +30,7 @@ vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
 import { emptyWeekText } from "../../../widgets/today";
 import { createStudyView, type StudyInput } from "../../services/studyView";
-import { elsewhereText, facultyExamines, planElsewhere } from "../model/planElsewhere";
+import { elsewhereText, facultyExamines, loginBrings, planElsewhere } from "../model/planElsewhere";
 import { chipLabel } from "../dates/calendarModel";
 import { examLabel } from "../model/moduleNames";
 import { comesNext } from "../onboarding/ArrivalCover";
@@ -291,6 +291,8 @@ it("lists the M1's application and days for a student of medicine, and none for 
 });
 
 it("ends the first start without promising a timetable the login doesn't bring", () => {
-  expect(comesNext(true, true)).toBe("Unterlagen und Postfach kommen gerade von der Uni.");
-  expect(comesNext(true, false)).toBe("Unterlagen, Stundenplan und Postfach kommen gerade von der Uni.");
+  expect(comesNext(true, loginBrings(medicine))).toBe("Unterlagen und Postfach kommen gerade von der Uni.");
+  expect(comesNext(true, loginBrings(bundledCatalog("ecoba-po2023")))).toBe(
+    "Unterlagen, Stundenplan und Postfach kommen gerade von der Uni.",
+  );
 });

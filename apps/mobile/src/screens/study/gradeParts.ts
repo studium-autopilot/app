@@ -21,6 +21,8 @@ export interface GradePart {
   /** ECTS graded so far, and the ECTS the group ends with. */
   graded: number;
   total: number;
+  /** The Fachnoten a part is made of, where each is cut on its own (Pharmazie's Erster Abschnitt). */
+  subjects?: readonly { name: string; mean: number | null }[];
 }
 
 /** The thesis where the frame weighs it on its own, as Einstellungen' row asks for its subject. */
@@ -34,23 +36,31 @@ const THESIS_PART = "Abschlussarbeit";
 export function gradeParts(study: StudyData): GradePart[] {
   const rules = trackRules(study.catalog, study.profile.track);
   const parts = rules.grade.parts;
+  const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
   if (parts) {
     const groups = gradeGroups(study.catalog, study.modules, study.profile.track, study.courses);
     const grades = overallGrade(study.catalog, study.modules, study.profile.track, study.courses).parts ?? [];
     return grades.map((grade, index) => {
+      const part = parts[index];
+      const own = (part?.groups ?? []).flatMap((group) => groups[group] ?? []);
       const scale = grade.part === "thesis" ? undefined : study.catalog.composition?.parts[grade.part]?.scale?.grades;
       return {
-        name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
+        name:
+          grade.part === "thesis"
+            ? THESIS_PART
+            : (part?.name ?? study.catalog.composition?.parts[grade.part]?.name ?? ""),
         weight: grade.weight,
         mean: grade.mean,
-        decimals: parts[index]?.decimals ?? study.catalog.grades.decimals,
+        decimals: part?.decimals ?? study.catalog.grades.decimals,
         ...(scale ? { scale } : {}),
         graded: grade.ects,
-        total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
+        total: own.reduce((total, group) => total + group.total, 0),
+        ...(part?.groupDecimals === undefined
+          ? {}
+          : { subjects: own.map(({ blocks, mean }) => ({ name: blocks.map(blockName).join(", "), mean })) }),
       };
     });
   }
-  const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
   const names = (ids: readonly string[]) => {
     const all = ids.map(blockName);
     return all.length > 1 ? `${all.slice(0, -1).join(", ")} und ${all[all.length - 1]}` : (all[0] ?? "");

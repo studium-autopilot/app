@@ -26,7 +26,8 @@ import {
 import { RuleList } from "../model/RuleList";
 import { JourneyKey } from "./JourneyKey";
 import { Journey } from "./JourneyPath";
-import { forecastMilestones, milestoneLine, type JourneyView, type MilestoneName } from "./journeyModel";
+import { forecastMilestones, type JourneyView, type MilestoneName } from "./journeyModel";
+import { milestoneLine } from "./milestoneLine";
 import { SemesterModules } from "./SemesterModules";
 import { planColumns, planLooks } from "./semesterPlan";
 import { studyRuleGroups } from "./studyRules";
@@ -118,7 +119,10 @@ export function StudyTimeline({
           {modelPlan}
         </View>
         <Journey view={view} today={today} selected={shownKey} onSelect={setChosen} />
-        <JourneyKey states={view.milestones.map((m) => m.state)} extra={view.stations.some((s) => s.extra)} />
+        <JourneyKey
+          states={view.milestones.map((m) => m.state)}
+          extra={view.stations.some((s) => s.extra) ? view.time : null}
+        />
         {view.next ? (
           <View style={styles.note}>
             <View style={[styles.mark, { borderColor: colors.accentText }]} />

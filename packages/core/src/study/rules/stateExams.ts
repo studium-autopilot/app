@@ -15,6 +15,7 @@ import { placement, trackRules } from "./track";
 export interface StateExamStatus {
   module: ModuleCode;
   passed: boolean;
+  decidedBy?: "university";
   /** What the application has to show, the exam before it first; `missing` is what the student hasn't ticked as done. */
   required: readonly ModuleCode[];
   missing: readonly ModuleCode[];
@@ -70,6 +71,7 @@ export function stateExams(
     const applyBy = day !== undefined && (before?.applyBy === undefined || before.applyBy < day) ? day : undefined;
     before = {
       module: rule.module,
+      ...(rule.decidedBy ? { decidedBy: rule.decidedBy } : {}),
       passed: passed(rule.module),
       required,
       missing: required.filter((code) => !passed(code)),

@@ -37,6 +37,7 @@ import {
   type Timetable,
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/text";
+import { planElsewhere } from "../model/planElsewhere";
 import { milestoneSemester } from "./journeyModel";
 import { runsUntil } from "./runningModules";
 
@@ -231,6 +232,13 @@ export function timelineOf(study: StudyData, today: IsoDate): StudyTimeline {
 /** Where no exam rules say how many attempts a module has: three, as most general parts allow. */
 const DEFAULT_ATTEMPTS = 3;
 
+const isStateExam = (catalog: ProgrammeCatalog, code: ModuleCode): boolean =>
+  Object.values(catalog.rules).some((rules) => rules.stateExams?.some((exam) => exam.module === code));
+
+/** Whether "Nachholtermin" is a choice: not for a state exam, nor where the faculty's days are in its own portal. Chosen, it hid the days. */
+export const hasResitChoice = (catalog: ProgrammeCatalog, module: ModuleFacts): boolean =>
+  hasExam(catalog, module) && !isStateExam(catalog, module.code) && !planElsewhere(catalog).exams;
+
 /**
  * The attempts the module page's "Versuch" offers: up to the module's own part's limit (two under the AT B.A. Computerlinguistik),
  * and one stored beyond it as well, so the row still shows it. Where the limit isn't one number, the most any exam allows
@@ -240,8 +248,7 @@ const DEFAULT_ATTEMPTS = 3;
 export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
   const used = stored ?? 1;
   const retake = moduleProcedureOf(catalog, code)?.retake;
-  const ofState = Object.values(catalog.rules).some((rules) => rules.stateExams?.some((exam) => exam.module === code));
-  const limit = ofState ? DEFAULT_ATTEMPTS : (retake?.maxAttempts ?? retake?.attemptsAtMost);
+  const limit = isStateExam(catalog, code) ? DEFAULT_ATTEMPTS : (retake?.maxAttempts ?? retake?.attemptsAtMost);
   const max =
     retake && limit === undefined ? Math.max(DEFAULT_ATTEMPTS, used + 1) : Math.max(limit ?? DEFAULT_ATTEMPTS, used);
   return Array.from({ length: max }, (_, index) => String(index + 1));

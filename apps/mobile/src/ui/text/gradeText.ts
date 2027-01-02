@@ -9,9 +9,9 @@ import { averageGrade, decimal, freeGrade, grade, plural } from "./format";
 const points = (value: number) => decimal(value, 2);
 const pointsWord = (value: number) => plural(value, "Punkt", "Punkte");
 
-/** A grade with the decimals its scale writes it with: "2,3", and a Z2's "1,83" in full, never rounded. */
+/** A grade with the decimals its scale writes it with: "2,3"; a Z2's "1,83" and the mean of two examiners "2,15" in full, never rounded. */
 const asStep = (value: number, scale: GradeScale) =>
-  scale.kind !== "points" && scale.steps.includes(value) ? freeGrade(value) : grade(value);
+  scale.kind !== "points" && (scale.twoDecimals || scale.steps.includes(value)) ? freeGrade(value) : grade(value);
 
 /** A module's grade on its own (`moduleScale`): "Note 2,3", or "11 Punkte", "9,25 Punkte". */
 export function markLabel(value: number, scale: GradeScale): string {

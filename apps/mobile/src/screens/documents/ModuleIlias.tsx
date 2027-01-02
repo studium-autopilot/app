@@ -10,6 +10,8 @@ import { loginLock } from "../../runtime/loginLock";
 import { EmptyState, LockCard, RowGroup, Section, SPACE, Txt } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
 import { documentsLanding, storageProblem } from "../settings/storageText";
+import { planElsewhere } from "../model/planElsewhere";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { VpnNotice } from "../shared/VpnNotice";
 import type { FileSelection } from "./FolderByKind";
 import { NOT_ALL_READ } from "./folderText";
@@ -83,6 +85,7 @@ export function ModuleFiles({
     }),
     shallowEqual,
   );
+  const elsewhere = useSnapshotSelector((s) => planElsewhere(s.study.catalog).documents !== undefined);
   const lock = loginLock(uniLogin);
   const contents = documents.folder(moduleFolderId(code));
   const tally = contents ? [contents.folder.fileCount, contents.folder.newCount, contents.folder.newVersionCount] : [];
@@ -119,11 +122,16 @@ export function ModuleFiles({
           {note}
         </Txt>
       ) : null}
+      {ilias && !folder && elsewhere ? <ElsewhereNote place="documents" /> : null}
       {ilias && lock ? (
         <LockCard
           lock={lock}
           title="Unterlagen aus ILIAS"
-          text={`Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`}
+          text={
+            elsewhere
+              ? "Hat ein Kurs doch Unterlagen in ILIAS, kommen sie mit deinem Uni-Login dazu."
+              : `Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`
+          }
         />
       ) : null}
       {/* A module without a course in ILIAS and without own files (a passed one from before the app): the empty state and the way to add one. */}
@@ -141,7 +149,11 @@ export function ModuleFiles({
         <ModuleTree contents={contents} today={today} selection={selection} own={ownRow} memory={tree} />
       ) : (
         <>
-          <EmptyState text="Für dieses Modul gibt es noch keinen ILIAS-Kurs." />
+          {elsewhere ? (
+            <ElsewhereNote place="documents" />
+          ) : (
+            <EmptyState text="Für dieses Modul gibt es noch keinen ILIAS-Kurs." />
+          )}
           {ownRow ? <RowGroup>{[ownRow]}</RowGroup> : null}
         </>
       )}

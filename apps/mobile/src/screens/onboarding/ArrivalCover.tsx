@@ -21,7 +21,7 @@ import {
 import { endArrival, raiseArrival, useArrival } from "../../runtime/arrival";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Button, SPACE, Txt, useLayout, useReduceMotion, useTheme } from "../../ui";
-import { planElsewhere } from "../model/planElsewhere";
+import { loginBrings } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { afterFrames, holdInFront } from "./coverHold";
 import { numbersRow, PlanChart } from "./PlanChart";
@@ -47,12 +47,12 @@ const NARROW = 360;
  */
 export function ArrivalCover() {
   const start = useArrival();
-  const { setUp, waiting, connected, elsewhere } = useSnapshotSelector(
+  const { setUp, waiting, connected, brings } = useSnapshotSelector(
     (s) => ({
       setUp: s.ready && s.onboarded,
       waiting: s.ready && !s.onboarded,
       connected: s.connections.uniLogin.userName !== null,
-      elsewhere: start !== null && planElsewhere(s.study.catalog).timetable !== undefined,
+      brings: start === null ? "" : loginBrings(s.study.catalog),
     }),
     shallowEqual,
   );
@@ -66,27 +66,25 @@ export function ArrivalCover() {
     <Cover
       title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."}
       connected={connected}
-      elsewhere={elsewhere}
+      brings={brings}
       onEnd={endArrival}
     />
   );
 }
 
-/** What comes now. `elsewhere`: the timetable is in a portal of the faculty's own, so it doesn't. */
-export const comesNext = (connected: boolean, elsewhere: boolean): string =>
-  connected
-    ? `Unterlagen${elsewhere ? "" : ", Stundenplan"} und Postfach kommen gerade von der Uni.`
-    : "Den Uni-Login kannst du jederzeit nachholen.";
+/** What comes now. `brings`: what the login has for the programme (`loginBrings`). */
+export const comesNext = (connected: boolean, brings: string): string =>
+  connected ? `${brings} kommen gerade von der Uni.` : "Den Uni-Login kannst du jederzeit nachholen.";
 
 export function Cover({
   title,
   connected,
-  elsewhere = false,
+  brings,
   onEnd,
 }: {
   title: string;
   connected: boolean;
-  elsewhere?: boolean;
+  brings: string;
   onEnd: () => void;
 }) {
   const { colors } = useTheme();
@@ -95,7 +93,7 @@ export function Cover({
   const read = useScreenReader();
   const [lift] = useState(() => new Animated.Value(0));
   const [left, setLeft] = useState(false);
-  const next = comesNext(connected, elsewhere);
+  const next = comesNext(connected, brings);
   useEffect(() => {
     if (read) AccessibilityInfo.announceForAccessibility(`${title} ${next}`);
   }, [read, title, next]);

@@ -25,8 +25,10 @@ export interface GroupMean {
   /** The group's share of the Gesamtnote (with factors: of the ECTS it ends with, times its factor). */
   weight: number;
   ects: number;
-  /** ECTS-weighted mean, null without graded modules. */
+  /** ECTS-weighted mean, by the printed shares where its modules have them (`ModuleFacts.gradeWeight`); null without graded modules. */
   mean: number | null;
+  /** How much of the group's grade is settled, 0 to 1, where printed shares and not ECTS say it. */
+  settled?: number;
 }
 
 export interface OverallGrade {
@@ -128,7 +130,9 @@ export function overallGrade(
   const scale = catalog.grades;
   const rule = trackRules(catalog, choice).grade;
   if (rule.groups.length === 0) return { grade: null, groups: [], none: true, invalid: [], missing: [] };
-  const entries = rule.groups.map(() => [] as { ects: number; grade: number }[]);
+  const entries = rule.groups.map(() => [] as { ects: number; weight: number; printed?: boolean; grade: number }[]);
+  // Printed shares no grade will come for: a module recognised without one.
+  const ungraded = rule.groups.map(() => 0);
   const invalid: ModuleCode[] = [];
   const missing: ModuleCode[] = [];
   const shares = blockShares(catalog, states, choice, courses);
@@ -141,6 +145,7 @@ export function overallGrade(
     if (block === undefined || group < 0) continue;
     if (state.grade === undefined) {
       if (state.status === "passed") missing.push(module.code);
+      else ungraded[group] = (ungraded[group] ?? 0) + (module.gradeWeight ?? 0);
       continue;
     }
     // A recognised grade is converted from another scale and need not be one of the steps.
@@ -150,20 +155,25 @@ export function overallGrade(
       invalid.push(module.code);
       continue;
     }
-    entries[group]?.push({ ects: module.ects * share(block), grade: state.grade });
+    const ects = module.ects * share(block);
+    const printed = module.gradeWeight !== undefined;
+    entries[group]?.push({ ects, weight: module.gradeWeight ?? ects, printed, grade: state.grade });
   }
   for (const course of gradedCourses(catalog, states, courses, choice)) {
     const group = rule.groups.findIndex((g) => g.blocks.includes(course.block));
+    const ects = course.ects * share(course.block);
     if (group >= 0 && withinScale(scale, course.grade) && passes(scale, course.grade))
-      entries[group]?.push({ ects: course.ects * share(course.block), grade: course.grade });
+      entries[group]?.push({ ects, weight: ects, grade: course.grade });
   }
   const means = rule.groups.map((group, index) => {
     const list = entries[index] ?? [];
     const ects = list.reduce((total, e) => total + e.ects, 0);
+    const weight = list.reduce((total, e) => total + e.weight, 0);
     return {
       weight: group.weight,
       ects,
-      mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects,
+      mean: weight === 0 ? null : list.reduce((total, e) => total + e.weight * e.grade, 0) / weight,
+      ...(list.some((e) => e.printed) ? { settled: weight / (1 - (ungraded[index] ?? 0)) } : {}),
     };
   });
   if (rule.parts) {

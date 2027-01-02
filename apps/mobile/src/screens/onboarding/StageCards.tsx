@@ -229,9 +229,10 @@ const THREE_NAMES = 290;
 
 /** What the Uni-Login brings, by name and source, over the outline of the week it fills. */
 export function LoginCard({ fill = false }: PieceProps) {
-  // Medicine's timetable isn't Alma's: the login wouldn't bring it.
+  // Medicine's timetable isn't Alma's and Pharmazie's files are in Moodle: the login wouldn't bring them.
   const elsewhere = useSnapshotSelector((s) => planElsewhere(s.study.catalog).timetable !== undefined);
-  const brings = elsewhere ? BRINGS.slice(1) : BRINGS;
+  const files = useSnapshotSelector((s) => planElsewhere(s.study.catalog).documents === undefined);
+  const brings = BRINGS.filter(({ symbol }) => (symbol === "calendar" ? !elsewhere : symbol !== "folder" || files));
   const { colors } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const slots = [[0, 1], [1], [0], [0, 1], []];
