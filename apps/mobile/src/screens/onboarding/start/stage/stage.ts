@@ -13,13 +13,13 @@ const LONGEST = 6000;
 const FINEST = 2;
 
 /**
- * `?saGround=moves` or `=pictures`, in the web harness's export only: what a journey meets may not hang on how busy its computer is.
- * Read as the page loads: the router changes the address later.
+ * `moves` or `pictures`, set by the web harness before the page's own scripts (`scripts/web-page.mjs`), in its export only: what a
+ * journey meets may not hang on how busy its computer is. Not in the address: the router has changed that by the time this loads.
  */
 const PINNED =
-  process.env.EXPO_PUBLIC_SA_DEBUG === "1" && typeof location !== "undefined"
-    ? new URLSearchParams(location.search).get("saGround")
-    : null;
+  process.env.EXPO_PUBLIC_SA_DEBUG === "1"
+    ? (globalThis as { __saGround?: "moves" | "pictures" }).__saGround
+    : undefined;
 const ALWAYS = PINNED === "moves";
 
 /** The page's side of the worker that draws the ground (`groundWorker.ts`). */

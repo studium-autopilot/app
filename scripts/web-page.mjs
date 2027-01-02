@@ -143,7 +143,6 @@ export const pageQuery = (settings, scale) =>
     ...(settings.mensa !== null ? { saMensa: settings.mensa } : {}),
     ...(settings.mail !== null ? { saMail: settings.mail } : {}),
     ...(settings.reminder ? { saReminder: "1" } : {}),
-    saGround: settings.ground ? "moves" : "pictures",
     ...(settings.runtime ? { saRuntime: settings.runtime } : {}),
     ...(settings.desktop ? { saDesktop: "1" } : {}),
     ...(scale !== null ? { saFontScale: String(scale) } : {}),
@@ -169,6 +168,13 @@ export async function openPage(browser, settings, { base, viewport, scale, error
       return null;
     };
   });
+  // Whether the first start's road moves (`start/stage/stage.ts`, which loads too late to read it from the address).
+  await context.addInitScript(
+    (ground) => {
+      globalThis.__saGround = ground;
+    },
+    settings.ground ? "moves" : "pictures",
+  );
   const start = clockStart(settings.date, settings.clock);
   if (start !== null) await context.clock.install({ time: start });
   const page = await context.newPage();
