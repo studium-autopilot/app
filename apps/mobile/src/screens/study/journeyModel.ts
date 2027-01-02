@@ -342,10 +342,14 @@ export function journeyView(
     return target === 0 ? amount(0, unit) : `${decimal(earned)}${between}${amount(target, unit)}`;
   }
 
-  /** "Orientierungsprüfung in 275 Tagen", by the semester the ordinance names first where it names one. */
+  /**
+   * "Orientierungsprüfung in 275 Tagen", by the semester the ordinance names first where it names one. After a failed part the
+   * earlier of its two possible last days, as no more than possible.
+   */
   function nextLine(milestone: Milestone): string {
     const name = milestoneName(milestone.kind, milestone.part, milestone.index);
     const exam = milestoneOrientation(progress, milestone);
+    if (exam?.earlier !== undefined) return `${name}: letzter Tag womöglich ${distance(exam.earlier, today)}`;
     return exam && dueAhead(exam, today)
       ? `${name}: ${ORIENTATION_LABEL[exam.kind].due} ${distance(exam.due, today)}`
       : `${name} ${distance(milestone.date, today)}`;

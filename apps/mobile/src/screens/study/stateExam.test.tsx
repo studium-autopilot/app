@@ -110,8 +110,9 @@ describe("Studium of a Staatsexamen", () => {
     const failed = screens([{ code: "OP GL", status: "failed" }]).view.milestones[0];
     expect(failed?.detail).toBe("spätestens bis 30.09.2027 · 0 / 3 Leistungen");
     // In the second it may have been failed in the first or only now: both last days, neither as the student's own.
-    const second = screens([{ code: "OP GL", status: "failed" }], "SS 2026").view.milestones[0];
-    expect(second?.detail).toBe(
+    const inSecond = screens([{ code: "OP GL", status: "failed" }], "SS 2026").view;
+    expect(inSecond.next).toBe("Orientierungsprüfung: letzter Tag womöglich in 92 Tagen");
+    expect(inSecond.milestones[0]?.detail).toBe(
       "Wiederholung nur im Fachsemester nach dem Fehlversuch: lag er im vorigen Fachsemester, bis 31.03.2027, sonst längstens bis 30.09.2027 · 0 / 3 Leistungen",
     );
     // In the third semester the app can't know when it was failed, so it calls no day the last.

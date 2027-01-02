@@ -219,17 +219,16 @@ function orientation(
   const ectsOf = (codes: readonly ModuleCode[]) =>
     sum(codes.map((code) => data.catalog.modules.find((m) => m.code === code)?.ects ?? 0));
   // What a group still lacks can't come from another group, so it stays open in the total too.
-  const shortfall = sum(
-    (rule.groups ?? []).map((group) =>
-      Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code)))),
-    ),
-  );
+  const lacking = (group: { modules: readonly ModuleCode[]; requiredEcts: number }) =>
+    Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code))));
+  const shortfall = sum((rule.groups ?? []).map(lacking));
+  const settled = (rule.groups ?? []).filter((group) => lacking(group) === 0).flatMap((group) => group.modules);
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
   const met = ects >= rule.requiredEcts;
   const last: ReturnType<typeof lastSemester> = met
     ? { n: rule.deadlineStudySemester, assumed: false }
-    : lastSemester(data, rule, today);
+    : lastSemester(data, { ...rule, modules: rule.modules.filter((code) => !settled.includes(code)) }, today);
   const deadline = endOf(last.n);
   const earlier = last.earlier === undefined ? undefined : endOf(last.earlier);
   return {
@@ -248,7 +247,7 @@ function orientation(
 
 /**
  * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
- * (`repeatWithinSemesters`). The app knows no semester of a failure (a module's own may be its repeat's), only that it had begun:
+ * (`repeatWithinSemesters`); one of a group that has enough needs no repeat. The app knows no semester of a failure (a module's own may be its repeat's), only that it had begun:
  * sure in the first study semester. Later the day is the outer limit, for a part failed in the current one (`assumed`), and
  * `earlier` the last semester for a part failed in the one before.
  */

@@ -122,6 +122,14 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     expect(failed).toMatchObject({ kind: "orientation", studySemester: 2, date: "2027-09-30" });
   });
 
+  it("asks for no repeat of a failed field that two passed ones make needless", () => {
+    const failed: ModuleState = { code: "OP ÖR", status: "failed" };
+    const last = (...codes: string[]) => ectsSummary(data([...passed(...codes), failed]), "2027-07-20").orientation;
+    expect(last("OP ZR")).toMatchObject({ deadline: "2028-03-31", assumed: true, earlier: "2027-09-30" });
+    expect(last("OP ZR", "OP StR")).toMatchObject({ met: false, deadline: "2028-03-31" });
+    expect(last("OP ZR", "OP StR")).not.toHaveProperty("assumed");
+  });
+
   it("never dates a failed part too early or too late, for every start, semester of the failure and leave semester", () => {
     const names = ["SS 2026", "WS 2026/27", "SS 2027", "WS 2027/28", "SS 2028", "WS 2028/29"];
     const endOf = (name: string) =>

@@ -170,6 +170,7 @@ function resultNote(
   modules: readonly AgentModule[],
   key: AmountKey,
   milestones: readonly { kind: string }[] = [],
+  repeatOpen = false,
 ): string | undefined {
   const punkte =
     modules.some((module) => module.points !== undefined) ||
@@ -183,6 +184,7 @@ function resultNote(
     key === "proofs" ? NOTES.proofs : "",
     key === "proofs" && grade && lacksExam(grade) ? NOTES.examsApart : "",
     milestones.some(({ kind }) => kind === "intermediateExam") ? NOTES.intermediateExam : "",
+    milestones.some(({ kind }) => kind === "intermediateExam") && repeatOpen ? NOTES.orientationRepeat : "",
   ].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;
 }
@@ -232,6 +234,8 @@ export const studyProgress: ToolDefinition = {
     const { ects, grade, orientation, areas, milestones } = progress;
     const listed = snapshot.modules.filter((module) => module.inPlan || module.status !== "open");
     const row = gradeRow(grade, key);
+    // A part failed in the first study semester has one certain last day; later the app can't know when it was failed.
+    const repeatOpen = orientation?.met === false && (profile.studySemester ?? 1) > 1;
     // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
     const leftOut = grade.partsMissing?.length
       ? [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role])
@@ -276,7 +280,7 @@ export const studyProgress: ToolDefinition = {
           }),
         ),
         modules: listed.map((module) => moduleRow(module, snapshot, false)),
-        note: resultNote(grade, listed, key, milestones),
+        note: resultNote(grade, listed, key, milestones, repeatOpen),
       }),
     );
     return { ok: true, value: fitList(value, "modules", () => NEXT.narrow("study_progress")) };

@@ -13,11 +13,15 @@ import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
 
 const TODAY = "2026-12-29";
 
-async function answer(args: Record<string, unknown> = {}, more: readonly ModuleState[] = []) {
+async function answer(
+  args: Record<string, unknown> = {},
+  more: readonly ModuleState[] = [],
+  studyStart = "WS 2025/26",
+) {
   const catalog = bundledCatalog("stex-rechtswissenschaft-po2019");
   const profile = profileInCatalog(catalog, {
     programme: catalog.id,
-    studyStart: "WS 2025/26",
+    studyStart,
     track: "open",
     leaveSemesters: [],
   });
@@ -53,6 +57,15 @@ describe("study_progress of a Staatsexamen", () => {
       expect.objectContaining({ kind: "intermediateExam", date: "2028-09-30", state: "open" }),
     );
     expect(body.note).toContain("Zwischenprüfung by the end of study semester 4");
+  });
+
+  it("calls a failed part's last day uncertain only from the second study semester on", async () => {
+    const failed = [{ code: "OP ZR", status: "failed" }] as const;
+    expect((await answer({}, failed)).body.note).toContain(NOTES.orientationRepeat);
+    const first = await answer({}, failed, "WS 2026/27");
+    expect(first.body.orientation).toMatchObject({ due: "2027-09-30" });
+    expect(first.body.note).not.toContain(NOTES.orientationRepeat);
+    expect(NOTES.intermediateExam).not.toContain("failed");
   });
 
   it("gives no Gesamtnote while one of the two exams has no grade, and says so", async () => {
