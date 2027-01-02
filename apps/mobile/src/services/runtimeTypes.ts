@@ -155,6 +155,8 @@ export interface DocumentsRuntime {
   readonly syncs: RunQueue;
   /** The running pass that reads new downloads into the search index, if any. */
   indexing: Promise<void> | null;
+  /** The PDFs read for the search since the app started (`UpdateSearchIndexDeps.tried`). */
+  readonly indexTried: Set<string>;
   /** The running `settleStorage`, if any: the files move to the folder the student chose. */
   storageSettling: Promise<void> | null;
   /** The launch found a container without the marker but couldn't see the files' folder: their check waits (`adoptContainer`). */
