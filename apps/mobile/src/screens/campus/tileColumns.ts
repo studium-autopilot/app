@@ -121,6 +121,7 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-pcb-bib", "book"],
   ["-bb-nawi", "book"],
   ["-studienbeginn", "flag"],
+  ["-sprachkurse", "character.bubble"],
   ["-faq", "questionmark.circle"],
   ["-downloads", "doc.text"],
   ["-ordnungen", "doc.text"],

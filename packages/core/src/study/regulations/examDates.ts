@@ -85,8 +85,8 @@ export function examWithdrawal(
  * where the rule has no number for the form, the form is `"other"`, or the rule isn't confirmed for the student's exams.
  */
 export function withdrawalDeadline(procedure: ExamProcedure, date: IsoDate, form: ExamForm): IsoDate | null {
-  if (procedure.withdrawal.unconfirmed || form === "other") return null;
-  const { writtenWorkingDays, oralWorkingDays, saturdayCounts } = procedure.withdrawal;
+  const { writtenWorkingDays, oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed } = procedure.withdrawal;
+  if (unconfirmed || form === "other" || (form === "oral" && oralUnconfirmed)) return null;
   const days = form === "oral" ? oralWorkingDays : writtenWorkingDays;
   return days === null ? null : workingDaysFrom(date, days, saturdayCounts);
 }
