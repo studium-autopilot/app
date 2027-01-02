@@ -8,9 +8,9 @@ import { minimumWidth, zoomKey, zoomStep } from "./zoom";
  * Strg + Plus, Minus and 0, and Strg with the wheel (which Electron leaves to the app), step the size; the window's least width
  * follows it, also for the size Chromium kept from the last start. Returns the step itself, for the page's own buttons.
  */
-export function sizeWindow(window: BrowserWindow, start: number): (change: DesktopZoomChange | null) => DesktopZoom {
+export function sizeWindow(window: BrowserWindow): (change: DesktopZoomChange | null) => DesktopZoom {
   const zoomWindow = (change: DesktopZoomChange | null) => {
-    const zoom = zoomStep(window.webContents, change, start);
+    const zoom = zoomStep(window.webContents, change);
     const least = minimumWidth(zoom, MIN_WIDTH);
     window.setMinimumSize(least, window.getMinimumSize()[1] ?? 0);
     const [width = 0, height = 0] = window.getSize();

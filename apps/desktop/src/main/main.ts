@@ -53,12 +53,10 @@ import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
 import { createSuggestionPost } from "./suggestion";
-import { windowsTextSize } from "./textSize";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
 import { guardContents, windowOptions } from "./window";
 import { windowsNotifications } from "./windowsNotifications";
-import { startSize } from "./zoom";
 import { sizeWindow } from "./zoomWindow";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
@@ -95,7 +93,7 @@ const startAgain = (route: string | null) => app.relaunch({ args: route === null
 let asked = false;
 let openWindow = (): void => void (asked = true);
 
-function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>, size: number): void {
+function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -229,10 +227,10 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
   // No menu, and with it none of Electron's default shortcuts: Ctrl+R and F5 reload nothing (the page refreshes the study with
   // them, `RefreshButton`), and Ctrl+Shift+I opens no developer tools.
   Menu.setApplicationMenu(null);
-  const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), size, switches));
+  const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), switches));
   window.removeMenu();
   guardContents(window.webContents, switches, (url) => shell.openExternal(url));
-  const zoomWindow = sizeWindow(window, size);
+  const zoomWindow = sizeWindow(window);
   const visible = hiddenStart(background && !asked, {
     show: () => {
       if (window.isMinimized()) window.restore();
@@ -320,12 +318,11 @@ if (launch.kind === "refused") {
       if (!(other as { background?: unknown }).background) openWindow();
     });
     app.on("window-all-closed", () => app.quit());
-    const textSize = windowsTextSize();
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      async () => start(launch, startSize(await textSize)),
+      () => start(launch),
       console.error,
     );
   }
