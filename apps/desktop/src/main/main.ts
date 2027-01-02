@@ -182,6 +182,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     toPage?.(CHANNELS.notificationsOpened);
   });
   const openFolders = [profile.documents, attachments];
+  const show = shareWindow(() => window);
   registerIpc(ipcMain, {
     info: {
       appVersion: app.getVersion(),
@@ -201,8 +202,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     files,
     mail,
     openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
-    shareDocuments: (uris) =>
-      shareDocuments(openFolders, { show: shareWindow(window), copies: attachments, shell }, uris),
+    shareDocuments: (uris) => shareDocuments(openFolders, { show, copies: attachments, shell }, uris),
     relay,
     reminders,
     toasts,

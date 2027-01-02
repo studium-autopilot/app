@@ -21,7 +21,7 @@ import {
 import { berlinToday, catalogOf, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 
 import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/documents";
-import { fileLimit } from "./dataUse";
+import { METERED_FILE_MAX_BYTES, fileLimit } from "./dataUse";
 import { outcomeOfDownload } from "./problems";
 import { setDevice, sleepFor, type Runtime } from "./runtime";
 import { adoptDatabase, containerMarked } from "./sync/deviceId";
@@ -204,7 +204,14 @@ function modulesToday(rt: Runtime): ReadonlySet<ModuleCode> {
 }
 
 export async function syncDeps(rt: Runtime, client: IliasClient) {
-  await rt.deps.askDataUse?.();
+  const { askDataUse } = rt.deps;
+  await askDataUse?.();
+  const fileMaxBytes = () => fileLimit(rt.deps.dataUse?.() ?? "free");
+  // The student may have gone on by a phone's hotspot since the last answer: a small file is no harm, a video is.
+  const mayLoad = async (bytes: number) => {
+    if (bytes > METERED_FILE_MAX_BYTES) await askDataUse?.();
+    return bytes <= fileMaxBytes();
+  };
   return {
     client,
     attention: { opened: rt.docs.opened, today: modulesToday(rt) },
@@ -216,7 +223,8 @@ export async function syncDeps(rt: Runtime, client: IliasClient) {
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
     placing: rt.docs.placing,
-    fileMaxBytes: () => fileLimit(rt.deps.dataUse?.() ?? "free"),
+    fileMaxBytes,
+    ...(askDataUse ? { mayLoad } : {}),
   };
 }
 

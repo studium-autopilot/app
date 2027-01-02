@@ -19,6 +19,39 @@ interface IDataTransferManagerInterop {
 }
 
 /// <summary>
+/// The unseen window that carries the share window. Windows 11 needs only one pixel of it, which leaves the app to the student. Windows 10
+/// draws the share window inside it, so there it is as large as the app's, and at least as large as the share window.
+/// </summary>
+class Carrier : Form {
+  const int ToolWindow = 0x80, AppWindow = 0x40000;
+  /// <summary>Of Windows 10's share window, at 100 % scaling.</summary>
+  const int NeededWidth = 420, NeededHeight = 680;
+  readonly Rectangle bounds;
+
+  public Carrier(Rectangle app) {
+    FormBorderStyle = FormBorderStyle.None;
+    StartPosition = FormStartPosition.Manual;
+    bool eleven = Windows.Foundation.Metadata.ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 14);
+    float scale;
+    using (var screen = Graphics.FromHwnd(IntPtr.Zero)) scale = screen.DpiX / 96;
+    int width = eleven ? 1 : Math.Max(app.Width, (int)(NeededWidth * scale)), height = eleven ? 1 : Math.Max(app.Height, (int)(NeededHeight * scale));
+    bounds = new Rectangle(app.Left + (app.Width - width) / 2, app.Top + (app.Height - height) / 2, width, height);
+    if (!eleven) Opacity = 0.01;
+  }
+
+  /// <summary>
+  /// Keeps it out of the taskbar. `ShowInTaskbar = false` would as well, but gives it an unseen owner, and Windows 10 makes the share
+  /// window as small as that one.
+  /// </summary>
+  protected override CreateParams CreateParams {
+    get { var made = base.CreateParams; made.ExStyle = (made.ExStyle | ToolWindow) & ~AppWindow; return made; }
+  }
+
+  /// <summary>Only now: a window is made no smaller than one with a title bar.</summary>
+  protected override void OnLoad(EventArgs e) { base.OnLoad(e); Bounds = bounds; }
+}
+
+/// <summary>
 /// Windows' share window with the files the student chose, over the app's window. Windows opens it only for a window of the process that
 /// asks, so an unseen one of this program lies over the app's and carries it. Ends when the files were shared or the student closed it.
 /// </summary>
@@ -50,7 +83,7 @@ static class Share {
     Edges app;
     GetWindowRect(new IntPtr(long.Parse(what.GetNamedString("window"))), out app);
     Exception failure = null;
-    using (var cover = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Opacity = 0.01, Bounds = Rectangle.FromLTRB(app.Left, app.Top, app.Right, app.Bottom) })
+    using (var cover = new Carrier(Rectangle.FromLTRB(app.Left, app.Top, app.Right, app.Bottom)))
     using (var longest = new System.Windows.Forms.Timer { Interval = LongestMs })
     using (var opens = new System.Windows.Forms.Timer { Interval = OpensWithinMs }) {
       Action end = () => cover.BeginInvoke(new Action(cover.Close));
@@ -66,6 +99,7 @@ static class Share {
           var manager = windows.GetForWindow(cover.Handle, ref managerId);
           manager.DataRequested += (sender, asked) => {
             cover.BeginInvoke(new Action(opens.Stop));
+            Console.Write("open");
             var data = asked.Request.Data;
             data.Properties.Title = what.GetNamedString("title");
             data.SetStorageItems(files);

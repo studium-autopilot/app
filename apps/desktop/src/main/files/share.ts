@@ -1,13 +1,14 @@
 /** "Teilen": Windows' own share window with the chosen files, as the phones' share sheet (`src/reminders/Share.cs`). */
+import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { BrowserWindow } from "electron";
-import { WINDOWS_HELPER, runHelper } from "../helper";
+import { WINDOWS_HELPER } from "../helper";
 import { filesIn, type OpenFolders, type Shell } from "./shellOpen";
 
 export interface Sharer {
-  /** Opens the share window and resolves when it is over; rejects where Windows has none. Null without the program that opens it. */
+  /** Opens the share window and resolves once it is there; rejects where Windows has none. Null without the program that opens it. */
   show: ((what: { title: string; files: string[] }) => Promise<unknown>) | null;
   /** A folder for copies of files whose path is too long for the share window; the app empties it at its next start. */
   copies: string;
@@ -27,15 +28,31 @@ async function withinReach(file: string, copies: string): Promise<string> {
   return copy;
 }
 
-/** The student may take their time in the share window, and the program they pick with the files. */
-const LIMIT_MS = 11 * 60_000;
-
-/** The share window over `window`. */
-export function shareWindow(window: BrowserWindow): Sharer["show"] {
-  if (!WINDOWS_HELPER) return null;
-  const run = runHelper(WINDOWS_HELPER, LIMIT_MS);
+/**
+ * The share window over `window`. The program that opens it says so and lives on for the one the student picks, which takes the files
+ * from it. The next share ends it, but only once its own window is there: Windows opens none after the one before lost its program.
+ */
+export function shareWindow(window: () => BrowserWindow): Sharer["show"] {
+  const program = WINDOWS_HELPER;
+  if (!program) return null;
+  let last: ChildProcess | null = null;
   return (what) =>
-    run("share", JSON.stringify({ ...what, window: String(window.getNativeWindowHandle().readBigUInt64LE()) }));
+    new Promise<void>((resolve, reject) => {
+      const child = spawn(program, ["share"], { stdio: ["pipe", "pipe", "ignore"] });
+      child.stdout.once("data", () => {
+        last?.kill();
+        last = child;
+        resolve();
+      });
+      child.once("error", reject);
+      child.once("exit", () => reject(new Error("no share window")));
+      // A program that ended early closes the pipe; its end is reported above.
+      child.stdin.on("error", () => undefined);
+      child.stdin.end(
+        JSON.stringify({ ...what, window: String(window().getNativeWindowHandle().readBigUInt64LE()) }),
+        "utf8",
+      );
+    });
 }
 
 /** Resolves to how many of the files were there to share. */
