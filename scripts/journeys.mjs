@@ -35,6 +35,7 @@ import { postfachMailJourneys } from "./journeys/postfachMail.mjs";
 import { postfachMoreJourneys } from "./journeys/postfachMore.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
 import { programmeSearchJourneys } from "./journeys/programmeSearch.mjs";
+import { lawJourneys } from "./journeys/law.mjs";
 
 export const JOURNEYS = [
   ...todayJourneys,
@@ -55,6 +56,7 @@ export const JOURNEYS = [
   ...navigationCountJourneys,
   ...firstStartJourneys,
   ...programmeSearchJourneys,
+  ...lawJourneys,
   ...EDGE_JOURNEYS,
   ...DONE_JOURNEYS,
   ...SCENARIO_JOURNEYS,

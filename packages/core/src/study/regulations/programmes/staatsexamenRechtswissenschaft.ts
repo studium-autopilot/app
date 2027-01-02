@@ -3,7 +3,7 @@
  * StudPrO 2019 (Lesefassung of 16.12.2024) for the Orientierungsprüfung, Zwischenprüfung, Übungen and Schwerpunkt, the state's JAPrO for
  * the Staatsprüfung and the total grade. What only the Landesjustizprüfungsamt decides, the app says it decides.
  */
-import { announcement, japro, ljpa, studPro } from "../generalPartsJura";
+import { announcement, japro, llb, llbPage, ljpa, studPro } from "../generalPartsJura";
 import type { RuleSource, StudyRules } from "../types";
 
 /** The faculty's notice of 17.12.2026 that Schwerpunktbereich 4a hands out its last Studienarbeiten. */
@@ -105,6 +105,12 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
         wording:
           "Wer ohne Unterbrechung studiert, die Staatsprüfung spätestens am Ende des 10. Semesters beginnt und sie beim ersten Mal besteht, kann sie einmal wiederholen, spätestens in der übernächsten Prüfung",
         sources: [japro("§ 23 Abs. 1", "S. 17")],
+      },
+      {
+        title: "Bachelor of Laws (LL.B.)",
+        wording:
+          "Auf Antrag beim Prüfungsamt der Fakultät, auch ohne bestandene Staatsprüfung und auch für alle, die vor dem WS 2026/27 begonnen haben oder nicht mehr eingeschrieben sind. Voraussetzungen: deine erste Zulassung zur Staatsprüfung ist nach dem 31. März 2019 erteilt, oder das Landesjustizprüfungsamt bescheinigt dir, dass du ihre Voraussetzungen nach diesem Tag erfüllt hast; du hast eine Studienarbeit oder Seminarleistung in Tübingen bestanden und warst hier mindestens zwei Semester eingeschrieben. In die Note gehen die sechs Übungen mit je 10 % ein, Grundlagen und Praxis mit 15 %, die Studienarbeit oder Seminarleistung mit 25 %",
+        sources: [llb("§§ 2, 3, § 4 Abs. 1, § 6 Abs. 1", "S. 345–347"), llbPage],
       },
     ],
   },

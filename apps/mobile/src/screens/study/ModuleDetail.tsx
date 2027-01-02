@@ -19,6 +19,7 @@ import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/Module
 import { newCount } from "../documents/treeModel";
 import { useTreeMemory } from "../documents/useTreeOpen";
 import { useNow } from "../model/useNow";
+import { ExamRows } from "./ExamRows";
 import { ModuleColumns, useSideBySide } from "./ModuleColumns";
 import { moduleHeadline } from "./moduleHeadline";
 import { ModuleInfoRow } from "./ModuleInfoRow";
@@ -108,6 +109,7 @@ export function ModuleDetail({
           <OwnCourses block={coursesBlock} />
         </View>
       ) : null}
+      <ExamRows study={study} today={today} code={code} />
       <ModuleInfoRow code={code} />
     </View>
   );

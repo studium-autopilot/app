@@ -89,6 +89,20 @@ export const japro = (ref: string, page: string): RuleSource => ({
   url: LJPA_LAW,
 });
 
+/** The university's Satzung on the LL.B. within the law degree, in force since 18.08.2026, and the faculty's page with the form. */
+export const llb = (ref: string, page: string): RuleSource => ({
+  doc: "LL.B.-Satzung 2026",
+  ref,
+  page,
+  kind: "ordinance",
+  url: "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/",
+});
+export const llbPage: RuleSource = {
+  doc: "Juristische Fakultät, Integrierter Bachelor of Laws",
+  kind: "website",
+  url: "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/integrierter-bachelor-of-laws-llb/",
+};
+
 export const JURA_STUDPRO_2019: ExamProcedure = {
   id: "jura-studpro2019",
   name: "StudPrO 2019",
