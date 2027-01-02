@@ -55,6 +55,7 @@ beforeEach(() => {
         documentsFolder: documents,
         attachmentsFolder: attachments,
         remindersWhenClosed: false,
+        pageMadeAt: null,
         startedInBackground: false,
       },
       gate: {} as UniGate,
