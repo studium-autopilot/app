@@ -7,7 +7,8 @@ import {
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { journeyView, milestoneLine, milestoneMeta, milestoneOrientation } from "./journeyModel";
+import { journeyView } from "./journeyModel";
+import { milestoneLine, milestoneMeta, milestoneOrientation } from "./milestoneLine";
 import { onePerDay } from "./milestoneDays";
 
 const status = (kind: OrientationKind, ects = 30, required = 30, met = true): OrientationStatus => ({
