@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>widgets</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the projection and the one DLL: no framework package, no bootstrapper. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.Widgets" Version="2.7.2" ExcludeAssets="build;buildTransitive" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="2.7.2" ExcludeAssets="all" />
+    <None Include="$(PkgMicrosoft_WindowsAppSDK_Widgets)\runtimes-framework\win-x64\native\Microsoft.Windows.Widgets.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="Microsoft.Windows.Widgets.dll" />
+  </ItemGroup>
+</Project>

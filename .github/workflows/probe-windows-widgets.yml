@@ -22,3 +22,28 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "inventory-${{ matrix.os }}", path: out, retention-days: 7 }
+  build:
+    if: contains(github.event.head_commit.message, '[board]')
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: dotnet publish probe/provider/provider.csproj -c Release -o package
+      - run: python probe/package.py package
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/pack.ps1 -Folder "$PWD\package" -Out "$PWD\signed"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: package, path: signed, retention-days: 7 }
+  board:
+    needs: build
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: package, path: package }
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/board.ps1 -Package "$PWD\package" -Out "$PWD\out"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: board, path: out, retention-days: 7 }
