@@ -36,6 +36,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   mathematik: "mathematics",
   medieninformatik: "media informatics computer science",
   medienwissenschaft: "media studies",
+  "medizinische strahlenwissenschaften": "medical radiation sciences",
   philosophie: "philosophy",
   physik: "physics",
   politikwissenschaft: "political science politics",

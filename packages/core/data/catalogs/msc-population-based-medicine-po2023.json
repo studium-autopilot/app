@@ -17,7 +17,7 @@
     },
     {
       "id": "mhb",
-      "title": "Module Handbook M.Sc. Population-Based Medicine (23.09.2026)",
+      "title": "Module Handbook M.Sc. Population-Based Medicine (29.07.2025)",
       "url": "https://www.medizin.uni-tuebingen.de/go/PBM"
     }
   ],
@@ -30,7 +30,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 1,
-      "offered": [],
+      "offered": [
+        "winter"
+      ],
       "languages": [
         "en"
       ],
@@ -45,7 +47,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 1,
-      "offered": [],
+      "offered": [
+        "winter"
+      ],
       "languages": [
         "en"
       ],
@@ -60,7 +64,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 1,
-      "offered": [],
+      "offered": [
+        "winter"
+      ],
       "languages": [
         "en"
       ],
@@ -75,7 +81,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 1,
-      "offered": [],
+      "offered": [
+        "winter"
+      ],
       "languages": [
         "en"
       ],
@@ -90,7 +98,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 2,
-      "offered": [],
+      "offered": [
+        "summer"
+      ],
       "languages": [
         "en"
       ],
@@ -105,7 +115,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 2,
-      "offered": [],
+      "offered": [
+        "summer"
+      ],
       "languages": [
         "en"
       ],
@@ -120,7 +132,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 2,
-      "offered": [],
+      "offered": [
+        "summer"
+      ],
       "languages": [
         "en"
       ],
@@ -135,7 +149,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 2,
-      "offered": [],
+      "offered": [
+        "summer"
+      ],
       "languages": [
         "en"
       ],
@@ -150,7 +166,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 3,
-      "offered": [],
+      "offered": [
+        "winter"
+      ],
       "languages": [
         "en"
       ],
@@ -165,7 +183,9 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 4,
-      "offered": [],
+      "offered": [
+        "summer"
+      ],
       "languages": [
         "en"
       ],
@@ -335,11 +355,9 @@
   },
   "gaps": [
     {
-      "id": "practicumWeight",
-      "modules": [
-        "PBM-9"
-      ],
-      "note": "The handbook (23.09.2026, p. 11) counts the Practicum with a third of its CP 'in accordance with Section 13'. The published § 13 (2022) knows only the plain mean by CP, and the bulletins up to Nr. 23/2026 hold no amendment: the ordinance is used. 30 of 120 CP hang on it."
+      "id": "nextOrdinance",
+      "modules": [],
+      "note": "The programme's page announces a new Besonderer Teil for who starts in WS 2027/28 or later (notice of 22.12.2026, not published yet) and has a handbook of 23.09.2026 for them, which counts the Practicum with a third of its CP. Everyone before stays on this version, with the handbook of 29.07.2025 and the plain mean by CP (§ 13)."
     },
     {
       "id": "oral",
@@ -358,7 +376,7 @@
     {
       "id": "terms",
       "modules": [],
-      "note": "The handbook says 'annually' and no term, so the catalog names none."
+      "note": "The handbook says 'annually' and, as the start, 'Winter semester from 2025 on'; the programme's page says that the courses follow a fixed schedule: the terms are those of the plan's semesters. Who began in summer 2023 or 2024 took them the other way round."
     },
     {
       "id": "additional",
@@ -382,6 +400,10 @@
     {
       "note": "The Practicum may be done in any country; the examination office approves place and project first.",
       "source": "Programme page, 29.12.2026"
+    },
+    {
+      "note": "A new version for who starts in WS 2027/28 or later is announced, not published: it isn't in the app.",
+      "source": "Programme page, notice of 22.12.2026, read 02.01.2027"
     }
   ]
 }
