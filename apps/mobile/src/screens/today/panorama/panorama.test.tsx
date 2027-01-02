@@ -134,6 +134,7 @@ describe("Ports", () => {
     kind: null,
     when: "in 9 Tagen",
     what: "Feedback: Abgabe Übungsblatt 4",
+    date: "Mi 25.11. · 23:59",
     near: false,
   };
   const texts = (width: number, flat: boolean) =>
@@ -143,8 +144,8 @@ describe("Ports", () => {
       fontScale: 1,
     }).findAllByType("Text");
 
-  it("never cuts a date for the long title beside it", () => {
-    expect(texts(1280, true).map(({ style }) => style.flexShrink)).toEqual([0, 1]);
+  it("never cuts a date or its time for the long title between them", () => {
+    expect(texts(1280, true).map(({ style }) => style.flexShrink)).toEqual([0, 1, 0]);
   });
 
   it("keeps the tails of a date's letters in Windows' typeface", () => {

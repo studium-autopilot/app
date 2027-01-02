@@ -46,7 +46,7 @@ function PortCell({
   const { colors } = theme;
   const ground = near ? theme.tint(colors.warn, "soft", colors.card) : colors.card;
   // The exact time is the Fristen's to say; what has no date needs its second line.
-  const lines = flat ? [joinParts(what, date)] : entry ? [what] : [what, date];
+  const lines = entry && !flat ? [what] : [what, date];
   return (
     <Pressable
       disabled={!entry}
@@ -56,6 +56,7 @@ function PortCell({
       style={({ pressed }) => [
         styles.port,
         stacked ? null : styles.beside,
+        flat ? styles.asWideAsItsWords : null,
         { paddingLeft: inset, backgroundColor: pressed ? colors.surface2 : ground, borderColor: colors.border },
         first ? null : stacked ? styles.lineOver : styles.lineBefore,
       ]}
@@ -82,7 +83,7 @@ function PortCell({
               variant="meta"
               tone="muted"
               numberOfLines={stacked ? undefined : flat ? 1 : 2}
-              style={styles.line}
+              style={flat && line === date ? styles.whole : styles.line}
             >
               {line}
             </Txt>
@@ -97,11 +98,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "stretch" },
   port: { flexDirection: "row", gap: SPACE.s, paddingVertical: SPACE.s, paddingRight: SPACE.s },
   beside: { flex: 1, minWidth: 0 },
+  // A short date leaves its room to the longer one beside it.
+  asWideAsItsWords: { flexBasis: "auto" },
   words: { flex: 1, minWidth: 0 },
   flat: { flexDirection: "row", alignItems: "baseline", gap: SPACE.m },
   // One line cuts what is taller: Segoe UI takes 20 pt at this size, a point more than the variant's line.
   when: { lineHeight: 20 },
-  // Beside a long title the title gives way, not the date.
+  // Beside a long title the title gives way, not the date or its time.
   whole: { flexShrink: 0 },
   line: { flexShrink: 1 },
   lineBefore: { borderLeftWidth: StyleSheet.hairlineWidth },
