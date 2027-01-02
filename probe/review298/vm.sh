@@ -24,7 +24,7 @@ n=0; ask() { n=$((n + 1)); printf '. C:\\probe\\lib.ps1\r\n%s\r\n"answer %s"\r\n
   for _ in $(seq "${2:-90}"); do seen "answer $n"'$' && { tr -d '\r\000' < $work/share/watch.log | grep "answer $n"'$' | tail -1; return; }; sleep 2; done; echo "NO ANSWER to: $1"; }
 began=$(date +%s); i=0
 until grep -qs 'ready ' $work/share/setup.log && seen watching; do sleep 10; i=$((i + 1)); [ $((i % 18)) = 0 ] && { echo "$(date -u +%T) still installing"; shot install; }
-  [ $(($(date +%s) - began)) -lt 3000 ] || { echo "Windows never got there"; cat $work/share/setup.log; exit 1; }; done
+  [ $(($(date +%s) - began)) -lt 6000 ] || { echo "Windows never got there"; cat $work/share/setup.log; exit 1; }; done
 echo "$(date -u +%T) ready after $(($(date +%s) - began)) s"; tr -d '\r' < $work/share/setup.log
 ask "Open-App '/einstellungen/mitteilungen'; Drive state; Drive shot '\\\\host.lan\\Data\\settings.png'"; for _ in $(seq 30); do seen 'WAITING [1-9]' && break; sleep 2; done; shot app-open
 at() { local s=$((t0 + $1 - $(date +%s))); [ $s -gt 0 ] && sleep $s; echo "$(date -u +%T) t0+$1 $2"; }
@@ -48,6 +48,10 @@ out) # A stays in the notification centre, C is wiped away alone, B comes due wh
   at 680 "on again"; docker start win > /dev/null; missed B 740 2000; ask "$left"; ask "Open-App"; sleep 40; ask "Get-Process 'Studium Autopilot' | Stop-Process -Force; $left"; shot out-app-opened
   ask "Wipe"; began2=$(($(date +%s) - t0)); for s in $(seq $((began2 + 200)) 200 $((began2 + 2100))); do at $s "nothing may come back"; done; ask "$left"; shot end
   ask "Open-App; Drive plan Z=3600"; sleep 6; ask "Open-App; Drive plan"; sleep 6; ask "$left";;
+cut) # As the first review's, but the power goes through QEMU itself: a killed container installs Windows anew. A and C shown and wiped away, B and D due while off.
+  plan "A=60 B=320 C=1100 D=1300"; at 75 "A was shown"; ask "Wipe"; at 200 "still on"; at 230 "power cut"; qemu quit 1 > /dev/null; off 20; docker logs win 2>&1 | tail -2
+  at 440 "on"; docker start win > /dev/null; missed B 500 1080; ask "$left"; at 1120 "C was shown"; shot C; ask "Wipe"; at 1150 "shut down as a student does"; ask "shutdown /s /t 0" 3 || true; off 75
+  at 1420 "on"; docker start win > /dev/null; missed D 1480 2500; ask "$left"; ask "Wipe"; n2=$(($(date +%s) - t0)); for k in 200 400 600 800 1000 1200; do at $((n2 + k)) "nothing may come back"; done; ask "$left"; shot end;;
 esac
 ask "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power','Microsoft-Windows-Kernel-General','Microsoft-Windows-Winlogon','Microsoft-Windows-Power-Troubleshooter'} -MaxEvents 200 | ? { \$_.Id -in 12,13,41,42,107,506,507,7001,7002 } | % { \$_.TimeCreated.ToUniversalTime().ToString('HH:mm:ss') + ' ' + \$_.Id }"
 logs; echo '--- watch.log'; tr -d '\r' < "$out/watch.log"
