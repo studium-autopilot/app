@@ -104,7 +104,9 @@ describe("Studium of a Staatsexamen", () => {
     expect(failed?.detail).toBe("spätestens bis 30.09.2027 · 0 / 3 Leistungen");
     // In the third semester the app can't know when it was failed, so it calls no day the last.
     const later = screens([{ code: "OP GL", status: "failed" }], "WS 2025/26").view.milestones[0];
-    expect(later?.detail).toBe("Wiederholung bis 31.03.2027, nach einem früheren Fehlversuch eher · 0 / 3 Leistungen");
+    expect(later?.detail).toBe(
+      "Wiederholung nur im Fachsemester nach dem Fehlversuch, längstens bis 31.03.2027 · 0 / 3 Leistungen",
+    );
   });
 
   it("measures a semester by what its plan has, and lists its lectures after the Leistungen", () => {

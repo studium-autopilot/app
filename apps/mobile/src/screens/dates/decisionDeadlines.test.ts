@@ -1,5 +1,4 @@
 import {
-  allExams,
   bundledCatalog,
   examOverview,
   moduleProcedureOf,
@@ -71,7 +70,6 @@ const deadlines = (modules: ModuleState[], today: string, without: string | null
   const registered = (e: Exam) => e.moduleStatus === "registered";
   return decisionDeadlines({
     overview: examOverview(data, today),
-    exams: allExams(data, today),
     procedureOf,
     today,
     registered,
@@ -152,7 +150,6 @@ describe("decisionDeadlines", () => {
     });
     const out = decisionDeadlines({
       overview: examOverview(data, "2026-12-10"),
-      exams: allExams(data, "2026-12-10"),
       procedureOf,
       today: "2026-12-10",
       registered: () => false,
@@ -174,7 +171,6 @@ describe("decisionDeadlines", () => {
       } as unknown as StudyData;
       return decisionDeadlines({
         overview: examOverview(data, today),
-        exams: allExams(data, today),
         procedureOf: (e) => moduleProcedureOf(law, e.moduleCode),
         today,
         registered: () => true,
@@ -185,10 +181,10 @@ describe("decisionDeadlines", () => {
     // Two papers, one application: the day after it is over, not due for the second paper.
     expect(row("StP", "2027-02-04")).toEqual([]);
     expect(row("OP GL")).toMatchObject([{ kind: "disadvantage", date: "2027-02-24", weeks: 1 }]);
-    // The oral part comes three months after the papers, when they are long over; the next Staatsprüfung, in September, asks anew.
+    // The oral part comes months after the papers and has no day of its own, entered alone too; the next papers have theirs.
     const both = ["2027-03-03", "2027-03-04", "2027-06-21"];
     for (const today of ["2027-02-04", "2027-03-04", "2027-03-20"]) expect(row("StP", today, both)).toEqual([]);
-    expect(row("StP", "2027-06-22", [...both, "2027-09-01", "2028-01-18"])).toMatchObject([{ date: "2027-08-04" }]);
-    expect(row("StP", "2027-09-02", [...both, "2027-09-01", "2028-01-18"])).toEqual([]);
+    expect(row("StP", "2027-05-10", ["2027-06-21"])).toEqual([]);
+    expect(row("StP", "2027-06-22", ["2027-06-21", "2027-09-01"])).toMatchObject([{ date: "2027-08-04" }]);
   });
 });

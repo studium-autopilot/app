@@ -181,7 +181,9 @@ export function milestoneLine(
   const meta = milestoneMeta(milestone, exam?.kind, unit);
   if (!exam || exam.met || exam.due === undefined) return meta;
   const { due, last } = ORIENTATION_LABEL[exam.kind];
-  const until = exam.assumed ? `Wiederholung ${meta}, nach einem früheren Fehlversuch eher` : `${last} ${meta}`;
+  const until = exam.assumed
+    ? `Wiederholung nur im Fachsemester nach dem Fehlversuch, längstens ${meta}`
+    : `${last} ${meta}`;
   return joinParts(dueAhead(exam, today) && `${due} bis ${fullDate(exam.due)}`, until);
 }
 
