@@ -1,20 +1,26 @@
 /** Journey definitions (onboardingToday) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, inView, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, inView, IPHONE, MENU, monday, next, showAll, tab, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
   // Termine, Prüfungen
   {
+    // The day tapped in the week stays chosen in the month.
     id: "termine-day",
     area: "termine",
-    covers: ["termine-month", "termine-day"],
+    covers: ["termine-week", "termine-month", "termine-day"],
     args: [
       ...monday("10:00"),
       ...IPHONE,
       "--route",
       "/termine",
-      ...expect("November 2026", "Montag, 16. November heute · 4 Lehrveranstaltungen · 10:00–17:45"),
+      ...expect("Vorlesungswoche 6 von 16", "Montag, 16. November heute · 4 Lehrveranstaltungen · 10:00–17:45"),
       ...tap("Mi 18., 1 Termin"),
       ...expect("Mittwoch, 18. November in 2 Tagen", "Abgabe Übungsblatt 4 S100 Mathe 12:00"),
+      ...tab("Monat"),
+      ...aria('button "Mi 18., 1 Termin, 3 Lehrveranstaltungen" [pressed]'),
+      "--tap-exact",
+      "Zu heute",
+      ...expect("Montag, 16. November heute"),
     ],
   },
   {
@@ -82,25 +88,21 @@ export const onboardingTodayJourneys = [
       ...IPHONE,
       "--route",
       "/termine",
-      ...aria('tab "Pflicht" [selected]'),
-      ...expect("freiwillige Termine ausgeblendet"),
+      ...aria('button "Zeigt nur Pflicht, auswählen"'),
+      ...expect("2 freiwillige Termine zeigen"),
       "--expect-not",
       "Fachschaftssitzung",
-      "--role",
-      "tab",
-      "--tap-exact",
-      "Alles",
+      ...showAll,
       ...expect("Fachschaftssitzung", "Athene Mentoring: Anmeldung für Studentinnen"),
       "--expect-not",
-      "freiwillige Termine ausgeblendet",
+      "freiwillige Termine zeigen",
       ...MENU,
       "--tap-exact",
       "Studium",
       ...MENU,
       "--tap-exact",
       "Termine",
-      ...aria('tab "Alles" [selected]'),
-      ...tap("Themen und Gruppen"),
+      ...tap("Zeigt alles, auswählen", "Themen und Gruppen"),
       ...expect("Karriere", "Quellen"),
     ],
   },
@@ -122,6 +124,7 @@ export const onboardingTodayJourneys = [
       "--back",
       ...tap("So 22., "),
       ...expect("Keine Termine an diesem Tag."),
+      ...tab("Monat"),
       ...tap("So 15., "),
       ...expect("Nichts, was du musst.", "2 freiwillige Termine zeigen"),
     ],

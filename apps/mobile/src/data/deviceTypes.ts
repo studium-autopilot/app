@@ -22,7 +22,7 @@ import type { PlanHandoff } from "../state/planHandoff";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
 import { MENSA_DEFAULTS, type MensaValues } from "./mensaValues";
-import type { DatesView, SyncProblem } from "../state/store";
+import type { DatesScale, DatesView, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
   state: "current" | "stale" | "failed" | "paused";
@@ -236,6 +236,8 @@ export interface DeviceValues {
   menuModulesOpen: boolean;
   /** Termine's switch "Pflicht | Alles". */
   datesView: DatesView;
+  /** How far Termine is zoomed out: "Woche | Monat | Semester". */
+  datesScale: DatesScale;
   /**
    * The programme the student asked for at "Mein Studiengang fehlt", kept until the request went out (`sentAt`) and after, for
    * its name in Deine Angaben (`services/programmeRequest.ts`). This device's only: the profile syncs just `other`.
@@ -460,6 +462,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   remindedDates: null,
   menuModulesOpen: false,
   datesView: "required",
+  datesScale: "week",
   programmeRequest: null,
   connector: NO_CONNECTOR,
   assistantReminder: null,

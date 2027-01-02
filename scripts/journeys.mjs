@@ -67,6 +67,7 @@ export const SMOKE_JOURNEYS = [
   "heute-ipad",
   "termine-day",
   "pruefungen",
+  "termine-heute",
   "unterlagen-tree",
   "lernplan",
   "karten-session",

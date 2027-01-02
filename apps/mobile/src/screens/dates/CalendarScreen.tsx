@@ -1,180 +1,177 @@
-import { parseIsoDate, type IsoDate } from "@studium-autopilot/core";
 import { useState } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useActions, useSnapshotSelector, type DatesView } from "../../state/store";
-import {
-  Card,
-  MonthGrid,
-  monthGridHeight,
-  monthYear,
-  Screen,
-  SPACE,
-  TAP,
-  Txt,
-  useHeldHeight,
-  useLayout,
-  useScreenRest,
-} from "../../ui";
+import { count, pageEnd, Screen, showActionSheet, SPACE, useLayout, useScreenRest } from "../../ui";
 import { useRefresh } from "../model/useRefresh";
 import { VpnNotice } from "../shared/VpnNotice";
 import { Agenda } from "./Agenda";
+import { Arrive } from "./Arrive";
 import { hiddenCount } from "./calendarDates";
-import { CALENDAR_BUTTON_INSET, CalendarHeaderIcon } from "./CalendarHeaderIcon";
-import { dayLabel } from "./calendarModel";
-import { DatesSwitch } from "./DatesSwitch";
+import { CalendarHead } from "./CalendarHead";
+import { CalendarPages } from "./CalendarPages";
+import { CalendarToolbar } from "./CalendarToolbar";
 import { DayPanel } from "./DayPanel";
 import { newDateOn } from "./openItem";
 import { TopicSheet } from "./TopicSheet";
 import { useCalendar } from "./useCalendar";
+import { useCalendarPage } from "./useCalendarPage";
+import { useDaySwipe } from "./useDaySwipe";
 import { useWindowFocus } from "./useWindowFocus";
 
+const RAIL = 320;
+/** The least an iPad's canvas takes, and what an upright one leaves under it for the list to show that it goes on. */
+const LEAST_CANVAS = 560;
+const PEEK = 132;
+
 /**
- * What the first screen keeps under an iPad's month: the card's head and foot, the gap, the selected day's line and two rows of
- * about 55 pt.
- */
-const DAY_ROOM = 276;
-/** The least an iPad's month takes: a low window scrolls rather than hide the dates behind "+n". */
-const LEAST_MONTH = 480;
-/**
- * Termine: the month across the full width (titles on an iPad, module codes on a phone; the exam periods and the time without
- * lectures as the ground of their days), the selected day under it on its time axis, then the agenda: every window open today by
- * its closing day ("Läuft": the registrations, whose own page this replaces), what comes week by week, and the semester's past,
- * folded. Over it all the switch "Pflicht | Alles" and the topics (`DatesSwitch`).
+ * Termine: one calendar, a week or a month at a time. A phone's week shows a picture of each day over the
+ * chosen day on its time axis; the month names what is due. Under it, or beside it on a
+ * wide iPad, the agenda: open registrations, then week by week what comes.
  */
 export function CalendarScreen() {
-  const { interests, stored } = useSnapshotSelector(
-    (s) => ({ interests: s.interests, stored: s.settings.datesView }),
+  const { interests, storedView } = useSnapshotSelector(
+    (s) => ({ interests: s.interests, storedView: s.settings.datesView }),
     shallowEqual,
   );
   const actions = useActions();
-  const { regular, gap } = useLayout();
-  const { fontScale } = useWindowDimensions();
+  const [view, setView] = useState<DatesView>(storedView);
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const calendar = useCalendar(view);
+  const refresh = useRefresh();
+  const { regular, wide, gap, edge } = useLayout();
+  const page = useCalendarPage(calendar.study.calendar, regular ? "month" : undefined);
   const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
-  const canvas = rest.value !== null ? Math.max(LEAST_MONTH, rest.value - DAY_ROOM) : null;
-  const focus = useWindowFocus({ ready: !regular || canvas !== null, covered: insets.top });
-  const [width, setWidth] = useState(0);
-  const refresh = useRefresh();
-  const [view, setView] = useState<DatesView>(stored);
-  const calendar = useCalendar(view);
-  const { today, events, entries, phases, itemsOn } = calendar;
-  const start = parseIsoDate(today) ?? { year: 2026, month: 1, day: 1 };
-  const [month, setMonth] = useState({ year: start.year, month: start.month });
-  const [selected, setSelected] = useState<IsoDate>(today);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const step = (delta: number) =>
-    setMonth(({ year, month: m }) => {
-      const index = year * 12 + (m - 1) + delta;
-      return { year: Math.floor(index / 12), month: (index % 12) + 1 };
-    });
-  // Obsidian's head had "Heute"; it shows where the month or the day isn't today's.
-  const away = month.year !== start.year || month.month !== start.month || selected !== today;
+  const { scale, selected } = page;
+  const rail = wide;
+  // Beside the month the agenda scrolls in a column of its own, which begins below the status bar.
+  const focus = useWindowFocus({ ready: !regular || rest.value !== null, covered: rail ? 0 : insets.top });
+  const swipe = useDaySwipe(page.stepDay);
   const show = (next: DatesView) => {
     setView(next);
     void actions.settings.setDatesView(next);
   };
-  const toToday = () => {
-    setMonth({ year: start.year, month: start.month });
-    setSelected(today);
-  };
-  // A day with fewer dates, or a month of five weeks, must not shorten the page: the month would move under the finger.
-  const hold = useHeldHeight();
+  const hidden = hiddenCount(calendar.all, calendar.semesterStart);
+  const choose = () =>
+    showActionSheet(
+      {
+        title: "Was Termine zeigt",
+        options: [
+          view === "required" ? "✓ Nur Pflicht" : "Nur Pflicht",
+          `${view === "all" ? "✓ " : ""}Alles, auch ${count(hidden, "freiwilliger Termin", "freiwillige Termine")}`,
+          "Themen und Gruppen",
+          "Abbrechen",
+        ],
+        cancelButtonIndex: 3,
+      },
+      (index) => {
+        if (index === 0) show("required");
+        if (index === 1) show("all");
+        if (index === 2) setTopicsOpen(true);
+      },
+    );
 
-  // The month takes its height before its width is known, so nothing under it moves when it is drawn.
-  const monthHeight = canvas ?? (regular ? 1 : monthGridHeight(month.year, month.month, fontScale));
-
-  // The month is the page's main object: its name in the serif of a card's head (`section`, as Lernplan's "Heute"), not a caps
-  // label (review o4: "NOVEMBER 2026" at 11 pt was the weakest head on the page); it wraps rather than shrinks at larger text.
-  const monthCard = (
-    <Card>
-      <View style={styles.monthHead}>
-        <View accessibilityRole="header" style={styles.monthName}>
-          <Txt variant="section">{monthYear(month.year, month.month)}</Txt>
-        </View>
-        <View style={styles.headerButtons}>
-          {away ? (
-            <Pressable
-              onPress={toToday}
-              accessibilityRole="button"
-              accessibilityLabel="Zu heute"
-              hitSlop={4}
-              style={styles.todayButton}
-            >
-              <Txt variant="meta" tone="accentText" weight="semibold">
-                Heute
-              </Txt>
-            </Pressable>
-          ) : null}
-          <CalendarHeaderIcon name="chevron.left" label="Voriger Monat" onPress={() => step(-1)} />
-          <CalendarHeaderIcon name="chevron.right" label="Nächster Monat" onPress={() => step(1)} />
-        </View>
-      </View>
-      <View style={{ minHeight: monthHeight }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {width > 0 && (!regular || canvas !== null) ? (
-          <MonthGrid
-            year={month.year}
-            month={month.month}
-            today={today}
-            selected={selected}
-            entries={entries}
-            onSelect={setSelected}
-            dayLabel={(day) =>
-              dayLabel(
-                events,
-                day,
-                phases.phaseOn(day),
-                itemsOn(day).timed.filter((item) => item.kind === "lecture").length,
-              )
-            }
-            phaseOn={phases.phaseOn}
-            width={width}
-            {...(canvas !== null ? { height: canvas } : {})}
-          />
-        ) : null}
-      </View>
-    </Card>
+  const day = (
+    <View {...swipe}>
+      <Arrive id={selected} towards={page.towards} how="slide">
+        <DayPanel
+          day={selected}
+          calendar={calendar}
+          {...(regular ? {} : { onToday: page.toToday })}
+          onShowAll={() => show("all")}
+        />
+      </Arrive>
+    </View>
   );
+  const agenda = <Agenda calendar={calendar} selected={selected} panel windowPlace={focus.place} />;
+  // ≡ floats over the lower right corner. Beside the month the rail keeps the room itself, and the page
+  // doesn't scroll by it.
+  const menuRoom = pageEnd(insets.bottom, edge) - SPACE.l;
+  const kept = wide ? 0 : PEEK;
+  const canvas = Math.max(LEAST_CANVAS, (rest.value ?? 0) - kept);
 
   return (
     <>
       <Screen
         {...refresh}
-        scrollRef={focus.scroll}
-        onScrollBeginDrag={rest.freeze}
-        head={{
-          title: "Termine",
-          actions: [{ icon: "plus", label: "Neuer Termin", onPress: () => newDateOn(selected) }],
-        }}
+        {...(rail ? { endInside: menuRoom } : { scrollRef: focus.scroll })}
+        {...(regular
+          ? { ownHead: true, gap: SPACE.m, onScrollBeginDrag: rest.freeze }
+          : {
+              head: {
+                title: "Termine",
+                actions: [
+                  {
+                    icon:
+                      view === "all"
+                        ? ("line.3.horizontal.decrease.circle" as const)
+                        : ("line.3.horizontal.decrease.circle.fill" as const),
+                    label: view === "all" ? "Zeigt alles, auswählen" : "Zeigt nur Pflicht, auswählen",
+                    onPress: choose,
+                  },
+                  { icon: "plus" as const, label: "Neuer Termin", onPress: () => newDateOn(selected) },
+                ],
+              },
+            })}
       >
-        <View style={[{ gap }, hold.style]} onLayout={hold.onLayout}>
-          <VpnNotice />
-          <DatesSwitch
+        {regular ? (
+          <CalendarToolbar
+            page={page}
             view={view}
-            onChange={show}
-            hidden={hiddenCount(calendar.all, calendar.semesterStart)}
+            onView={show}
             topicsOff={interests.hiddenTopics.size}
-            onTopics={() => setFilterOpen(true)}
+            onTopics={() => setTopicsOpen(true)}
           />
-          <View onLayout={rest.measure}>{monthCard}</View>
-          <DayPanel day={selected} calendar={calendar} onShowAll={() => show("all")} />
-          <Agenda calendar={calendar} selected={selected} panel windowPlace={focus.place} />
-        </View>
+        ) : null}
+        <VpnNotice />
+        {regular ? (
+          <View style={[styles.body, { gap: SPACE.l }]} onLayout={rest.measure}>
+            {rest.value === null ? null : (
+              <>
+                <View style={styles.canvas}>
+                  <CalendarPages calendar={calendar} page={page} height={canvas} />
+                </View>
+                {rail ? (
+                  <ScrollView
+                    ref={focus.scroll}
+                    style={{ width: RAIL, flexGrow: 0, height: canvas }}
+                    contentContainerStyle={{ gap, paddingBottom: menuRoom }}
+                    nestedScrollEnabled
+                  >
+                    {day}
+                    {agenda}
+                  </ScrollView>
+                ) : null}
+              </>
+            )}
+          </View>
+        ) : (
+          <View style={{ gap: SPACE.s }}>
+            <CalendarHead
+              title={page.title(false)}
+              place={page.place}
+              scale={scale}
+              onScale={page.zoom}
+              {...(desktopScreens() ? { onStep: page.step } : {})}
+            />
+            <CalendarPages calendar={calendar} page={page} />
+          </View>
+        )}
+        {rail ? null : (
+          <View style={{ gap: gap * 1.5 }}>
+            {day}
+            {agenda}
+          </View>
+        )}
       </Screen>
-      <TopicSheet visible={filterOpen} onClose={() => setFilterOpen(false)} />
+      <TopicSheet visible={topicsOpen} onClose={() => setTopicsOpen(false)} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  monthHead: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
-  monthName: { flex: 1, minWidth: 0 },
-  // The buttons keep their 44 pt squares without making the head taller; the last glyph ends at the card's padding.
-  headerButtons: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: -CALENDAR_BUTTON_INSET,
-    marginRight: -CALENDAR_BUTTON_INSET,
-  },
-  todayButton: { height: TAP, paddingHorizontal: SPACE.s, justifyContent: "center" },
+  body: { flexDirection: "row", alignItems: "flex-start" },
+  canvas: { flex: 1, minWidth: 0 },
 });

@@ -3,7 +3,7 @@
  * never shows, one journey per page they are on. The rules of `journeys.mjs` hold; each check here fails without `--demo edge`
  * (the map's lines say how).
  */
-import { aria, expect, IPHONE, MENU, monday, tap } from "./journeys-args.mjs";
+import { aria, expect, IPHONE, MENU, monday, showAll, tap } from "./journeys-args.mjs";
 
 const EDGE = ["--demo", "edge"];
 
@@ -45,11 +45,12 @@ export const EDGE_JOURNEYS = [
       ...IPHONE,
       "--route",
       "/termine",
-      ...expect("November 2026"),
-      ...tap("Alles", "Abende mit Literatur und Musik, läuft"),
+      ...expect("Montag, 16. November"),
+      ...showAll,
+      ...tap("Abende mit Literatur und Musik, läuft"),
       ...expect("geprüft 12.11.2026"),
       "--back",
-      ...expect("November 2026"),
+      ...expect("Montag, 16. November"),
       "--tap-exact",
       "Abgabe Übungsblatt 4, Mi 18.11. · in 2 Tagen · 12:00 · S100 Mathe",
       ...tap("Erledigt", "Zurück"),
@@ -101,8 +102,7 @@ export const EDGE_JOURNEYS = [
       ...MENU,
       "--tap-exact",
       "Termine",
-      "--tap-exact",
-      "Alles",
+      ...showAll,
       ...aria(
         'button "Anmeldung: Wie Märkte Vertrauen schaffen: Ökonomie der Reputation, freiwillig, läuft seit Fr 13.11. · bis Fr 20.11. · in 4 Tagen"',
       ),

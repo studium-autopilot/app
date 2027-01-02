@@ -34,6 +34,7 @@ export { LockCard, type LoginLock } from "./primitives/LockCard";
 export { Swatch } from "./primitives/ModuleTag";
 export { NEWS_DOT, NewsDot } from "./primitives/NewsBadge";
 export { NoticeLine } from "./primitives/NoticeLine";
+export { Pager } from "./primitives/Pager";
 export { Pill } from "./primitives/Pill";
 export { SafariEnd } from "./primitives/SafariEnd";
 export { SearchField } from "./primitives/SearchField";

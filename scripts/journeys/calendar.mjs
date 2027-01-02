@@ -1,5 +1,5 @@
-/** Journey definitions (Termine: registrations, the month, a new date) for scripts/journeys.mjs. */
-import { aria, expect, inView, IPHONE, monday, tap } from "../journeys-args.mjs";
+/** Journey definitions (Termine: registrations, the calendar's pages, a new date) for scripts/journeys.mjs. */
+import { aria, expect, inView, IPHONE, monday, tab, tap } from "../journeys-args.mjs";
 
 export const calendarJourneys = [
   {
@@ -39,6 +39,74 @@ export const calendarJourneys = [
     ],
   },
   {
+    // The ‹ › beside the title turn the pages, and a chosen day keeps its page in a window of another width.
+    id: "termine-pages",
+    area: "termine",
+    covers: ["termine-pages"],
+    args: [
+      ...monday("10:00"),
+      "--viewport",
+      "ipad",
+      "--route",
+      "/termine",
+      ...expect("November 2026"),
+      ...tap("Nächster Monat"),
+      ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
+      "--resize",
+      "1200x900",
+      "--wait",
+      "500",
+      ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
+      ...inView("Di 1., 0 Termine, 4 Lehrveranstaltungen"),
+      ...tap("Zu heute"),
+      ...expect("November 2026", "Vorlesungswoche 6 von 16"),
+    ],
+  },
+  {
+    // A narrow window of the Windows app: a mouse can't swipe, so ‹ › stand beside the title there.
+    id: "termine-window",
+    area: "termine",
+    covers: ["termine-window"],
+    args: [
+      ...monday("10:00"),
+      "--desktop",
+      "--viewport",
+      "ipad-narrow",
+      "--route",
+      "/termine",
+      ...tap("Nächste Woche"),
+      ...expect("Vorlesungswoche 7 von 16"),
+      ...tab("Monat"),
+      ...tap("Nächster Monat"),
+      ...expect("Dezember"),
+    ],
+  },
+  {
+    // "Zu heute" pressed while the next week still rolls in: today stays chosen, and its week rolls back into sight.
+    id: "termine-heute",
+    area: "termine",
+    covers: ["termine-heute"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--route",
+      "/termine",
+      ...tap("Di 17., "),
+      ...aria('button "Di 17., 1 Termin, 4 Lehrveranstaltungen" [pressed]'),
+      "--roll-then-tap",
+      "Zu heute",
+      ...expect("Vorlesungswoche 6 von 16"),
+      ...inView("Mo 16., 0 Termine, 4 Lehrveranstaltungen"),
+    ],
+  },
+  {
+    // A phone's month names the module that is due in the day's cell.
+    id: "termine-codes",
+    area: "termine",
+    covers: ["termine-codes"],
+    args: [...monday("10:00"), ...IPHONE, "--route", "/termine", ...tab("Monat"), ...inView("S100")],
+  },
+  {
     // A title in the month lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
     id: "termine-more",
     area: "termine",
@@ -50,7 +118,8 @@ export const calendarJourneys = [
       "--route",
       "/termine",
       ...expect("November 2026"),
-      ...tap("Alles", "New Horizons"),
+      ...tab("Alles"),
+      ...tap("New Horizons"),
       ...expect("Donnerstag, 29. Oktober"),
       ...aria('button "Do 29., 3 Termine, 5 Lehrveranstaltungen" [pressed]'),
     ],
@@ -101,25 +170,9 @@ export const calendarJourneys = [
       "--expect-not",
       "Das Ende liegt vor dem Anfang.",
       ...tap("Hinzufügen"),
-      ...expect("November 2026"),
+      ...expect("Montag, 16. November"),
       ...tap("Mi 18., "),
       ...expect("Testtermin m1 18:00–19:15"),
-    ],
-  },
-  {
-    // A phone's month names the module that is due in the day's cell, and a break is the ground of its days.
-    id: "termine-codes",
-    area: "termine",
-    covers: ["termine-codes"],
-    args: [
-      ...monday("10:00"),
-      ...IPHONE,
-      "--route",
-      "/termine",
-      ...inView("S100"),
-      ...tap("Nächster Monat"),
-      ...expect("Dezember 2026"),
-      ...aria('button "Do 24., 1 Termin, vorlesungsfrei"'),
     ],
   },
 ];
