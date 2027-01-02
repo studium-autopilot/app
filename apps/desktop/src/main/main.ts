@@ -21,14 +21,16 @@ import {
   safeStorage,
   session,
   shell,
+  utilityProcess,
 } from "electron";
 // The platform over WebCrypto and the web streams, its own entry so the app's client bundle stays without it.
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
 import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
-import { createMainFiles } from "./files/documents";
+import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
+import { createPdfTexts } from "./files/pdfText";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
@@ -101,7 +103,13 @@ function start(profileFolder: string | null, query: string): void {
     decrypt: async (sealed) => (await safeStorage.decryptStringAsync(Buffer.from(sealed))).result,
   });
   const watch = createLoginWatch({ store: loginStateFile(join(profile.data, "login-state.json")), clock: systemClock });
-  const files = createMainFiles({ documents: profile.documents, tmp: profile.tmp, attachments });
+  // Nothing of the app's environment, command line or output goes to the process that parses strangers' files.
+  const pdfTexts = createPdfTexts(() =>
+    utilityProcess.fork(join(__dirname, "pdfText.cjs"), [], { serviceName: "PDF-Text", env: {}, stdio: "ignore" }),
+  );
+  const files = createMainFiles({ documents: profile.documents, tmp: profile.tmp, attachments }, DISK_IO, (full) =>
+    pdfTexts.read(full),
+  );
   // Read before anything opens it: a new database means a relay space in the vault is an earlier install's (`relay/mainRelay.ts`).
   const newDatabase = isNewAppDatabase(profile.data);
   const databases = createDatabases(profile.data);
@@ -171,6 +179,7 @@ function start(profileFolder: string | null, query: string): void {
   });
   app.on("will-quit", () => {
     mail.closeAll();
+    pdfTexts.close();
     databases.closeAll();
   });
 
