@@ -25,7 +25,7 @@ static void CALLBACK onFetch(const CF_CALLBACK_INFO* info, const CF_CALLBACK_PAR
   fetches++;
   say("fetch " + std::string(offline ? "REFUSED " : "") + narrow(who) + " " + std::to_string(at) + "+" + std::to_string(left) + "/" + std::to_string(size) + " " + narrow(fs::path(info->NormalizedPath).filename().wstring()));
   CF_OPERATION_INFO op{}; op.StructSize = sizeof(op); op.Type = CF_OPERATION_TYPE_TRANSFER_DATA; op.ConnectionKey = info->ConnectionKey; op.TransferKey = info->TransferKey; op.RequestKey = info->RequestKey;
-  CF_OPERATION_PARAMETERS o{}; o.ParamSize = CF_SIZE_OF_OP_PARAM(TransferData);
+  CF_OPERATION_PARAMETERS o{}; o.ParamSize = (ULONG)(FIELD_OFFSET(CF_OPERATION_PARAMETERS, TransferData) + sizeof(o.TransferData));
   if (offline) { o.TransferData.CompletionStatus = (NTSTATUS)0xC000CF12L; o.TransferData.Offset = p->FetchData.RequiredFileOffset; o.TransferData.Length = p->FetchData.RequiredLength; HRESULT r = CfExecute(&op, &o); if (FAILED(r)) say("refuse failed " + hex(r)); return; }
   std::ifstream in(fs::path(store), std::ios::binary); in.seekg(at); std::vector<char> buf(1 << 20);
   while (left > 0) {
