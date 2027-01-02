@@ -1,8 +1,10 @@
 /**
- * Verified campus directory entries for all 31 non-WiWi departments bundled in `data/catalogs/`.
+ * Verified campus directory entries for all non-WiWi departments bundled in `data/catalogs/`.
  * Spread into `CONTACTS`, `STUDY_LINKS`, `PLACES` and `PORTALS`.
  */
 import type { Contact, Place, Portal } from "../types";
+import { LEHRAMT_CONTACTS } from "./lehramtContacts";
+import { LEHRAMT_LINKS, LEHRAMT_PLACES, LEHRAMT_PORTALS } from "./lehramtPages";
 import {
   MATHNAT_ARCHAEOLOGY_CONTACTS,
   MATHNAT_ARCHAEOLOGY_LINKS,
@@ -49,6 +51,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...WISO_EZW_EKW_CONTACTS,
   ...WISO_SPORT_CONTACTS,
   ...WISO_THEOL_JURA_CONTACTS,
+  ...LEHRAMT_CONTACTS,
   ...PHIL_NEUPHIL_CONTACTS,
   ...PHIL_SPRACH_NEUPHIL_CONTACTS,
   ...PHIL_PHIL_HIST_CONTACTS,
@@ -64,6 +67,7 @@ export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...MATHNAT_ARCHAEOLOGY_LINKS,
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
+  ...LEHRAMT_LINKS,
   ...PHIL_LINKS_A,
   ...PHIL_LINKS_B,
   ...PHIL_ARCH_MUSIC_LINKS,
@@ -73,6 +77,7 @@ export const DEPARTMENT_PLACES: readonly Place[] = [
   ...MATHNAT_PLACES,
   ...MATHNAT_ARCHAEOLOGY_PLACES,
   ...WISO_OTHER_PLACES,
+  ...LEHRAMT_PLACES,
   ...PHIL_PLACES,
   ...PHIL_ARCH_MUSIC_PLACES,
 ];
@@ -81,6 +86,7 @@ export const DEPARTMENT_PORTALS: readonly Portal[] = [
   ...MATHNAT_PORTALS,
   ...MATHNAT_ARCHAEOLOGY_PORTALS,
   ...WISO_OTHER_PORTALS,
+  ...LEHRAMT_PORTALS,
   ...PHIL_PORTALS,
   ...PHIL_ARCH_MUSIC_PORTALS,
 ];

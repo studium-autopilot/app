@@ -4,9 +4,15 @@
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
- * deadline (`-psychologie`, `-informatik`, `-biologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
- * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
- * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
+ * deadline (`-psychologie`, `-informatik`, `-biologie`, `-zith`). Unconfirmed, so the app shows no date: the B.Ed.'s last day to
+ * withdraw, on which the sources contradict each other (read 02.01.2027). Its general part, never amended there: "bis einschließlich
+ * zwölf Werktage (ohne Samstage) vor dem ersten Tag des Prüfungstermins", an oral exam "am vierten Werktag" (§ 25 Abs. 2, S. 488).
+ * The Prüfungsamt of the natural sciences, for the seven subjects it is responsible for (`-mnf`, `-biologie`, `-informatik`): "Bis
+ * 23:59 Uhr am Tag vor der Prüfung (MNF-Sonderregelung)"; the Zentrum für Islamische Theologie for its B.Ed. and M.Ed. (`-zith`):
+ * "bis einschließlich einen Werktag (ohne Samstage) vor der Prüfung", an oral one three, where the M.Ed.'s general part says six. The
+ * other subjects' offices name no day, so nothing but the ordinance is cited for them. An exam imported from a B.Sc. follows that
+ * programme's rule (§ 25 Abs. 6). Programmes of other departments that keep a general part of their own from before 2021 have it
+ * here too, with its own name.
  */
 
 import type { LehramtRef } from "./lehramtSources";
@@ -62,6 +68,27 @@ const BIO_FAQ: RuleSource = {
   url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/faqs/studium-allg/",
 };
 export const BIO_CERTIFICATE: IllnessRule["certificate"] = { workingDays: 3, sources: [BIO_FAQ] };
+
+/**
+ * The Zentrum für Islamische Theologie's page on Modulprüfungen, for its B.A., B.Ed. and M.Ed.: who falls ill after the last day to
+ * withdraw tells the Prüfungsfachberatung in writing "unverzüglich (spätestens am Tag nach der Säumnis)", with the certificate (read
+ * 29.12.2026).
+ */
+export const ZITH_MODULPRUEFUNGEN: RuleSource = {
+  doc: "Website des Zentrums für Islamische Theologie",
+  ref: "Modulprüfungen",
+  kind: "website",
+  url: "https://uni-tuebingen.de/de/57483",
+};
+export const ZITH_CERTIFICATE: IllnessRule["certificate"] = { calendarDays: 1, sources: [ZITH_MODULPRUEFUNGEN] };
+
+/** What contradicts the B.Ed.'s general part on the last day to withdraw (the quotes: this file's head). */
+export const MNF_WITHDRAWAL: RuleSource = {
+  doc: "Website des Prüfungsamts",
+  ref: "Fristen naturwissenschaftlicher Fächer",
+  kind: "office",
+  url: "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/naturwissenschaftliche-faecher-und-mathematik/fristen-pruefungsanmeldung-und-bachelor-masterarbeit/",
+};
 
 /** Where the university publishes the Rahmenordnungen for every department: Amtliche Bekanntmachungen Nr. 4/2021. */
 export const AMTLBEK_2021 =
@@ -138,12 +165,15 @@ export function rahmenordnung(
   };
 }
 
-/** The Lehramt's general parts: their own paragraphs, retakes counted from the first failure, no Überdenkung, no deadline for a Nachteilsausgleich. */
+/**
+ * The Lehramt's general parts: their own paragraphs, retakes counted from the first failure, no Überdenkung, no deadline for a
+ * Nachteilsausgleich. `doubt`: the last day to withdraw isn't certain, for all exams or the oral ones, and whose page says another.
+ */
 export function lehramt(
   id: string,
   name: string,
   writtenWorkingDays: number,
-  unconfirmed: boolean,
+  doubt: { exams: "all" | "oral"; office?: RuleSource } | null,
   source: (ref: LehramtRef) => RuleSource,
   certificate: IllnessRule["certificate"] = null,
 ): ExamProcedure {
@@ -154,8 +184,9 @@ export function lehramt(
       writtenWorkingDays,
       oralWorkingDays: id.startsWith("bed2015") ? 4 : 6,
       saturdayCounts: false,
-      sources: [source("§ 25 Abs. 2")],
-      ...(unconfirmed ? { unconfirmed: true as const } : {}),
+      sources: [source("§ 25 Abs. 2"), ...(doubt?.office ? [doubt.office] : [])],
+      ...(doubt?.exams === "all" ? { unconfirmed: true as const } : {}),
+      ...(doubt?.exams === "oral" ? { oralUnconfirmed: true as const } : {}),
     },
     illness: { sources: [source("§ 25 Abs. 3")], certificate },
     noShow: { sources: [source("§ 25 Abs. 1 und 4")] },
