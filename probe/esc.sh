@@ -53,5 +53,29 @@ else shot missing; say "mail's question, Esc" "NO PAGE"; fi
 # With nothing open Esc still goes back.
 n=$((n + 1)); start /mensa; await '(^|\|)Filter und Preise' 90; sleep 4; adb shell input keyevent 111; sleep 3; shot back
 sees 'Guten |Gute Nacht' && say "Mensa, Esc goes back" "Heute" || say "Mensa, Esc goes back" "NOT HEUTE"
+# A search field: Esc empties it and typing goes on without a tap; once more from the empty field closes the page.
+field() { dump; python3 - "$out/ui.xml" <<'PY'
+import sys, xml.etree.ElementTree as E
+f = [n for n in E.parse(sys.argv[1]).iter("node") if n.get("class") == "android.widget.EditText"]
+print(f"'{f[0].get('text')}' focus={f[0].get('focused')}" if f else "no field")
+PY
+}
+ime() { adb shell dumpsys input_method | grep -o "mInputShown=[a-z]*" | head -1; }
+search() {
+  n=$((n + 1)); start /studium/suche; await 'suchen' 90 || { shot missing; say "$1" "NO PAGE"; return; }
+  sleep 4; adb shell input tap $(at 'android.widget.EditText|suchen'); sleep 2; adb shell input text st; sleep 1
+  say "$1, typed" "$(field) $(ime)"; shot typed
+  for k in 1 2 3; do
+    adb shell input keyevent 111; sleep 2; say "$1, Esc $k" "$(field) $(ime)"; shot "esc$k"
+    [ $k = 1 ] && { adb shell input text m; sleep 1; say "$1, then m" "$(field)"; }
+  done
+}
+search "search"
+for k in $(adb shell pm list packages -d | tr -d '\r' | sed 's/package://' | grep -i inputmethod); do adb shell pm enable $k > /dev/null; done
+adb shell settings put secure show_ime_with_hard_keyboard 1; sleep 3
+adb shell ime set $(adb shell ime list -s -a | tr -d '\r' | grep -i latin | head -1) > /dev/null; sleep 3
+search "search with the keyboard on screen"
+adb shell settings put secure show_ime_with_hard_keyboard 0
+for k in $(adb shell ime list -s | tr -d '\r'); do adb shell pm disable-user --user 0 ${k%%/*} > /dev/null; done
 adb logcat -d | grep -E "FATAL|AndroidRuntime" | head -20 > "$out/crashes.txt"; say "crashes" "$(grep -c FATAL "$out/crashes.txt")"
 exit 0
