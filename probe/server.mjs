@@ -38,6 +38,9 @@ try {
   await app.evaluate((_e, pem) => globalThis.saTrust(pem), readFileSync("cert/ca.pem", "utf8"));
   await click("Verbindung prüfen"); check("confirmed once: no second window, and the check works", await shows("Verbindung geprüft")); shot("4-checked");
   check("before the consent only the test file", (await server()).log.every((l) => !/blobs\/./.test(l)) && blobs(await server(), "dav.example.org").length === 0);
+  await fill("https://dav.example.org/umgezogen"); await click("Verbindung prüfen"); answer("Bestätigen"); check("an address that redirects: not reachable", await shows("Server nicht erreichbar.")); shot("4b-redirect");
+  { const l = (await server()).log; check("and nothing follows it", l.some((x) => x.includes("umgezogen")) && !l.some((x) => x.includes("other."))); }
+  await fill("https://dav.example.org/ablage");
   await click("Zustimmen und einschalten"); check("on", await shows("dav.example.org/ablage")); check("the copy is complete", await shows("vollständig", 120_000)); shot("5-complete");
   let s = await server(); const mine = new Set(walk(docs).filter((f) => statSync(f).size <= 50 * 1024 * 1024).map(sha)); const there = blobs(s, "dav.example.org");
   check(`every document is there with its bytes (${there.length} of ${mine.size})`, there.length > 3 && whole(s, "dav.example.org") && there.every(([, f]) => mine.has(f.sha)) && [...mine].filter((h) => !there.some(([, f]) => f.sha === h)).length === 0);

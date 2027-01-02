@@ -3,15 +3,13 @@ param([string]$Button, [string]$Shot, [int]$Tries = 30)
 . $PSScriptRoot\common.ps1
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-$A = [Windows.Automation.AutomationElement]; $S = [Windows.Automation.TreeScope]
-$want = if ($Button -eq 'none') { 'Abbrechen' } else { $Button }
-$named = New-Object Windows.Automation.PropertyCondition($A::NameProperty, $want); $isButton = New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty, 'Button')
-$both = New-Object Windows.Automation.AndCondition($named, $isButton)
-$b = $null
-foreach ($i in 1..$Tries) { foreach ($w in $A::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition)) { if ($w.Current.Name -match 'Studium|Electron|desktop') { $b = $w.FindFirst('Descendants', $both); if ($b) { break } } }; if ($b) { break }; Start-Sleep -Milliseconds 500 }
-if (-not $b) { 'no window'; exit }
-$walk = [Windows.Automation.TreeWalker]::ControlViewWalker; $d = $b; while (($p = $walk.GetParent($d)) -and $d.Current.ClassName -ne '#32770') { $d = $p }
-$texts = $d.FindAll('Descendants', (New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, [Windows.Automation.ControlType]::Text))) | % { $_.Current.Name }
-"window: $($texts -join ' | ')"
-if ($Shot) { Start-Sleep 1; Shot $Shot }
-if ($Button -ne 'none') { $r = $b.Current.BoundingRectangle; powershell -NoProfile -ExecutionPolicy Bypass -File $PSScriptRoot\input.ps1 -What click -X ([int]($r.X + $r.Width / 2)) -Y ([int]($r.Y + $r.Height / 2)) }
+Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t); }'
+$h = [IntPtr]::Zero
+foreach ($i in 1..$Tries) { $h = [W]::FindWindow('#32770', 'Studium Autopilot'); if ($h -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
+if ($h -eq [IntPtr]::Zero) { 'no window'; exit }
+Start-Sleep -Milliseconds 700
+$all = [Windows.Automation.AutomationElement]::FromHandle($h).FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)
+"window: $(($all | % { $_.Current.Name } | ? { $_ } | Select-Object -Unique) -join ' | ')"
+if ($Shot) { Shot $Shot }
+$b = $all | ? { $_.Current.Name -eq $Button } | Select-Object -First 1
+if ($b) { $r = $b.Current.BoundingRectangle; powershell -NoProfile -ExecutionPolicy Bypass -File $PSScriptRoot\input.ps1 -What click -X ([int]($r.X + $r.Width / 2)) -Y ([int]($r.Y + $r.Height / 2)) } elseif ($Button -ne 'none') { "no button $Button" }

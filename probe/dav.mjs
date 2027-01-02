@@ -8,6 +8,7 @@ createServer({ key: readFileSync("cert/key.pem"), cert: readFileSync("cert/cert.
   const end = (c, b = "", h = {}) => s.writeHead(c, h).end(b); const parent = path.replace(/[^/]+\/?$/, "");
   q.on("error", () => 0); q.on("data", (d) => { parts.push(d); if (cut === "upload" && q.method === "PUT" && path.includes("/blobs/")) { cut = null; files.set(path, Buffer.concat(parts).subarray(0, 5)); log.push(`CUT ${path}`); q.socket.destroy(); } });
   q.on("end", () => setTimeout(() => {
+    if (path.startsWith("dav.example.org/umgezogen/")) return end(301, "", { location: "https://other.example.org/neu/" + path.slice(26) });
     if (q.headers.authorization !== good) return end(401);
     const body = Buffer.concat(parts);
     if (q.method === "MKCOL") return dirs.has(path) ? end(405) : dirs.has(parent) ? (dirs.add(path), end(201)) : end(409);
