@@ -126,7 +126,8 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const place = await placeOf(rt);
   const before = rt.device.mirror.place;
   // Notes from another folder are none these files go on from: forgotten, the worst is a copy too many on the server.
-  if (place !== null && place !== before) await save(rt, before === null ? { place } : { place, mine: {}, hashes: {} });
+  if (place !== null && place !== before)
+    await save(rt, { place, mine: {}, ...(before === null ? {} : { hashes: {} }) });
   const m = rt.device.mirror;
   const address = m.address;
   const live = () => {
@@ -210,7 +211,8 @@ async function contact(
   const remoteProblem = problemOf(remote, [200, 404]);
   if (remoteProblem || !remote) return stop(remoteProblem ?? "unreachable");
   const contactAt = rt.deps.clock.now();
-  let server: readonly ManifestFile[] = [];
+  // No list on the server, or one cut off on its way: what this device last named there.
+  let server: readonly ManifestFile[] = m.named;
   const remoteSha = remote.status === 200 ? await rt.deps.sha256(encoder.encode(remote.body)) : null;
   if (remoteSha !== null) {
     const read = readManifest(remote.body);
@@ -236,8 +238,9 @@ async function contact(
   // There, but not whole, or nothing says that it is: neither known, so it goes up again and replaces nothing, nor gone.
   const unproven = new Set<string>();
   const here = new Set(entries.map((entry) => entry.sha256));
+  const ids = new Set(entries.map((entry) => entry.id));
   const listed = new Set(server.map((file) => file.sha256));
-  for (const { sha256: sha, size } of [...entries, ...server, ...m.unnamed.map((one) => one.file)]) {
+  for (const { sha256: sha, size, ...one } of [...entries, ...server, ...m.unnamed.map(({ file }) => file)]) {
     if (over()) break;
     if (known.has(sha) || gone.has(sha) || unproven.has(sha)) continue;
     const head = await http({ method: "HEAD", path: `blobs/${sha}`, signal });
@@ -249,8 +252,14 @@ async function contact(
     const whole = head?.size === undefined ? listed.has(sha) : head?.size === size;
     if (head?.status !== 200) gone.add(sha);
     else if (whole) known.add(sha);
-    // A part no manifest names, of a file this device no longer has like that: nothing can complete it.
-    else if (head.size !== undefined && !here.has(sha) && !listed.has(sha)) gone.add(sha);
+    // No list names it, and this device has the file with other content or not at all: nothing can complete a part. Without a
+    // size it may be the whole one, which counts only while the file is out of reach.
+    else if (
+      !here.has(sha) &&
+      !listed.has(sha) &&
+      (head.size !== undefined || ids.has("id" in one ? one.id : one.iliasId))
+    )
+      gone.add(sha);
     else unproven.add(sha);
   }
   const current: MirrorEntry[] = [...entries];
@@ -348,9 +357,10 @@ async function contact(
     mine: mineAfter(mine, { entries: current, known, deleted, open }),
   });
 
-  // Only once the new manifest is up: until then the old one names them. And only while every file of this device is up and whole:
-  // what one of them replaced may be the last whole version there.
-  for (const blob of pending === 0 ? [...dropping] : []) {
+  // Only once the new manifest is up: until then the old one names them. And only while all it names and every file of this device
+  // is there and whole: what one of them replaced may be the last whole version.
+  const whole = pending === 0 && files.every((file) => known.has(file.sha256));
+  for (const blob of whole ? [...dropping] : []) {
     if (over()) break;
     const answer = await http({ method: "DELETE", path: `blobs/${blob}`, signal });
     if (problemOf(answer, [200, 204, 404])) break;

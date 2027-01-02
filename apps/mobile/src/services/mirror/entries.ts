@@ -20,7 +20,9 @@ import type { FileHash, MirrorValues } from "./values";
 
 type Hashes = Record<string, FileHash>;
 
-export interface DiskEntries extends Pick<MirrorDocuments, "deleted" | "replaced"> {
+export interface DiskEntries extends Pick<MirrorDocuments, "replaced"> {
+  /** The documents whose file the student deleted, with the download it was. */
+  deleted: ReadonlyMap<string, number | null>;
   entries: MirrorEntry[];
   /** The hash cache for the files of `entries` and for those that can't be read now; the rest is dropped. */
   hashes: Hashes;
@@ -43,7 +45,12 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const cache: MirrorValues["hashes"] = rt.device.mirror.hashes;
   const hashes: Hashes = {};
   const entries: MirrorEntry[] = [];
-  const { candidates, deleted, replaced } = await mirrorDocuments(rt.docs.store);
+  const { candidates, deleted: rows, replaced } = await mirrorDocuments(rt.docs.store);
+  const deleted = new Map<string, number | null>();
+  // It may have been deleted in another folder: it counts only where the folder can be read and the file isn't there.
+  if ((await placeOf(rt)) !== null)
+    for (const [id, { path, downloadedAt }] of rows)
+      if (path !== null && (await files.stat(path).catch(() => "unknown")) === null) deleted.set(id, downloadedAt);
   for (const candidate of candidates) {
     const info = await files.stat(candidate.path).catch(() => null);
     const { synced, downloadedAt } = candidate;
