@@ -14,6 +14,7 @@ import {
 import { eventHref } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import type { DecisionDeadline } from "./decisionDeadlines";
+import { withdrawalCondition } from "./withdrawal";
 
 /**
  * "Fristen": each decision as a row led by its day in the deadline colour, what to decide and how far away it is; a deadline in
@@ -80,7 +81,10 @@ function describe(
     case "withdrawal":
       return {
         title: `Abmelden ${name(deadline.exam.moduleCode, deadline.exam.event.title)}`,
-        detail: `ohne Grund, Prüfung ${shortDate(deadline.exam.date, today)}`,
+        detail: joinParts(
+          withdrawalCondition(deadline.by, today),
+          `ohne Grund, Prüfung ${shortDate(deadline.exam.date, today)}`,
+        ),
         eventId: deadline.exam.event.id,
       };
     case "disadvantage":

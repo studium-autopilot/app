@@ -202,6 +202,7 @@ export interface DeviceValues {
   lastSuccessAt: number | null;
   /** Null on an install from before it was kept: then the run log says it (`openRuntime`). */
   feedsReadAt: FeedsReadAt | null;
+  documentsReadAt: number | null;
   lastProblem: RefreshProblem | null;
   /** With `lastProblem` "vpn-required": the services that refresh found closed. */
   lastClosed: ClosedServices | null;
@@ -444,6 +445,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   feedRenewal: {},
   lastSuccessAt: null,
   feedsReadAt: null,
+  documentsReadAt: null,
   lastProblem: null,
   lastClosed: null,
   lastRefreshAt: null,

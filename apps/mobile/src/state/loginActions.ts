@@ -2,6 +2,10 @@
  * The Uni-Login's actions (`createAppStore` spreads them into its own): signing in (demo or real), another account, signing out.
  * Each first waits for the work that would otherwise carry what the mode or account it leaves holds into the one it enters: a
  * refresh, a tapped download, "Datei hinzufügen", the search index, a move of the files, a push to the student's server, a sync.
+ *
+ * They also wait for each other. A sign-in goes on for some seconds after its password is stored (it looks for the calendar
+ * links): one that began meanwhile, or a sign-out, would find these links as its own. None waits for good: every request of a
+ * sign-in has a time limit, and one that failed lets the next go on.
  */
 import type { ChapterList } from "@studium-autopilot/core";
 import { isDemoUsername } from "@studium-autopilot/demo";
@@ -12,8 +16,11 @@ import { stopMirrorPush } from "../services/mirror/push";
 import type { Runtime } from "../services/runtime";
 import type { AccountActions } from "./connections";
 import type { Act } from "./learningActions";
+import type { Running } from "./running";
 
 export interface LoginWork {
+  /** The sign-in or sign-out that runs. */
+  changing: Running;
   /** Resolves once no refresh, "Datei hinzufügen" or tapped download runs. */
   settled(): Promise<void>;
   syncs: { idle(): Promise<void>; run(r: Runtime): Promise<void> };
@@ -34,8 +41,13 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
 }
 
 export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
-  return {
-    saveUniLogin: act(async (r, userName, password) => {
+  const inTurn = <T>(change: () => Promise<T>): Promise<T> => {
+    const run = work.changing.now ? work.changing.now.then(change) : change();
+    work.changing.hold(run);
+    return run;
+  };
+  const actions = {
+    saveUniLogin: act(async (r, userName: string, password: string) => {
       if (isDemoUsername(userName)) {
         await quiet(r, work);
         if (!mayEnterDemo(r)) return "rejected";
@@ -68,5 +80,9 @@ export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "s
       // Reminders and widgets showed the signed-out dates until the next refresh.
       await work.datesChanged(r);
     }),
+  };
+  return {
+    saveUniLogin: (userName, password) => inTurn(() => actions.saveUniLogin(userName, password)),
+    removeUniLogin: () => inTurn(() => actions.removeUniLogin()),
   };
 }

@@ -1,16 +1,20 @@
 /**
  * The student's exercise and tutorial groups. The central timetable has a course's parallel groups as one series each, and a
- * student attends one. Per course (semester, module, kind) that is the group Alma's timetable lists, else the one they are in on
- * ILIAS (`matchMyGroup`), else the one they chose. Only that series stays in the timetable (an Alma group in place of every
- * central one); every group of the course remains an offer to choose from. A course is a choice only while two of its groups or
- * more take place: with one left, that one is in the week like a lecture, and with none the course shows as cancelled. An ILIAS
- * group Alma cancelled yields to the student's pick but stays in the week beside it, so its cancellation is never silent.
+ * student attends one. Per course (semester, module, kind) that is the group Alma's timetable lists, else the one they are in
+ * on ILIAS (`slotOfGroup`, `matchMyGroup`), else the one they chose. What ILIAS says is read from free text and can be read
+ * wrongly, so a choice made against its group counts before it until ILIAS names another (`correctedKey`). Only that series
+ * stays in the timetable (an Alma group in place of every central one); every group of the course remains an offer to choose
+ * from. A course is a choice only while two of its groups or more take place: with one left, that one is in the week like a
+ * lecture, and with none the course shows as cancelled. An ILIAS group Alma cancelled yields to the student's pick but stays
+ * in the week beside it, so its cancellation is never silent.
  */
 import type { CourseKind, CourseSeries } from "../events/types";
 import type { ModuleCode } from "../moduleCode";
+import { semesterOfDate } from "../study/semester/semesterName";
 import { weekday } from "../time/isoDate";
 import type { Timetable } from "../study/timetable/sessions";
-import { groupLabel, matchMyGroup, parseGroupSlot, slotOfDates, type GroupDate, type GroupOffer } from "./myGroup";
+import { slotOfGroup } from "./groupSlot";
+import { groupLabel, matchMyGroup, type GroupDate, type GroupOffer } from "./myGroup";
 import { isGroupKind } from "./sameSlot";
 import { compareText } from "./order";
 
@@ -49,10 +53,12 @@ export interface CourseGroups {
    */
   iliasCancelled?: MyGroup;
   /**
-   * ILIAS names a group of this course that fits several offers: those, for the student to pick from. Cancelled ones only where
-   * no running one fits (`matchMyGroup`).
+   * ILIAS names a group of this course that fits several offers, or one only as a guess (`slotOfGroup`): those, for the student
+   * to pick from. Cancelled ones only where no running one fits (`matchMyGroup`), never as a guess.
    */
   candidates: readonly string[];
+  /** The group ILIAS names for sure, also where the student corrected it. */
+  ilias?: string;
   /** The student attends none of the groups (`NO_GROUP` chosen), so nothing asks for one. */
   declined: boolean;
   /**
@@ -68,6 +74,8 @@ export const NO_GROUP = "none";
 /** A course's key (`CourseGroups.key`): `semester|module|kind`. */
 export const keyOf = (course: { semester: string; moduleCode: ModuleCode; kind: CourseKind }) =>
   `${course.semester}|${course.moduleCode}|${course.kind}`;
+/** Where a course's choice was made against the group ILIAS named: the key, among the choices, of that group's series. */
+export const correctedKey = (key: string) => `${key}|ilias`;
 const earlier = (a: GroupOffer, b: GroupOffer) => a.weekday - b.weekday || a.startMinute - b.startMinute;
 /** A running group before one Alma cancelled, then the earlier in the week. */
 const preferred = (a: GroupOffer, b: GroupOffer) =>
@@ -121,14 +129,19 @@ export function courseGroups(
   );
 
   for (const group of ilias) {
-    const match = matchMyGroup(
-      parseGroupSlot(`${group.title} · ${group.description}`) ?? slotOfDates(group.dates ?? []),
-      group.moduleCode,
-      group.semester ?? semester,
-      offers,
-    );
-    if (match.kind === "ambiguous") for (const id of match.candidates) courseOf.get(id)?.course.candidates.push(id);
-    if (match.kind !== "matched") continue;
+    // A group whose text names no semester may be an earlier one's: its old sessions say nothing of this one.
+    const home = group.semester ?? semester;
+    const dates = (group.dates ?? []).filter(({ date }) => semesterOfDate(date) === home);
+    const read = slotOfGroup(group.title, group.description, dates);
+    const match = matchMyGroup(read?.slot ?? null, group.moduleCode, home, offers);
+    if (match.kind !== "matched" && match.kind !== "ambiguous") continue;
+    if (match.kind === "ambiguous" || !read?.sure) {
+      const named = (match.kind === "matched" ? [match.seriesId] : match.candidates).map((id) => courseOf.get(id));
+      // A guess never tells the student that their group is cancelled.
+      for (const one of named)
+        if (one && (read?.sure || !one.offer.cancelled)) one.course.candidates.push(one.offer.seriesId);
+      continue;
+    }
     const found = courseOf.get(match.seriesId);
     if (!found) continue;
     const { course, offer } = found;
@@ -151,10 +164,12 @@ export function courseGroups(
     if (course) course.mine = { seriesId: series.id, via: "alma", ...(series.group ? { label: series.group } : {}) };
   }
   for (const course of courses.values()) {
-    // ILIAS's group wins over a choice unless Alma cancelled it: then the student's pick, or "none", counts until ILIAS names a
-    // running group, and ILIAS's stays beside it.
+    // ILIAS's group wins over a choice unless the student chose against it or Alma cancelled it: then their pick, or "none",
+    // counts until ILIAS names another running group, and a cancelled one stays beside it.
     const named = course.mine;
-    if (named && !named.cancelled) continue;
+    if (named?.via === "ilias") course.ilias = named.seriesId;
+    const corrected = named?.via === "ilias" && choices.get(correctedKey(course.key)) === named.seriesId;
+    if (named && !named.cancelled && !corrected) continue;
     const chosen = choices.get(course.key);
     const found = chosen === undefined ? undefined : courseOf.get(chosen);
     if (chosen !== undefined && chosen !== named?.seriesId && found?.course === course) {
@@ -163,7 +178,7 @@ export function courseGroups(
       course.mine = null;
       course.declined = true;
     }
-    if (named && course.mine !== named) course.iliasCancelled = named;
+    if (named?.cancelled && course.mine !== named) course.iliasCancelled = named;
   }
   for (const [key, course] of courses) {
     course.parallel = course.offers.filter((offer) => !offer.cancelled).length > 1;

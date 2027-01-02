@@ -19,6 +19,7 @@ import {
   type SessionChangeGroup,
   type StudyEvent,
 } from "@studium-autopilot/core";
+import { withdrawText } from "../screens/dates/withdrawal";
 import { eventTitle } from "../screens/model/events";
 import { count, COURSE_KIND_LABEL, distance, joinParts, plural, shortDate, timeRange } from "../ui/text";
 import type { DateChange } from "./dateChanges";
@@ -91,7 +92,7 @@ function eventText(planned: PlannedNotification): NotificationText {
         title: daysBetween(day, planned.event.start) === 7 ? "Prüfung in einer Woche" : `Prüfung ${ahead}`,
         body: joinParts(
           `${label} ${ahead}${at(planned.minute)}`,
-          planned.withdrawBy === undefined ? null : `abmelden bis ${dayFrom(planned.withdrawBy, day)}`,
+          planned.withdrawBy === undefined ? null : withdrawText(planned.withdrawBy, day),
         ),
       };
     }

@@ -7,7 +7,7 @@ import { dayMonth, time } from "../text/format";
 import { Icon } from "../primitives/Icon";
 import { ICON } from "../tokens/iconSize";
 import { COURSE_KIND_LABEL } from "../text/labels";
-import { textScale, Txt } from "../primitives/Text";
+import { cappedLine, textScale, Txt } from "../primitives/Text";
 import { SHRINK } from "../text/textWidth";
 import { SPACE, TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
@@ -157,12 +157,8 @@ function Lines({
   const struck = item.cancelReason !== null && !quietCancel;
   const tone = item.placeholder || quietCancel || past ? "muted" : "text";
   // Every line `lineHeight` points high; the text keeps its size, but where the box sets it smaller to name its module.
-  const height =
-    size < 1
-      ? { lineHeight: lineHeight * size, fontSize: TYPE.small * size }
-      : lineHeight === 16
-        ? null
-        : { lineHeight };
+  const line = cappedLine("small", lineHeight * size, useWindowDimensions().fontScale);
+  const height = size < 1 ? { lineHeight: line, fontSize: TYPE.small * size } : { lineHeight: line };
   const lead = headColour ? [{ color: headColour }, height] : height;
   const inline = content.roomInline ? (
     <Text style={[styles.regular, { color: roomColour }]}>{content.roomInline}</Text>
@@ -236,6 +232,7 @@ function Lines({
 
 function KindLabel({ label, ownLine }: { label: string; ownLine?: boolean }) {
   const { colors } = useTheme();
+  const lineHeight = cappedLine("small", KIND_LINE, useWindowDimensions().fontScale);
   return (
     <View
       style={[
@@ -244,12 +241,14 @@ function KindLabel({ label, ownLine }: { label: string; ownLine?: boolean }) {
         ownLine ? styles.kindOwnLine : null,
       ]}
     >
-      <Txt variant="small" tone="muted" numberOfLines={1} style={styles.kindText}>
+      <Txt variant="small" tone="muted" numberOfLines={1} style={[styles.kindText, { lineHeight }]}>
         {label}
       </Txt>
     </View>
   );
 }
+
+const KIND_LINE = 14;
 
 const styles = StyleSheet.create({
   box: { position: "absolute", borderRadius: RADIUS.box, overflow: "hidden" },
@@ -257,7 +256,7 @@ const styles = StyleSheet.create({
   code: { flexShrink: 1 },
   kind: { marginLeft: "auto", borderRadius: RADIUS.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
   // The caps size, the app's smallest; `boxContent` measures the pill at it.
-  kindText: { fontSize: TYPE.caps, lineHeight: 14 },
+  kindText: { fontSize: TYPE.caps },
   kindLine: { flexDirection: "row" },
   kindOwnLine: { marginLeft: 0 },
   bold: { fontWeight: "600" },

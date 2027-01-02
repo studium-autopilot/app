@@ -276,6 +276,7 @@ export function createMemorySearchIndex(): SearchIndex {
   return {
     versions: async () => new Map([...documents].map(([id, { sha256 }]) => [id, sha256])),
     put: async (id, sha256, pages) => void documents.set(id, { sha256, pages: [...pages] }),
+    withoutText: async () => new Set([...documents].flatMap(([id, { pages }]) => (pages.length === 0 ? [id] : []))),
     remove: async (id) => void documents.delete(id),
     clear: async () => documents.clear(),
     wordsContaining: async (part, limit) =>

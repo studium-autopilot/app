@@ -17,7 +17,9 @@ import { WIDE } from "../river/frame";
 import { datesOfWeek, riverOf, type RiverDate } from "../river/riverModel";
 import { allWritten, headOfWeek, headToday, portsAhead, portsOfWeek } from "../river/riverWords";
 import { useSky } from "../scene/useSky";
+import { noExam } from "../emptyTiles";
 import { useMissingData } from "../useDataState";
+import { useNoExamReason } from "../useNoExamReason";
 import { headLines } from "./headLines";
 import { Numbers } from "./Numbers";
 import { numbersOf } from "./numberModel";
@@ -53,6 +55,7 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
   const { fontScale } = useWindowDimensions();
   const { colors } = useTheme();
   const missing = useMissingData();
+  const noExamReason = useNoExamReason(today);
   const focused = useIsFocused();
   const still = useStill();
   const openExam = useOpenExam();
@@ -95,7 +98,15 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
     ? portsOfWeek(datesOfWeek(river, week.monday), today, wide && !largeText ? 3 : 2)
     : listed
       ? []
-      : portsAhead({ river, semester, position, calendar: study.calendar, today, missing, noExams: other });
+      : portsAhead({
+          river,
+          semester,
+          position,
+          calendar: study.calendar,
+          today,
+          missing,
+          noExam: other ? null : noExam(missing, noExamReason),
+        });
   const open = (entry: RiverDate) => (entry.kind === "exam" ? openExam(entry.id) : router.push(eventHref(entry.id)));
   // A week with less to say never pulls the page up under the finger: the foot keeps the most it took until the boat is back.
   const [foot, setFoot] = useState(0);

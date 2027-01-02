@@ -1,6 +1,9 @@
 /** Heute's journeys for scripts/journeys.mjs; those about missing or old data are in todayData.mjs. */
 import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
 
+/** Global Strategy's groups: ILIAS names the student's, "Tutorial 3: Thursday 4 pm - 6 pm". */
+const STRATEGY_GROUPS = "/gruppe?kurs=WS%202026%2F27%7CB290%7Cexercise";
+
 export const todayJourneys = [
   {
     id: "heute-core",
@@ -110,6 +113,27 @@ export const todayJourneys = [
       ...aria('button "Gruppe wählen: Quant. Methoden Übung"'),
       "--expect-aria-not",
       'button "Quant. Methoden Übung"',
+    ],
+  },
+  {
+    // What ILIAS says can be read wrongly: the student picks another group, and takes that back.
+    id: "heute-group-corrected",
+    area: "heute",
+    covers: ["heute-groups"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      STRATEGY_GROUPS,
+      ...expect("Laut ILIAS bist du in Tutorial 3. Stimmt das nicht, wähle deine Gruppe.", "laut ILIAS"),
+      ...tap("Gruppe 1"),
+      "--link",
+      STRATEGY_GROUPS,
+      ...expect("Du hast diese Gruppe statt der aus ILIAS gewählt.", "laut ILIAS"),
+      ...tap("Wahl zurücknehmen"),
+      "--link",
+      STRATEGY_GROUPS,
+      ...expect("Laut ILIAS bist du in Tutorial 3."),
     ],
   },
   {

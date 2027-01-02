@@ -22,10 +22,10 @@ import type { ContainerRow, CourseRow, GroupRow } from "./types";
 
 /** The groups of an `ok` memberships page replace the stored ones, when they changed. */
 export async function saveGroups(store: DocumentStore, groups: readonly Membership[]): Promise<void> {
-  const rows = groups.map(({ refId, title, description, heading, period }): GroupRow => ({
+  const rows = groups.map(({ refId, title, description, descriptionLines, heading, period }): GroupRow => ({
     refId,
     title,
-    description,
+    description: descriptionLines ?? description,
     heading,
     ...(period ? { period } : {}),
   }));
@@ -69,14 +69,15 @@ function groupAbove(rows: ReadonlyMap<string, ContainerRow>, row: ContainerRow):
   return null;
 }
 
-/** The sessions inside each group by the group's ref id. */
+/** The sessions inside each group by the group's ref id; one over several days is no weekly date. */
 function datesByGroup(containers: readonly ContainerRow[]): Map<string, GroupDate[]> {
   const rows = new Map(containers.map((row) => [row.id, row]));
   const dates = new Map<string, GroupDate[]>();
   for (const row of containers) {
     const session = row.type === "sess" ? parseSessionTitle(row.title, null) : null;
     if (!session || session.startMinute === null || session.endMinute === null) continue;
-    const { date, startMinute, endMinute } = session;
+    const { date, startMinute, endDate, endMinute } = session;
+    if (endDate !== null && endDate !== date) continue;
     const group = groupAbove(rows, row);
     if (group) dates.set(group, [...(dates.get(group) ?? []), { date, startMinute, endMinute }]);
   }
