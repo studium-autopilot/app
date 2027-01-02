@@ -226,7 +226,8 @@ function start(profileFolder: string | null, query: string): void {
     const handingOver = reminders.stop();
     if (!handingOver) return;
     event.preventDefault();
-    // Without a window for a moment; not for long, as a new start would end for this one.
+    // Without a window for a moment: a student who starts the app again now gets it right after.
+    app.once("second-instance", () => app.relaunch({ args: [] }));
     setTimeout(() => app.quit(), 5000);
     void handingOver.then(() => app.quit());
   });
