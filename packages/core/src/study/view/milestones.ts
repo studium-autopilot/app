@@ -68,7 +68,14 @@ export function milestones(
       rule,
       months,
       part,
-    }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[]; part?: number } = {},
+      compulsory,
+    }: {
+      estimated?: boolean;
+      rule?: Sourced | null;
+      months?: readonly number[];
+      part?: number;
+      compulsory?: boolean;
+    } = {},
   ) => {
     if (!entry || !date) return;
     const sourced =
@@ -76,7 +83,7 @@ export function milestones(
         ? { rule: { sources: rule.sources, ...(rule.unconfirmed ? { unconfirmed: true as const } : {}) } }
         : {};
     const reach = done ? { reached: date < today ? date : today } : {};
-    const own = part === undefined ? {} : { part };
+    const own = { ...(part === undefined ? {} : { part }), ...(compulsory ? { compulsory: true as const } : {}) };
     result.push({
       kind,
       date,
@@ -126,6 +133,7 @@ export function milestones(
       entry,
       entry && addDays(entry.semester.start, Math.floor(daysBetween(entry.semester.start, entry.semester.end) / 2)),
       null,
+      { compulsory: milestone.compulsory ?? false },
     );
   }
   if (rules.thesis) {

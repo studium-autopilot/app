@@ -7,6 +7,8 @@ import lamJson from "../../../data/catalogs/ba-lateinamerikastudien-po2022.json"
 import cgsJson from "../../../data/catalogs/ma-cultures-of-the-global-south-po2022.json";
 import rswJson from "../../../data/catalogs/ma-romanische-sprachwissenschaft-po2022.json";
 import type { ModuleState } from "../plan/status";
+import { profile, studyData } from "../testFixtures";
+import { studyProgress } from "../view/progress";
 import type { OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
@@ -63,6 +65,20 @@ describe("B.A. Lateinamerikastudien", () => {
     });
     // (9 · 2,0 + 6 · 1,3 + 12 · 1,0 + 15 · 1,7) / 42 = 63,3 / 42 = 1,5071…, cut to 1,5.
     expect(overallGrade(lam, transcript, "standard", [keySkills]).grade).toBe(1.5);
+  });
+});
+
+describe("the semester abroad", () => {
+  const abroad = (catalog: ProgrammeCatalog, track: string) =>
+    studyProgress(studyData({ catalog, profile: profile({ track }) }), "2027-01-18").milestones.filter(
+      (m) => m.kind === "studyAbroad",
+    );
+
+  it("is compulsory where the ordinance says so, and there is none with Digital Humanities", () => {
+    expect(abroad(lam, "standard")).toMatchObject([{ studySemester: 5, compulsory: true }]);
+    expect(abroad(cgs, "standard")).toMatchObject([{ studySemester: 3, compulsory: true }]);
+    expect(abroad(rsw, "standard")).toMatchObject([{ studySemester: 3, compulsory: true }]);
+    expect(abroad(rsw, "digitalHumanities")).toEqual([]);
   });
 });
 

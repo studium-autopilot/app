@@ -69,8 +69,10 @@ export interface Milestone {
   kind: MilestoneKind;
   date: IsoDate;
   studySemester: number | null;
-  /** Null where the app can't know: a recommendation (study abroad) or a step outside the app (an application). */
+  /** Null where the app can't know: a semester abroad or a step outside the app (an application). */
   done: boolean | null;
+  /** A semester abroad the ordinance asks for, not only recommends. */
+  compulsory?: true;
   /** Behind today: a deadline's day, a span's last month. */
   past: boolean;
   /**

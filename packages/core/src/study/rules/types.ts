@@ -184,10 +184,12 @@ export type ModelPlanEntry =
   /** ECTS of a block in that semester; several blocks where the plan leaves the choice open ("Profilbildungsbereich BWL/VWL"). */
   | { kind: "block"; studySemester: number; ects: number; blocks: readonly BlockId[] };
 
-/** A recommendation of the handbook the app shows in the Studienverlauf and doesn't check (a semester abroad). */
+/** A semester abroad the app shows in the Studienverlauf and doesn't check, in the study semester the handbook suggests. */
 export interface TrackMilestone {
   kind: "studyAbroad";
   studySemester: number;
+  /** The ordinance asks for it ("ein Auslandsaufenthalt … zu absolvieren"); absent for a recommendation. */
+  compulsory?: true;
 }
 
 /**

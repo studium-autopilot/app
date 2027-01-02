@@ -83,7 +83,11 @@ const TrackRulesSchema = v.object({
   ),
   thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
-  milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
+  milestones: v.exactOptional(
+    v.array(
+      v.object({ kind: v.literal("studyAbroad"), studySemester: count, compulsory: v.exactOptional(v.literal(true)) }),
+    ),
+  ),
 });
 
 const SourceSchema = v.object({

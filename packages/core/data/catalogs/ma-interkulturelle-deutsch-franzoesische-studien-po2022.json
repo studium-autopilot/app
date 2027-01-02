@@ -459,7 +459,8 @@
       "milestones": [
         {
           "kind": "studyAbroad",
-          "studySemester": 1
+          "studySemester": 1,
+          "compulsory": true
         }
       ]
     }

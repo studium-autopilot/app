@@ -112,7 +112,7 @@ export function milestoneMeta(milestone: DayMilestone, orientation: OrientationK
       case "thesisAllocation":
         return milestone.done ? "erledigt" : monthsText(milestone.months ?? [], milestone.date);
       case "studyAbroad":
-        return "empfohlen in diesem Semester";
+        return milestone.compulsory ? "Pflicht, meist in diesem Semester" : "empfohlen in diesem Semester";
       case "thesis":
         return milestone.done ? "bestanden" : `ab ${date}`;
       case "degree":
@@ -161,7 +161,7 @@ export function milestoneLine(progress: StudyProgress, milestone: DayMilestone):
   return milestoneMeta(milestone, milestoneOrientation(progress, milestone)?.kind);
 }
 
-/** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
+/** Steps for those who want them (a semester abroad, applying for one): dashed unless compulsory, and never the next milestone. */
 const OPTIONAL: ReadonlySet<MilestoneKind> = new Set(["studyAbroad", "abroadApplication"]);
 
 /**
@@ -187,7 +187,8 @@ export function forecastMilestones(progress: StudyProgress, semester: string): M
 }
 
 function diamondState(milestone: Milestone): DiamondState {
-  if (milestone.done === null) return OPTIONAL.has(milestone.kind) ? "option" : milestone.past ? "passed" : "open";
+  if (milestone.done === null)
+    return OPTIONAL.has(milestone.kind) && !milestone.compulsory ? "option" : milestone.past ? "passed" : "open";
   if (milestone.done) return "done";
   return milestone.past ? "missed" : "open";
 }
