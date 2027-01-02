@@ -37,7 +37,7 @@ internal class SmallBody(
     setInt(R.id.home_widget_title, "setMaxLines", titleLines)
     // Android 7, which can't size the text to its room itself, takes the app's estimate.
     setTextViewTextSize(R.id.home_widget_title, TypedValue.COMPLEX_UNIT_DIP, titleSize.toFloat())
-    text(R.id.home_widget_value, value)
+    serif(context, R.id.home_widget_value, value)
     text(R.id.home_widget_line, line)
     text(R.id.home_widget_note, note)
     text(R.id.home_widget_message, message)

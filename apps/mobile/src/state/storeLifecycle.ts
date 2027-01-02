@@ -23,10 +23,16 @@ export interface StoreLifecycleDeps {
 }
 
 export function storeLifecycle(d: StoreLifecycleDeps) {
+  /** Before a student is set up, and again after the demo's end, the pages stand on a default programme: the widgets stay empty. */
   function writeWidgets(r: Runtime): void {
     if (!d.deps.widgets) return;
     const after = d.builder.snapshot(r);
     try {
+      if (!r.user.onboarded) {
+        const nothing = { generatedAt: d.deps.clock.now(), today: berlinToday(d.deps.clock), weeks: [], due: [] };
+        d.deps.widgets(nothing, { plan: [], cards: [] }, r.device.colourSet);
+        return;
+      }
       d.deps.widgets(
         widgetSnapshot(after.study, after.timetable, d.deps.clock),
         widgetLearning(r, after, berlinToday(d.deps.clock), d.deps.clock.now()),
