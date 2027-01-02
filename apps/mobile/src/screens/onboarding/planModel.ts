@@ -1,14 +1,17 @@
 import {
+  catalogOf,
   choosesThesisPart,
   chosenTrack,
   headedDegree,
   modelPlanColumns,
   moduleShortCode,
   moduleShortName,
+  planForStart,
   sharedStudySemesters,
   unitOf,
   type AmountUnit,
   type ProgrammeCatalog,
+  type SemesterName,
   type StudyProfile,
   type TrackChoice,
 } from "@studium-autopilot/core";
@@ -98,6 +101,15 @@ export function planOf(
       };
     }),
   }));
+}
+
+/** The same while the study start is still being picked, null before: the snapshot's catalog follows the stored one. */
+export function draftPlan(
+  profile: StudyProfile,
+  studyStart: SemesterName | null,
+  choice: TrackChoice,
+): PlanSemester[] | null {
+  return planOf({ catalog: planForStart(catalogOf(profile), { studyStart, leaveSemesters: [] }), profile }, choice);
 }
 
 const lastSemester = (plan: readonly PlanSemester[]): number => Math.max(0, ...plan.map((one) => one.n));

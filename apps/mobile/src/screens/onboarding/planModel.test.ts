@@ -12,6 +12,7 @@ import {
   blockLines,
   blockScale,
   choosesThesisLater,
+  draftPlan,
   namesFit,
   planOf as planOrNone,
   semesterLabel,
@@ -43,6 +44,18 @@ describe("the plan on the first start's stage", () => {
     expect(semesterLine(plan, 1)).toBe("1. Semester: BWL, Mathe, Datenanalyse, VWL, Jahresabschluss");
     expect(semesterLine(plan, 3)).toBe("3. Semester: je nach Variante");
     expect(semesterLine(plan, 9)).toBe("Der Musterplan endet mit dem 6. Semester, du bist im 9.");
+  });
+
+  it("follows the study start being picked where modules run every second year, and names none before", () => {
+    const id = "bed-katholische-theologie-po2015";
+    const third = (start: string | null) =>
+      semesterLine(
+        draftPlan({ programme: id, parts: [id] } as unknown as StudyProfile, start, "withoutThesis") ?? [],
+        3,
+      );
+    expect(third("WS 2026/27")).toContain("Grundth. Glaube");
+    expect(third("WS 2025/26")).toContain("Glaubensvollz.");
+    expect(third(null)).toContain("Hauptstudium");
   });
 
   it("has something to draw for every programme of the app", () => {

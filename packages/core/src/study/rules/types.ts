@@ -126,6 +126,11 @@ export interface ModuleFacts {
   /** The study semester the handbook suggests; placement falls back to it once the student chooses the module. */
   recommendedSemester: number;
   offered: readonly Term[];
+  /**
+   * Runs only in the terms that begin in an even or odd calendar year: the plan's `semesters` it can fall into, of which the
+   * study start decides (`planForStart`); until then `recommendedSemester` is 0. Absent: every year.
+   */
+  everySecondYear?: { semesters: readonly number[]; years: "even" | "odd" };
   languages: readonly ("de" | "en")[];
   /** Form of assessment as the handbook words it (German). */
   assessment: string;

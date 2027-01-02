@@ -13,11 +13,13 @@ import { regulationLine } from "./regulationLine";
 const TERMS: Readonly<Record<Term, string>> = { winter: "WS", summer: "SS" };
 const LANGUAGES: Readonly<Record<"de" | "en", string>> = { de: "Deutsch", en: "Englisch" };
 
-function factLine(module: ModuleFacts, running: boolean, unit: AmountUnit): string {
+export function factLine(module: ModuleFacts, running: boolean, unit: AmountUnit): string {
   return joinParts(
     moduleAmount(module.ects, unit),
     module.recommendedSemester > 0 ? `${module.recommendedSemester}. FS` : null,
-    !running && module.offered.length ? module.offered.map((term) => TERMS[term]).join(" und ") : null,
+    !running && module.offered.length
+      ? module.offered.map((term) => TERMS[term]).join(" und ") + (module.everySecondYear ? " alle zwei Jahre" : "")
+      : null,
     assessment(module.assessment),
     module.languages.length && module.languages.join() !== "de"
       ? module.languages.map((language) => LANGUAGES[language]).join(" und ")

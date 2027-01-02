@@ -14,6 +14,7 @@ export {
 } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
 export { isStateExam } from "./catalog/stateExam";
+export { planForStart } from "./catalog/planForStart";
 export {
   catalogOf,
   choosesThesisPart,
