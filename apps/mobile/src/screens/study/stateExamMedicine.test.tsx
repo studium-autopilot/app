@@ -249,6 +249,8 @@ it("the widgets name the portal on a teaching day instead of calling it free", (
 it("only what the faculty examines is looked up in its portal", () => {
   const examined = medicine.modules.filter((module) => mayHaveExamDate(module.assessment)).map((module) => module.code);
   expect(examined).toEqual(expect.arrayContaining(["HM-01", "HM-11", "HM-30"]));
+  const exams = [...medicine.modules, ...dentistry.modules].filter(({ code }) => /-[MZ][123]$/.test(code));
+  expect(exams.map(({ assessment }) => mayHaveExamDate(assessment))).toEqual(Array(6).fill(true));
   for (const code of ["HM-10", "HM-EH", "HM-KPD", "HM-FAM", "HM-PJ", "HM-BP1"]) expect(examined).not.toContain(code);
 });
 
