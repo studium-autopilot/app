@@ -64,6 +64,12 @@ describe("Android's widget entries", () => {
   });
 });
 
+interface IosWidget {
+  name: string;
+  displayName: string;
+  description: string;
+}
+
 describe("Android's widget declarations", () => {
   const res = join(import.meta.dirname, "../modules/home-widgets/android/src/main/res");
   const strings = readFileSync(join(res, "values/home_widgets.xml"), "utf8");
@@ -76,8 +82,10 @@ describe("Android's widget declarations", () => {
 
   it("name and describe each widget as iOS does", () => {
     const text = (name: string) => new RegExp(`<string name="${name}">([^<]*)<`).exec(strings)?.[1];
-    const plugin = config.plugins?.find((entry) => Array.isArray(entry) && entry[0] === "expo-widgets");
-    const ios = (plugin?.[1] as { widgets: { name: string; displayName: string; description: string }[] }).widgets;
+    const ios = (config.plugins ?? [])
+      .filter((entry) => Array.isArray(entry) && entry[0] === "expo-widgets")
+      .flatMap((entry) => (entry[1] as { widgets: IosWidget[] }).widgets);
+    expect(ios.length).toBeGreaterThan(0);
     for (const [id, name] of [
       ["next", "NextDateWidget"],
       ["learn", "LearnWidget"],
