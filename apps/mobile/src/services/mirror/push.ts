@@ -27,6 +27,7 @@ import { setDevice, type Runtime } from "../runtime";
 import { askForBlobs, problemOf } from "./answers";
 import { blobOf, diskEntries, placeOf, type DiskEntries } from "./entries";
 import { mirrorKeychain } from "./keychain";
+import { timedSignal } from "./timedSignal";
 import type { MirrorProblem, MirrorValues } from "./values";
 
 /** How long a push in the foreground may take: the rest goes at the next one. */
@@ -54,22 +55,6 @@ const save = (rt: Runtime, values: Partial<MirrorValues>) =>
 
 /** A push that was ended (switched off, another server, signed out, the demo): it writes nothing more. */
 class Stopped extends Error {}
-
-/** A signal that aborts after `ms`, or when `also` does; `done` clears its timer. */
-function timedSignal(ms: number, also: AbortSignal): { signal: AbortSignal; done(): void } {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  const timer = setTimeout(abort, Math.max(0, ms));
-  if (also.aborted) abort();
-  else also.addEventListener("abort", abort);
-  return {
-    signal: controller.signal,
-    done: () => {
-      clearTimeout(timer);
-      also.removeEventListener("abort", abort);
-    },
-  };
-}
 
 /**
  * Pushes until `deadline` (ms on the app's clock); joins one that runs. Nothing while signed out of ILIAS (the downloads are gone,
