@@ -4,7 +4,7 @@
  * (`scripts/build.mjs`) asks nothing and has the built-in page alone.
  */
 import type { WebContents } from "electron";
-import type { FetchLike } from "@studium-autopilot/uni";
+import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { checkPageUpdate } from "./check";
 import { createPageStore, type Page, type PageStore } from "./store";
 
@@ -20,15 +20,21 @@ export interface PageLoaderDeps {
   builtIn: string;
   /** The app's version: a fix is made for exactly one. */
   version: string;
-  userAgent: string;
   fetch: FetchLike;
-  log(line: string): void;
+  log?(line: string): void;
 }
 
 /** A page that crashes this soon after it has drawn is taken for one that doesn't start. */
 const STARTING_MS = 10_000;
 
-export function createPageLoader({ source, folder, builtIn, version, userAgent, fetch, log }: PageLoaderDeps) {
+export function createPageLoader({
+  source,
+  folder,
+  builtIn,
+  version,
+  fetch,
+  log = (line) => console.info(`Studium Autopilot: ${line}`),
+}: PageLoaderDeps) {
   const trust = source && { certificate: source.certificate, runtime: `w${version}` };
   let store: PageStore | null = null;
   try {
@@ -58,7 +64,9 @@ export function createPageLoader({ source, folder, builtIn, version, userAgent, 
       });
       void load().catch(() => undefined);
       if (source && trust && store)
-        log(`fix of the page: ${await checkPageUpdate({ fetch, site: source.site, userAgent, trust, store })}`);
+        log(
+          `fix of the page: ${await checkPageUpdate({ fetch, site: source.site, userAgent: userAgent(`${version}-windows`), trust, store })}`,
+        );
     },
 
     /** The page says it has drawn its first screen. */
