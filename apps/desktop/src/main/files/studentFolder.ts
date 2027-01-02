@@ -2,7 +2,6 @@
  * The student's folder put together for the main process: where it is and how it moves (`home.ts`), the files in it with each call in its
  * turn (`turns.ts`), and Windows' dialog for another one.
  */
-import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { OpenDialogOptions } from "electron";
 import type { DesktopFolder, DesktopFolderPick, DesktopFolderState } from "@studium-autopilot/bridge";
@@ -42,8 +41,6 @@ export function openStudentFolder(deps: {
     changed: deps.changed,
     onError,
   });
-  // Only the folder in Windows' Documents: one the student picked that is gone is said, never made again empty.
-  if (!home.state().chosen) mkdirSync(documents, { recursive: true });
   // A copy across drives that a crash cut short; only files older than this start, so no move of this run is touched.
   void removeStaleStaging(home.folder(), Date.now());
   const roots = {
