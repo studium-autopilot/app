@@ -18,7 +18,7 @@ const before = (n: number) => `${count(n, "Werktag", "Werktage")} vorher`;
 export function illnessLine(procedure: ExamProcedure): RuleLine {
   const { illness } = procedure;
   const { certificate } = illness;
-  if (!certificate) return line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
+  if (!certificate) return line(illness.wording ?? "Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
   const due =
     "calendarDays" in certificate
       ? `bis zum ${certificate.calendarDays}. Tag nach der Prüfung`
@@ -85,12 +85,15 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const { retake } = procedure;
   const failed = failedGrade(procedure);
   const [first, ...rest] = retake.withinSemesters;
-  const lines: RuleLine[] = [
-    line(
-      `Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`,
-      retake,
-    ),
-  ];
+  const lines: RuleLine[] =
+    retake.maxAttempts === null
+      ? []
+      : [
+          line(
+            `Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`,
+            retake,
+          ),
+        ];
   if (retake.wording !== undefined) {
     lines.push(line(retake.wording, retake));
   } else if (first !== undefined && rest.length === 0) {
@@ -129,16 +132,20 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
   const { withdrawal, noShow, passing, reconsideration, disadvantage } = procedure;
   const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
   const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
+  const written = withdrawal.writtenWorkingDays;
+  const freely =
+    withdrawal.wording ??
+    (written === null ? null : `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(written)}${oral}${saturday}`);
   const groups: RuleGroup[] = [
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        line(
-          `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`,
-          withdrawal,
-        ),
+        ...(freely ? [line(freely, withdrawal)] : []),
         illnessLine(procedure),
-        line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
+        line(
+          noShow.wording ?? `Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`,
+          noShow,
+        ),
       ],
     },
     { title: "Wiederholen", lines: retakeLines(procedure) },
@@ -167,9 +174,10 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       title: "Nachteilsausgleich",
       lines: [
         line(
-          disadvantage.weeksBefore === null
-            ? "Auf Antrag beim Prüfungsausschuss"
-            : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`,
+          disadvantage.wording ??
+            (disadvantage.weeksBefore === null
+              ? "Auf Antrag beim Prüfungsausschuss"
+              : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`),
           disadvantage,
         ),
       ],

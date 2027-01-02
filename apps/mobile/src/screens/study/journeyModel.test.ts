@@ -41,12 +41,12 @@ const met = (part?: number): Milestone => ({
 describe("milestoneLine", () => {
   it("says a part's met module deadlines are 'erfüllt' and its Orientierungsprüfung 'bestanden', as the path does", () => {
     // The tapped semester's Meilensteine said "bestanden" for met Fristmodule: they read the line without the part's kind.
-    expect(milestoneLine(progress, met(1))).toBe("erfüllt");
-    expect(milestoneLine(progress, met(0))).toBe("bestanden");
+    expect(milestoneLine(progress, met(1), "2026-12-29")).toBe("erfüllt");
+    expect(milestoneLine(progress, met(0), "2026-12-29")).toBe("bestanden");
   });
 
   it("takes the track's kind for a milestone of no part", () => {
-    expect(milestoneLine(progress, met())).toBe("erfüllt");
+    expect(milestoneLine(progress, met(), "2026-12-29")).toBe("erfüllt");
   });
 
   it("combines only the merged parts' orientations without lumping in a third part, and keeps both rules", () => {

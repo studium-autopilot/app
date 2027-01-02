@@ -1,4 +1,4 @@
-import { chosenTrack, sharedStudySemesters } from "@studium-autopilot/core";
+import { chosenTrack, sharedStudySemesters, trackByStart, unitOf } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
@@ -8,7 +8,7 @@ import {
   type CellLook,
   COLUMN_GAP,
   DenseRow,
-  ects,
+  amount,
   EmptyState,
   joinParts,
   ORIENTATION_LABEL,
@@ -74,7 +74,13 @@ export function ModelPlanScreen() {
   const view = useMemo(() => modelPlanView(study, chosen, timeline), [chosen, study, timeline]);
   const start = catalog.tracks.length > 1 ? commonStart(sharedStudySemesters(catalog)) : [];
   const inStart = (column: PlanColumn) => start.some((n) => column.title === `${n}. FS`);
-  const planned = view.kind === "plan" ? view.tracks : [];
+  // Where the study start decides the plan, the other start's is none the student could follow.
+  const planned =
+    view.kind !== "plan"
+      ? []
+      : trackByStart(catalog) && chosen !== null
+        ? view.tracks.filter((track) => track.id === chosen)
+        : view.tracks;
   const first = planned[0];
   const all = planned.flatMap((track) => track.columns);
   const total = first
@@ -110,7 +116,9 @@ export function ModelPlanScreen() {
   const own = (track: (typeof planned)[number]) => track.columns.filter((column) => !inStart(column));
   const heading = (track: (typeof planned)[number]) =>
     planned.length > 1 ? (
-      <Txt variant="section">{joinParts(`Variante ${track.name}`, track.id === chosen && "deine")}</Txt>
+      <Txt variant="section">
+        {joinParts(trackByStart(catalog) ? track.name : `Variante ${track.name}`, track.id === chosen && "deine")}
+      </Txt>
     ) : null;
   const startHeading = <Txt variant="section">{joinParts(semesters(start), "in allen Varianten gleich")}</Txt>;
   // Side by side on an iPad: the start's columns and the first Variante's as one grid, equally wide and ending together, each
@@ -166,7 +174,7 @@ export function ModelPlanScreen() {
           <View style={styles.key}>
             <CellLegend items={planLooks(all).map((look) => ({ look, label: LOOK_LABEL[look] }))} />
             <Txt variant="meta" tone="muted" tabular>
-              {joinParts(`Zusammen ${ects(total)}`, ...legend)}
+              {joinParts(`Zusammen ${amount(total, unitOf(catalog))}`, ...legend)}
             </Txt>
           </View>
           {side && lead ? (

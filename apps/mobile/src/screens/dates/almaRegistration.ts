@@ -53,7 +53,8 @@ export function almaRegistration(event: StudyEvent, study: StudyData, today: Iso
   const status = state?.status ?? "open";
   // The module's part's rules: in a degree made of parts each part has its own general part (two attempts or three).
   const procedure = moduleProcedureOf(study.catalog, code);
-  if (status === "failed" && (state?.attempt ?? 1) >= (procedure?.retake.maxAttempts ?? ATTEMPTS)) return null;
+  const attempts = procedure ? procedure.retake.maxAttempts : ATTEMPTS;
+  if (status === "failed" && attempts !== null && (state?.attempt ?? 1) >= attempts) return null;
   const on = isRegisteredFor(state, exam.sitting);
   const withdrawBy = withdrawDay(procedure, study.catalog, exam, on, today);
   return { code, sitting: exam.sitting, on, status, withdrawBy, mainExamAhead: mainExamAhead(study, code, today) };

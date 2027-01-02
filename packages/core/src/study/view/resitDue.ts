@@ -23,8 +23,9 @@ export function attemptsExhausted(
   state: ModuleState | undefined,
 ): boolean {
   if (state?.status !== "failed") return false;
-  const maxAttempts = moduleProcedureOf(catalog, code)?.retake.maxAttempts ?? ATTEMPTS;
-  return (state.attempt ?? 1) >= maxAttempts;
+  const maxAttempts = moduleProcedureOf(catalog, code)?.retake.maxAttempts;
+  if (maxAttempts === null) return false;
+  return (state.attempt ?? 1) >= (maxAttempts ?? ATTEMPTS);
 }
 
 /**

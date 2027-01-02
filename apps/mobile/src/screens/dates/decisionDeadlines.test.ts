@@ -157,4 +157,34 @@ describe("decisionDeadlines", () => {
     });
     expect(out).toMatchObject([{ kind: "disadvantage", date: "2027-01-01", exam: { moduleCode: "S100" }, weeks: 6 }]);
   });
+
+  it("dates a law student's application four weeks before the Staatsprüfung, one before the faculty's exams", () => {
+    const law = bundledCatalog("stex-rechtswissenschaft-po2019");
+    const row = (code: string, today = "2026-12-10", days = ["2027-03-03", "2027-03-04"]) => {
+      const data = {
+        catalog: law,
+        profile: { studyStart: "WS 2022/23", track: "winter", leaveSemesters: [] },
+        calendar,
+        modules: [{ code, status: "registered" }],
+        events: days.map((day) => ({ ...exam(code, day), id: day, source: "own" })),
+        eventStates: [],
+      } as unknown as StudyData;
+      return decisionDeadlines({
+        overview: examOverview(data, today),
+        procedureOf: (e) => moduleProcedureOf(law, e.moduleCode),
+        today,
+        registered: () => true,
+        withdrawBy: () => null,
+      });
+    };
+    expect(row("StP")).toMatchObject([{ kind: "disadvantage", date: "2027-02-03", weeks: 4 }]);
+    // Two papers, one application: the day after it is over, not due for the second paper.
+    expect(row("StP", "2027-02-04")).toEqual([]);
+    expect(row("OP GL")).toMatchObject([{ kind: "disadvantage", date: "2027-02-24", weeks: 1 }]);
+    // The oral part comes months after the papers and has no day of its own, entered alone too; the next papers have theirs.
+    const both = ["2027-03-03", "2027-03-04", "2027-06-21"];
+    for (const today of ["2027-02-04", "2027-03-04", "2027-03-20"]) expect(row("StP", today, both)).toEqual([]);
+    expect(row("StP", "2027-05-10", ["2027-06-21"])).toEqual([]);
+    expect(row("StP", "2027-06-22", ["2027-06-21", "2027-09-01"])).toMatchObject([{ date: "2027-08-04" }]);
+  });
 });

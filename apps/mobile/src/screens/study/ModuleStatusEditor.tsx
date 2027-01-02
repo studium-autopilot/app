@@ -13,6 +13,7 @@ import {
   type SemesterName,
   type TrackChoice,
   type ProgrammeCatalog,
+  unitOf,
 } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -32,8 +33,9 @@ import {
   typedGrade,
   useLayout,
   useToast,
+  unitName,
 } from "../../ui";
-import { attemptChoices, hasExam, isThesis } from "./studyModel";
+import { attemptChoices, hasExam, isThesis, statusPatch } from "./studyModel";
 import { moduleGradeField, validateModuleGrade, type GradedModuleStatus } from "./targetText";
 
 /**
@@ -123,7 +125,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
   const setStatus = (next: ModuleStatus) => {
     if (next === status) return;
     setChosen(next);
-    set({ status: next });
+    set(statusPatch(catalog, module, state, next, chosen === "failed"));
   };
   const saveGrade = (grade: number | undefined) => {
     setChosen(null);
@@ -172,7 +174,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
       {mayBeAdditional(catalog, module, track) || state?.additional === true ? (
         <SwitchRow
           title="Zusatzleistung"
-          detail={state?.additional ? "Steht im Transcript, zählt nicht für ECTS und Note" : "Zählt für ECTS und Note"}
+          detail={`${state?.additional ? "Steht im Transcript, zählt nicht" : "Zählt"} für ${unitName(unitOf(catalog))} und Note`}
           value={state?.additional === true}
           onChange={(additional) => set({ additional: additional || undefined })}
         />

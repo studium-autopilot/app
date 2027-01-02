@@ -2,7 +2,7 @@
  * Study links ("Studium & Beratung") for Sportwissenschaft, Evangelische Theologie and Rechtswissenschaft (Jura).
  */
 import type { Portal } from "../types";
-import { EVTHEOL, JURA, TUESE, WISO_SOZ, ZPA_WISO, deptLink } from "./helpers";
+import { EVTHEOL, JURA, LJPA, TUESE, WISO_SOZ, ZPA_WISO, deptLink } from "./helpers";
 
 const SPORT = `${WISO_SOZ}/sportwissenschaft`;
 
@@ -98,7 +98,7 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
     `${EVTHEOL}/fakultaet/aktuelles/`,
   ),
 
-  // Jura (Nebenfach Rechtswissenschaft)
+  // Jura (Nebenfach and Staatsexamen Rechtswissenschaft)
   deptLink(
     "jura",
     "studienbeginn",
@@ -112,6 +112,15 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
     "Aufbau Nebenfach Rechtswissenschaft",
     "Profile Zivil-, Straf- und Öffentliches Recht (PO 2020)",
     `${JURA}/studium/studieninteressierte/studiengaenge/rechtswissenschaft-als-nebenfach/aufbau-des-studiums/`,
+    ["minor"],
+  ),
+  deptLink(
+    "jura",
+    "staatsexamen-studium",
+    "Aufbau des Jurastudiums",
+    "Vom Grundstudium bis zur Ersten juristischen Prüfung",
+    `${JURA}/studium/studieninteressierte/studiengaenge/rechtswissenschaft-abschluss-erste-juristische-pruefung/`,
+    ["stateExam"],
   ),
   deptLink(
     "jura",
@@ -119,6 +128,15 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
     "FAQ Nebenfach Rechtswissenschaft",
     "Fallbesprechungen, Grundlagenschein, Klausuren",
     `${JURA}/studium/studienfachberatung/faq/im-studium-nebenfach/`,
+    ["minor"],
+  ),
+  deptLink(
+    "jura",
+    "staatsexamen-faq",
+    "FAQ Erste juristische Prüfung",
+    "Übungen, Zwischenprüfung, Schwerpunkt, Praktika",
+    `${JURA}/studium/studienfachberatung/faq/im-studium-erste-juristische-pruefung/`,
+    ["stateExam"],
   ),
   deptLink(
     "jura",
@@ -126,6 +144,47 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
     "Studien- und Prüfungsordnungen",
     "Nebenfach PO 2020, Modulhandbuch und Studienpläne",
     `${JURA}/studium/studienfachberatung/studien-und-pruefungsordnungen-und-weitere-ausbildungsvorschriften/`,
+    ["minor"],
+  ),
+  deptLink(
+    "jura",
+    "staatsexamen-ordnungen",
+    "Studien- und Prüfungsordnungen",
+    "StudPrO, JAPrO und Studienpläne",
+    `${JURA}/studium/studienfachberatung/studien-und-pruefungsordnungen-und-weitere-ausbildungsvorschriften/`,
+    ["stateExam"],
+  ),
+  deptLink(
+    "jura",
+    "schwerpunkte-studium",
+    "Schwerpunktbereiche",
+    "Alle Schwerpunkte mit ihren Fächern",
+    `${JURA}/studium/im-studium/schwerpunktbereiche/`,
+    ["stateExam"],
+  ),
+  deptLink(
+    "jura",
+    "examensvorbereitung-studium",
+    "Examensvorbereitung",
+    "Examinatorium, Klausurenkurs, Probeexamen",
+    `${JURA}/studium/im-studium/examensvorbereitung/`,
+    ["stateExam"],
+  ),
+  deptLink(
+    "jura",
+    "universitaetspruefung-fristen",
+    "Termine der Universitätsprüfung",
+    "Meldefristen, Klausuren, Akteneinsicht",
+    `${JURA}/einrichtungen/pruefungsamt/termine/`,
+    ["stateExam"],
+  ),
+  deptLink(
+    "jura",
+    "staatspruefung-pruefungen",
+    "Staatsprüfung beim Land",
+    "Online-Anmeldung, Terminübersichten, Ergebnisse",
+    `${LJPA}/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung`,
+    ["stateExam"],
   ),
   deptLink(
     "jura",

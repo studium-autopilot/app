@@ -17,6 +17,8 @@ export const WISO_SOZ =
 export const PHIL = "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche";
 export const EVTHEOL = "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet";
 export const JURA = "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet";
+/** The Landesjustizprüfungsamt, which holds the Staatsprüfung in law. */
+export const LJPA = "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt";
 export const TUESE =
   "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese";
 export const UB_MORG =
@@ -71,9 +73,11 @@ export const deptPlace = (
   address: Address,
   sourceUrl: string,
   hours?: readonly WeeklySlot[],
+  only?: Place["for"],
 ): Place => ({
   id: `${department}-${suffix}`,
   department,
+  ...(only ? { for: only } : {}),
   name,
   about,
   address,

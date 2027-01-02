@@ -6,7 +6,10 @@
  */
 import {
   daysBetween,
+  milestoneDeadline,
   trackRules,
+  unitOf,
+  type AmountUnit,
   type IsoDate,
   type Milestone,
   type MilestoneKind,
@@ -15,7 +18,7 @@ import {
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
-import { count, decimal, distance, fullDate, joinParts, ORIENTATION_LABEL } from "../../ui/text";
+import { amount, completeText, count, decimal, distance, fullDate, joinParts, ORIENTATION_LABEL } from "../../ui/text";
 import { onePerDay, type DayMilestone } from "./milestoneDays";
 import { monthsText, ruleBasis } from "../model/rules";
 
@@ -56,8 +59,11 @@ export interface MilestoneView {
   semester: string | null;
 }
 
-/** A milestone's name; with `part`, one part's own (a degree made of parts: "Orientierungsprüfung Englisch"). */
-export type MilestoneName = (kind: MilestoneKind, part?: number) => string;
+/**
+ * A milestone's name; with `part`, one part's own (a degree made of parts: "Orientierungsprüfung Englisch"); with `index`, one of
+ * the further exams with a deadline ("Zwischenprüfung").
+ */
+export type MilestoneName = (kind: MilestoneKind, part?: number, index?: number) => string;
 
 export interface JourneyView {
   stations: readonly StationView[];
@@ -100,13 +106,18 @@ export function degreeShort(programme: string): string {
 }
 
 /** What a milestone is waiting for, or that it's done ("bis 30.09.2028", "gewählt"), and where the regulations set it. */
-export function milestoneMeta(milestone: DayMilestone, orientation: OrientationKind = "orientationExam"): string {
+export function milestoneMeta(
+  milestone: DayMilestone,
+  orientation: OrientationKind = "orientationExam",
+  unit: AmountUnit = "ects",
+): string {
   const date = `${milestone.estimated ? "voraussichtlich " : ""}${fullDate(milestone.date)}`;
   const when = (() => {
     switch (milestone.kind) {
       case "chooseTrack":
         return milestone.done ? "gewählt" : `bis ${date}`;
       case "orientation":
+      case "furtherDeadline":
         return milestone.done ? ORIENTATION_LABEL[orientation].done : `bis ${date}`;
       case "abroadApplication":
       case "thesisAllocation":
@@ -116,9 +127,9 @@ export function milestoneMeta(milestone: DayMilestone, orientation: OrientationK
       case "thesis":
         return milestone.done ? "bestanden" : `ab ${date}`;
       case "degree":
-        return milestone.done ? "alle ECTS erreicht" : date;
+        return milestone.done ? completeText(unit) : date;
       case "allExams":
-        return milestone.done ? "alle ECTS erreicht" : `bis ${date}`;
+        return milestone.done ? completeText(unit) : `bis ${date}`;
     }
   })();
   const rules = milestone.rules ?? (milestone.rule ? [milestone.rule] : []);
@@ -153,12 +164,32 @@ export function milestoneOrientation(
       resitGraceUntil: own[0]!.resitGraceUntil,
     };
   }
-  return milestone.part === undefined ? progress.ects.orientation : progress.ects.parts?.[milestone.part]?.orientation;
+  return milestoneDeadline(progress.ects, milestone);
 }
 
-/** `milestoneMeta` with the milestone's own kind of Orientierungsprüfung: met Fristmodule are "erfüllt", never "bestanden". */
-export function milestoneLine(progress: StudyProgress, milestone: DayMilestone): string {
-  return milestoneMeta(milestone, milestoneOrientation(progress, milestone)?.kind);
+/**
+ * `milestoneMeta` with the milestone's own kind of Orientierungsprüfung: met Fristmodule are "erfüllt", never "bestanden". Where
+ * the ordinance names an earlier semester too, that one first while it lies ahead, and the last day said to be the last, unless it hangs on when a part was failed (`assumed`).
+ */
+export function milestoneLine(
+  progress: StudyProgress,
+  milestone: DayMilestone,
+  today: IsoDate,
+  unit: AmountUnit = "ects",
+): string {
+  const exam = milestoneOrientation(progress, milestone);
+  const meta = milestoneMeta(milestone, exam?.kind, unit);
+  if (!exam || exam.met || exam.due === undefined) return meta;
+  const { due, last } = ORIENTATION_LABEL[exam.kind];
+  const until = exam.assumed
+    ? `Wiederholung nur im Fachsemester nach dem Fehlversuch, längstens ${meta}`
+    : `${last} ${meta}`;
+  return joinParts(dueAhead(exam, today) && `${due} bis ${fullDate(exam.due)}`, until);
+}
+
+/** Whether the semester the ordinance names before the last one still lies ahead of an exam that isn't passed. */
+function dueAhead(exam: OrientationStatus, today: IsoDate): exam is OrientationStatus & { due: IsoDate } {
+  return !exam.met && exam.due !== undefined && exam.due >= today && exam.due < exam.deadline;
 }
 
 /** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
@@ -200,17 +231,20 @@ export function journeyView(
 ): JourneyView {
   const { journey, ects, timeline } = progress;
   const regular = trackRules(study.catalog, study.profile.track).regularStudySemesters;
-  const target = Math.max(1, Math.round(ects.total / regular));
+  const unit = unitOf(study.catalog);
+  const share = Math.max(1, Math.round(ects.total / regular));
   const stations = journey.stations.map(({ entry, extra }): StationView => {
     const { semester, studySemester, leave } = entry;
     const progressed = progress.semesters.find((s) => s.entry.semester.name === semester.name);
     const planned = progressed?.plannedEcts ?? 0;
     const earned = progressed?.earnedEcts ?? 0;
+    // A semester's share of the ECTS; Leistungen lie unevenly, so there it is what the plan has in the semester.
+    const target = unit === "ects" ? share : Math.max(planned, earned);
     const when = semester.end < today ? "past" : semester.start <= today ? "current" : "future";
     const figure = leave
       ? "Urlaub"
       : when !== "future"
-        ? `${decimal(earned)} / ${target} ECTS`
+        ? doneOf(earned, target, " / ")
         : planned
           ? `${decimal(planned)} geplant`
           : "offen";
@@ -221,17 +255,15 @@ export function journeyView(
       end: semester.end,
       number: studySemester === null ? "–" : String(studySemester),
       lines: [name, figure],
-      planned: when === "past" ? 0 : Math.min(1, Math.max(planned, earned) / target),
-      done: Math.min(1, earned / target),
+      planned: when === "past" ? 0 : Math.min(1, Math.max(planned, earned) / Math.max(1, target)),
+      done: Math.min(1, earned / Math.max(1, target)),
       when,
       extra,
       leave,
       accessibilityLabel: [
         studySemester ? `${studySemester}. Fachsemester` : leave ? "Urlaubssemester" : null,
         semester.name,
-        leave
-          ? null
-          : `${decimal(earned)} von ${target} ECTS${planned > earned ? `, ${decimal(planned)} geplant` : ""}`,
+        leave ? null : `${doneOf(earned, target, " von ")}${planned > earned ? `, ${decimal(planned)} geplant` : ""}`,
         extra ? "länger als die Regelstudienzeit" : null,
         when === "current" ? "du bist hier" : null,
       ]
@@ -251,7 +283,7 @@ export function journeyView(
     lines: [degree, beyond ? `über ${shown} Sem.` : goalDate(forecast.end, forecast.estimated)] as const,
     reached,
     late,
-    accessibilityLabel: `${degree}: ${reached ? "alle ECTS erreicht" : beyond ? `nach mehr als ${count(shown, "Semester", "Semestern")}` : `Abschluss ${forecast.estimated ? "voraussichtlich " : ""}${fullDate(forecast.end)}`}`,
+    accessibilityLabel: `${degree}: ${reached ? completeText(unit) : beyond ? `nach mehr als ${count(shown, "Semester", "Semestern")}` : `Abschluss ${forecast.estimated ? "voraussichtlich " : ""}${fullDate(forecast.end)}`}`,
   };
 
   // Only what falls on the path: the last study semester the rules allow (FS 9) shows once the forecast runs that far.
@@ -267,12 +299,15 @@ export function journeyView(
         label:
           orientation?.kind === "moduleDeadline" && m.kind === "orientation"
             ? ORIENTATION_LABEL.moduleDeadline.name
-            : (SHORT_LABEL[m.kind] ?? milestoneName(m.kind)),
-        title: milestoneName(m.kind, m.part),
+            : (SHORT_LABEL[m.kind] ?? milestoneName(m.kind, undefined, m.index)),
+        title: milestoneName(m.kind, m.part, m.index),
         detail:
-          m.kind === "orientation" && orientation && !m.done
-            ? joinParts(milestoneMeta(m), `${decimal(orientation.ects)} / ${orientation.required} ECTS`)
-            : milestoneLine(progress, m),
+          orientation && !m.done
+            ? joinParts(
+                milestoneLine(progress, m, today, unit),
+                `${decimal(orientation.ects)} / ${amount(orientation.required, unit)}`,
+              )
+            : milestoneLine(progress, m, today, unit),
         state: diamondState(m),
         semester: milestoneSemester(progress, m),
       };
@@ -294,13 +329,27 @@ export function journeyView(
   const upcoming = progress.milestones.find(
     (m) => m.kind !== "degree" && !OPTIONAL.has(m.kind) && m.done !== true && m.date >= today,
   );
-  const next = upcoming ? `${milestoneName(upcoming.kind, upcoming.part)} ${distance(upcoming.date, today)}` : null;
+  const next = upcoming ? nextLine(upcoming) : null;
 
   return { stations, goal, milestones, head, next, forecast: forecastView() };
 
+  /** "0 / 30 ECTS", "0 von 4 Leistungen"; a semester the plan leaves without a Leistung says so. */
+  function doneOf(earned: number, target: number, between: string): string {
+    return target === 0 ? amount(0, unit) : `${decimal(earned)}${between}${amount(target, unit)}`;
+  }
+
+  /** "Orientierungsprüfung in 275 Tagen", by the semester the ordinance names first where it names one. */
+  function nextLine(milestone: Milestone): string {
+    const name = milestoneName(milestone.kind, milestone.part, milestone.index);
+    const exam = milestoneOrientation(progress, milestone);
+    return exam && dueAhead(exam, today)
+      ? `${name}: ${ORIENTATION_LABEL[exam.kind].due} ${distance(exam.due, today)}`
+      : `${name} ${distance(milestone.date, today)}`;
+  }
+
   // The goal on the path carries the date. Nothing where there is nothing to go by yet (`regular`).
   function forecastView(): ForecastView | null {
-    if (reached) return { text: "alle ECTS erreicht", state: "done" };
+    if (reached) return { text: completeText(unit), state: "done" };
     if (forecast.kind === "onTrack") return { text: "in der Regelstudienzeit", state: "onTrack" };
     if (forecast.kind !== "behind") return null;
     return { text: `${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`, state: "late" };

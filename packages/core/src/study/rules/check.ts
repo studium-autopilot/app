@@ -5,9 +5,38 @@
  */
 import { frameOf } from "../catalog/frames/index";
 import { asGrade } from "./gradeScale";
-import type { ProgrammeCatalog, TrackRules } from "./types";
+import type { OrientationRule, ProgrammeCatalog, TrackRules } from "./types";
 
 const EPSILON = 1e-9;
+
+/** An Orientierungsprüfung's modules, groups and semesters, or those of a later exam with a deadline of its own. */
+function orientationIssues(catalog: ProgrammeCatalog, rule: OrientationRule, where: string): string[] {
+  const issues: string[] = [];
+  const known = new Set(catalog.modules.map((m) => m.code));
+  for (const code of rule.modules) if (!known.has(code)) issues.push(`${where}: unknown module ${code}`);
+  // As `ectsSummary` counts them: each module once, and only one that counts toward the degree. Else a group is filled on
+  // paper and never at run time.
+  const ectsOf = (codes: readonly string[]) =>
+    [...new Set(codes)].reduce((total, code) => {
+      const facts = catalog.modules.find((m) => m.code === code);
+      return total + (facts?.countsTowardDegree ? facts.ects : 0);
+    }, 0);
+  const total = ectsOf(rule.modules);
+  if (total < rule.requiredEcts) issues.push(`${where}: its modules give ${total} of ${rule.requiredEcts} ECTS`);
+  for (const group of rule.groups ?? []) {
+    const outside = group.modules.filter((code) => !rule.modules.includes(code));
+    if (outside.length > 0) issues.push(`${where} group: ${outside.join(", ")} not among its modules`);
+    const ects = ectsOf(group.modules);
+    if (ects < group.requiredEcts)
+      issues.push(`${where} group: its modules give ${ects} of ${group.requiredEcts} ECTS`);
+  }
+  const grouped = (rule.groups ?? []).reduce((total, group) => total + group.requiredEcts, 0);
+  if (grouped > rule.requiredEcts) issues.push(`${where} groups ask for ${grouped} ECTS, more than the total`);
+  const due = rule.dueStudySemester;
+  if (due !== undefined && !(due >= 1 && due < rule.deadlineStudySemester))
+    issues.push(`${where}: due in study semester ${due}, not before the last one`);
+  return issues;
+}
 
 function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules): string[] {
   const issues: string[] = [];
@@ -69,27 +98,21 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
         at("grade factors must lie in (0, 10]");
     } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
   }
-  rules.orientation?.modules.forEach((code) => module(code, "orientation"));
-  for (const group of rules.orientation?.groups ?? []) {
-    const outside = group.modules.filter((code) => !rules.orientation?.modules.includes(code));
-    if (outside.length > 0) at(`orientation group: ${outside.join(", ")} not among its modules`);
-    // As `ectsSummary` counts them: each module once, and only one that counts toward the degree. Else a group is filled on
-    // paper and never at run time.
-    const ects = [...new Set(group.modules)].reduce((total, code) => {
-      const facts = catalog.modules.find((m) => m.code === code);
-      return total + (facts?.countsTowardDegree ? facts.ects : 0);
-    }, 0);
-    if (ects < group.requiredEcts) at(`orientation group: its modules give ${ects} of ${group.requiredEcts} ECTS`);
+  if (rules.orientation) orientationIssues(catalog, rules.orientation, "orientation").forEach(at);
+  // Each module takes the mark of one deadline (`orientationRuleOf`), so none may stand in two.
+  const due = new Set(rules.orientation?.modules);
+  for (const rule of rules.furtherDeadlines ?? []) {
+    orientationIssues(catalog, rule, "deadline").forEach(at);
+    for (const code of rule.modules) if (due.has(code)) at(`deadline: ${code} already in an earlier one`);
+    rule.modules.forEach((code) => due.add(code));
   }
-  const grouped = (rules.orientation?.groups ?? []).reduce((total, group) => total + group.requiredEcts, 0);
-  if (rules.orientation && grouped > rules.orientation.requiredEcts)
-    at(`orientation groups ask for ${grouped} ECTS, more than the total`);
   if (rules.thesis) module(rules.thesis, "thesis");
   // Without a last study semester in the ordinance, the regular ones bound what the plan dates.
   const last = rules.maxStudySemesters ?? rules.regularStudySemesters;
   const semester = (n: number, where: string) =>
     (Number.isInteger(n) && n >= 1 && n <= last) || at(`${where}: study semester ${n}`);
   if (rules.orientation) semester(rules.orientation.deadlineStudySemester, "orientation");
+  for (const rule of rules.furtherDeadlines ?? []) semester(rule.deadlineStudySemester, "deadline");
   (rules.milestones ?? []).forEach((milestone) => semester(milestone.studySemester, milestone.kind));
   if (catalog.trackChoiceStudySemester !== undefined) semester(catalog.trackChoiceStudySemester, "track choice");
   let planned = 0;
@@ -177,6 +200,10 @@ export function catalogIssues(catalog: ProgrammeCatalog): string[] {
   if (trackIds.length === 0) issues.push("no tracks");
   if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");
   if (trackIds.includes("open")) issues.push("`open` is not a track id");
+  // The study start picks such a track, so it must find exactly one, whichever term it is.
+  const starts = catalog.tracks.flatMap((t) => t.start ?? []);
+  if (starts.length > 0 && (starts.length !== 2 || trackIds.length !== 2 || new Set(starts).size !== 2))
+    issues.push("tracks by study start: one for winter and one for summer");
   if (!trackIds.includes(catalog.undecidedTrack))
     issues.push(`undecidedTrack ${catalog.undecidedTrack} is not a track`);
   if (Object.keys(catalog.rules).sort().join() !== [...trackIds].sort().join())

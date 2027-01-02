@@ -6,6 +6,7 @@ import {
   programmeFamilies,
   PROGRAMMES,
   semesterOfDate,
+  trackByStart,
   type Degree,
   type DegreeParts,
   type Faculty,
@@ -39,9 +40,9 @@ export function studyStartChoices(today: IsoDate, chosen: SemesterName | null = 
     : [...choices, chosen].sort((a, b) => compareSemesters(b, a));
 }
 
-/** The programme's Varianten and "noch offen"; none where it has a single Variante, which is chosen from the start. */
+/** The programme's Varianten and "noch offen"; none where it has a single one or the study start decides it. */
 export function trackChoices(catalog: Pick<ProgrammeCatalog, "tracks">): { key: TrackChoice; label: string }[] {
-  if (catalog.tracks.length < 2) return [];
+  if (catalog.tracks.length < 2 || trackByStart(catalog)) return [];
   return [...catalog.tracks.map((t) => ({ key: t.id, label: t.name })), { key: "open", label: TRACK_OPEN }];
 }
 
@@ -65,6 +66,7 @@ const DEGREE_LABEL: Readonly<Record<Degree, string>> = {
   bachelor: "Bachelor",
   master: "Master",
   teaching: "Lehramt",
+  stateExam: "Staatsexamen",
   minor: "Nebenfach",
 };
 
@@ -99,7 +101,7 @@ function familyNames(family: ProgrammeFamily): string[] {
 }
 
 /**
- * The picker's tabs, Bachelor · Master · Lehramt · Nebenfach, in the order the list has them: each programme once (its POs are
+ * The picker's tabs, Bachelor · Master · Lehramt · Staatsexamen · Nebenfach, in the order the list has them: each programme once (its POs are
  * asked for later where two fit), under its faculty where a tab has several, so a student finds theirs among sixty. A renamed
  * programme stands under each of its names, so a student finds it by the one they know (Philip, 12.12.).
  */

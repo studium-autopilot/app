@@ -1,11 +1,18 @@
-import { isDone, type Exam, type GradeScale, type IsoDate, type OrientationKind } from "@studium-autopilot/core";
+import {
+  isDone,
+  type AmountUnit,
+  type Exam,
+  type GradeScale,
+  type IsoDate,
+  type OrientationKind,
+} from "@studium-autopilot/core";
 import type { RowState } from "../../ui";
 import {
-  ects,
   guessState,
   joinParts,
   keepParts,
   markLabel,
+  moduleAmount,
   ORIENTATION_LABEL,
   shortDate,
   typeset,
@@ -45,6 +52,7 @@ export function moduleRowParts(
     orientation = null,
     largeText = false,
     scale = GRADES,
+    unit = "ects",
   }: {
     choosable?: boolean;
     exam?: { exam: Exam; today: IsoDate } | null;
@@ -52,6 +60,8 @@ export function moduleRowParts(
     largeText?: boolean;
     /** The module's grade scale (`moduleScale`): its grade reads "Note 2,3" or "11 Punkte". */
     scale?: GradeScale;
+    /** What the catalog counts (`unitOf`); a lecture that counts for no Leistung names no amount. */
+    unit?: AmountUnit;
   },
 ): ModuleRowParts {
   const { code, short, title } = item.module;
@@ -75,7 +85,7 @@ export function moduleRowParts(
   const states = [...rowPills(item, choosable), ...graded, ...examStates];
   // The name once: a catalog whose short name is the name says it only in the title.
   const named = short && short !== title ? title : null;
-  const credits = ects(item.module.ects);
+  const credits = moduleAmount(item.module.ects, unit);
   const meta = joinParts(
     largeText ? credits : null,
     orientation ? ORIENTATION_LABEL[orientation].short : null,
@@ -85,7 +95,7 @@ export function moduleRowParts(
     title: `${code} ${short ?? title}`,
     states,
     meta: meta ? keepParts(meta) : undefined,
-    value: largeText ? undefined : credits,
+    value: largeText || credits === null ? undefined : credits,
     accessibilityLabel: [
       `${code} ${title}`,
       ...states.map((state) => state.label),

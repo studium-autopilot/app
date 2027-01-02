@@ -1,4 +1,10 @@
-import type { IsoDate, ProgressSemester, StudyData, StudyProgress } from "@studium-autopilot/core";
+import {
+  unitOf,
+  type IsoDate,
+  type ProgressSemester,
+  type StudyData,
+  type StudyProgress,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -165,9 +171,9 @@ export function StudyTimeline({
         <RowGroup label={joinParts("Meilensteine", semester && semester === home ? home.entry.semester.name : null)}>
           {milestones.map((milestone, index) => (
             <DenseRow
-              key={`${milestone.kind}-${milestone.part ?? ""}-${milestone.date}-${index}`}
-              title={milestoneName(milestone.kind, milestone.part)}
-              meta={milestoneLine(progress, milestone)}
+              key={`${milestone.kind}-${milestone.part ?? milestone.index ?? ""}-${milestone.date}-${index}`}
+              title={milestoneName(milestone.kind, milestone.part, milestone.index)}
+              meta={milestoneLine(progress, milestone, today, unitOf(study.catalog))}
               // In the swatch's place, so the titles line up with the modules'.
               leading={
                 <View style={styles.mark12}>

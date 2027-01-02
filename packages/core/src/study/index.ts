@@ -13,6 +13,7 @@ export {
   type ProgrammeId,
 } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
+export { isStateExam } from "./catalog/stateExam";
 export {
   catalogOf,
   choosesThesisPart,
@@ -34,7 +35,10 @@ export {
   moduleShortCode,
   moduleShortName,
   printedModuleCode,
+  profileInCatalog,
   titleModuleCode,
+  trackByStart,
+  unitOf,
 } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, departmentsOf, inCentralDepartment } from "./catalog/department";
 export {
@@ -173,6 +177,7 @@ export { quietWeek, type QuietWeek } from "./timetable/quietWeek";
 export { dashboardTiles, type DashboardTiles } from "./view/dashboard";
 export { dueSoon, upcomingEvents, type AgendaRow } from "./view/agenda";
 export { weekAgenda } from "./view/weekAgenda";
+export { milestoneDeadline } from "./view/milestones";
 export {
   studyProgress,
   type Forecast,

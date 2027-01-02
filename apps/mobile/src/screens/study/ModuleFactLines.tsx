@@ -1,13 +1,21 @@
-import type { ModuleFacts, ModuleState, ProgrammeCatalog, Term, TrackChoice } from "@studium-autopilot/core";
-import { assessment, ects, joinParts, keepParts, partRuns, Txt } from "../../ui";
+import {
+  unitOf,
+  type AmountUnit,
+  type ModuleFacts,
+  type ModuleState,
+  type ProgrammeCatalog,
+  type Term,
+  type TrackChoice,
+} from "@studium-autopilot/core";
+import { assessment, joinParts, keepParts, moduleAmount, partRuns, Txt } from "../../ui";
 import { regulationLine } from "./regulationLine";
 
 const TERMS: Readonly<Record<Term, string>> = { winter: "WS", summer: "SS" };
 const LANGUAGES: Readonly<Record<"de" | "en", string>> = { de: "Deutsch", en: "Englisch" };
 
-function factLine(module: ModuleFacts, running: boolean): string {
+function factLine(module: ModuleFacts, running: boolean, unit: AmountUnit): string {
   return joinParts(
-    ects(module.ects),
+    moduleAmount(module.ects, unit),
     module.recommendedSemester > 0 ? `${module.recommendedSemester}. FS` : null,
     !running && module.offered.length ? module.offered.map((term) => TERMS[term]).join(" und ") : null,
     assessment(module.assessment),
@@ -37,7 +45,7 @@ export function ModuleFactLines({
 }) {
   const regulations = regulationLine(catalog, module, state, track);
   const [facts, regulationRun] = partRuns([
-    keepParts(factLine(module, running)),
+    keepParts(factLine(module, running, unitOf(catalog))),
     regulations && keepParts(regulations),
   ]);
   return (

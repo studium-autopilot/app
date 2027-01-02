@@ -26,11 +26,12 @@ export function orientationKind(rule: OrientationRule): OrientationKind {
 
 /**
  * The Orientierungsprüfung rule a module counts for: in a degree made of parts its part's own, whose kind may differ from the
- * other parts', else the track's.
+ * other parts', else the track's, or the later exam with a deadline of its own (`furtherDeadlines`).
  */
 export function orientationRuleOf(rules: TrackRules, code: ModuleCode): OrientationRule | undefined {
   const own = rules.parts?.find((part) => part.orientation?.modules.includes(code))?.orientation;
-  return own ?? (rules.orientation?.modules.includes(code) ? rules.orientation : undefined);
+  const track = [...(rules.orientation ? [rules.orientation] : []), ...(rules.furtherDeadlines ?? [])];
+  return own ?? track.find((rule) => rule.modules.includes(code));
 }
 
 /** The rules of the student's track, or of `undecidedTrack` while the choice is open. */

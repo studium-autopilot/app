@@ -1,9 +1,12 @@
 import {
   bestGrade,
+  isStateExam,
   overallGrade,
   passLimit,
   targetOn,
   targetOutlook,
+  unitOf,
+  type AmountUnit,
   type GradeScale as Scale,
   type PartRole,
   type StudyData,
@@ -11,6 +14,7 @@ import {
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import {
+  amount,
   averageOn,
   Card,
   decimal,
@@ -34,10 +38,11 @@ import { outlookText } from "./targetText";
 
 /**
  * The scale bar's ticks: the whole German grades; on the points scale where the Notenstufen of a single exam begin (sehr gut
- * from 16, gut 13, vollbefriedigend 10, befriedigend 7, ausreichend 4; AT Nebenfach Rechtswissenschaft § 18 (1)).
+ * from 16, gut 13, vollbefriedigend 10, befriedigend 7, ausreichend 4; AT Nebenfach Rechtswissenschaft § 18 (1)), in a
+ * Staatsexamen (`total`) where those of the total begin (14, 11,5, 9, 6,5, 4; JAPrO § 19 Abs. 3).
  */
-function ticksOf(scale: Scale): number[] {
-  if (scale.kind === "points") return [16, 13, 10, 7, 4];
+function ticksOf(scale: Scale, total: boolean): number[] {
+  if (scale.kind === "points") return total ? [14, 11.5, 9, 6.5, 4] : [16, 13, 10, 7, 4];
   const ticks: number[] = [];
   for (let value = Math.ceil(bestGrade(scale)); value <= passLimit(scale); value++) ticks.push(value);
   return ticks;
@@ -64,10 +69,12 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
 function PartRows({
   parts,
   shares,
+  unit,
   value,
 }: {
   parts: readonly GradePart[];
   shares: boolean;
+  unit: AmountUnit;
   value: (part: GradePart) => string | null;
 }) {
   return parts.map((part) => (
@@ -75,7 +82,7 @@ function PartRows({
       key={part.name}
       style={styles.part}
       accessible
-      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`}
+      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}, ${decimal(part.graded)} von ${amount(part.total, unit)} benotet`}
     >
       <View style={styles.line}>
         <Txt variant="meta" tone="text" style={styles.flex}>
@@ -87,7 +94,7 @@ function PartRows({
       </View>
       <ProgressBar share={part.total ? part.graded / part.total : 0} />
       <Txt variant="small" tone="muted" tabular>
-        {`${decimal(part.graded)} / ${decimal(part.total)} ECTS benotet`}
+        {`${decimal(part.graded)} / ${amount(part.total, unit)} benotet`}
       </Txt>
     </View>
   ));
@@ -144,7 +151,7 @@ export function GradeCard({ study }: { study: StudyData }) {
           ) : null}
         </View>
         <View style={styles.parts}>
-          <PartRows parts={parts} shares={false} value={partValue} />
+          <PartRows parts={parts} shares={false} unit={unitOf(catalog)} value={partValue} />
           <MissingParts missing={missing} />
         </View>
       </Card>
@@ -199,9 +206,9 @@ export function GradeCard({ study }: { study: StudyData }) {
         <GradeScale
           best={bestGrade(scale)}
           worst={passLimit(scale)}
-          ticks={ticksOf(scale)}
+          ticks={ticksOf(scale, isStateExam(catalog.id))}
           marks={marks}
-          tickLabel={(value) => (scale.kind === "points" ? decimal(value, 0) : decimal(value, 1, true))}
+          tickLabel={(value) => (scale.kind === "points" ? decimal(value) : decimal(value, 1, true))}
           accessibilityLabel={[
             overall.grade !== null ? `Gesamtnote ${average(overall.grade)}${provisional ? " vorläufig" : ""}` : null,
             ...legend.filter((item) => item.kind !== "overall").map((item) => item.text),
@@ -215,6 +222,7 @@ export function GradeCard({ study }: { study: StudyData }) {
           <PartRows
             parts={weighted || catalog.composition ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))}
             shares={weighted}
+            unit={unitOf(catalog)}
             value={partValue}
           />
           <MissingParts missing={missing} />

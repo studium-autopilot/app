@@ -21,7 +21,7 @@ export function DegreeBalance({ study, ects }: { study: StudyData; ects: EctsSum
         if (!own) return null;
         const rule = rules[index]?.orientation;
         const op = own.orientation;
-        const slots = op && rule ? orientationSlots(study, op.passed, rule) : null;
+        const slots = op && rule ? orientationSlots(study, op, rule) : null;
         return (
           <View key={part.id} style={styles.part}>
             <View

@@ -1,4 +1,4 @@
-import { isOtherProgramme, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
+import { isOtherProgramme, unitOf, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
@@ -13,7 +13,7 @@ import { MiniTile, TilePair } from "./MiniTile";
 import { useMissingData } from "./useDataState";
 import { deadlineWhen, eventHref, eventTitle } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
-import { distance, endsSoon, guessWord, joinParts, orientationLine, shortDate, SPACE } from "../../ui";
+import { distance, endsSoon, guessWord, deadlinesLine, joinParts, shortDate, SPACE, unitName } from "../../ui";
 
 /**
  * Heute on an iPhone, at a glance, at Obsidian's density (Philip, 11.11., his iPhone's Obsidian dashboard beside the app: "Bei
@@ -28,7 +28,6 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
   const other = isOtherProgramme(study.profile);
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
-  const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const missing = useMissingData();
   const none = noDeadline(missing);
@@ -77,13 +76,13 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
       </TilePair>
       <TilePair>
         <MiniTile
-          label="ECTS"
+          label={unitName(unitOf(study.catalog))}
           half
           bar={tiles.ects.earned / tiles.ects.total}
           value={String(tiles.ects.earned)}
           unit={`/ ${tiles.ects.total}`}
           // "Orientierungsprüfung 0 / 24" took two lines of a half tile.
-          sub={!orientation ? undefined : orientationLine(orientation)}
+          sub={deadlinesLine(tiles.ects)}
           onPress={() => openPage("/studium")}
         />
         <MiniTile

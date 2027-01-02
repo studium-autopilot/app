@@ -172,7 +172,7 @@ export const CONTACTS: readonly Contact[] = [
     hours: [
       {
         kind: "office",
-        for: ["bachelor", "minor", "teaching"],
+        for: ["bachelor", "minor", "teaching", "stateExam"],
         audience: "bachelor",
         slots: [...slots([2, 5], "10:00", "12:00"), ...slots([3], "10:00", "14:00")],
         room: "Service Point, Raum 0.01",
