@@ -52,7 +52,7 @@ export function AboutSettings() {
         <SettingRow
           symbol="doc.text"
           title="Lizenzen"
-          state="MIT"
+          state="AGPL-3.0"
           detail="Für die App und ihre Open-Source-Teile"
           onPress={() => router.push("/lizenzen")}
         />
