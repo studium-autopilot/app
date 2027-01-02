@@ -186,7 +186,9 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(overall.grade !== null ? [{ value: overall.grade, kind: "overall" as const }] : []),
   ];
   const legend = [
-    ...(overall.grade !== null ? [{ kind: "overall" as const, text: "Gesamtnote" }] : []),
+    ...(overall.grade !== null
+      ? [{ kind: "overall" as const, text: overall.unconfirmed ? "Gesamtnote (geschätzt)" : "Gesamtnote" }]
+      : []),
     ...(target !== undefined ? [{ kind: "target" as const, text: `Zielnote ${typedGrade(target, scale)}` }] : []),
     ...(needed !== null ? [{ kind: "needed" as const, text: `nötig ${average(needed)}` }] : []),
     ...(marks.some((mark) => mark.kind === "part")
@@ -203,7 +205,9 @@ export function GradeCard({ study }: { study: StudyData }) {
           marks={marks}
           tickLabel={(value) => (scale.kind === "points" ? decimal(value, 0) : decimal(value, 1, true))}
           accessibilityLabel={[
-            overall.grade !== null ? `Gesamtnote ${average(overall.grade)}${provisional ? " vorläufig" : ""}` : null,
+            overall.grade !== null
+              ? `Gesamtnote ${average(overall.grade)}${provisional ? " vorläufig" : ""}${overall.unconfirmed ? " geschätzt" : ""}`
+              : null,
             ...legend.filter((item) => item.kind !== "overall").map((item) => item.text),
             outlook.kind === "none" ? null : said,
           ]

@@ -78,7 +78,8 @@ export function StudySummary({
   const overall = overallGrade(catalog, modules, profile.track, courses);
   // In Heute's words, without the Zielnote: that is `GradeCard`'s.
   const grade = gradeTile(overall, null, catalog.grades);
-  const gradeNote = grade.sub ?? (!grade.words && gradeProvisional(gradeParts(study), catalog) ? "vorläufig" : null);
+  const provisional = !grade.words && gradeProvisional(gradeParts(study), catalog);
+  const gradeNote = joinParts(provisional && "vorläufig", grade.sub) || null;
   const columns = regular && !largeText;
   const ectsNote = joinParts(
     planned > earned ? `${decimal(planned)} geplant` : null,

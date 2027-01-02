@@ -451,21 +451,13 @@
         "groups": [
           {
             "blocks": [
-              "orientation"
-            ],
-            "weight": 0.2727272727272727
-          },
-          {
-            "blocks": [
-              "main"
-            ],
-            "weight": 0.2727272727272727
-          },
-          {
-            "blocks": [
+              "orientation",
+              "main",
               "electives"
             ],
-            "weight": 0.20454545454545456
+            "weight": 0.75,
+            "exams": 11,
+            "decimals": 1
           },
           {
             "blocks": [
@@ -473,7 +465,8 @@
             ],
             "weight": 0.25
           }
-        ]
+        ],
+        "unconfirmed": true
       },
       "orientation": {
         "kind": "moduleDeadline",
@@ -855,19 +848,9 @@
       "note": "Begins in the summer of an odd year; its courses are listed for that summer or the winter of an even year, which lies before it, not after (PDF p. 48 f.)."
     },
     {
-      "id": "plainMean",
-      "modules": [
-        "BAOS 1",
-        "BAOS 2",
-        "BAOS 3",
-        "BAOS 4"
-      ],
-      "note": "The ordinance takes the plain mean of the exam grades, not one by CP. The groups hold each block's exact share; inside a block the app weighs by CP. In the Orientierungsstudium BAOS 3 has 9 CP beside three modules of 6."
-    },
-    {
       "id": "gradeStep",
       "modules": [],
-      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts, so the certificate's Fachnote can differ by up to 0.3."
+      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts and marks the grade as unconfirmed, since the certificate's Fachnote can differ by up to 0.3."
     },
     {
       "id": "thesisWeight",

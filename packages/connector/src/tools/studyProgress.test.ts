@@ -173,4 +173,12 @@ describe("study_progress grade and ects", () => {
     expect(Object.keys(out.ects as object)).not.toContain("parts_left_out");
     expect(Object.keys(out.ects as object)).not.toContain("note");
   });
+
+  it("marks a grade whose ordinance leaves open how it is formed as estimated, and only that", async () => {
+    const rowOf = async (grade: object) =>
+      (await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, ...grade } }))).grade;
+    expect(await rowOf({ current: 2.3, unconfirmed: true })).toMatchObject({ current: 2.3, estimated: true });
+    expect(Object.keys((await rowOf({ current: 2.3 })) as object)).not.toContain("estimated");
+    expect(Object.keys((await rowOf({ current: null, unconfirmed: true })) as object)).not.toContain("estimated");
+  });
 });

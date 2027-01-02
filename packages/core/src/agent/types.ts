@@ -182,6 +182,8 @@ export interface AgentProgress {
     points?: { current: number | null; target?: number; outlook: AgentOutlook; needs?: number };
     /** A degree whose parts grade on different scales: it has no Gesamtnote (`OverallGrade.mixedScales`). */
     mixedScales?: true;
+    /** The ordinance leaves open how `current` is formed, so the certificate's may differ (`OverallGrade.unconfirmed`). */
+    unconfirmed?: true;
     /**
      * A composed degree's parts: each part's Fachnote on its own scale, a German grade as `grade`, one in Punkten as `points`.
      * `weight` is its share of the Gesamtnote; absent with `mixedScales` (without a Gesamtnote there is nothing to weigh them in,

@@ -23,7 +23,7 @@ export type TargetOutlook =
 
 const EPSILON = 1e-9;
 
-/** A share of the grade: its weight, the ECTS it ends with, of which `graded` carry grades with `mean`. */
+/** A share of the grade: its weight, the ECTS (or exams that count the same) it ends with, of which `graded` carry grades with `mean`. */
 interface Slice {
   weight: number;
   total: number;
@@ -81,8 +81,8 @@ export function targetOutlook(
   const totals = groupTotals(catalog, states, choice, courses);
   const slices = grade.groups.map((group, index) => ({
     weight: group.weight,
-    total: totals[index] ?? 0,
-    graded: group.ects,
+    total: group.exams?.total ?? totals[index] ?? 0,
+    graded: group.exams?.graded ?? group.ects,
     mean: group.mean ?? 0,
   }));
   const parts = trackRules(catalog, choice).grade.parts;

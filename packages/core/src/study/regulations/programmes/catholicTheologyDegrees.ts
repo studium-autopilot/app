@@ -47,6 +47,9 @@ const baFurther = (languages: string, handbook: RuleSource): readonly FurtherRul
     sources: [handbook, kathBa("§ 7 Abs. 2 S. 2", "S. 629")],
   },
 ];
+/** § 20 Abs. 2 S. 3 AT. Nobody has explained it, so the grade the app shows is marked as an estimate. */
+const STEP =
+  "; die Ordnung passt das Ergebnis danach „nach oben hin“ an eine Notenstufe an und sagt nicht, ob das die bessere ist: hier bleibt der Schnitt";
 const BA_CUT = [kathBaAt("§ 20 Abs. 2", "S. 616")];
 
 /** The two five-year degrees: one set of modules, the same numbers, each under its own ordinance. */
@@ -144,10 +147,10 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording:
-        "Abschlussnote im Hauptfach: 75 % Schnitt der Prüfungen aus BAOS 1 bis BAOS 4 und BAHS 1 bis BAHS 5, 25 % Bachelorarbeit",
+      wording: `Abschlussnote im Hauptfach: 75 % Schnitt der Prüfungen aus BAOS 1 bis BAOS 4 und BAHS 1 bis BAHS 5, 25 % Bachelorarbeit${STEP}`,
       decimals: 1,
       cut: true,
+      unconfirmed: true,
       sources: [kathBa("§ 10 Abs. 1", "S. 630"), ...BA_CUT],
     },
     additional: null,
@@ -162,9 +165,10 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
     thesis: null,
     abroadApplication: null,
     grade: {
-      wording: "Abschlussnote im Nebenfach: Schnitt der Prüfungen aus NFOS 1, NFOS 2 und NFHS 1 bis NFHS 5",
+      wording: `Abschlussnote im Nebenfach: Schnitt der Prüfungen aus NFOS 1, NFOS 2 und NFHS 1 bis NFHS 5${STEP}`,
       decimals: 1,
       cut: true,
+      unconfirmed: true,
       sources: [kathBa2019("Art. 1 Nr. 3 (§ 10 Abs. 2)", "S. 541"), ...BA_CUT],
     },
     additional: null,

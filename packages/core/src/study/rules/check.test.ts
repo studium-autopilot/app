@@ -1,5 +1,6 @@
 /** Regression tests for catalog validation in `catalogIssues`. */
 import { describe, expect, it } from "vitest";
+import { bundledCatalog } from "../catalog/registry";
 import { NF_POINTS } from "../pointsFixtures";
 import { catalog, POINTS } from "../testFixtures";
 import { catalogIssues } from "./check";
@@ -57,5 +58,16 @@ describe("catalogIssues", () => {
     expect(catalogIssues(withTable(shiftedDown))).toContain("points: toGrade doesn't match passedFrom");
     // Valid table passes cleanly.
     expect(catalogIssues(NF_POINTS)).toEqual([]);
+  });
+
+  it("counts the exams a group's plain mean names", () => {
+    const magister = bundledCatalog("magister-theologiae-po2015");
+    const rules = magister.rules.standard as TrackRules;
+    const [exams, ...rest] = rules.grade.groups;
+    const broken = {
+      ...magister,
+      rules: { standard: { ...rules, grade: { groups: [{ ...exams, exams: 18 }, ...rest] } } },
+    } as ProgrammeCatalog;
+    expect(catalogIssues(broken).join()).toContain("orientation, foundation, advanced hold 19 exams, not 18");
   });
 });

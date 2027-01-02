@@ -207,6 +207,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
         ? { points: { current: grade.grade, ...(target !== undefined ? { target } : {}), ...outlookOf(data, target) } }
         : {}),
       ...(grade.mixedScales ? { mixedScales: true as const } : {}),
+      ...(grade.unconfirmed ? { unconfirmed: true as const } : {}),
       ...(grade.parts?.length ? { parts: partGrades(catalog, grade.parts, profile.track, !grade.mixedScales) } : {}),
       ...(missing.length > 0 ? { partsMissing: missing } : {}),
     },

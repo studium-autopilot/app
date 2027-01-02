@@ -96,6 +96,8 @@ function gradeRow(grade: Grade) {
   return compact({
     scale: grade.points ? PUNKTE : undefined,
     current: own.current ?? undefined,
+    // The ordinance leaves open how it is formed: marked as every estimated value is, which an assistant has to say.
+    estimated: own.current != null && grade.unconfirmed ? true : undefined,
     target: own.target,
     outlook: own.outlook,
     needs: own.needs,

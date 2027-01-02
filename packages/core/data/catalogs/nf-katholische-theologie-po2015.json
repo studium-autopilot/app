@@ -256,23 +256,16 @@
         "groups": [
           {
             "blocks": [
-              "orientation"
-            ],
-            "weight": 0.2857142857142857
-          },
-          {
-            "blocks": [
-              "main"
-            ],
-            "weight": 0.5714285714285714
-          },
-          {
-            "blocks": [
+              "orientation",
+              "main",
               "elective"
             ],
-            "weight": 0.14285714285714285
+            "weight": 1,
+            "exams": 7,
+            "decimals": 1
           }
-        ]
+        ],
+        "unconfirmed": true
       },
       "orientation": {
         "kind": "moduleDeadline",
@@ -443,14 +436,9 @@
       "note": "The elective may stand in any semester from the third (PDF p. 9): semester 4 is the catalog's."
     },
     {
-      "id": "plainMean",
-      "modules": [],
-      "note": "The ordinance takes the plain mean of the exam grades, not one by CP. The groups hold each block's exact share; inside a block the app weighs by CP. All graded modules of a block have the same CP here, so the result is exact."
-    },
-    {
       "id": "gradeStep",
       "modules": [],
-      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts, so the certificate's Fachnote can differ by up to 0.3."
+      "note": "BT § 10 sends the Fachnote through AT § 20 Abs. 2, which cuts after one decimal and then moves the value onto a grade step 'nach oben hin', without saying whether the better or the higher number is meant. The app only cuts and marks the grade as unconfirmed, since the certificate's Fachnote can differ by up to 0.3."
     },
     {
       "id": "moduleTable",

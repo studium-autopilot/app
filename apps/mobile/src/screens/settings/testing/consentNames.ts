@@ -39,6 +39,7 @@ export const NAMED = {
       "progress.grade.groups.points",
       "progress.grade.points.current",
       "progress.grade.mixedScales",
+      "progress.grade.unconfirmed",
       "progress.grade.partsMissing",
       "progress.grade.parts.name",
       "progress.grade.parts.grade",

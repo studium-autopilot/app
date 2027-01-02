@@ -571,21 +571,13 @@
         "groups": [
           {
             "blocks": [
-              "orientation"
-            ],
-            "weight": 0.18421052631578946
-          },
-          {
-            "blocks": [
-              "foundation"
-            ],
-            "weight": 0.29473684210526313
-          },
-          {
-            "blocks": [
+              "orientation",
+              "foundation",
               "advanced"
             ],
-            "weight": 0.22105263157894733
+            "weight": 0.7,
+            "exams": 19,
+            "decimals": 1
           },
           {
             "blocks": [
@@ -1054,16 +1046,6 @@
         "MVP 6"
       ],
       "note": "These modules run only every second year, so the handbook prints one plan for a start in a winter of an even year and one for an odd year (`oddYears`). MVP 4 and 5 run every year, but their shares of the semesters differ. A start in summer, which the faculty allows, has no plan of its own: it takes the one of the study year it falls in."
-    },
-    {
-      "id": "plainMean",
-      "modules": [],
-      "note": "The ordinance takes the plain mean of the exam grades, not one by CP. The groups hold each block's exact share; inside a block the app weighs by CP. The 70 % are the mean of 19 exams: 5, 8 and 6 of them. Modules of a phase differ by 11 to 15 CP, at most 0.06 in the Gesamtnote."
-    },
-    {
-      "id": "twoCuts",
-      "modules": [],
-      "note": "The ordinance cuts the mean of the 19 grades to one decimal before it weighs it with 70 %, and the result again. The app cuts once, so it can show 0.1 more than the certificate."
     },
     {
       "id": "phases",

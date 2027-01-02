@@ -12,6 +12,7 @@ import type {
   Block,
   BlockId,
   GradePart,
+  GradeRuleGroup,
   GradeScale,
   ModelPlanEntry,
   OrientationRule,
@@ -93,7 +94,7 @@ function partBlockIdsFor(partBlocks: readonly Block[], code: ModuleCode): BlockI
 
 function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: ComposedTrack): TrackRules {
   const own = parts.map((part, index) => forTrack(part.rules, track.tracks[index] as string));
-  const groups: { blocks: BlockId[]; weight: number }[] = [];
+  const groups: GradeRuleGroup[] = [];
   const gradeParts: GradePart[] = [];
   const trackParts: TrackPart[] = [];
   const blocks: Block[] = [];
@@ -117,7 +118,7 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     // remaining share weights are re-normalized so the part's other groups keep their relative shares and sum to 1.
     const keptGroups = rules.grade.groups.flatMap((group) => {
       const kept = group.blocks.filter((id) => !(index === track.thesisPart && id === thesis?.id));
-      return kept.length > 0 ? [{ blocks: kept.map((id) => prefix + id), weight: group.weight }] : [];
+      return kept.length > 0 ? [{ ...group, blocks: kept.map((id) => prefix + id) }] : [];
     });
     const dropped = keptGroups.length < rules.grade.groups.length;
     const keptSum = keptGroups.reduce((total, group) => total + group.weight, 0);
@@ -189,7 +190,13 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     sums: own.flatMap((rules, index) =>
       rules.sums.map((sum) => ({ ...sum, blocks: sum.blocks.map((id) => prefixOf(parts, index) + id) })),
     ),
-    grade: { groups, parts: gradeParts },
+    grade: {
+      groups,
+      parts: gradeParts,
+      ...(frame.grade.unconfirmed || own.some((rules) => rules.grade.unconfirmed)
+        ? { unconfirmed: true as const }
+        : {}),
+    },
     ...(composedOrientation ? { orientation: composedOrientation } : {}),
     ...(carrier?.thesis !== undefined ? { thesis: carrier.thesis } : {}),
     modelPlan: plan,

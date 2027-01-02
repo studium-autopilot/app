@@ -88,6 +88,18 @@ export interface GradePart {
   scale?: GradeScale;
 }
 
+/**
+ * Blocks whose grades share one mean. `exams`: that many exams count the same whatever their ECTS, one per graded module ("das
+ * arithmetische Mittel der Noten der Modulprüfungen"); absent: ECTS-weighted. `decimals`: the mean is cut to them before it is
+ * weighted; absent: it goes uncut into the sum.
+ */
+export interface GradeRuleGroup {
+  blocks: readonly BlockId[];
+  weight: number;
+  exams?: number;
+  decimals?: number;
+}
+
 /** A part's own rules inside a composed track, index-aligned with `Composition.parts`. */
 export interface TrackPart {
   /** The part's own track. */
@@ -225,9 +237,11 @@ export interface TrackRules {
    * ("die Masterarbeit zählt doppelt", "Mathematik mit dem halben Gewicht"), which stays exact while grades are missing.
    */
   grade: {
-    groups: readonly { blocks: readonly BlockId[]; weight: number }[];
+    groups: readonly GradeRuleGroup[];
     weighting?: "share" | "factor";
     parts?: readonly GradePart[];
+    /** The ordinance leaves open how the grade is formed, so the certificate's may differ (`Frame.grade.unconfirmed`, or a part's). */
+    unconfirmed?: true;
   };
   /**
    * A composed degree's Orientierungsprüfung: every part's modules and ECTS, the earliest deadline (the safe side), one group per

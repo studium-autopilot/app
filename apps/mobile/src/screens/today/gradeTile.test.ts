@@ -37,6 +37,12 @@ describe("gradeTile", () => {
     expect(gradeTile(overall(1.86), null)).toEqual({ value: "1,86", words: false });
   });
 
+  it("says 'geschätzt' where the ordinance leaves open how the grade is formed, before the Zielnote", () => {
+    const open: OverallGrade = { ...overall(1.8), unconfirmed: true };
+    expect(gradeTile(open, null, GRADES).sub).toBe("geschätzt");
+    expect(gradeTile(open, 2, GRADES).sub?.replace(/\s/g, " ")).toBe("geschätzt · Zielnote 2,0");
+  });
+
   it("says there is no grade yet, with the grades missing or else the Zielnote below", () => {
     expect(gradeTile(overall(null, ["J1"]), 14, POINTS)).toEqual({
       value: "noch keine Note",
