@@ -43,9 +43,16 @@ describe("a push that is cut off", () => {
       await until(() => renameSync(documents, join(env.root, "Documents-out")));
       state.folder = null;
       await refreshed(store, state);
-      const { blobs, manifest } = onServer(server);
-      expect(blobs).toContain(shaOf(text));
-      expect(manifest?.files.filter((file) => file.sha256 === shaOf(text))).toHaveLength(1);
+      const listed = () => onServer(server).manifest?.files.filter((file) => file.sha256 === shaOf(text)) ?? [];
+      expect(onServer(server).blobs).toContain(shaOf(text));
+      expect(listed()).not.toHaveLength(0);
+
+      // Only the folder itself can show that the deleted one isn't in it.
+      await until(() => renameSync(join(env.root, "Documents-out"), documents));
+      state.folder = "A";
+      await refreshed(store, state);
+      expect(onServer(server).blobs).toContain(shaOf(text));
+      expect(listed()).toHaveLength(1);
     },
   );
 

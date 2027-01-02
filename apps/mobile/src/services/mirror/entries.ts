@@ -48,7 +48,7 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const { candidates, deleted: rows, replaced } = await mirrorDocuments(rt.docs.store);
   const deleted = new Map<string, number | null>();
   // It may have been deleted in another folder: it counts only where the folder can be read and the file isn't there.
-  if ((await placeOf(rt)) !== null)
+  if (rows.size > 0 && (await placeOf(rt)) !== null)
     for (const [id, { path, downloadedAt }] of rows)
       if (path !== null && (await files.stat(path).catch(() => "unknown")) === null) deleted.set(id, downloadedAt);
   for (const candidate of candidates) {
