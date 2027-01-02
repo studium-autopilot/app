@@ -1,0 +1,24 @@
+# A throwaway probe on its own branch, never for main: can a packaged app's provider show widgets in Windows 11's widget board? Invented data only.
+name: Probe, widgets on Windows
+on:
+  push:
+    branches: [probe/windows-widgets]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+jobs:
+  inventory:
+    if: contains(github.event.head_commit.message, '[inventory]')
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-11-arm, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/inventory.ps1 -Out "$PWD\out"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "inventory-${{ matrix.os }}", path: out, retention-days: 7 }
