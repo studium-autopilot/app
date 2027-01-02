@@ -22,6 +22,7 @@ async function onWindows() {
   const plan: DesktopReminder[] = [];
   const shown: DesktopNotification[] = [];
   const bridge = {
+    folder: { onChange: () => () => undefined },
     uni: { onAnswered: () => () => undefined },
     notifications: {
       replace: async (next) => void plan.splice(0, plan.length, ...next),
