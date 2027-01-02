@@ -98,7 +98,7 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
   }, [code, waiting, inFront, clock, load]);
 
   const remove = (member: Member) => {
-    const confirm = RELAY_CONFIRM.remove(member.label ?? "Dieses Gerät", deviceWord());
+    const confirm = RELAY_CONFIRM.remove(member.label ?? "Dieses Gerät");
     Alert.alert(confirm.title, confirm.text, [
       { text: "Abbrechen", style: "cancel" },
       {

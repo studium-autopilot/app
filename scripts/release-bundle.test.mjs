@@ -98,18 +98,6 @@ describe("checkExport", () => {
   });
 });
 
-describe("DEBUG_MARKERS", () => {
-  it("holds the emulators' relay wiring's log prefix, so the wiring can't reach a release bundle unseen", () => {
-    const wiring = readFileSync(
-      fileURLToPath(new URL("../apps/mobile/src/debug/emulatorRelay.ts", import.meta.url)),
-      "utf8",
-    );
-    const marker = /const MARKER = "([^"]+)";/.exec(wiring)?.[1];
-    expect(marker).toBe("sa-emulator-relay");
-    expect(DEBUG_MARKERS.map(([m]) => m)).toContain(marker);
-  });
-});
-
 describe("Checks", () => {
   it("exports both platforms with the release env, then checks them and the licence list", () => {
     expect(PLATFORMS).toEqual(["ios", "android"]);

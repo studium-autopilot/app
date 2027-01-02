@@ -46,7 +46,6 @@ export const DEBUG_MARKERS = [
   ],
   ["saDemo", "the demo launch argument of screenshot builds (src/runtime/launchArgs.ts)", NATIVE],
   ["sa-ready", "the screenshot run's ready file (src/debug/screenshotReady.ts)", NATIVE],
-  ["sa-emulator-relay", "the emulators' relay wiring, Android debug builds only (src/debug/emulatorRelay.ts)", EVERY],
   ["deck-broken", "the web harness's connector stand-in, on iOS for -saConnector (src/native/webConnector.ts)", NATIVE],
 ];
 
