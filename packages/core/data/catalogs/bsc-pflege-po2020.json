@@ -1,0 +1,1141 @@
+{
+  "id": "bsc-pflege-po2020",
+  "programme": "B.Sc. Pflege",
+  "university": "Universität Tübingen",
+  "department": "pflege",
+  "faculty": "med",
+  "codePrefix": "PFL20-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Pflege, Besonderer Teil (AmtlBek 31/2020, S. 895)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Sc. Pflege, Allgemeiner Teil (AmtlBek 31/2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Pflege, Studienbeginn bis SoSe 2025",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/pflege-bachelor-mono/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PFL20-1.01",
+      "title": "Gesundheit und Lebenslauf",
+      "titleEn": "Gesundheit und Lebenslauf",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.02",
+      "title": "Selbstverständnis von Pflege",
+      "titleEn": "Selbstverständnis von Pflege",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.03",
+      "title": "Organsysteme von gesunden Menschen",
+      "titleEn": "Organsysteme von gesunden Menschen",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.0",
+      "title": "Feldspezifische Wahlvertiefung zur Einführung in die Pflege im Krankenhaus, Kinderkrankenpflege sowie ambulante und stationäre Pflege in der Altenhilfe-1",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Einführung in die Pflege im Krankenhaus, Kinderkrankenpflege sowie ambulante und stationäre Pflege in der Altenhilfe-1",
+      "ects": 2,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.04",
+      "title": "Rechtliche und politische Rahmenbedingungen im Gesundheits- und Pflegewesen",
+      "titleEn": "Rechtliche und politische Rahmenbedingungen im Gesundheits- und Pflegewesen",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.05",
+      "title": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-1",
+      "titleEn": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-1",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.06",
+      "title": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-2",
+      "titleEn": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.07",
+      "title": "Pflege in sozialen Kontexten",
+      "titleEn": "Pflege in sozialen Kontexten",
+      "ects": 7,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.08",
+      "title": "Reflexion von pflegeberuflichen Situationen aus ethischer und rechtlicher Perspektive sowie Nachhaltigkeit in der Pflege",
+      "titleEn": "Reflexion von pflegeberuflichen Situationen aus ethischer und rechtlicher Perspektive sowie Nachhaltigkeit in der Pflege",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.09",
+      "title": "Gesundheitsförderliche Handlungsfelder und Settings in der Pflege",
+      "titleEn": "Gesundheitsförderliche Handlungsfelder und Settings in der Pflege",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.10",
+      "title": "Pflegewissenschaftlich fundierte Interventionen in (hoch-)komplexen Pflegesituationen-1",
+      "titleEn": "Pflegewissenschaftlich fundierte Interventionen in (hoch-)komplexen Pflegesituationen-1",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.11",
+      "title": "Pflegewissenschaftlich fundierte Interventionen in (hoch-)komplexen Pflegesituationen-2",
+      "titleEn": "Pflegewissenschaftlich fundierte Interventionen in (hoch-)komplexen Pflegesituationen-2",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.12",
+      "title": "Steuerung von (hoch-)komplexen Pflegesituationen mit Erhaltung einer möglichst selbstständigen Lebensgestaltung",
+      "titleEn": "Steuerung von (hoch-)komplexen Pflegesituationen mit Erhaltung einer möglichst selbstständigen Lebensgestaltung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: schriftlicher Teil (mindestens 120 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.13",
+      "title": "Kommunikations-, Interaktions- und Beratungsprozesse in der Pflegepraxis",
+      "titleEn": "Kommunikations-, Interaktions- und Beratungsprozesse in der Pflegepraxis",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: schriftlicher Teil (mindestens 120 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.14",
+      "title": "Steuerung von Versorgungsprozessen im interdisziplinären Team",
+      "titleEn": "Steuerung von Versorgungsprozessen im interdisziplinären Team",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: schriftlicher Teil (mindestens 120 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-1.15",
+      "title": "Berufsethische und fachwissenschaftliche Reflexion von Versorgungsprozessen und deren Qualität in der Pflegepraxis",
+      "titleEn": "Berufsethische und fachwissenschaftliche Reflexion von Versorgungsprozessen und deren Qualität in der Pflegepraxis",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: mündlicher Teil (30 bis 45 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.1.1",
+      "title": "Feldspezifische Wahlvertiefung zur Pflege im Krankenhaus-2",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Pflege im Krankenhaus-2",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.2.1",
+      "title": "Feldspezifische Wahlvertiefung zur Kinderkrankenpflege-2",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Kinderkrankenpflege-2",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.3.1",
+      "title": "Feldspezifische Wahlvertiefung zur ambulanten und stationären Pflege in der Altenhilfe-2",
+      "titleEn": "Feldspezifische Wahlvertiefung zur ambulanten und stationären Pflege in der Altenhilfe-2",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.1.2",
+      "title": "Feldspezifische Wahlvertiefung zur Pflege im Krankenhaus-3",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Pflege im Krankenhaus-3",
+      "ects": 2,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.2.2",
+      "title": "Feldspezifische Wahlvertiefung zur Kinderkrankenpflege-3",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Kinderkrankenpflege-3",
+      "ects": 2,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.3.2",
+      "title": "Feldspezifische Wahlvertiefung zur ambulanten und stationären Pflege in der Altenhilfe-3",
+      "titleEn": "Feldspezifische Wahlvertiefung zur ambulanten und stationären Pflege in der Altenhilfe-3",
+      "ects": 2,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.1.3",
+      "title": "Feldspezifische Wahlvertiefung zur Pflege im Krankenhaus-4",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Pflege im Krankenhaus-4",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.2.3",
+      "title": "Feldspezifische Wahlvertiefung zur Kinderkrankenpflege-4",
+      "titleEn": "Feldspezifische Wahlvertiefung zur Kinderkrankenpflege-4",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-2.3.3",
+      "title": "Feldspezifische Wahlvertiefung zur ambulanten und stationären Pflege in der Altenhilfe-4",
+      "titleEn": "Feldspezifische Wahlvertiefung zur ambulanten und stationären Pflege in der Altenhilfe-4",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-3.1",
+      "title": "Methoden und Fertigkeiten in der Pflege-1",
+      "titleEn": "Methoden und Fertigkeiten in der Pflege-1",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-3.2",
+      "title": "Methoden und Fertigkeiten in der Pflege-2",
+      "titleEn": "Methoden und Fertigkeiten in der Pflege-2",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-3.3",
+      "title": "Methoden und Fertigkeiten in der Pflege-3",
+      "titleEn": "Methoden und Fertigkeiten in der Pflege-3",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-3.4",
+      "title": "Methoden und Fertigkeiten in der Pflege-4",
+      "titleEn": "Methoden und Fertigkeiten in der Pflege-4",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-3.5",
+      "title": "Methoden und Fertigkeiten in der Pflege-5",
+      "titleEn": "Methoden und Fertigkeiten in der Pflege-5",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-3.6",
+      "title": "Methoden und Fertigkeiten in der Pflege-6",
+      "titleEn": "Methoden und Fertigkeiten in der Pflege-6",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "modultypische Arbeit (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.1",
+      "title": "Handlungskompetenzen in der Pflegepraxis-1",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.2",
+      "title": "Handlungskompetenzen in der Pflegepraxis-2",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "praktische Prüfung, abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.3",
+      "title": "Handlungskompetenzen in der Pflegepraxis-3",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-3",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.4",
+      "title": "Handlungskompetenzen in der Pflegepraxis-4",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-4",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "praktische Prüfung, abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.5",
+      "title": "Handlungskompetenzen in der Pflegepraxis-5",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-5",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "praktische Prüfung, abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.6",
+      "title": "Handlungskompetenzen in der Pflegepraxis-6",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-6",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: praktischer Teil mit Pflegeplan und Reflexionsgespräch (bis 240 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-4.7",
+      "title": "Handlungskompetenzen in der Pflegepraxis-7",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-7",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Teilnahmebescheinigung Praxis, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL20-5.1",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (11 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Pflege"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 210,
+      "regularStudySemesters": 7,
+      "maxStudySemesters": 14,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 157,
+            "max": 157
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PFL20-1.01",
+              "PFL20-1.02",
+              "PFL20-1.03",
+              "PFL20-2.0",
+              "PFL20-1.04",
+              "PFL20-1.05",
+              "PFL20-1.06",
+              "PFL20-1.07",
+              "PFL20-1.08",
+              "PFL20-1.09",
+              "PFL20-1.10",
+              "PFL20-1.11",
+              "PFL20-3.1",
+              "PFL20-3.2",
+              "PFL20-3.3",
+              "PFL20-3.4",
+              "PFL20-3.5",
+              "PFL20-3.6",
+              "PFL20-4.1",
+              "PFL20-4.2",
+              "PFL20-4.3",
+              "PFL20-4.4",
+              "PFL20-4.5",
+              "PFL20-4.7"
+            ]
+          }
+        },
+        {
+          "id": "wahl-1",
+          "name": "Feldspezifische Wahlvertiefung 2",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PFL20-2.1.1",
+              "PFL20-2.2.1",
+              "PFL20-2.3.1"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "wahl-2",
+          "name": "Feldspezifische Wahlvertiefung 3",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PFL20-2.1.2",
+              "PFL20-2.2.2",
+              "PFL20-2.3.2"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "wahl-3",
+          "name": "Feldspezifische Wahlvertiefung 4",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PFL20-2.1.3",
+              "PFL20-2.2.3",
+              "PFL20-2.3.3"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "staatspruefung",
+          "name": "Module der staatlichen Prüfung",
+          "ects": {
+            "min": 34,
+            "max": 34
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PFL20-1.12",
+              "PFL20-1.13",
+              "PFL20-1.14",
+              "PFL20-1.15",
+              "PFL20-4.6"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PFL20-5.1"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "wahl-1",
+              "wahl-2",
+              "wahl-3",
+              "staatspruefung"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "PFL20-1.02",
+          "PFL20-1.05",
+          "PFL20-4.2"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "PFL20-5.1",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "PFL20-1.01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "PFL20-1.02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "PFL20-1.03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "PFL20-2.0"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "PFL20-3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "PFL20-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "PFL20-1.04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "PFL20-1.05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 2,
+          "blocks": [
+            "wahl-1"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "PFL20-3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "PFL20-4.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "PFL20-1.06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 2,
+          "blocks": [
+            "wahl-1"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "PFL20-3.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "PFL20-4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7,
+          "code": "PFL20-1.07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "PFL20-1.08"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 2,
+          "blocks": [
+            "wahl-2"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "PFL20-3.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "PFL20-4.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "PFL20-1.09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 8,
+          "code": "PFL20-1.10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 2,
+          "blocks": [
+            "wahl-3"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "PFL20-3.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 13,
+          "code": "PFL20-4.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 8,
+          "code": "PFL20-1.11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "PFL20-1.12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 2,
+          "blocks": [
+            "wahl-3"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "PFL20-3.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "PFL20-4.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "PFL20-1.13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "PFL20-1.14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 12,
+          "code": "PFL20-1.15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "PFL20-4.7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 9,
+          "code": "PFL20-5.1"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English titles, so titleEn repeats the German one."
+    },
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Both ordinances print bare numbers (1.01 to 5.1) for different modules, so each has its prefix: PFL- and PFL20-."
+    },
+    {
+      "id": "place",
+      "modules": [],
+      "note": "No public page says which modules are taught in Esslingen or which platform they use."
+    },
+    {
+      "id": "stateExamGrades",
+      "modules": [],
+      "note": "The state exam is marked 1 to 6 in whole grades (BT § 14); the catalog's scale ends at 5, so a 6 is entered as 5: both are failed. Its own Gesamtnote, the mean of its three parts, is not the Bachelor's grade and the app doesn't form it."
+    },
+    {
+      "id": "linkedFields",
+      "modules": [],
+      "note": "A student picks one field (Krankenhaus, Kinderkrankenpflege, Altenhilfe) and takes its three modules; the three choices are separate blocks, so the app doesn't check that they match. The plan shows the choice, not a field."
+    },
+    {
+      "id": "examForm",
+      "modules": [
+        "PFL20-4.5"
+      ],
+      "note": "The ordinance says praktische Prüfung, the handbook's overview schriftlich; the ordinance wins."
+    }
+  ],
+  "unchecked": []
+}

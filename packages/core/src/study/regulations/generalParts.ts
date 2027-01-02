@@ -32,10 +32,12 @@ import { ALTERTUM_GENERAL_PARTS } from "./generalPartsAltertum";
 import { AOW_BA_2012 } from "./generalPartsAow";
 import { EKW_BA_2018 } from "./generalPartsEkw";
 import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
+import { EVTHEOL_DIPLOM_2019, EVTHEOL_PO_I } from "./generalPartsEvtheol";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020, JURA_STUDPRO_2019 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { HUMANMEDIZIN_2022, ZAHNMEDIZIN_2022 } from "./generalPartsMedizin";
+import { PFLEGE_GENERAL_PARTS, btMt2020, btMt2024, btMt2025, medizintechnik } from "./generalPartsMedizintechnikPflege";
 import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
@@ -85,6 +87,21 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   rahmenordnung("mrpo2021-informatik", "MRPO 2021", MRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("brpo2021-biologie", "BRPO 2021", BRPO_PAGES, BIO_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-biologie", "MRPO 2021", MRPO_PAGES, BIO_CERTIFICATE, AMTLBEK_2021),
+  medizintechnik(
+    rahmenordnung("brpo2021-medizintechnik-2025", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
+    btMt2025("§ 7", "S. 232"),
+    btMt2025("§ 9", "S. 235"),
+  ),
+  medizintechnik(
+    rahmenordnung("brpo2021-medizintechnik-2024", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
+    btMt2024("§ 7", "S. 478"),
+    btMt2024("§ 9", "S. 478"),
+  ),
+  medizintechnik(
+    rahmenordnung("brpo2021-medizintechnik-2020", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
+    btMt2020("§ 12", "S. 197"),
+    btMt2020("§ 13", "S. 197"),
+  ),
   // Their pages with every Lehramt subject's citations of the same general parts (`lehramtSources.ts`).
   lehramt("bed2015", AT_BED.doc, 12, true, atBed),
   lehramt("bed2015-biologie", AT_BED.doc, 12, true, atBed, BIO_CERTIFICATE),
@@ -100,6 +117,9 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   JURA_STUDPRO_2019,
   HUMANMEDIZIN_2022,
   ZAHNMEDIZIN_2022,
+  EVTHEOL_PO_I,
+  EVTHEOL_DIPLOM_2019,
+  ...PFLEGE_GENERAL_PARTS,
   SOZ_BA_2018,
   ...MATHNAT_GENERAL_PARTS,
   ...ALTERTUM_GENERAL_PARTS,

@@ -1,0 +1,1207 @@
+{
+  "id": "evtheol-kirchlicher-abschluss-po2010",
+  "programme": "Kirchlicher Abschluss Evangelische Theologie",
+  "university": "Universität Tübingen",
+  "department": "evtheol",
+  "faculty": "evtheol",
+  "sources": [
+    {
+      "id": "po",
+      "title": "Prüfungsordnung I der Evangelischen Landeskirche in Württemberg (Erste Evangelisch-theologische Dienstprüfung) vom 18.10.2010, geändert am 15.09.2025",
+      "url": "https://www.kirchenrecht-ekwue.de/document/17256"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Evangelische Theologie, Kirchlicher Abschluss",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EvTh-Prop",
+      "title": "Propaedeuticum",
+      "titleEn": "Propaedeuticum",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Biblicum: Bibelkunde Altes und Neues Testament, je eine Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-AT 1a",
+      "title": "Basismodul Altes Testament (mit Proseminararbeit)",
+      "titleEn": "Basismodul Altes Testament (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-AT 1b",
+      "title": "Basismodul Altes Testament",
+      "titleEn": "Basismodul Altes Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-NT 1a",
+      "title": "Basismodul Neues Testament (mit Proseminararbeit)",
+      "titleEn": "Basismodul Neues Testament (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-NT 1b",
+      "title": "Basismodul Neues Testament",
+      "titleEn": "Basismodul Neues Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-KG 1a",
+      "title": "Basismodul Kirchengeschichte (mit Proseminararbeit)",
+      "titleEn": "Basismodul Kirchengeschichte (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-KG 1b",
+      "title": "Basismodul Kirchengeschichte",
+      "titleEn": "Basismodul Kirchengeschichte",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-ST 1a",
+      "title": "Basismodul Systematische Theologie (mit Proseminararbeit)",
+      "titleEn": "Basismodul Systematische Theologie (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-ST 1b",
+      "title": "Basismodul Systematische Theologie",
+      "titleEn": "Basismodul Systematische Theologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-PT 1.1",
+      "title": "Basismodul Praktische Theologie",
+      "titleEn": "Basismodul Praktische Theologie",
+      "ects": 10,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-IntM 1",
+      "title": "Interdisziplinäres Basismodul",
+      "titleEn": "Interdisziplinäres Basismodul",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-Phil",
+      "title": "Philosophie",
+      "titleEn": "Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (Philosophicum)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-PT 1.2",
+      "title": "Praktikum im Grundstudium",
+      "titleEn": "Praktikum im Grundstudium",
+      "ects": 5,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht und Auswertungstag",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-Zwi-Prüf",
+      "title": "Zwischenprüfung",
+      "titleEn": "Zwischenprüfung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.) in Altem oder Neuem Testament und zwei mündliche Prüfungen (je 20 Min.); davor Latinum, Graecum und Hebraicum, Biblicum, Philosophicum und zwei Proseminararbeiten",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-AT 2a",
+      "title": "Aufbaumodul Altes Testament und Biblische Archäologie (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Altes Testament und Biblische Archäologie (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-AT 2b",
+      "title": "Aufbaumodul Altes Testament und Biblische Archäologie",
+      "titleEn": "Aufbaumodul Altes Testament und Biblische Archäologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-NT 2a",
+      "title": "Aufbaumodul Neues Testament (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Neues Testament (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-NT 2b",
+      "title": "Aufbaumodul Neues Testament",
+      "titleEn": "Aufbaumodul Neues Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-KG 2a",
+      "title": "Aufbaumodul Kirchengeschichte (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Kirchengeschichte (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-KG 2b",
+      "title": "Aufbaumodul Kirchengeschichte",
+      "titleEn": "Aufbaumodul Kirchengeschichte",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-ST 2a",
+      "title": "Aufbaumodul Systematische Theologie (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Systematische Theologie (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-ST 2b",
+      "title": "Aufbaumodul Systematische Theologie",
+      "titleEn": "Aufbaumodul Systematische Theologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-PT 2.1",
+      "title": "Aufbaumodul Praktische Theologie",
+      "titleEn": "Aufbaumodul Praktische Theologie",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Predigtarbeit und Unterrichtsentwurf",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-IntM 2",
+      "title": "Interdisziplinäres Aufbaumodul",
+      "titleEn": "Interdisziplinäres Aufbaumodul",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-RW",
+      "title": "Religionswissenschaft",
+      "titleEn": "Religionswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-PT 2.2",
+      "title": "Praktikum im Hauptstudium",
+      "titleEn": "Praktikum im Hauptstudium",
+      "ects": 5,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht und Auswertungstag",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-Wahl 3",
+      "title": "Wahlbereich Hauptstudium 2",
+      "titleEn": "Wahlbereich Hauptstudium 2",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-BA",
+      "title": "Modul Biblische Archäologie",
+      "titleEn": "Modul Biblische Archäologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-Jud",
+      "title": "Modul Judaistik",
+      "titleEn": "Modul Judaistik",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-IntegrM 1",
+      "title": "Integrationsmodul Altes Testament und Neues Testament",
+      "titleEn": "Integrationsmodul Altes Testament und Neues Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-IntegrM 2",
+      "title": "Integrationsmodul Kirchengeschichte und Systematische Theologie",
+      "titleEn": "Integrationsmodul Kirchengeschichte und Systematische Theologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-IntegrM 3",
+      "title": "Integrationsmodul Praktische Theologie",
+      "titleEn": "Integrationsmodul Praktische Theologie",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EvTh-Exam",
+      "title": "Examensmodul",
+      "titleEn": "Examensmodul",
+      "ects": 40,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "wissenschaftliche Hausarbeit (12 Wochen), drei Klausuren (je 240 Min.) und fünf mündliche Prüfungen; Anmeldung bei der Geschäftsstelle Examen zwei Semester vorher",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Kirchlicher Abschluss Evangelische Theologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 300,
+      "regularStudySemesters": 10,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grund",
+          "name": "Pflichtmodule Grundstudium",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EvTh-Prop",
+              "EvTh-PT 1.1",
+              "EvTh-IntM 1",
+              "EvTh-Phil"
+            ]
+          }
+        },
+        {
+          "id": "basis-at",
+          "name": "Basismodul Altes Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-AT 1a",
+              "EvTh-AT 1b"
+            ]
+          }
+        },
+        {
+          "id": "basis-nt",
+          "name": "Basismodul Neues Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-NT 1a",
+              "EvTh-NT 1b"
+            ]
+          }
+        },
+        {
+          "id": "basis-kg",
+          "name": "Basismodul Kirchengeschichte",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-KG 1a",
+              "EvTh-KG 1b"
+            ]
+          }
+        },
+        {
+          "id": "basis-st",
+          "name": "Basismodul Systematische Theologie",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-ST 1a",
+              "EvTh-ST 1b"
+            ]
+          }
+        },
+        {
+          "id": "zwischenpruefung",
+          "name": "Zwischenprüfung",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EvTh-Zwi-Prüf"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-at",
+          "name": "Aufbaumodul Altes Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-AT 2a",
+              "EvTh-AT 2b"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-nt",
+          "name": "Aufbaumodul Neues Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-NT 2a",
+              "EvTh-NT 2b"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-kg",
+          "name": "Aufbaumodul Kirchengeschichte",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-KG 2a",
+              "EvTh-KG 2b"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-st",
+          "name": "Aufbaumodul Systematische Theologie",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "EvTh-ST 2a",
+              "EvTh-ST 2b"
+            ]
+          }
+        },
+        {
+          "id": "haupt",
+          "name": "Pflichtmodule Hauptstudium",
+          "ects": {
+            "min": 35,
+            "max": 35
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EvTh-PT 2.1",
+              "EvTh-IntM 2",
+              "EvTh-RW"
+            ]
+          }
+        },
+        {
+          "id": "praktikum",
+          "name": "Praktikum",
+          "ects": {
+            "min": 5,
+            "max": 10
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EvTh-PT 1.2",
+              "EvTh-PT 2.2"
+            ]
+          }
+        },
+        {
+          "id": "wahl-grund",
+          "name": "Wahlbereich Grundstudium",
+          "ects": {
+            "min": 22,
+            "max": 27
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "wahl-haupt",
+          "name": "Wahlbereich Hauptstudium",
+          "ects": {
+            "min": 25,
+            "max": 30
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "wahl-3",
+          "name": "Biblische Archäologie, Judaistik oder Wahlbereich 2",
+          "ects": {
+            "min": 8,
+            "max": 8
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EvTh-BA",
+              "EvTh-Jud",
+              "EvTh-Wahl 3"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "integration",
+          "name": "Integrationsmodule",
+          "ects": {
+            "min": 20,
+            "max": 20
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EvTh-IntegrM 1",
+              "EvTh-IntegrM 2",
+              "EvTh-IntegrM 3"
+            ]
+          }
+        },
+        {
+          "id": "examen",
+          "name": "Erste Evangelisch-theologische Dienstprüfung",
+          "ects": {
+            "min": 40,
+            "max": 40
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EvTh-Exam"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "basis-at",
+            "basis-nt"
+          ],
+          "min": 21,
+          "max": 21
+        },
+        {
+          "blocks": [
+            "basis-kg",
+            "basis-st"
+          ],
+          "min": 21,
+          "max": 21
+        },
+        {
+          "blocks": [
+            "aufbau-at",
+            "aufbau-nt",
+            "aufbau-kg",
+            "aufbau-st"
+          ],
+          "min": 47,
+          "max": 47
+        },
+        {
+          "blocks": [
+            "praktikum",
+            "wahl-grund",
+            "wahl-haupt"
+          ],
+          "min": 57,
+          "max": 57
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "examen"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "furtherDeadlines": [
+        {
+          "kind": "intermediateExam",
+          "modules": [
+            "EvTh-Zwi-Prüf"
+          ],
+          "requiredEcts": 12,
+          "deadlineStudySemester": 6,
+          "dueStudySemester": 4,
+          "languageSemesters": 2
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "EvTh-Prop"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 13,
+          "code": "EvTh-AT 1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "EvTh-NT 1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 13,
+          "code": "EvTh-KG 1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "EvTh-ST 1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EvTh-Phil"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 10,
+          "code": "EvTh-PT 1.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "EvTh-IntM 1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 14,
+          "blocks": [
+            "wahl-grund"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 8,
+          "blocks": [
+            "wahl-grund"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "EvTh-PT 1.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "EvTh-Zwi-Prüf"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "EvTh-AT 2b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "EvTh-AT 2b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 13,
+          "code": "EvTh-NT 2a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EvTh-RW"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "EvTh-IntM 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "EvTh-IntM 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "EvTh-KG 2a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "EvTh-ST 2a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 18,
+          "code": "EvTh-PT 2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 8,
+          "code": "EvTh-Wahl 3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 6,
+          "blocks": [
+            "wahl-haupt"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 8,
+          "ects": 24,
+          "blocks": [
+            "wahl-haupt"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 4,
+          "code": "EvTh-IntegrM 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 4,
+          "code": "EvTh-IntegrM 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 4,
+          "code": "EvTh-IntegrM 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 4,
+          "code": "EvTh-IntegrM 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 4,
+          "code": "EvTh-IntegrM 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 16,
+          "code": "EvTh-Exam"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 24,
+          "code": "EvTh-Exam"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English titles, so titleEn repeats the German one."
+    },
+    {
+      "id": "languages",
+      "modules": [
+        "EvTh-Zwi-Prüf"
+      ],
+      "note": "Latinum, Graecum and Hebraicum have no CP and no module. They stand in the Zwischenprüfung's requirements and in the study rules; the app has no status for them."
+    },
+    {
+      "id": "electives",
+      "modules": [],
+      "note": "The elective areas are free courses of the faculty: the student enters them. The handbook's modules for them only name their size (with or without a Praktikum), so the catalog has none of them."
+    },
+    {
+      "id": "pairs",
+      "modules": [],
+      "note": "One of the two Basismodule (AT/NT, KG/ST) is taken with the Proseminararbeit (a) and the other without (b), and one of the four Aufbaumodule without the Hauptseminararbeit. Each subject is a block, and the sums (21, 21 and 47 CP) leave only these pairs. A student who writes more papers has more CP than the sum and marks the rest as Zusatzleistung."
+    },
+    {
+      "id": "examParts",
+      "modules": [
+        "EvTh-Exam"
+      ],
+      "note": "The exam module's grade is the plain mean of nine grades (Hausarbeit, three Klausuren, five oral exams), each Fachnote at least 4; the app takes the one grade the certificate shows."
+    },
+    {
+      "id": "planSum",
+      "modules": [],
+      "note": "The handbook prints 29 CP for semester 6; its own entries add up to 30, and only 30 makes 300."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "One Proseminararbeit can be replaced by an exam on a lecture and 2 CP of electives, or by a Hauptseminar paper.",
+      "source": "PO I § 17 Abs. 3 Nr. 11"
+    },
+    {
+      "note": "An Aufbaumodul without the Hauptseminararbeit only where the subject's Basismodul had the Proseminararbeit.",
+      "source": "MHB, overview of the Hauptstudium"
+    }
+  ]
+}

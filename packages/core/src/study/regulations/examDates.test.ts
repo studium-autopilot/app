@@ -64,6 +64,22 @@ describe("exam dates", () => {
     expect(withdrawalDeadline(part("med2018"), "2027-02-01", "written")).toBe("2027-01-29");
   });
 
+  it("counts Medizintechnik's seven days as calendar days, over weekends and holidays, for written and oral exams alike", () => {
+    const medtech = part("brpo2021-medizintechnik-2025");
+    expect(withdrawalDeadline(medtech, "2027-02-01", "written")).toBe("2027-01-25");
+    expect(withdrawalDeadline(medtech, "2027-02-01", "oral")).toBe("2027-01-25");
+    // Sunday 28 March 2027 is Easter: the day stays, working days don't count here.
+    expect(withdrawalDeadline(medtech, "2027-04-04", "written")).toBe("2027-03-28");
+    expect(withdrawalDeadline(medtech, "2027-02-01", "other")).toBeNull();
+  });
+
+  it("gives no day to withdraw from a retake where the office binds students to it, and keeps it elsewhere", () => {
+    const medtech = part("brpo2021-medizintechnik-2020");
+    expect(withdrawalDeadline(medtech, "2027-02-01", "written", 1)).toBe("2027-01-25");
+    expect(withdrawalDeadline(medtech, "2027-02-01", "written", 2)).toBeNull();
+    expect(withdrawalDeadline(brpo, "2027-02-01", "written", 2)).toBe("2027-01-29");
+  });
+
   it("gives the certificate three working days only where an FAQ says so, none in the Lehramt", () => {
     expect(certificateDeadline(brpo, "2027-02-04")).toBe("2027-02-09");
     expect(certificateDeadline(part("krpo2021"), "2027-02-04")).toBe("2027-02-09");

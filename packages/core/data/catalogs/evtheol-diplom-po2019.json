@@ -1,0 +1,1125 @@
+{
+  "id": "evtheol-diplom-po2019",
+  "programme": "Diplom Evangelische Theologie",
+  "university": "Universität Tübingen",
+  "department": "evtheol",
+  "faculty": "evtheol",
+  "sources": [
+    {
+      "id": "po",
+      "title": "Studien- und Prüfungsordnung Diplom Evangelische Theologie (AmtlBek 12/2019, S. 338)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Evangelische Theologie, Diplom",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "AA.G.0",
+      "title": "Propaedeuticum",
+      "titleEn": "Propaedeuticum",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Biblicum: Bibelkunde Altes und Neues Testament, je eine Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.1a",
+      "title": "Basismodul Altes Testament (mit Proseminararbeit)",
+      "titleEn": "Basismodul Altes Testament (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.1b",
+      "title": "Basismodul Altes Testament",
+      "titleEn": "Basismodul Altes Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.2a",
+      "title": "Basismodul Neues Testament (mit Proseminararbeit)",
+      "titleEn": "Basismodul Neues Testament (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.2b",
+      "title": "Basismodul Neues Testament",
+      "titleEn": "Basismodul Neues Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.3a",
+      "title": "Basismodul Kirchengeschichte (mit Proseminararbeit)",
+      "titleEn": "Basismodul Kirchengeschichte (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.3b",
+      "title": "Basismodul Kirchengeschichte",
+      "titleEn": "Basismodul Kirchengeschichte",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.4a",
+      "title": "Basismodul Systematische Theologie (mit Proseminararbeit)",
+      "titleEn": "Basismodul Systematische Theologie (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.4b",
+      "title": "Basismodul Systematische Theologie",
+      "titleEn": "Basismodul Systematische Theologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.5",
+      "title": "Basismodul Praktische Theologie",
+      "titleEn": "Basismodul Praktische Theologie",
+      "ects": 10,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.6",
+      "title": "Interdisziplinäres Basismodul",
+      "titleEn": "Interdisziplinäres Basismodul",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.7",
+      "title": "Philosophie",
+      "titleEn": "Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (Philosophicum)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.8",
+      "title": "Praktikum im Grundstudium",
+      "titleEn": "Praktikum im Grundstudium",
+      "ects": 5,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht und Auswertungstag",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.G.10",
+      "title": "Zwischenprüfung",
+      "titleEn": "Zwischenprüfung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.) in Altem oder Neuem Testament und zwei mündliche Prüfungen (je 20 Min.); davor Latinum, Graecum und Hebraicum, Biblicum, Philosophicum und zwei Proseminararbeiten",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.1a",
+      "title": "Aufbaumodul Altes Testament und Biblische Archäologie (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Altes Testament und Biblische Archäologie (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.1b",
+      "title": "Aufbaumodul Altes Testament und Biblische Archäologie",
+      "titleEn": "Aufbaumodul Altes Testament und Biblische Archäologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.2a",
+      "title": "Aufbaumodul Neues Testament (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Neues Testament (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.2b",
+      "title": "Aufbaumodul Neues Testament",
+      "titleEn": "Aufbaumodul Neues Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.3a",
+      "title": "Aufbaumodul Kirchengeschichte (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Kirchengeschichte (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.3b",
+      "title": "Aufbaumodul Kirchengeschichte",
+      "titleEn": "Aufbaumodul Kirchengeschichte",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.4a",
+      "title": "Aufbaumodul Systematische Theologie (mit Hauptseminararbeit)",
+      "titleEn": "Aufbaumodul Systematische Theologie (mit Hauptseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.4b",
+      "title": "Aufbaumodul Systematische Theologie",
+      "titleEn": "Aufbaumodul Systematische Theologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.5",
+      "title": "Aufbaumodul Praktische Theologie",
+      "titleEn": "Aufbaumodul Praktische Theologie",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Predigtarbeit und Unterrichtsentwurf",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.6",
+      "title": "Interdisziplinäres Aufbaumodul",
+      "titleEn": "Interdisziplinäres Aufbaumodul",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.7",
+      "title": "Religionswissenschaft",
+      "titleEn": "Religionswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.H.8",
+      "title": "Praktikum im Hauptstudium",
+      "titleEn": "Praktikum im Hauptstudium",
+      "ects": 5,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht und Auswertungstag",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.E.1",
+      "title": "Integrationsmodul Altes Testament und Neues Testament",
+      "titleEn": "Integrationsmodul Altes Testament und Neues Testament",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.E.2",
+      "title": "Integrationsmodul Kirchengeschichte und Systematische Theologie",
+      "titleEn": "Integrationsmodul Kirchengeschichte und Systematische Theologie",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.E.3",
+      "title": "Integrationsmodul Praktische Theologie",
+      "titleEn": "Integrationsmodul Praktische Theologie",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung, Teilnahme an den Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AA.E.4",
+      "title": "Examensmodul",
+      "titleEn": "Examensmodul",
+      "ects": 40,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "wissenschaftliche Hausarbeit (12 Wochen), drei Klausuren (je 240 Min.) und fünf mündliche Prüfungen; Anmeldung bei der Geschäftsstelle Examen zwei Semester vorher",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Diplom Evangelische Theologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 300,
+      "regularStudySemesters": 10,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grund",
+          "name": "Pflichtmodule Grundstudium",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AA.G.0",
+              "AA.G.5",
+              "AA.G.6",
+              "AA.G.7"
+            ]
+          }
+        },
+        {
+          "id": "basis-at",
+          "name": "Basismodul Altes Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.G.1a",
+              "AA.G.1b"
+            ]
+          }
+        },
+        {
+          "id": "basis-nt",
+          "name": "Basismodul Neues Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.G.2a",
+              "AA.G.2b"
+            ]
+          }
+        },
+        {
+          "id": "basis-kg",
+          "name": "Basismodul Kirchengeschichte",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.G.3a",
+              "AA.G.3b"
+            ]
+          }
+        },
+        {
+          "id": "basis-st",
+          "name": "Basismodul Systematische Theologie",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.G.4a",
+              "AA.G.4b"
+            ]
+          }
+        },
+        {
+          "id": "zwischenpruefung",
+          "name": "Zwischenprüfung",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AA.G.10"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-at",
+          "name": "Aufbaumodul Altes Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.H.1a",
+              "AA.H.1b"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-nt",
+          "name": "Aufbaumodul Neues Testament",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.H.2a",
+              "AA.H.2b"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-kg",
+          "name": "Aufbaumodul Kirchengeschichte",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.H.3a",
+              "AA.H.3b"
+            ]
+          }
+        },
+        {
+          "id": "aufbau-st",
+          "name": "Aufbaumodul Systematische Theologie",
+          "ects": {
+            "min": 8,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "count": 1,
+            "codes": [
+              "AA.H.4a",
+              "AA.H.4b"
+            ]
+          }
+        },
+        {
+          "id": "haupt",
+          "name": "Pflichtmodule Hauptstudium",
+          "ects": {
+            "min": 35,
+            "max": 35
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AA.H.5",
+              "AA.H.6",
+              "AA.H.7"
+            ]
+          }
+        },
+        {
+          "id": "praktikum",
+          "name": "Praktikum",
+          "ects": {
+            "min": 5,
+            "max": 10
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "AA.G.8",
+              "AA.H.8"
+            ]
+          }
+        },
+        {
+          "id": "wahl-grund",
+          "name": "Wahlbereich Grundstudium",
+          "ects": {
+            "min": 22,
+            "max": 27
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "wahl-haupt",
+          "name": "Wahlbereich Hauptstudium",
+          "ects": {
+            "min": 33,
+            "max": 38
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "integration",
+          "name": "Integrationsmodule",
+          "ects": {
+            "min": 20,
+            "max": 20
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AA.E.1",
+              "AA.E.2",
+              "AA.E.3"
+            ]
+          }
+        },
+        {
+          "id": "examen",
+          "name": "Akademische Abschlussprüfung",
+          "ects": {
+            "min": 40,
+            "max": 40
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AA.E.4"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "basis-at",
+            "basis-nt"
+          ],
+          "min": 21,
+          "max": 21
+        },
+        {
+          "blocks": [
+            "basis-kg",
+            "basis-st"
+          ],
+          "min": 21,
+          "max": 21
+        },
+        {
+          "blocks": [
+            "aufbau-at",
+            "aufbau-nt",
+            "aufbau-kg",
+            "aufbau-st"
+          ],
+          "min": 47,
+          "max": 47
+        },
+        {
+          "blocks": [
+            "praktikum",
+            "wahl-grund",
+            "wahl-haupt"
+          ],
+          "min": 65,
+          "max": 65
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "examen"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "furtherDeadlines": [
+        {
+          "kind": "intermediateExam",
+          "modules": [
+            "AA.G.10"
+          ],
+          "requiredEcts": 12,
+          "deadlineStudySemester": 6,
+          "dueStudySemester": 4,
+          "languageSemesters": 2
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "AA.G.0"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 13,
+          "code": "AA.G.1a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "AA.G.2b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 13,
+          "code": "AA.G.3a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "AA.G.4b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "AA.G.7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 10,
+          "code": "AA.G.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "AA.G.6"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 14,
+          "blocks": [
+            "wahl-grund"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 8,
+          "blocks": [
+            "wahl-grund"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "AA.G.8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "AA.G.10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "AA.H.1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "AA.H.1b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 13,
+          "code": "AA.H.2a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "AA.H.7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "AA.H.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "AA.H.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "AA.H.3a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 13,
+          "code": "AA.H.4a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 18,
+          "code": "AA.H.5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 14,
+          "blocks": [
+            "wahl-haupt"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 8,
+          "ects": 24,
+          "blocks": [
+            "wahl-haupt"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 4,
+          "code": "AA.E.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 4,
+          "code": "AA.E.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 4,
+          "code": "AA.E.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 4,
+          "code": "AA.E.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 4,
+          "code": "AA.E.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 16,
+          "code": "AA.E.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 24,
+          "code": "AA.E.4"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English titles, so titleEn repeats the German one."
+    },
+    {
+      "id": "languages",
+      "modules": [
+        "AA.G.10"
+      ],
+      "note": "Latinum, Graecum and Hebraicum have no CP and no module. They stand in the Zwischenprüfung's requirements and in the study rules; the app has no status for them."
+    },
+    {
+      "id": "electives",
+      "modules": [],
+      "note": "The elective areas are free courses of the faculty: the student enters them. The handbook's modules for them only name their size (with or without a Praktikum), so the catalog has none of them."
+    },
+    {
+      "id": "pairs",
+      "modules": [],
+      "note": "One of the two Basismodule (AT/NT, KG/ST) is taken with the Proseminararbeit (a) and the other without (b), and one of the four Aufbaumodule without the Hauptseminararbeit. Each subject is a block, and the sums (21, 21 and 47 CP) leave only these pairs. A student who writes more papers has more CP than the sum and marks the rest as Zusatzleistung."
+    },
+    {
+      "id": "examParts",
+      "modules": [
+        "AA.E.4"
+      ],
+      "note": "The exam module's grade is the plain mean of nine grades (Hausarbeit, three Klausuren, five oral exams), each Fachnote at least 4; the app takes the one grade the certificate shows."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "One Proseminararbeit can be replaced by an exam on a lecture and 2 CP of electives, or by a Hauptseminar paper.",
+      "source": "PO § 19"
+    },
+    {
+      "note": "An Aufbaumodul without the Hauptseminararbeit only where the subject's Basismodul had the Proseminararbeit.",
+      "source": "MHB, overview of the Hauptstudium"
+    }
+  ]
+}

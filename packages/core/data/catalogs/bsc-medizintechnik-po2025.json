@@ -1,0 +1,2164 @@
+{
+  "id": "bsc-medizintechnik-po2025",
+  "programme": "B.Sc. Medizintechnik",
+  "university": "Universität Tübingen",
+  "department": "medizintechnik",
+  "faculty": "med",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Medizintechnik, Besonderer Teil (AmtlBek 14/2025, S. 229)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Medizintechnik PO 2025 (30.10.2025)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/medizintechnik-bachelor-mono/"
+    },
+    {
+      "id": "brpo",
+      "title": "Rahmenprüfungsordnung für Bachelorstudiengänge (BRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MT24_1.1",
+      "title": "Experimentalphysik 1",
+      "titleEn": "Experimentalphysik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_1.2",
+      "title": "Humanbiologie 1 und 2",
+      "titleEn": "Humanbiologie 1 und 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren, je 50 %: Humanbiologie 1 im Winter, Humanbiologie 2 im Sommer",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_1.3",
+      "title": "Höhere Mathematik 1",
+      "titleEn": "Höhere Mathematik 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_1.4",
+      "title": "Technische Mechanik 1",
+      "titleEn": "Technische Mechanik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_1.5",
+      "title": "Elektromechanische Grundlagen der Medizintechnik mit Einführung in die Festigkeitslehre",
+      "titleEn": "Elektromechanische Grundlagen der Medizintechnik mit Einführung in die Festigkeitslehre",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Abschlussprüfung aus zwei Prüfungselementen",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_2.1",
+      "title": "Experimentalphysik 2 und Praktikum",
+      "titleEn": "Experimentalphysik 2 und Praktikum",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; alle Praktikumsprotokolle testiert",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_2.2",
+      "title": "Höhere Mathematik 2",
+      "titleEn": "Höhere Mathematik 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_2.4",
+      "title": "Einführung in die Chemie",
+      "titleEn": "Einführung in die Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_3.1",
+      "title": "Höhere Mathematik 3",
+      "titleEn": "Höhere Mathematik 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_3.2",
+      "title": "Humanbiologie 3 und 4",
+      "titleEn": "Humanbiologie 3 und 4",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren, je 50 %: Humanbiologie 3 im Winter, Humanbiologie 4 im Sommer",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_3.3",
+      "title": "Biomechanik",
+      "titleEn": "Biomechanik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_3.4",
+      "title": "Einführung in die Biochemie",
+      "titleEn": "Einführung in die Biochemie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_3.5",
+      "title": "Regelungstechnik für die Medizin- und Verfahrenstechnik",
+      "titleEn": "Regelungstechnik für die Medizin- und Verfahrenstechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_4.1",
+      "title": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "titleEn": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Teilnahme an Übungen und Präsenzübungen, Testate",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_4.2",
+      "title": "Statistische Grundlagen und deren Anwendung",
+      "titleEn": "Statistische Grundlagen und deren Anwendung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_4.3",
+      "title": "Grundlagen der Optik",
+      "titleEn": "Grundlagen der Optik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_4.4",
+      "title": "Aktuelle Aspekte der Biomedizinischen Technik",
+      "titleEn": "Aktuelle Aspekte der Biomedizinischen Technik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_4.6",
+      "title": "Materialien für die Medizintechnik",
+      "titleEn": "Materialien für die Medizintechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K1",
+      "title": "Tissue Engineering",
+      "titleEn": "Tissue Engineering",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k1"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (Multiple Choice, 50 %); Praktikumsprotokolle und Seminarleistungen (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K2",
+      "title": "Implantate: Klinik und Forschung",
+      "titleEn": "Implantate: Klinik und Forschung",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k2"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminarvortrag; schriftliche Abschlussprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K3",
+      "title": "Nichtinvasive bildgebende Verfahren",
+      "titleEn": "Nichtinvasive bildgebende Verfahren",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k3"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung (75 %); Praktikumsbericht (25 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K4",
+      "title": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "titleEn": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k4"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K5.1",
+      "title": "Nanoanalytik in der Biomedizin: Physik der molekularen und biologischen Nanostrukturen",
+      "titleEn": "Nanoanalytik in der Biomedizin: Physik der molekularen und biologischen Nanostrukturen",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k5"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche oder schriftliche Prüfung, Seminarvortrag; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K5.2",
+      "title": "Nanoanalytik in der Biomedizin: Elektronik II",
+      "titleEn": "Nanoanalytik in der Biomedizin: Elektronik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k5"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche oder schriftliche Prüfung, Seminarvortrag; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K6.1",
+      "title": "Biomechanik und Bewegungswissenschaft: Angewandte Biomechanik und Motorik",
+      "titleEn": "Biomechanik und Bewegungswissenschaft: Angewandte Biomechanik und Motorik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k6"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K6.2",
+      "title": "Biomechanik und Bewegungswissenschaft: Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "titleEn": "Biomechanik und Bewegungswissenschaft: Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k6"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Vorlesung (50 %); Praktikum (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K7.1",
+      "title": "Software- und Automatisierungstechnik: Automatisierungstechnik I",
+      "titleEn": "Software- und Automatisierungstechnik: Automatisierungstechnik I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k7"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K7.2",
+      "title": "Software- und Automatisierungstechnik: Technologien und Methoden der Softwaresysteme I",
+      "titleEn": "Software- und Automatisierungstechnik: Technologien und Methoden der Softwaresysteme I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k7"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K8.1",
+      "title": "Gerätekonstruktion und Design: Interface-Design",
+      "titleEn": "Gerätekonstruktion und Design: Interface-Design",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k8"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K8.2",
+      "title": "Gerätekonstruktion und Design: Praktische Entwicklung von Medizinprodukten",
+      "titleEn": "Gerätekonstruktion und Design: Praktische Entwicklung von Medizinprodukten",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k8"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung (75 %); Projektarbeit (25 %)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K9.1",
+      "title": "Sensorsignalverarbeitung: Signale und Systeme",
+      "titleEn": "Sensorsignalverarbeitung: Signale und Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k9"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K9.2",
+      "title": "Sensorsignalverarbeitung: Schaltungstechnik (Grundlagen)",
+      "titleEn": "Sensorsignalverarbeitung: Schaltungstechnik (Grundlagen)",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k9"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K10.1",
+      "title": "Künstliche Intelligenz in der Medizintechnik: Introduction to Artificial Intelligence",
+      "titleEn": "Künstliche Intelligenz in der Medizintechnik: Introduction to Artificial Intelligence",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k10"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur, mit Bonus für gelöste Übungsblätter; Teilnahme an Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K10.2",
+      "title": "Künstliche Intelligenz in der Medizintechnik: Anwendungen Künstlicher Intelligenz in der Medizintechnik",
+      "titleEn": "Künstliche Intelligenz in der Medizintechnik: Anwendungen Künstlicher Intelligenz in der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k10"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Im Modulhandbuch nicht angegeben",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K11.1",
+      "title": "Werkstoffe für medizinische Anwendungen: Werkstofftechnik und -simulation",
+      "titleEn": "Werkstoffe für medizinische Anwendungen: Werkstofftechnik und -simulation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k11"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K11.2",
+      "title": "Werkstoffe für medizinische Anwendungen: Biokeramik I + II",
+      "titleEn": "Werkstoffe für medizinische Anwendungen: Biokeramik I + II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k11"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) oder mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K12.1",
+      "title": "Nanotechnologie / Grenzflächenverfahrenstechnik: Nanotechnologie II - Technische Prozesse und Anwendungen",
+      "titleEn": "Nanotechnologie / Grenzflächenverfahrenstechnik: Nanotechnologie II - Technische Prozesse und Anwendungen",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K12.2",
+      "title": "Nanotechnologie / Grenzflächenverfahrenstechnik: Grundlagen der Grenzflächenverfahrenstechnik",
+      "titleEn": "Nanotechnologie / Grenzflächenverfahrenstechnik: Grundlagen der Grenzflächenverfahrenstechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K12.3",
+      "title": "Nanotechnologie / Grenzflächenverfahrenstechnik: Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Praktische Übungen)",
+      "titleEn": "Nanotechnologie / Grenzflächenverfahrenstechnik: Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Praktische Übungen)",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht (schriftlich) und mündliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K12.4",
+      "title": "Nanotechnologie / Grenzflächenverfahrenstechnik: Aktuelle Themen der Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Seminar)",
+      "titleEn": "Nanotechnologie / Grenzflächenverfahrenstechnik: Aktuelle Themen der Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Seminar)",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminarvortrag",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K13.1",
+      "title": "Systemdynamik: Systemdynamische Grundlagen der Medizintechnik",
+      "titleEn": "Systemdynamik: Systemdynamische Grundlagen der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k13"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K13.2",
+      "title": "Systemdynamik: Elektrische Signalverarbeitung",
+      "titleEn": "Systemdynamik: Elektrische Signalverarbeitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k13"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K14.1",
+      "title": "Optik in der Medizintechnik: Optische Systeme in der Medizintechnik",
+      "titleEn": "Optik in der Medizintechnik: Optische Systeme in der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k14"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K14.2",
+      "title": "Optik in der Medizintechnik: Aktuelle Konzepte und Optikdesign in der Medizintechnik",
+      "titleEn": "Optik in der Medizintechnik: Aktuelle Konzepte und Optikdesign in der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k14"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung (50 %); Projektarbeit (50 %)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K15.1",
+      "title": "Strahlentechnik: Grundlagen der medizinischen Strahlentechnik / Radioaktivität und Strahlenschutz",
+      "titleEn": "Strahlentechnik: Grundlagen der medizinischen Strahlentechnik / Radioaktivität und Strahlenschutz",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k15"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K15.2",
+      "title": "Strahlentechnik: Dosimetrie, Technik und Bestrahlungsplanung bei strahlentherapeutischen Verfahren",
+      "titleEn": "Strahlentechnik: Dosimetrie, Technik und Bestrahlungsplanung bei strahlentherapeutischen Verfahren",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k15"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K16.1",
+      "title": "Regelungstechnik: Einführung in die Regelungstechnik",
+      "titleEn": "Regelungstechnik: Einführung in die Regelungstechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k16"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K16.2",
+      "title": "Regelungstechnik: Mehrgrößenregelung",
+      "titleEn": "Regelungstechnik: Mehrgrößenregelung",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k16"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung (120 Min.)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K16.3",
+      "title": "Regelungstechnik: Projektarbeit Technische Kybernetik",
+      "titleEn": "Regelungstechnik: Projektarbeit Technische Kybernetik",
+      "ects": 3,
+      "graded": false,
+      "areas": [
+        "k16"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektarbeit, unbenotet",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_K17.1",
+      "title": "Neurotechnologie: Neuromodulation und Neuroplastizität",
+      "titleEn": "Neurotechnologie: Neuromodulation und Neuroplastizität",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k17"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_K17.2",
+      "title": "Neurotechnologie: Neuroprothetik und Intelligente Implantate",
+      "titleEn": "Neurotechnologie: Neuroprothetik und Intelligente Implantate",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k17"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E1",
+      "title": "Geschichte, Theorie und Ethik der Medizin – Forschungsethik und Ethik der Digitalisierung in der Medizintechnik",
+      "titleEn": "Geschichte, Theorie und Ethik der Medizin – Forschungsethik und Ethik der Digitalisierung in der Medizintechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Vorlesung (50 %); Seminar (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E2",
+      "title": "Grundlagen der Strahlentherapie",
+      "titleEn": "Grundlagen der Strahlentherapie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E3",
+      "title": "Immunologie",
+      "titleEn": "Immunologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Vorlesung (50 %); Seminar (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E4",
+      "title": "Anästhesiologie",
+      "titleEn": "Anästhesiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E5",
+      "title": "Arbeitswissenschaft 1 und 2",
+      "titleEn": "Arbeitswissenschaft 1 und 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E6",
+      "title": "Grundlagen der Laserstrahlquellen",
+      "titleEn": "Grundlagen der Laserstrahlquellen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E7",
+      "title": "Simulationstechnik",
+      "titleEn": "Simulationstechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E8",
+      "title": "Total Quality Management (TQM) und unternehmerisches Handeln",
+      "titleEn": "Total Quality Management (TQM) und unternehmerisches Handeln",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E9",
+      "title": "Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "titleEn": "Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E10",
+      "title": "Grundlagen der Softwaresysteme und deren Zuverlässigkeit",
+      "titleEn": "Grundlagen der Softwaresysteme und deren Zuverlässigkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 60 Min., je 50 %): Grundlagen der Softwaresysteme, Zuverlässigkeit und Sicherheit von Automatisierungssystemen",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E11",
+      "title": "Praktische Übungen im Labor Softwaretechnik",
+      "titleEn": "Praktische Übungen im Labor Softwaretechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Aufgaben und implementierte Software",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E12",
+      "title": "Technische Informatik 2: Informatik der Systeme",
+      "titleEn": "Technische Informatik 2: Informatik der Systeme",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E13",
+      "title": "Neuromodulation und Neuroplastizität",
+      "titleEn": "Neuromodulation und Neuroplastizität",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E14",
+      "title": "Neuroprothetik und Intelligente Implantate",
+      "titleEn": "Neuroprothetik und Intelligente Implantate",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E15",
+      "title": "Mechatronische Systeme in der Medizin: Anwendungen aus Orthopädie und Reha",
+      "titleEn": "Mechatronische Systeme in der Medizin: Anwendungen aus Orthopädie und Reha",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E17",
+      "title": "Systemdynamische Grundlagen der Medizintechnik",
+      "titleEn": "Systemdynamische Grundlagen der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E18",
+      "title": "Implantate: Klinik und Forschung",
+      "titleEn": "Implantate: Klinik und Forschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Abschlussprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E19",
+      "title": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "titleEn": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E20",
+      "title": "Biomechanik und Bewegungswissenschaft: Angewandte Biomechanik und Motorik",
+      "titleEn": "Biomechanik und Bewegungswissenschaft: Angewandte Biomechanik und Motorik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E21",
+      "title": "Radioaktivität und Strahlenschutz",
+      "titleEn": "Radioaktivität und Strahlenschutz",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E22",
+      "title": "Elektronik II",
+      "titleEn": "Elektronik II",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung oder Klausur; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E23",
+      "title": "Physik der molekularen und biologischen Nanostrukturen",
+      "titleEn": "Physik der molekularen und biologischen Nanostrukturen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung oder Klausur; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E24",
+      "title": "Nanotechnologie II - Technische Prozesse und Anwendungen von Nanomaterialien",
+      "titleEn": "Nanotechnologie II - Technische Prozesse und Anwendungen von Nanomaterialien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E25",
+      "title": "Grundlagen der Bionik",
+      "titleEn": "Grundlagen der Bionik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E26",
+      "title": "Arbeitsmedizin und Arbeitssicherheit",
+      "titleEn": "Arbeitsmedizin und Arbeitssicherheit",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E28",
+      "title": "Nanotechnologie I – Chemie, Physik und Biologie der Nanomaterialien",
+      "titleEn": "Nanotechnologie I – Chemie, Physik und Biologie der Nanomaterialien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT24_E29",
+      "title": "Bioinformatics for Life Scientists",
+      "titleEn": "Bioinformatics for Life Scientists",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 %); Präsenzübungen (40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E30",
+      "title": "Industrie-Seminare",
+      "titleEn": "Industrie-Seminare",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung in zwei Teilen: Elektrochirurgie (2 CP) und Entwicklung innovativer Medizinprodukte (4 CP, nur im Winter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E31",
+      "title": "Python-Kurs",
+      "titleEn": "Python-Kurs",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E32",
+      "title": "Multivariate Analyse mit modellgestützten Verfahren und maschinellem Lernen",
+      "titleEn": "Multivariate Analyse mit modellgestützten Verfahren und maschinellem Lernen",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "erfolgreiche Teilnahme an den Übungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E33",
+      "title": "Grundlagen maschinellen Lernens",
+      "titleEn": "Grundlagen maschinellen Lernens",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_E34",
+      "title": "Medizinische Visualisierung",
+      "titleEn": "Medizinische Visualisierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_SQ1",
+      "title": "Methodik wissenschaftlichen Arbeitens",
+      "titleEn": "Methodik wissenschaftlichen Arbeitens",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_SQ2",
+      "title": "Regulatorik",
+      "titleEn": "Regulatorik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_SQ3",
+      "title": "Weitere Themengebiete beider Universitäten als fächerübergreifende Schlüsselqualifikationen",
+      "titleEn": "Weitere Themengebiete beider Universitäten als fächerübergreifende Schlüsselqualifikationen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT24_B",
+      "title": "Bachelorarbeit (Abschlussmodul)",
+      "titleEn": "Bachelorarbeit (Abschlussmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (5 Monate, 2/3) und mündliche Prüfung (1/3)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "k1",
+      "name": "Tissue Engineering",
+      "tags": []
+    },
+    {
+      "id": "k2",
+      "name": "Implantate: Klinik und Forschung",
+      "tags": []
+    },
+    {
+      "id": "k3",
+      "name": "Nichtinvasive bildgebende Verfahren",
+      "tags": []
+    },
+    {
+      "id": "k4",
+      "name": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "tags": []
+    },
+    {
+      "id": "k5",
+      "name": "Nanoanalytik in der Biomedizin",
+      "tags": []
+    },
+    {
+      "id": "k6",
+      "name": "Biomechanik und Bewegungswissenschaft",
+      "tags": []
+    },
+    {
+      "id": "k7",
+      "name": "Software- und Automatisierungstechnik",
+      "tags": []
+    },
+    {
+      "id": "k8",
+      "name": "Gerätekonstruktion und Design",
+      "tags": []
+    },
+    {
+      "id": "k9",
+      "name": "Sensorsignalverarbeitung",
+      "tags": []
+    },
+    {
+      "id": "k10",
+      "name": "Künstliche Intelligenz in der Medizintechnik",
+      "tags": []
+    },
+    {
+      "id": "k11",
+      "name": "Werkstoffe für medizinische Anwendungen",
+      "tags": []
+    },
+    {
+      "id": "k12",
+      "name": "Nanotechnologie / Grenzflächenverfahrenstechnik",
+      "tags": []
+    },
+    {
+      "id": "k13",
+      "name": "Systemdynamik",
+      "tags": []
+    },
+    {
+      "id": "k14",
+      "name": "Optik in der Medizintechnik",
+      "tags": []
+    },
+    {
+      "id": "k15",
+      "name": "Strahlentechnik",
+      "tags": []
+    },
+    {
+      "id": "k16",
+      "name": "Regelungstechnik",
+      "tags": []
+    },
+    {
+      "id": "k17",
+      "name": "Neurotechnologie",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Medizintechnik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule des Grundstudiums",
+          "ects": {
+            "min": 111,
+            "max": 111
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MT24_1.1",
+              "MT24_1.2",
+              "MT24_1.3",
+              "MT24_1.4",
+              "MT24_1.5",
+              "MT24_2.1",
+              "MT24_2.2",
+              "MT24_2.4",
+              "MT24_3.1",
+              "MT24_3.2",
+              "MT24_3.3",
+              "MT24_3.4",
+              "MT24_3.5",
+              "MT24_4.2",
+              "MT24_4.3",
+              "MT24_4.4",
+              "MT24_4.6"
+            ]
+          }
+        },
+        {
+          "id": "kompetenzfelder",
+          "name": "Kompetenzfeldbereiche 1 und 2",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 2,
+              "max": 2
+            },
+            "perArea": {
+              "min": 12,
+              "max": 12
+            }
+          }
+        },
+        {
+          "id": "ergaenzung",
+          "name": "Ergänzungsbereich",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MT24_E1",
+              "MT24_E2",
+              "MT24_E3",
+              "MT24_E4",
+              "MT24_E5",
+              "MT24_E6",
+              "MT24_E7",
+              "MT24_E8",
+              "MT24_E9",
+              "MT24_E10",
+              "MT24_E11",
+              "MT24_E12",
+              "MT24_E13",
+              "MT24_E14",
+              "MT24_E15",
+              "MT24_E17",
+              "MT24_E18",
+              "MT24_E19",
+              "MT24_E20",
+              "MT24_E21",
+              "MT24_E22",
+              "MT24_E23",
+              "MT24_E24",
+              "MT24_E25",
+              "MT24_E26",
+              "MT24_E28",
+              "MT24_E29",
+              "MT24_E30",
+              "MT24_E31",
+              "MT24_E32",
+              "MT24_E33",
+              "MT24_E34"
+            ]
+          }
+        },
+        {
+          "id": "uebkPflicht",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen (integriert)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MT24_4.1",
+              "MT24_SQ1",
+              "MT24_SQ2"
+            ]
+          }
+        },
+        {
+          "id": "uebkFrei",
+          "name": "Studium Professionale / Fachübergreifende Schlüsselqualifikationen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MT24_SQ3"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MT24_B"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "kompetenzfelder",
+              "ergaenzung",
+              "uebkPflicht"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "thesis": "MT24_B",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MT24_1.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MT24_1.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MT24_1.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MT24_1.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MT24_1.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MT24_1.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MT24_1.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MT24_2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MT24_2.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MT24_2.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT24_1.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT24_2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MT24_3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MT24_3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT24_3.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT24_3.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MT24_3.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT24_3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT24_4.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MT24_4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT24_4.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT24_4.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "MT24_4.1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "kompetenzfelder"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "MT24_SQ1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MT24_SQ3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 12,
+          "blocks": [
+            "kompetenzfelder"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "MT24_SQ2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "MT24_B"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English titles, so titleEn repeats the German one."
+    },
+    {
+      "id": "place",
+      "modules": [],
+      "note": "taughtAt follows the handbook's 'Veranstaltungsort' and the ordinance's column 'Studienort': 'partner' is Stuttgart. MT24_SQ2 is online (ordinance), MT24_SQ3 and the thesis are at either university, so they carry none."
+    },
+    {
+      "id": "partCodes",
+      "modules": [
+        "MT24_1.2",
+        "MT24_3.2"
+      ],
+      "note": "The handbook numbers the summer halves MT24_2.5 (Humanbiologie 2) and MT24_4.5 (Humanbiologie 4); they have no CP of their own and count in MT24_1.2 and MT24_3.2."
+    },
+    {
+      "id": "modulesTwice",
+      "modules": [
+        "MT24_K17.1",
+        "MT24_E13",
+        "MT24_K17.2",
+        "MT24_E14",
+        "MT24_K13.1",
+        "MT24_E17"
+      ],
+      "note": "Several modules of the Ergänzungsbereich are a module of a Kompetenzfeld under another number (E13 = K17.1, E14 = K17.2, E17 = K13.1; E9, E18 to E24 take a part of one). Nobody can count the same course twice; no sentence of the ordinance or handbook says it, so the app doesn't check it."
+    },
+    {
+      "id": "planSplit",
+      "modules": [],
+      "note": "The handbook puts the electives in semesters '5+6'; the plan splits them so both semesters have about 30 CP. Humanbiologie's halves follow the overview's sums (6 and 3 CP), not the description's 4,5 each."
+    },
+    {
+      "id": "examFormOpen",
+      "modules": [
+        "MT24_K10.2"
+      ],
+      "note": "The handbook leaves the exam form empty; the app then names no day to withdraw."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Improving a grade: whoever has 96 CP by the start of the fifth semester's lectures may repeat up to two modules once.",
+      "source": "BT § 10"
+    },
+    {
+      "note": "The second retake is an oral exam within six months of the result.",
+      "source": "BT § 9"
+    }
+  ]
+}

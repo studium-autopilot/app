@@ -24,6 +24,7 @@ import { LA_PHYSIK_SHAPES } from "./codeShapes/laPhysik";
 import { LA_ROMANISTIK_SHAPES } from "./codeShapes/laRomanistik";
 import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
 import { MEDIENWISSENSCHAFT_SHAPES } from "./codeShapes/medienwissenschaft";
+import { MEDIZINTECHNIK_PFLEGE_SHAPES } from "./codeShapes/medizintechnikPflege";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
 import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
@@ -294,6 +295,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
+  ...MEDIZINTECHNIK_PFLEGE_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,
   ...KOREANISTIK_SHAPES,

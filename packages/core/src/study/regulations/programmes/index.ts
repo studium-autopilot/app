@@ -19,6 +19,7 @@ import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { ERZIEHUNGSWISSENSCHAFT_NF_RULES } from "./erziehungswissenschaftNebenfach";
 import { ETHNOLOGIE_RULES } from "./ethnologie";
 import { EVTHEOL_RULES } from "./evtheol";
+import { EVTHEOL_KIRCHE_RULES } from "./evtheolKirche";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
@@ -30,7 +31,9 @@ import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
+import { MEDIZINTECHNIK_RULES } from "./medizintechnik";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
+import { PFLEGE_RULES } from "./pflege";
 import { PHILOSOPHIE_RULES } from "./philosophie";
 import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
@@ -81,6 +84,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ENGLISCH_LEHRAMT_RULES,
   ...ENGLISH_AMERICAN_STUDIES_RULES,
   ...EVTHEOL_RULES,
+  ...EVTHEOL_KIRCHE_RULES,
   ...GESCHICHTE_RULES,
   ...JURA_RULES,
   ...STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES,
@@ -88,6 +92,8 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...KUNSTGESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
+  ...MEDIZINTECHNIK_RULES,
+  ...PFLEGE_RULES,
   ...PHILOSOPHIE_RULES,
   ...ROMANISTIK_RULES,
   ...SOZIOLOGIE_RULES,
