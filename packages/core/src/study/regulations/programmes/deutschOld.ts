@@ -16,12 +16,15 @@ const BT_GER_NF_2022 = { doc: "BT Nebenfach Germanistik 2022", kind: "ordinance"
 const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: `${AMTLBEK}2017/` };
 /**
  * Two of the three Grundmodule make up the Orientierungsprüfung, whose exams have one retake, all three the Zwischenprüfung, whose
- * exams have two (AT § 13 S. 2). Which two the first rule is for the ordinance doesn't say, so a third attempt stays open.
+ * exams have two (AT § 13 S. 2). Which two the first rule is for the ordinance doesn't say, so a third attempt stays open. The first
+ * retake is due by the semester after next under both (§ 27 Abs. 2), for the Orientierungsprüfung never after the 3rd study semester;
+ * `latestRetake` names only a semester both allow.
  */
-const TWO_OF_THREE = { maxAttempts: 3, withinSemesters: [], open: { kind: "twoOfThree" as const } };
+const TWO_OF_THREE = { maxAttempts: 3, withinSemesters: [2], open: { kind: "twoOfThree" as const } };
 const AT_RETAKE = [
   { ...AT_NEUPHIL_BA, ref: "§ 9 S. 2 und 3", page: "S. 181" },
-  { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1", page: "S. 190" },
+  { ...AT_NEUPHIL_BA, ref: "§ 13 S. 2", page: "S. 182" },
+  { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190 f." },
 ];
 const BT_DAZ = {
   doc: "BT B.Ed. Deutsch mit Studienanteilen DaZ 2015",

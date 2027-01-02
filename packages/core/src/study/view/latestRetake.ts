@@ -18,6 +18,7 @@ import { nthStudySemester } from "../semester/studySemesters";
  * Null where no retake is left, where the rules give no semester, or once the semester the module had to be passed in is over. Also
  * where it would be a leave semester of the student's: they take no exams in it and it is no study semester (ZIO § 14 Abs. 4), but
  * no ordinance says how leave moves "im darauf folgenden Semester", so the app neither names it as the last chance nor a later one.
+ * And where the ordinance leaves open which of two rules is the module's (`open`): only a semester both allow is certain.
  */
 export function latestRetake(
   { catalog, calendar, profile }: Pick<StudyData, "catalog" | "calendar" | "profile">,
@@ -28,12 +29,15 @@ export function latestRetake(
   const procedure = moduleProcedureOf(catalog, code);
   const own = procedure && retakeDeadline(procedure, failedIn);
   const rule = orientationRuleOf(trackRules(catalog, profile.track), code);
-  const last =
-    rule && needed(catalog, rule, code)
-      ? nthStudySemester(profile, calendar, today, rule.deadlineStudySemester).name
-      : null;
-  if (!own || (last && compareSemesters(last, failedIn) < 0)) return null;
-  const latest = last && compareSemesters(last, own) < 0 ? last : own;
+  if (!own) return null;
+  const last = rule && nthStudySemester(profile, calendar, today, rule.deadlineStudySemester).name;
+  let latest = own;
+  if (rule && last && compareSemesters(last, own) < 0) {
+    if (needed(catalog, rule, code)) {
+      if (compareSemesters(last, failedIn) < 0) return null;
+      latest = last;
+    } else if (procedure.retake.open) return null;
+  }
   return profile.leaveSemesters.includes(latest) ? null : latest;
 }
 

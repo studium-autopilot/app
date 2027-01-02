@@ -59,8 +59,14 @@ describe("the latest semester of a retake", () => {
   });
 
   it("is none where the app can't tell which rule holds", () => {
-    expect(by("hf-germanistik-po2012", "GERHF-GER-BA-01", "WS 2026/27")).toBeNull();
     expect(by("nf-geschichtswissenschaft-po2012", "Gesch_BA_GM_2", "WS 2026/27")).toBeNull();
+  });
+
+  it("is only one both rules allow where the ordinance doesn't say which is the module's (Germanistik 2012)", () => {
+    // Two of three count: for them the 3rd study semester is the end, for the other one the 2nd semester after the exam.
+    expect(by("hf-germanistik-po2012", "GERHF-GER-BA-01", "WS 2026/27")).toBe("WS 2027/28");
+    expect(by("nf-germanistik-po2012", "GERNF-GER-BA-03", "WS 2026/27")).toBe("WS 2027/28");
+    expect(by("hf-germanistik-po2012", "GERHF-GER-BA-01", "SS 2027")).toBeNull();
   });
 
   it("keeps each part's own deadline in a degree made of parts", () => {
