@@ -129,8 +129,8 @@ function AppStack() {
   const poster = usePosterUp();
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
-  // The Windows app: Esc and Alt + Left go back, as the back swipe does.
-  useBackKeys(desktopScreens());
+  // Esc and Alt + Left on a keyboard go back, as the back swipe does.
+  useBackKeys();
   // Read once: the launch arguments don't change while the app runs.
   const [args] = useState(readLaunchArgs);
   const demoStarted = useRef(false);

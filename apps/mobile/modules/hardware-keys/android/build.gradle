@@ -1,0 +1,16 @@
+// The keys of a connected keyboard (`src/native/hardwareKeys.ts`).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.hardwarekeys"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
