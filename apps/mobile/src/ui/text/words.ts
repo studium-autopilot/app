@@ -22,6 +22,12 @@ export function count(n: number, one: string, many: string): string {
 }
 
 /**
+ * An exam registration several subjects share (`StudyEvent.sharedBy`) where its title has no room: cut after the first subject's
+ * name, it read as that subject's alone.
+ */
+export const sharedRegistration = (subjects: number): string => `Prüfungsanmeldung für ${subjects} Fächer`;
+
+/**
  * "Mo 12.10. · 10:15–11:45 · 1 Unterlage": the parts that are there, joined by " · ". A missing part leaves no separator behind
  * ("Üben", not "Üben · "). A part that is there twice stays twice: two courses may share a name, and a list never drops one.
  */

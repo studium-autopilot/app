@@ -5,7 +5,7 @@
  * (read 01.01.2027); what no source says is null. Every `cut` is null: each general part states the cut after two decimals for
  * another grade than this one (gap `gradeTruncation`).
  */
-import type { RuleSource, StudyRules } from "../types";
+import type { OrientationRetake, RuleSource, StudyRules } from "../types";
 import { MRPO_ADDITIONAL, MRPO_GRADE } from "./philSources";
 
 const AMTLBEK =
@@ -25,6 +25,19 @@ const JUD = ordinance("BT Nebenfach Judaistik 2022", 2022);
 const SKA = ordinance("BT Nebenfach Skandinavistik mit Schwerpunkt Mediävistik 2016", 2016);
 const SKA_2018 = ordinance("BT Nebenfach Skandinavistik mit Schwerpunkt Mediävistik, Änderung 2018", 2018);
 const AT_NEUPHIL = ordinance("AT B.A. Neuphilologie 2017", 2017);
+
+/**
+ * One retake only for the Orientierungsprüfung, in the semester after its exams: the AT B.A. Asien- und Orientwissenschaften says
+ * so, and the AT B.A. Neuphilologie ends the Orientierungsprüfung with FS 3, one semester after its exams.
+ */
+const orientationRetake = (modules: readonly string[], ...sources: RuleSource[]): OrientationRetake => ({
+  modules,
+  maxAttempts: 2,
+  withinSemesters: [1],
+  graceWeeks: null,
+  passedRepeatable: false,
+  sources,
+});
 
 /** What a Nebenfach's ordinance leaves out: no thesis, no track, no last study semester of its own. */
 const NEBENFACH = { allExamsBy: null, trackChoice: null, thesis: null, abroadApplication: null };
@@ -150,6 +163,11 @@ export const KLEINE_SPRACHFAECHER_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "aow-ba2012",
+    orientationRetake: orientationRetake(
+      ["INDBN 01", "INDBN 02"],
+      { ...AT_AOW, ref: "§ 9 S. 2", page: "S. 1094" },
+      { ...IND_2012, ref: "§ 8 Abs. 2", page: "S. 1193" },
+    ),
     grade: grade(
       "Fachnote: Schnitt der benoteten Prüfungsleistungen nach CP",
       { ...IND_2012, ref: "§ 12", page: "S. 1194" },
@@ -180,6 +198,7 @@ export const KLEINE_SPRACHFAECHER_RULES: readonly StudyRules[] = [
       sources: [{ ...SKA_2018, ref: "Art. 2 S. 2", page: "S. 11" }],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["SKA-BA-01"], { ...AT_NEUPHIL, ref: "§ 9 S. 2 und 3", page: "S. 181" }),
     abroadApplication: {
       studySemester: 3,
       months: [1],

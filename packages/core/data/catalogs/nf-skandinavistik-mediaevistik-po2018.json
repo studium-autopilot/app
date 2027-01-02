@@ -355,7 +355,7 @@
     {
       "id": "orientationRetake",
       "modules": [],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2, may be retaken only once and the claim is lost after FS 3 (AT § 9). The catalog shows FS 3; the single retake isn't modelled, and the exam rules show the AT's two."
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2, may be retaken only once and the claim is lost after FS 3 (AT § 9). The catalog shows FS 3, the exam rules the single retake."
     },
     {
       "id": "zwischenpruefung",

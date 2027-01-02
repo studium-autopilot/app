@@ -53,6 +53,7 @@ describe("exam dates", () => {
     expect(speaksOfExam.sort()).toEqual([
       "Formative Prüfung (zwei Textanalysen und ein Essay)",
       "Hausarbeit; mindestens eine Modulprüfung in DLT-MA-06 oder DLT-MA-07",
+      "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
       "Kompetenzübergreifende Modulprüfung (Portfolio)",
       "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet",
       "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet (in einem akademischen Labor in Tübingen)",
@@ -63,6 +64,7 @@ describe("exam dates", () => {
       "Praktikumsbericht und Praktikumszeugnis, Anerkennung durch den Prüfungsausschuss, unbenotet",
       "Praktikumsnachweis: alle Versuche protokolliert, unbenotetes Testat",
       "Studienleistungen (Testate, Übungsblätter), unbenotet; 7 CP frei wählbare Veranstaltungen",
+      "formative Prüfung",
     ]);
   });
 

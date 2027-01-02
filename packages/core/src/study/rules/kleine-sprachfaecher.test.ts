@@ -13,6 +13,7 @@ import judJson from "../../../data/catalogs/nf-judaistik-po2022.json";
 import skaJson from "../../../data/catalogs/nf-skandinavistik-mediaevistik-po2018.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { moduleProcedureOf } from "../regulations/partRules";
 import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
@@ -154,5 +155,21 @@ describe("Nebenfach Skandinavistik mit Schwerpunkt Mediävistik", () => {
     expect(orientation(ska, transcript)).toMatchObject({ ects: 9, required: 9, met: true });
     // (12 · 1,7 + 9 · 1,0) / 21 = 29,4 / 21 = 1,4.
     expect(overallGrade(ska, transcript, "standard").grade).toBe(1.4);
+  });
+});
+
+describe("the Orientierungsprüfung's single retake", () => {
+  it("holds for its own modules, every other exam keeps two", () => {
+    const attempts = (catalog: typeof ska, code: string) => {
+      const retake = moduleProcedureOf(catalog, code)?.retake;
+      return [retake?.maxAttempts, retake?.withinSemesters];
+    };
+    for (const code of ["INDBN 01", "INDBN 02"]) expect(attempts(ind12, code), code).toEqual([2, [1]]);
+    expect(attempts(ska, "SKA-BA-01")).toEqual([2, [1]]);
+    for (const [catalog, code] of [
+      [ind12, "INDBN 03"],
+      [ska, "SKA-BA-02"],
+    ] as const)
+      expect(attempts(catalog, code), code).toEqual([3, [2, 2]]);
   });
 });
