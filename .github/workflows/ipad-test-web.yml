@@ -1,0 +1,54 @@
+name: iPad test, web journeys
+
+# Only for the branch test/ipad-2027-01-02, never for main: the merged screens walked through in Chromium, and pictures at an iPad's size.
+
+on:
+  push:
+    branches: [test/ipad-2027-01-02]
+
+permissions:
+  contents: read
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  TZ: Europe/Berlin
+
+jobs:
+  journeys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["heute,unterlagen,studium,navigation,widgets,komponenten", "termine,lernplan,mensa,kontakte", "postfach", "einrichtung,einstellungen", "pictures"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Journeys
+        if: matrix.part != 'pictures'
+        env:
+          PART: ${{ matrix.part }}
+        run: node scripts/web-journeys.mjs --build --jobs 3 --name ci --only "$PART"
+      - name: Pictures
+        if: matrix.part == 'pictures'
+        run: |
+          o=artifacts/web/journeys-ci
+          node scripts/web-shot.mjs --build --viewport ipad-13 --route / --out $o/heute
+          node scripts/web-shot.mjs --viewport ipad-13 --dark --route / --out $o/heute-dunkel
+          node scripts/web-shot.mjs --viewport ipad-portrait --route / --out $o/heute-hoch
+          for r in termine pruefungen karteikarten studium/S100; do node scripts/web-shot.mjs --viewport ipad-13 --route /$r --out $o/$(basename $r) || true; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: web-${{ strategy.job-index }}
+          path: artifacts/web/journeys-ci
+          if-no-files-found: ignore
+          retention-days: 2
