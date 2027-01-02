@@ -112,6 +112,10 @@ describe("a title", () => {
     });
   });
 
+  it("stays sure beside another group's waiting list in the description", () => {
+    expect(read("Gruppe 3: Di 10-12", "Warteliste für Gruppe 4: Do 14-16 Uhr")).toEqual({ slot: TUESDAY, sure: true });
+  });
+
   it.each([
     "Gruppe 3 Dienstag, Abgabe 12 Uhr",
     "Gruppe 3: Abgabe Dienstag 10:00",
@@ -119,6 +123,8 @@ describe("a title", () => {
     "Dienstag: Sprechstunde 10 - 12 Uhr",
     "Vorbesprechung Dienstag 10 - 12",
     "Warteliste Gruppe 3: Dienstag 10 - 12",
+    "Gruppe 3: Di 10-12 (Warteliste)",
+    "Gruppe 3: Di 10-12 [waiting list]",
     "Klausur Dienstag 10 - 12 Uhr",
   ])("says nothing of the class with %s", (title) => {
     expect(read(title)).toBeNull();

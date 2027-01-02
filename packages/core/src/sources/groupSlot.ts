@@ -19,6 +19,8 @@ export interface IliasSlot {
 /** Never the class, in a title either. */
 const NO_CLASS =
   /sprechst|sprechzeit|fragest|office hour|consultation hour|einsicht(?!en)|vorbesprech|kick-?off|ersatztermin|nachhol|(?:nach|probe)klausur|warteliste|waiting list|lerngruppe|^(?:klausur|exam)\b/i;
+/** They wait for a place in it: in the title also in brackets, which say nothing else about the class. */
+const WAITING = /warteliste|waiting list/i;
 /** What else has a weekday and a time; where one of these stands beside them, not even a guess. */
 const OTHER_USE =
   /abgabe|abzugeb|abgeb|einreich|anmeld|registr|deadline|submi|(?<!zur )vorlesung|lecture|klausur|\bhand(?:ed)?[ -]?in\b|\b(?:frist|due|exam|office)\b|büro/i;
@@ -33,7 +35,7 @@ const DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samsta
 /** `dates`: the group's sessions in its semester. */
 export function slotOfGroup(title: string, description: string, dates: readonly GroupDate[]): IliasSlot | null {
   const head = plainText(title);
-  if (NO_CLASS.test(head)) return null;
+  if (NO_CLASS.test(head) || WAITING.test(title)) return null;
   const titled = parseGroupSlot(head);
   const titleDays = weekdaysIn(head).map(({ day }) => day);
   const lines = linesOf(description);

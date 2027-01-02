@@ -87,6 +87,7 @@ export async function openRuntime(
     await lastStamp(db, device.deviceId, deps.clock.now()),
     wrote,
   );
+  const feedsReadAt = device.feedsReadAt ?? feedsReadBefore(device.refreshRuns, device.lastSuccessAt);
   return {
     deps,
     catalog: catalogOf(user.profile),
@@ -137,8 +138,10 @@ export async function openRuntime(
         reading: false,
         outcome: null,
         lastSuccessAt: device.lastSuccessAt,
-        feedsReadAt: device.feedsReadAt ?? feedsReadBefore(device.refreshRuns, device.lastSuccessAt),
-        documentsReadAt: device.documentsReadAt,
+        feedsReadAt,
+        // Null on an install from before it was kept, and after a first refresh that was cut off. Neither is at its start any more:
+        // what ILIAS said in an earlier launch is known.
+        documentsReadAt: device.documentsReadAt ?? feedsReadAt.ilias,
         problem: device.lastProblem,
         closed: device.lastClosed,
       },
