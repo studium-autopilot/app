@@ -3,7 +3,7 @@
 using System; using System.Collections.Generic; using System.Drawing; using System.IO; using System.Linq; using System.Runtime.InteropServices; using System.Runtime.InteropServices.WindowsRuntime; using System.Threading; using System.Windows.Forms;
 using Windows.ApplicationModel.DataTransfer; using Windows.Foundation; using Windows.Storage;
 [ComImport, Guid("3A3DCD6C-3EAB-43DC-BCDE-45671CE800C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IInterop { DataTransferManager GetForWindow([In] IntPtr window, [In] ref Guid id); void ShowShareUIForWindow(IntPtr window); }
-class Carrier : Form { public static string Kind; public static bool Tool; protected override CreateParams CreateParams { get { var c = base.CreateParams; if (Kind == "noredirect") c.ExStyle |= 0x00200000; if (Tool) c.ExStyle |= 0x80; return c; } }
+class Carrier : Form { public static string Kind; public static bool Tool; protected override CreateParams CreateParams { get { var c = base.CreateParams; if (Kind == "noredirect") c.ExStyle |= 0x00200000; if (Tool) c.ExStyle = (c.ExStyle | 0x80) & ~0x40000; return c; } }
   protected override void OnPaintBackground(PaintEventArgs e) { if (Kind == "glass") e.Graphics.Clear(Color.Black); else base.OnPaintBackground(e); } }
 static class Carry { static string log; static void Say(string s) { File.AppendAllText(log, DateTime.Now.ToString("HH:mm:ss.fff ") + s + "\r\n"); } static Guid id = new Guid("A5CAEE9B-8708-49D1-8D36-67D25A8DA00C");
   [StructLayout(LayoutKind.Sequential)] struct M { public int L, R, T, B; } [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr h, ref M m); [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
