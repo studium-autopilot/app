@@ -125,6 +125,7 @@ export async function openRuntime(
       timeoutProbe: null,
       hostContact: null,
       degrees: null,
+      firstReading: null,
     },
     mensa: {
       loading: new Set(),

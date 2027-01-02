@@ -16,16 +16,16 @@ afterEach(async () => {
 });
 
 /** A store before its first start, at the fake university, which takes the account "zxabc01"; `answer` may fail a request. */
-async function firstStart(answer: (request: TransportRequest) => void = () => undefined) {
+async function firstStart(answer: (request: TransportRequest) => void | Promise<void> = () => undefined) {
   const university = createDemoTransport({ clock: MONDAY });
   const sent: TransportRequest[] = [];
   const transport: Transport = {
     async text(request) {
       sent.push(request);
-      answer(request);
+      await answer(request);
       return university.text({
         ...request,
-        body: request.body?.replace(/\b(j_username|asdf)=zxabc01/, "$1=demo") ?? null,
+        body: request.body?.replace(/\b(j_username|asdf)=zxabc0\d/, "$1=demo") ?? null,
       });
     },
     download: (request) => university.download(request),
@@ -94,6 +94,42 @@ describe("the degrees after the first start's sign-in", () => {
     down = false;
     expect(await account.readDegrees()).toMatchObject({ kind: "read", degrees: [ECOBA] });
   });
+
+  it.each(["the first reading", "one asked for again"])(
+    "keep the next account's password from Alma: %s",
+    async (which) => {
+      const again = which !== "the first reading";
+      let down = again;
+      let held = Promise.resolve();
+      const { account, store, sent } = await firstStart(async (request) => {
+        if (hostOf(request.url) !== "alma.uni-tuebingen.de") return;
+        if (down) throw new UniError("network", {});
+        await held;
+      });
+      let release = () => {};
+      const hold = () => (held = new Promise((resolve) => (release = resolve)));
+      if (!again) hold();
+      await account.saveUniLogin("zxabc01", "first", true);
+      if (again) {
+        expect(await account.readDegrees()).toMatchObject({ kind: "failed" });
+        await until(() => expect(store.getSnapshot().connections.refresh.running).toBe(false));
+        down = false;
+        hold();
+        void account.readDegrees();
+      }
+      const second = account.saveUniLogin("zxabc02", "second", true);
+      // Long enough for the second sign-in to be through, were it not waiting for the first account's reading.
+      await Promise.race([second, new Promise((resolve) => setTimeout(resolve, 1500))]);
+      release();
+      expect(await second).toBe("verified");
+      expect(await account.readDegrees()).toMatchObject({ kind: "read" });
+      const logins = sent.flatMap(({ url, body }) =>
+        hostOf(url) === "alma.uni-tuebingen.de" && body?.includes("asdf=") ? [new URLSearchParams(body)] : [],
+      );
+      const pairs = logins.map((form) => `${form.get("asdf")} ${form.get("fdsa")}`);
+      expect(new Set(pairs)).toEqual(new Set(["zxabc01 first", "zxabc02 second"]));
+    },
+  );
 
   it("go with the login, and the demo student has some too", async () => {
     const { account } = await firstStart();

@@ -166,6 +166,8 @@ export interface UniRuntime {
   hostContact: HostContact | null;
   /** The degrees Alma has for this login, while they are read and once they are (`services/recordedDegrees.ts`). */
   degrees: Promise<DegreeReading> | null;
+  /** What the first start reads in Alma after the sign-in, one after the other: a change of account waits for it. */
+  firstReading: Promise<void> | null;
 }
 
 /** In-flight Studierendenwerk meal plan fetches (`services/mensa.ts`). */

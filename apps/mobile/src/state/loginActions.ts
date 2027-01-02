@@ -25,12 +25,24 @@ export interface LoginWork {
   chapterLists(r: Runtime): readonly ChapterList[];
 }
 
+/**
+ * Nothing runs any more under the account signed in. The first start's reading in Alma counts too: it keeps the user name it
+ * began with but reads the password from the Keychain when it logs in, so beside another account's sign-in it would send the new
+ * password under the old name, which locks the new login.
+ */
+async function settled(r: Runtime, work: LoginWork): Promise<void> {
+  await r.uni.firstReading;
+  // Asked for again by the student, after the first reading failed.
+  await r.uni.degrees;
+  await work.settled();
+}
+
 /** Nothing runs any more that reads or writes the data a change of mode replaces. */
 async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   // A sync never writes the demo's invented data, nor merges into it.
   await work.syncs.idle();
   await stopMirrorPush(r);
-  await work.settled();
+  await settled(r, work);
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
@@ -54,13 +66,13 @@ export function loginActions(act: Act, work: LoginWork): Omit<AccountActions, "r
         void work.syncs.run(r).catch(() => undefined);
       } else if (r.uni.login.userName !== null && userName.trim() !== r.uni.login.userName) {
         // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
-        await work.settled();
+        await settled(r, work);
       }
       const outcome = await connectUniLogin(r, userName, password, !degreesFirst);
       if (outcome !== "verified") return outcome;
       // The first start goes on at once, with the degrees as soon as Alma named them.
       if (degreesFirst)
-        void readDegrees(r)
+        r.uni.firstReading = readDegrees(r)
           .then(() => discoverFeeds(r))
           // No link stored is a failure like any other: the refresh looks again.
           .catch(() => undefined)
@@ -69,7 +81,7 @@ export function loginActions(act: Act, work: LoginWork): Omit<AccountActions, "r
       return outcome;
     }),
     removeUniLogin: act(async (r) => {
-      await work.settled();
+      await settled(r, work);
       await closeMailbox(r);
       await clearAttachments(r).catch(() => undefined);
       // Neither deletes anything in iCloud: leaving the demo brings the student's synced data back.

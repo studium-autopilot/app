@@ -1,6 +1,6 @@
 /**
  * Whether ILIAS answers from where the device is, asked before the student types a password: outside the university network a
- * sign-in can only fail, and only after a long wait. One GET of a tiny file, without a login, a form or a second try. Any answer
+ * sign-in can only fail, and only after a long wait. One GET of a tiny file, without a login, a cookie, a form or a second try. Any answer
  * counts, an error page or a redirect too, and none is followed.
  *
  * Silence reads as "outside", because that is how the university closes ILIAS since 13.11.2026 (`timeoutProbe.ts`), and a
@@ -18,6 +18,7 @@ export async function askIliasReach(session: Session): Promise<IliasReach> {
     await session.fetchPage({
       url: ILIAS_REACH_URL,
       redirect: "manual",
+      anonymous: true,
       maxBytes: LIMITS.probeMaxBytes,
       timeoutMs: LIMITS.reachTimeoutMs,
     });

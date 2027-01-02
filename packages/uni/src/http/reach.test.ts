@@ -22,6 +22,14 @@ describe("whether ILIAS answers", () => {
     expect((await ask(() => ({ body: "x".repeat(LIMITS.probeMaxBytes + 1) }))).reach).toBe("open");
   });
 
+  it("sends no cookie of an earlier visit and keeps none", async () => {
+    const { session, transport } = fakeSession(() => ({ headers: { "set-cookie": "PHPSESSID=abc; path=/" } }), "ilias");
+    await session.fetchPage({ url: `${ILIAS_ORIGIN}/login.php` });
+    await askIliasReach(session);
+    await session.fetchPage({ url: `${ILIAS_ORIGIN}/login.php` });
+    expect(transport.sent.map(({ cookies }) => cookies)).toEqual(["", "", "PHPSESSID=abc"]);
+  });
+
   it("tells silence from no connection, without a second request", async () => {
     const outside = await ask(fails("timeout"));
     const offline = await ask(fails("network"));
