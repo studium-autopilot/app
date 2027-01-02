@@ -13,7 +13,9 @@ export const APP_ORIGIN = `${APP_SCHEME}://studium`;
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  // Skia, which draws the first start, is WebAssembly. This lets the page compile WebAssembly from its own files, and still no
+  // `eval` and no script of anybody else.
+  "script-src 'self' 'wasm-unsafe-eval'",
   // react-native-web writes its styles into a <style> element at run time.
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",

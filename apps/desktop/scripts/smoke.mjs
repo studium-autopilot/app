@@ -6,6 +6,7 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  * with a throwaway profile (`--sa-profile`, so the real app data and Documents folder stay untouched) in demo mode on Monday
  * 16.11.2026, and checks through Playwright:
  * - the window's security options as Electron reports them, and that the page has the bridge but no Node;
+ * - the page's policy lets WebAssembly run (Skia draws the first start) and refuses `eval`;
  * - Heute shows the demo's next deadline; Unterlagen ("Neue Unterlagen") lists the demo's files after a reload, which reopens the
  *   database the first start wrote on disk;
  * - the demo's documents are real files in the profile's `Documents\Studium Autopilot`, each with the Mark-of-the-Web
@@ -128,6 +129,26 @@ try {
     reach.node !== "undefined"
   )
     fail("bridge without Node");
+  // From a timer: what Playwright evaluates itself is exempt from the page's policy.
+  const runs = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        setTimeout(async () => {
+          const empty = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]);
+          const wasm = await WebAssembly.compile(empty).then(
+            () => true,
+            () => false,
+          );
+          try {
+            done({ wasm, eval: new Function("return true")() });
+          } catch {
+            done({ wasm, eval: false });
+          }
+        });
+      }),
+  );
+  step(`policy ${JSON.stringify(runs)}`);
+  if (!runs.wasm || runs.eval) fail("WebAssembly without eval");
 
   await page.getByText("Abgabe Übungsblatt 4").first().waitFor({ timeout: 60_000 });
   step("Heute shows the next deadline");

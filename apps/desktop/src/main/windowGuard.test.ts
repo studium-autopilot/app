@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { exportFile, serveExport } from "./protocol";
+import { CONTENT_SECURITY_POLICY, exportFile, serveExport } from "./protocol";
 import { guardContents, isAppUrl, navigationOf, openOutside, windowOptions, type GuardedContents } from "./window";
 
 let root = "";
@@ -25,6 +25,33 @@ describe("window and protocol sandbox", () => {
     expect((await serve(new Request("app://studium/?saDemo=1"))).status).toBe(404);
     expect((await serve(new Request("app://studium/termine"))).status).toBe(200);
     expect((await serve(new Request("app://studium/_expo/entry.js?v=1"))).status).toBe(200);
+  });
+
+  it("serves every page with exactly this policy: WebAssembly may run, `eval` and foreign hosts may not", async () => {
+    expect(CONTENT_SECURITY_POLICY.split("; ")).toEqual([
+      "default-src 'self'",
+      "script-src 'self' 'wasm-unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self' data:",
+      "connect-src 'self' blob:",
+      "media-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'none'",
+      "frame-src 'none'",
+      "frame-ancestors 'none'",
+    ]);
+    root = join(mkdtempSync(join(tmpdir(), "sa-desktop-policy-")), "web");
+    mkdirSync(root, { recursive: true });
+    writeFileSync(join(root, "index.html"), "<!doctype html>");
+    writeFileSync(join(root, "canvaskit.wasm"), "x");
+    const serve = serveExport(root, { fetch: async () => new Response("x", { status: 200 }) }, false);
+    for (const path of ["/", "/termine", "/canvaskit.wasm"]) {
+      const { headers } = await serve(new Request(`app://studium${path}`));
+      expect(headers.get("content-security-policy"), path).toBe(CONTENT_SECURITY_POLICY);
+      expect(headers.get("x-content-type-options"), path).toBe("nosniff");
+    }
   });
 
   it("enforces sandbox/isolation/no-devTools, blocks webviews/redirects, and allowlists external URLs", () => {
