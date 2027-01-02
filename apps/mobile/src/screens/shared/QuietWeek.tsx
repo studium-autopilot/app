@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Button, count, dateRange, FitRows, joinParts, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { CompactAgendaRow } from "./CompactAgendaRow";
+import { planElsewhere } from "../model/planElsewhere";
 import { useMissingData } from "../today/useDataState";
 import { quietWeekText, repeatsHeading } from "./quietWeekText";
 
@@ -32,6 +33,7 @@ export function QuietWeek({ monday, empty, today, onShowWeek }: QuietWeekProps) 
   const { colors } = useTheme();
   const { pad } = useLayout();
   const missing = useMissingData();
+  const elsewhere = useMemo(() => planElsewhere(study.catalog), [study.catalog]);
   // Whether a week has sessions doesn't depend on the hour: worked out once a day.
   const quiet = useMemo(
     () => quietWeek(timetable, study.calendar, monday, { date: today, minute: 0 }),
@@ -41,9 +43,14 @@ export function QuietWeek({ monday, empty, today, onShowWeek }: QuietWeekProps) 
     () => weekAgenda(study, today, monday).filter((row) => !(row.kind === "event" && repeatsHeading(row.event, empty))),
     [study, today, monday, empty],
   );
-  // A break is the calendar's word; a week without sessions is one only once the timetable was loaded.
-  const unknown = missing.timetable && empty.kind === "noSessions";
-  const text = unknown ? { title: "Stundenplan noch nicht geladen", meta: "" } : quietWeekText(empty, quiet, today);
+  // A break is the calendar's word; a week without sessions is one only once the timetable was loaded, and never where it is kept elsewhere.
+  const noSessions = empty.kind === "noSessions";
+  const text =
+    noSessions && elsewhere.timetable
+      ? { title: `Stundenplan in ${elsewhere.timetable.name}`, meta: "" }
+      : noSessions && missing.timetable
+        ? { title: "Stundenplan noch nicht geladen", meta: "" }
+        : quietWeekText(empty, quiet, today);
   const next = quiet.nextTeachingWeek;
   const leads = next !== null && onShowWeek !== undefined;
   const [expanded, setExpanded] = useState(false);

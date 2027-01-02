@@ -62,6 +62,8 @@ export interface IllnessRule extends Sourced {
 export interface RetakeRule extends Sourced {
   /** Null where the exams differ (a Staatsexamen's Zwischenprüfung and its Übungen): `wording` says each, and no exam counts as used up. */
   maxAttempts: number | null;
+  /** With `maxAttempts` null, the most attempts any exam allows: what a student can enter, never counted as used up. */
+  attemptsAtMost?: number;
   /**
    * Per retake (the 2nd attempt first): the latest semester it may fall in, counted in semesters after the failed exam
    * ("spätestens im zweiten Semester nach der betreffenden Prüfung"). Missing it fails the exam. Whether the second counts from
@@ -98,11 +100,19 @@ export interface ExamProcedure {
   /** No-show without withdrawal, cheating: graded 5.0 (0 Punkte on the points scale), or what `wording` says. */
   noShow: Sourced & { wording?: string };
   retake: RetakeRule;
-  /** The pass limit: up to a German grade (`passedUpTo`), or from a number of Punkte (`passedFrom`, `GradeScale` `points`). */
+  /**
+   * The pass limit: up to a German grade (`passedUpTo`), or from a number of Punkte (`passedFrom`, `GradeScale` `points`); `wording`
+   * where most exams pass without a grade.
+   */
   passing: Sourced &
-    ({ passedUpTo: number } | { passedFrom: number }) & { averageDecimals: number; averageCut: boolean };
+    ({ passedUpTo: number } | { passedFrom: number }) & {
+      averageDecimals: number;
+      averageCut: boolean;
+      wording?: string;
+    };
   inspection: InspectionRule;
-  reconsideration: Sourced | null;
+  /** Having the grade looked at again; `wording` where the ordinance gives a time for it. */
+  reconsideration: (Sourced & { wording?: string }) | null;
   /**
    * Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time. Where some exams differ,
    * `weeksBeforeOf` has their weeks by module and `wording` says it.

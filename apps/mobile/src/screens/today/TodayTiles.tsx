@@ -23,16 +23,17 @@ import {
   unitName,
 } from "../../ui";
 import { cardsTile } from "../learning/todayModel";
-import { examTileSub } from "./examTile";
+import { examTileSub, nextExamLabel, oralWeeksFirst } from "./examTile";
 import { asksForStand } from "../learning/planSetupModel";
 import { learnTile, noDeadline, noExam } from "./emptyTiles";
-import { gradeTile } from "./gradeTile";
+import { standingTile } from "./gradeTile";
+import { planElsewhere } from "../model/planElsewhere";
 import { useMissingData } from "./useDataState";
 import { useNoExamReason } from "./useNoExamReason";
 import { breakName } from "../model/calendarNames";
-import { deadlineWhen, eventHref, eventTitle, examSittingLabel } from "../model/events";
+import { deadlineWhen, eventHref, eventTitle, examSittingLabel, weeksText } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
-import { moduleLabel } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
 
 /** The semester tile's value and sub-line; the semester strip's header says the same where the strip replaces the tile. */
 export function semesterValue(position: WeekPosition, today: IsoDate): { value: string; sub: string } {
@@ -83,13 +84,15 @@ export function TodayTiles({
     shallowEqual,
   );
   const openExam = useOpenExam();
-  const noExamReason = useNoExamReason(today);
   const { regular } = useLayout();
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
+  const weeks = oralWeeksFirst(study, exam, today);
+  const next = weeks ?? exam?.event;
   const phase = semesterValue(tiles.week, today);
   const studySemester = tiles.studySemester;
   const missing = useMissingData();
+  const examless = noExam(missing, useNoExamReason(today), planElsewhere(study.catalog).exams?.name);
   const none = noDeadline(missing);
   const learn = learnTile(
     plan,
@@ -97,7 +100,7 @@ export function TodayTiles({
     missing,
     asksForStand(plan, missing.central),
   );
-  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
+  const overall = standingTile(study, tiles.grade, tiles.targetGrade, today);
   const grid = columns ?? (regular ? 3 : 2);
   const deadlineTile = (
     <Tile
@@ -141,21 +144,23 @@ export function TodayTiles({
     <TileGrid columns={grid} weights={weights}>
       {deadlineTile}
       <Tile
-        label="Nächste Prüfung"
+        label={nextExamLabel(next)}
         category="exam"
-        value={exam ? shortDate(exam.date, today) : noExam(missing, noExamReason).value}
-        valueSmall={!exam}
+        value={next ? shortDate(next.start, today) : examless.value}
+        valueSmall={!next}
         sub={
-          exam
-            ? examTileSub(
-                exam,
-                exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : eventTitle(exam.event),
-                examSittingLabel(exam.event),
-                today,
-              )
-            : noExam(missing, noExamReason).sub
+          weeks
+            ? joinParts(eventTitle(weeks), weeksText(weeks, today))
+            : exam
+              ? examTileSub(
+                  exam,
+                  exam.moduleCode ? examLabel(study.catalog, exam) : eventTitle(exam.event),
+                  examSittingLabel(exam.event),
+                  today,
+                )
+              : examless.sub
         }
-        onPress={exam ? () => openExam(exam.event.id) : undefined}
+        onPress={weeks ? () => openPage("/pruefungen") : exam ? () => openExam(exam.event.id) : undefined}
       />
       {semesterTile}
       <Tile
@@ -167,7 +172,7 @@ export function TodayTiles({
         onPress={() => openPage("/studium")}
       />
       <Tile
-        label="Gesamtnote"
+        label={overall.label}
         value={overall.value}
         valueSmall={overall.words}
         sub={overall.sub}

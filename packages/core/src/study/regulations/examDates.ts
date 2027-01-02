@@ -40,9 +40,13 @@ export function examForm(assessment: string): ExamForm {
 const EXAM_POSSIBLE =
   /mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|praktische\s+prüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrprobe|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
 
+/** An exam the faculty's plan names by its subject or its kind ("Prüfung Biologie", "Theorie Chirurgie", "OSCE 1 Teil Chirurgie"). */
+const NAMED_EXAM = /(?:^|[,;]\s)(?:prüfung|theorie|osce)\b/i;
+
 /** Whether the module can get an exam date. In doubt yes: a row too many costs a student less than an exam they never see. */
 export function mayHaveExamDate(assessment: string): boolean {
-  return examForm(assessment) !== "other" || EXAM_POSSIBLE.test(assessment.trim());
+  const text = assessment.trim();
+  return examForm(text) !== "other" || EXAM_POSSIBLE.test(text) || NAMED_EXAM.test(text);
 }
 
 /** What Alma writes where it names no form: that it isn't known, or only that it is an exam ("Modulprüfung"). */

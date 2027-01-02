@@ -38,6 +38,7 @@ import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020, JURA_STUDPRO_2019 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
+import { HUMANMEDIZIN_2022, ZAHNMEDIZIN_2022 } from "./generalPartsMedizin";
 import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
@@ -106,6 +107,8 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   EKW_BA_2018,
   JURA_NF_2020,
   JURA_STUDPRO_2019,
+  HUMANMEDIZIN_2022,
+  ZAHNMEDIZIN_2022,
   SOZ_BA_2018,
   SPORT_BSC_2018,
   ...MATHNAT_GENERAL_PARTS,

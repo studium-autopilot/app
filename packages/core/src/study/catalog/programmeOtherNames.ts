@@ -35,6 +35,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   kunstgeschichte: "art history",
   latein: "latin",
   mathematik: "mathematics",
+  medizin: "humanmedizin human medicine",
   medieninformatik: "media informatics computer science",
   medienwissenschaft: "media studies",
   philosophie: "philosophy",
@@ -52,6 +53,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   "sportwissenschaft mit dem profil medien und kommunikation": "sportpublizistik media communication",
   sportwissenschaft: "sport science sports science",
   sprachwissenschaft: "linguistics",
+  zahnmedizin: "dentistry dental medicine",
   "ur und frühgeschichtliche archäologie": "prehistoric archaeology",
   volkswirtschaftslehre: "economics",
   // English names, and what they are called in German.

@@ -38,11 +38,14 @@ import {
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/text";
 import { milestoneSemester } from "./journeyModel";
+import { runsUntil } from "./runningModules";
 
 export interface ModuleItem {
   module: ModuleFacts;
   state: ModuleState | undefined;
   semester: SemesterName | null;
+  /** In a semester's list: the last study semester of a Leistung that runs on past it, and counts only there. */
+  until?: number;
 }
 
 export interface ModuleGroup {
@@ -184,7 +187,13 @@ export function semesterGroups(
       key: name,
       semester,
       items: [
-        ...items.filter((i) => here.has(i.module.code)),
+        ...items
+          .filter((i) => here.has(i.module.code))
+          .map((i) => {
+            const placed = semester.modules.find((m) => m.code === i.module.code);
+            const until = placed && runsUntil(study, placed);
+            return until === undefined ? i : { ...i, until };
+          }),
         // One set back to "offen" has a state but no semester of its own: it stays where the plan has it.
         ...items.filter((i) => i.semester === null && lectures.includes(i.module.code)),
         ...study.catalog.modules
@@ -224,13 +233,17 @@ const DEFAULT_ATTEMPTS = 3;
 
 /**
  * The attempts the module page's "Versuch" offers: up to the module's own part's limit (two under the AT B.A. Computerlinguistik),
- * and one stored beyond it as well, so the row still shows it. Where the rules set no limit for every exam (`maxAttempts` null: the
- * law faculty's Übungen), always one more than is stored.
+ * and one stored beyond it as well, so the row still shows it. Where the limit isn't one number, the most any exam allows
+ * (`attemptsAtMost`), except for a state exam, which the Landesprüfungsamt lets nobody take more than three times. Where the rules
+ * set no limit for every exam (the law faculty's Übungen), always one more than is stored.
  */
 export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
   const used = stored ?? 1;
-  const limit = moduleProcedureOf(catalog, code)?.retake.maxAttempts;
-  const max = limit === null ? Math.max(DEFAULT_ATTEMPTS, used + 1) : Math.max(limit ?? DEFAULT_ATTEMPTS, used);
+  const retake = moduleProcedureOf(catalog, code)?.retake;
+  const ofState = Object.values(catalog.rules).some((rules) => rules.stateExams?.some((exam) => exam.module === code));
+  const limit = ofState ? DEFAULT_ATTEMPTS : (retake?.maxAttempts ?? retake?.attemptsAtMost);
+  const max =
+    retake && limit === undefined ? Math.max(DEFAULT_ATTEMPTS, used + 1) : Math.max(limit ?? DEFAULT_ATTEMPTS, used);
   return Array.from({ length: max }, (_, index) => String(index + 1));
 }
 

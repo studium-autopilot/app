@@ -40,10 +40,20 @@ export interface OverallGrade {
    * Fachnote in Punkten counts in the Gesamtnote; each part's Fachnote stays on its own scale.
    */
   mixedScales?: true;
+  /** The ordinance forms no Gesamtnote at all (a Staatsexamen whose exams each keep their own grade). */
+  none?: true;
   /** Passed modules whose grade is not a grade step, or any done module with a grade outside the scale. */
   invalid: readonly ModuleCode[];
   /** Passed graded modules without a grade yet. */
   missing: readonly ModuleCode[];
+}
+
+/** Whether the degree has a Gesamtnote a Zielnote could be for: not with a Fachnote in Punkten, nor where the ordinance forms none. */
+export function formsGesamtnote(catalog: Pick<ProgrammeCatalog, "composition" | "rules">): boolean {
+  return (
+    !catalog.composition?.parts.some((part) => part.scale) &&
+    Object.values(catalog.rules).some((rules) => rules.grade.groups.length > 0 || rules.grade.parts !== undefined)
+  );
 }
 
 /**
@@ -117,6 +127,7 @@ export function overallGrade(
 ): OverallGrade {
   const scale = catalog.grades;
   const rule = trackRules(catalog, choice).grade;
+  if (rule.groups.length === 0) return { grade: null, groups: [], none: true, invalid: [], missing: [] };
   const entries = rule.groups.map(() => [] as { ects: number; grade: number }[]);
   const invalid: ModuleCode[] = [];
   const missing: ModuleCode[] = [];

@@ -1,4 +1,13 @@
-import type { GradeScale, OverallGrade } from "@studium-autopilot/core";
+import {
+  moduleShortName,
+  stateExams,
+  studyTimeline,
+  trackRules,
+  type GradeScale,
+  type IsoDate,
+  type OverallGrade,
+  type StudyData,
+} from "@studium-autopilot/core";
 import { averageGrade, count, freeGrade, typedGrade } from "../../ui/text";
 
 export interface GradeTile {
@@ -24,7 +33,34 @@ export function gradeTile(grade: OverallGrade, target: number | null, scale?: Gr
   if (value !== null) return { value, words: false, ...(goal ? { sub: goal } : {}) };
   const lacking = grade.missing.length ? count(grade.missing.length, "Note fehlt", "Noten fehlen") : undefined;
   // No Zielnote under it: without a Gesamtnote there is nothing it measures.
-  if (grade.mixedScales) return { value: "keine Gesamtnote", words: true, ...(lacking ? { sub: lacking } : {}) };
+  if (grade.mixedScales || grade.none)
+    return { value: "keine Gesamtnote", words: true, ...(lacking ? { sub: lacking } : {}) };
   const missing = lacking ?? goal;
   return { value: "noch keine Note", words: true, ...(missing ? { sub: missing } : {}) };
+}
+
+/**
+ * The tile beside the amount: the Gesamtnote, and for a Staatsexamen without one yet (or whose ordinance forms none) the next state
+ * exam with the proofs ticked for it, which is what the semesters before it lead up to.
+ */
+export function standingTile(
+  study: StudyData,
+  grade: OverallGrade,
+  target: number | null,
+  today: IsoDate,
+): GradeTile & { label: string } {
+  const { catalog, calendar, profile } = study;
+  const rules = trackRules(catalog, profile.track);
+  if (rules.stateExams && grade.grade === null && grade.missing.length === 0) {
+    const timeline = studyTimeline(profile, calendar, today, rules.regularStudySemesters);
+    const next = stateExams(study, timeline, today).find((exam) => !exam.passed);
+    if (next)
+      return {
+        label: `Nachweise ${moduleShortName(catalog, next.module)}`,
+        value: `${next.required.length - next.missing.length} / ${next.required.length}`,
+        words: false,
+        sub: "App-Zählung",
+      };
+  }
+  return { label: "Gesamtnote", ...gradeTile(grade, target, catalog.grades) };
 }

@@ -11,8 +11,16 @@ export function noDeadline(missing: MissingData & { login: boolean }): { value: 
   return { value: "keine", sub: missing.login ? "in den nächsten Wochen" : "ohne Abgaben aus ILIAS" };
 }
 
-/** No exam with a date, for the reason Prüfungen gives: with modules planned, only the loaded exam plan can say it. */
-export function noExam(missing: Pick<MissingData, "central">, reason: NoExamReason): { value: string; sub?: string } {
+/**
+ * No exam with a date, for the reason Prüfungen gives: with modules planned, only the loaded exam plan can say it. Where the
+ * faculty's own portal holds the dates (`portal`), it says which.
+ */
+export function noExam(
+  missing: Pick<MissingData, "central">,
+  reason: NoExamReason,
+  portal?: string,
+): { value: string; sub?: string } {
+  if (portal !== undefined) return { value: `siehe ${portal}` };
   if (reason === "unplanned") return { value: "keine", sub: "Module unter Studium wählen" };
   if (missing.central) return { value: NOT_LOADED };
   if (reason === "toFollow") return { value: "Termin folgt" };

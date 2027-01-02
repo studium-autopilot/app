@@ -7,7 +7,8 @@ import type { CampusDirectory, Contact, WeeklySlot } from "./types";
 
 /**
  * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
- * never bare `wordpress.com` or `github.io`), the state's ministry of justice (the Staatsprüfung in law), the Studierendenwerk and the booking services the Studienfachberatungen use. Every
+ * never bare `wordpress.com` or `github.io`), the state's ministry of justice (the Staatsprüfung in law), its Landesprüfungsamt and the IMPP (in medicine), the
+ * portals of the Medizinische Fakultät, the Studierendenwerk and the booking services the Studienfachberatungen use. Every
  * link the page opens passes `isAllowedLink` with these.
  */
 export const CAMPUS_LINK_DOMAINS: readonly string[] = [
@@ -18,6 +19,12 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "etermin.net",
   "calendly.com",
   "jum.baden-wuerttemberg.de",
+  "rp.baden-wuerttemberg.de",
+  "impp.de",
+  "moses-med-uni-tuebingen.mathplan.de",
+  "pj-portal.de",
+  "fachschaftmedizin.de",
+  "fs-zahnmedizin-tue.de",
   "fsbiotuebingen.de",
   "fachschaft.geographie-tuebingen.de",
   "fs-biochemie.de",

@@ -6,10 +6,11 @@
  */
 import { addDays, berlinToday, daysBetween, type AgentDate } from "@studium-autopilot/core";
 import { clock, weekdayOf } from "../format";
+import { elsewhereNote } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { moduleNames } from "./modules";
 import { fitList } from "./result";
-import { A, B, compact, dateTitle, dueDay, lessonRow, O, output, personal, S } from "./rows";
+import { A, B, compact, dateTitle, dueDay, lessonRow, noteOf, O, output, personal, S } from "./rows";
 import { pickRow } from "./studyPlan";
 import type { ToolDefinition } from "./types";
 
@@ -146,7 +147,10 @@ export const overview: ToolDefinition = {
           : undefined,
         todos_due: todos,
         exams_next: exams,
-        note: snapshot.omitted?.length ? NEXT.omitted(snapshot.omitted) : undefined,
+        note: noteOf(
+          snapshot.omitted?.length ? NEXT.omitted(snapshot.omitted) : undefined,
+          elsewhereNote(snapshot.profile.programme.id),
+        ),
         clamped: args.clamped,
       }),
     );

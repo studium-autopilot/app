@@ -66,3 +66,24 @@ describe("ModuleStatusEditor Zusatzleistung switch", () => {
     expect(setModuleState).toHaveBeenCalledWith("PSYWIRT", { additional: undefined });
   });
 });
+
+it("offers no Nachholtermin where the exam days are the state's or stand in the faculty's portal: it hid the state exam's", () => {
+  const rows = (programme: string, code: string) => {
+    const catalog = bundledCatalog(programme);
+    const module = catalog.modules.find((m) => m.code === code);
+    if (!module) throw new Error(code);
+    const state = { code, status: "failed" } as const;
+    return renderUi(
+      <ModuleStatusEditor module={module} state={state} catalog={catalog} track="open" semesters={[]} />,
+    ).text();
+  };
+  for (const shown of [
+    rows("stex-humanmedizin-po2016", "HM-M1"),
+    rows("stex-humanmedizin-po2016", "HM-06"),
+    rows("stex-zahnmedizin-po2022", "ZM-Z3"),
+  ]) {
+    expect(shown).toContain("Versuch");
+    expect(shown).not.toContain("Haupttermin");
+  }
+  expect(rows("stex-rechtswissenschaft-po2019", "OP GL")).toContain("Haupttermin");
+});

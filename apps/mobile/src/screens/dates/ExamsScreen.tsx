@@ -1,4 +1,5 @@
 import {
+  stateExamApplications,
   isRegistered,
   moduleProcedureOf,
   moduleScale,
@@ -28,9 +29,11 @@ import {
   useTheme,
 } from "../../ui";
 import { eventHref } from "../model/events";
-import { moduleLabel } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
+import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { VpnNotice } from "../shared/VpnNotice";
 import { almaExamState, almaLeftOver, almaModuleState, examTarget, registeredBy, shownExams } from "./almaEnrollments";
 import { AlmaLeftOverGroup } from "./AlmaLeftOverGroup";
@@ -39,7 +42,7 @@ import { examsModel, listsExam, noExamReason } from "./datesModel";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
-import { ExamRow, examTitle } from "./ExamRow";
+import { applicationAction, applyDay, ExamRow, examTitle, withStateDates } from "./ExamRow";
 import { ExamRulesCard } from "./ExamRulesCard";
 import { ExamSeasonCard } from "./ExamSeasonCard";
 import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
@@ -52,7 +55,7 @@ import { withdrawDay } from "./withdrawal";
 /**
  * Prüfungen: the exam season as a timeline under what it asks next (registration windows, exam periods, exams, today), while a
  * registration window is coming up or open its checklist under it (`RegistrationBlock`), the season's dated decisions ("Fristen"),
- * the exams and interim tests outside the periods under "Demnächst", then a card per exam period with its days, pins and exam rows, the modules still
+ * the exams and interim tests outside the periods with the state exams' applications under "Demnächst", then a card per exam period with its days, pins and exam rows, the modules still
  * without a date, those examined without one, and this semester's written exams. Each exam row says registration, attempt and how ready the student is, the last day to
  * withdraw and a failed module's retake semester; each period what to do when ill, the past exams when the inspection comes,
  * a row to the Prüfungsamt and the lecture halls on Kontakte & Orte (Obsidian's "Klausurräume → Kontakte & Links"), and the folded
@@ -68,6 +71,7 @@ export function ExamsScreen() {
   const { pad } = useLayout();
   const { colors, categories } = useTheme();
   const refresh = useRefresh();
+  const elsewhere = useMemo(() => planElsewhere(study.catalog), [study.catalog]);
   const model = useMemo(() => examsModel(study, today), [study, today]);
   const { overview, season, procedures } = model;
   const focus = useExamFocus();
@@ -88,6 +92,8 @@ export function ExamsScreen() {
     const target = examTarget(exam, period);
     return target ? almaExamState(target, enrollments, study.catalog) : null;
   };
+  const here = (codes: readonly string[]) => (elsewhere.exams ? [] : codes);
+  const applications = stateExamApplications(study, today);
   /** What it says about a module of this semester without a date. */
   const almaOfModule = (code: string) => almaModuleState(code, enrollments, study.catalog, today);
 
@@ -122,6 +128,7 @@ export function ExamsScreen() {
         procedure?.retake.maxAttempts,
       ),
       inResitGroup: period?.sitting === "resit",
+      applyBy: applyDay(exam, overview, applications),
       withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
       retakeBy:
         (!exam.interimTest &&
@@ -162,12 +169,13 @@ export function ExamsScreen() {
   };
   const semesterList = [...new Set(overview.periods.map((p) => p.period.semester))];
 
-  const nothing = !season && overview.undated.length === 0 && model.past.length === 0;
+  const nothing = !season && applications.length === 0 && overview.undated.length === 0 && model.past.length === 0;
   const unplanned = noExamReason(model, study) === "unplanned";
   const outside = group(overview.outsidePeriods, null);
-  const before = overview.outsidePeriods.length ? (
-    <RowGroup key="outside" label="Demnächst" accessory={outside.header}>
-      {outside.views}
+  const coming = withStateDates(outside.rows, outside.views, study, today);
+  const before = coming.length ? (
+    <RowGroup label="Demnächst" accessory={coming.length > outside.rows.length ? undefined : outside.header}>
+      {coming}
     </RowGroup>
   ) : null;
   // Every shown period has its card, also one without exams of the student's (its days and registration window, as Obsidian).
@@ -235,7 +243,8 @@ export function ExamsScreen() {
   // period counts every module it lists, the ones still without a date too, by the window they register in.
   const next = checklist && nextRegistration(checklist);
   const action = season
-    ? seasonAction(
+    ? (applicationAction(applications, season.next, today) ??
+      seasonAction(
         overview.periods.map((entry) => ({
           period: entry.period,
           registration: (checklist?.entry === entry && next?.window) || entry.registration,
@@ -247,9 +256,9 @@ export function ExamsScreen() {
                 ).length,
         })),
         season.next,
-        (exam) => (exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : exam.event.title),
+        (exam) => examLabel(study.catalog, exam),
         today,
-      )
+      ))
     : null;
   const semesters = joinParts(...semesterList);
   const deadlines = decisionDeadlines({
@@ -277,7 +286,8 @@ export function ExamsScreen() {
     <Screen {...refresh} head={{ title: "Prüfungen" }} pinned={over} {...focus.page}>
       {/* As on Termine: while ILIAS or Alma are closed to this network, it says why the page shows their last state. */}
       <VpnNotice />
-      {nothing || unplanned ? <NoExams unplanned={unplanned} /> : null}
+      <ElsewhereNote place="exams" />
+      {(nothing || unplanned) && !elsewhere.exams ? <NoExams unplanned={unplanned} /> : null}
       {timeline}
       <DeadlineList deadlines={deadlines} catalog={study.catalog} today={today} />
       <AlmaLeftOverGroup items={leftOver} today={today} />
@@ -285,8 +295,9 @@ export function ExamsScreen() {
           periods first, the iPhone "Demnächst"): the nearest dates first, then the periods. */}
       {before}
       {periods}
-      <ToFollowGroup codes={overview.dateToFollow} study={study} today={today} almaOf={almaOfModule} />
-      <WithoutDateGroup codes={overview.withoutDate} study={study} almaOf={almaOfModule} />
+      {/* No date will follow here for what the faculty's own portal holds. */}
+      <ToFollowGroup codes={here(overview.dateToFollow)} study={study} today={today} almaOf={almaOfModule} />
+      <WithoutDateGroup codes={here(overview.withoutDate)} study={study} almaOf={almaOfModule} />
       {past}
       {nothing ? null : (
         <RowGroup>

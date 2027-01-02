@@ -131,6 +131,12 @@ export function eventTitle(event: StudyEvent): string {
   return group ? `${named}, ${group}` : named;
 }
 
+/** The weeks an oral state exam lies in, under its title: "bis Do 25.03. · in 49 Tagen", "läuft · bis Do 25.03.". */
+export function weeksText({ start, end }: Pick<StudyEvent, "start" | "end">, today: IsoDate): string {
+  const until = end ? `bis ${shortDate(end, today)}` : null;
+  return start > today ? joinParts(until, distance(start, today)) : joinParts("läuft", until);
+}
+
 /** Flagged optional, or the source only wrote it into the title. */
 export function isOptional(event: StudyEvent): boolean {
   return event.optional || /\(freiwillig\)/i.test(event.title);

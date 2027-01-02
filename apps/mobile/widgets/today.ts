@@ -7,7 +7,6 @@ import {
   addDays,
   planWeek,
   type BerlinTime,
-  type EmptyWeek,
   type IsoDate,
   type WidgetSession,
   type WidgetSnapshot,
@@ -129,7 +128,7 @@ function sessionRow(session: WidgetSession, width: number, index: number): Sessi
 }
 
 /** One sentence for a week without sessions. */
-export function emptyWeekText(empty: EmptyWeek | null, today: IsoDate): string {
+export function emptyWeekText(empty: WidgetSnapshot["weeks"][number]["empty"], today: IsoDate): string {
   switch (empty?.kind) {
     case "break":
       return (
@@ -144,6 +143,8 @@ export function emptyWeekText(empty: EmptyWeek | null, today: IsoDate): string {
       return `Vorlesungen ab ${shortDate(empty.lectureStart, today)}`;
     case "lectureFree":
       return "vorlesungsfrei";
+    case "elsewhere":
+      return `Stundenplan: ${empty.portal}`;
     default:
       return "Keine Lehrveranstaltungen";
   }

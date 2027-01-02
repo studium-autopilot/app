@@ -1,9 +1,10 @@
 /** `dates`: deadlines, exams, registration windows and events touching a range, done ones only on request. */
 import { addDays, agentKnown, berlinToday, daysBetween } from "@studium-autopilot/core";
+import { elsewhereNote } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitGroups } from "./result";
-import { A, B, compact, dateRow, O, output, personal, S, span } from "./rows";
+import { A, B, compact, dateRow, noteOf, O, output, personal, S, span } from "./rows";
 import type { ToolDefinition } from "./types";
 
 const KINDS = ["all", "deadline", "exam", "registration", "event"] as const;
@@ -47,7 +48,10 @@ export const dates: ToolDefinition = {
       from,
       to,
       dates: rows.map(dateRow),
-      note: to > knownUntil ? NEXT.datesUntil(knownUntil) : undefined,
+      note: noteOf(
+        to > knownUntil ? NEXT.datesUntil(knownUntil) : undefined,
+        elsewhereNote(snapshot.profile.programme.id),
+      ),
       clamped: args.clamped,
     });
     // Cut between days: from the first day left out, the next call repeats none of this one's (a window open across it, both).

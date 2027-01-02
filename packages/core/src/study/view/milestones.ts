@@ -13,6 +13,7 @@ import { thesisRulesOf } from "../regulations/partRules";
 import { studyRulesOf } from "../regulations/registry";
 import type { Sourced, StudyWhen } from "../regulations/types";
 import type { EctsSummary, OrientationStatus } from "../rules/ects";
+import type { StateExamStatus } from "../rules/stateExams";
 import { trackRules } from "../rules/track";
 
 import { nthStudySemester, type StudySemester, type StudyTimeline } from "../semester/studySemesters";
@@ -51,8 +52,8 @@ function dateIn(semester: { start: IsoDate; end: IsoDate }, when: StudyWhen): Is
 }
 
 /**
- * The milestones of the catalog and the programme's rules: track choice, Orientierungsprüfung, later exams due, the application for a semester
- * abroad and the semester itself (a recommendation), thesis preferences and thesis, degree, and the last study semester for all
+ * The milestones of the catalog and the programme's rules: track choice, Orientierungsprüfung, later exams due, each state exam's
+ * application and last semester, the application for a semester abroad and the semester itself (a recommendation), thesis preferences and thesis, degree, and the last study semester for all
  * exams. The thesis may lie in a semester of the journey past the study time; the degree stays at the end of the regular study
  * time. A step timed in months the semester doesn't hold (November of a summer semester) has no date and stays out.
  */
@@ -61,6 +62,7 @@ export function milestones(
   timeline: StudyTimeline,
   stations: readonly JourneyStation[],
   ects: EctsSummary,
+  exams: readonly StateExamStatus[],
   today: IsoDate,
 ): Milestone[] {
   const { catalog, profile } = data;
@@ -135,6 +137,14 @@ export function milestones(
     const entry = bySemester(rule.deadlineStudySemester);
     add("furtherDeadline", entry, entry?.semester.end, ects.furtherDeadlines?.[index]?.met ?? false, { index });
   });
+  exams.forEach(({ applyBy, latest }, index) => {
+    const applying = timeline.semesters.find(
+      ({ semester }) => applyBy !== undefined && semester.start <= applyBy && applyBy <= semester.end,
+    );
+    add("stateExamApplication", applying, applyBy, null, { index });
+    const last = rules.stateExams?.[index]?.latest;
+    if (last && latest) add("stateExamLatest", stationAt(last.studySemester), latest.date, latest.met, { index });
+  });
   byRule("abroadApplication", regulations?.abroadApplication, null);
   for (const milestone of rules.milestones ?? []) {
     const entry = bySemester(milestone.studySemester);
@@ -169,15 +179,21 @@ export function milestones(
   // Where the ordinance sets no last study semester, there is no such station.
   const lastSemester = rules.maxStudySemesters;
   if (lastSemester !== null) {
-    const final = stations.find((s) => s.entry.studySemester === lastSemester)?.entry ?? {
-      semester: nthStudySemester(profile, data.calendar, today, lastSemester),
-      studySemester: lastSemester,
-      leave: false,
-    };
+    const final = stationAt(lastSemester);
     add("allExams", final, ects.finalDeadline ?? undefined, reached, {
       estimated: final.semester.estimated,
       ...(regulations?.allExamsBy !== undefined ? { rule: regulations.allExamsBy } : {}),
     });
   }
   return result.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+  function stationAt(n: number): StudySemester {
+    return (
+      stations.find((s) => s.entry.studySemester === n)?.entry ?? {
+        semester: nthStudySemester(profile, data.calendar, today, n),
+        studySemester: n,
+        leave: false,
+      }
+    );
+  }
 }

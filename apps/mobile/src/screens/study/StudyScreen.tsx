@@ -26,6 +26,7 @@ import { PartsList } from "./PartsList";
 import { journeyView, type MilestoneName } from "./journeyModel";
 import { ModuleRow } from "./ModuleRow";
 import { SemesterModules } from "./SemesterModules";
+import { StateExams } from "./StateExams";
 import { StudySummary } from "./StudySummary";
 import { StudyTimeline } from "./StudyTimeline";
 import { officialSources } from "./officialSources";
@@ -33,7 +34,7 @@ import { homeSemester, moduleItems, semesterGroups } from "./studyModel";
 
 /**
  * Studium answers "How am I doing?" first (`StudySummary`: Gesamtnote, ECTS, Orientierungsprüfung, forecast; Philip, 23.12.),
- * then lists the running semester's modules and those without a semester, then the Studienverlauf (`StudyTimeline`: semesters
+ * in a Staatsexamen with state exams on the way then each exam with what it asks for (`StateExams`), then lists the running semester's modules and those without a semester, then the Studienverlauf (`StudyTimeline`: semesters
  * as stations on a winding path, today, milestones and the degree; the semester columns and the Musterstudienplan one tap away;
  * the modules of another semester tapped), what makes up the grade with the Zielnote, the Teile of the regulations as bars that open their modules, the areas (Schwerpunkte), courses of blocks without a module of their own and
  * "Weitere Kurse und Gruppen in ILIAS" for those no module of the list stands for, at the end the programme's official documents
@@ -114,6 +115,9 @@ function ProgrammeStudy() {
   const overview = (
     <>
       <StudySummary study={study} progress={progress} plannedEcts={planned} forecast={view.forecast} />
+      {progress.stateExams.length ? (
+        <StateExams study={study} exams={progress.stateExams} items={items} today={today} onOpen={open} />
+      ) : null}
       {home ? (
         <SemesterModules
           study={study}

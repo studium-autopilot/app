@@ -7,6 +7,7 @@ import {
   studyRulesOf,
   thesisRulesOf,
   trackByStart,
+  formsGesamtnote,
   unitOf,
   type Milestone,
   type MilestoneKind,
@@ -112,7 +113,9 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   // The app cuts every average (Philip, 12.11., as § 19 Abs. 3 Satz 3 BRPO 2021 does for module grades); where the ordinance
   // doesn't say so for the Gesamtnote (`cut` null: § 35 cites Satz 2), the line says that too.
   const gradeLine = ruleLine(
-    `${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`,
+    unitOf(study.catalog) === "proof" && !formsGesamtnote(study.catalog)
+      ? grade.wording
+      : `${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`,
     grade,
   );
   // A degree with a Fachnote in Punkten forms none (`OverallGrade.mixedScales`): the reason beside the frame's rule.

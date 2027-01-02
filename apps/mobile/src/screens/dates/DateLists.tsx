@@ -13,8 +13,10 @@ import {
   RowGroup,
   Section,
   shortDate,
+  SPACE,
   useLayout,
 } from "../../ui";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { EventRow } from "../shared/EventRow";
 import { dateKey, type CalendarDate } from "./calendarDates";
 import { closesToday, eventsAfter, eventsBefore, eventsOn, minuteOn, newDay, openWindows } from "./calendarModel";
@@ -120,7 +122,7 @@ export function DateLists({
 
   const day = (
     // The day as Mensa's and the lists' heads write it ("Heute · Mo 16.11."): the long form stood alone among them.
-    <View {...(focusDay ? windowPlace : {})}>
+    <View style={{ gap: SPACE.s }} {...(focusDay ? windowPlace : {})}>
       <RowGroup
         label={joinParts(
           selected === today && "Heute",
@@ -142,6 +144,7 @@ export function DateLists({
           </View>
         )}
       </RowGroup>
+      <ElsewhereNote place="day" inset />
     </View>
   );
 

@@ -1,0 +1,3282 @@
+{
+  "id": "stex-humanmedizin-po2016",
+  "programme": "Staatsexamen Medizin",
+  "university": "Universität Tübingen",
+  "department": "medizin",
+  "faculty": "med",
+  "unit": "proof",
+  "sources": [
+    {
+      "id": "so",
+      "title": "Studienordnung Humanmedizin (2016, zuletzt geändert 2022)",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/info-studierende"
+    },
+    {
+      "id": "pj",
+      "title": "PJ-Studienordnung (2025)",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj"
+    },
+    {
+      "id": "aeappro",
+      "title": "Approbationsordnung für Ärzte (ÄApprO)",
+      "url": "https://www.gesetze-im-internet.de/_appro_2002/"
+    },
+    {
+      "id": "lpa",
+      "title": "Landesprüfungsamt: Ausbildung in der Medizin",
+      "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/"
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "winter",
+      "name": "Studienbeginn im Wintersemester",
+      "start": "winter"
+    },
+    {
+      "id": "summer",
+      "name": "Studienbeginn im Sommersemester",
+      "start": "summer"
+    }
+  ],
+  "undecidedTrack": "winter",
+  "grades": {
+    "steps": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "proofCount",
+      "modules": [],
+      "note": "No source counts proofs. The 64 is this catalog's own count: every Leistungsnachweis of the ÄApprO and the study plan, the practical times outside the university and the three state exams, one each. The app never calls it the ordinance's."
+    },
+    {
+      "id": "ownCodes",
+      "modules": [],
+      "note": "No source prints codes for these proofs. The numbers are those of the faculty's own course lists (e-Vorklinikheft and e-Klinikheft, Leitfaden Zahnmedizin); HM and ZM keep the two programmes' apart."
+    },
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "The faculty publishes no English names for these proofs, so titleEn repeats the German title."
+    },
+    {
+      "id": "practicalTimes",
+      "modules": [
+        "HM-EH",
+        "HM-KPD",
+        "HM-FAM"
+      ],
+      "note": "No plan names a semester for these. They stand in every semester they can be done in and are complete in the last one before the state exam that asks for them."
+    },
+    {
+      "id": "blockPlacementSemester",
+      "modules": [
+        "HM-BP1",
+        "HM-BP2",
+        "HM-BP3",
+        "HM-BP4",
+        "HM-BP5"
+      ],
+      "note": "Anlage 2 has no row for the five Blockpraktika; their semester is that of the subject's Praktikum."
+    },
+    {
+      "id": "crossSectionNames",
+      "modules": [
+        "HM-25",
+        "HM-24",
+        "HM-34",
+        "HM-29",
+        "HM-32",
+        "HM-36",
+        "HM-37",
+        "HM-39",
+        "HM-35",
+        "HM-44",
+        "HM-47",
+        "HM-49",
+        "HM-41",
+        "HM-50"
+      ],
+      "note": "Tübingen's Querschnittsbereiche 1, 3 and 11 have other names than the ÄApprO's (§ 27 (2) allows it), and number 7 names Palliativmedizin in Anlage 2 but not in § 27 (4)."
+    }
+  ],
+  "modules": [
+    {
+      "code": "HM-01",
+      "title": "Praktikum der Biologie für Mediziner",
+      "titleEn": "Praktikum der Biologie für Mediziner",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Biologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-02",
+      "title": "Praktikum der Chemie für Mediziner",
+      "titleEn": "Praktikum der Chemie für Mediziner",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Chemie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-03",
+      "title": "Praktikum der Physik für Mediziner",
+      "titleEn": "Praktikum der Physik für Mediziner",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Physik",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-04",
+      "title": "Praktikum der medizinischen Terminologie",
+      "titleEn": "Praktikum der medizinischen Terminologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Terminologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-05",
+      "title": "Praktikum der Berufsfelderkundung",
+      "titleEn": "Praktikum der Berufsfelderkundung",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Regelmäßige Teilnahme; keine Prüfung im Studienplan",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-06",
+      "title": "Kursus der makroskopischen Anatomie",
+      "titleEn": "Kursus der makroskopischen Anatomie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Anatomie mündliche Prüfung 1, Anatomie mündliche Prüfung 2 (1. Semester); Makroskopische Anatomie mündliche Prüfung 1, Makroskopische Anatomie mündliche Prüfung 2, Makroskopische Anatomie mündliche Prüfung 3, Makroskopische Anatomie schriftliche Prüfung A, Makroskopische Anatomie schriftliche Prüfung B (2. oder 3. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-07",
+      "title": "Kursus der mikroskopischen Anatomie",
+      "titleEn": "Kursus der mikroskopischen Anatomie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mikroskopische Anatomie mündliche Prüfung 1, Mikroskopische Anatomie mündliche Prüfung 2, Mikroskopische Anatomie schriftliche Prüfung (2. oder 3. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-08",
+      "title": "Seminar Anatomie",
+      "titleEn": "Seminar Anatomie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Seminar Anatomie (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-09",
+      "title": "Praktikum der Biochemie/Molekularbiologie",
+      "titleEn": "Praktikum der Biochemie/Molekularbiologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur Grundvorlesung Biochemie (2. Semester); Klausur Hauptvorlesung Biochemie (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-10",
+      "title": "Seminar Biochemie/Molekularbiologie",
+      "titleEn": "Seminar Biochemie/Molekularbiologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Regelmäßige Teilnahme; keine Prüfung im Studienplan",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-11",
+      "title": "Praktikum der Physiologie",
+      "titleEn": "Praktikum der Physiologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Physiologie schriftliche Teilprüfung (3. Semester); Physiologie schriftliche Gesamtprüfung (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-12",
+      "title": "Seminar Physiologie",
+      "titleEn": "Seminar Physiologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Physiologie schriftliche Teilprüfung (3. Semester); Physiologie schriftliche Gesamtprüfung (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-13",
+      "title": "Kursus der Medizinischen Psychologie und Medizinischen Soziologie",
+      "titleEn": "Kursus der Medizinischen Psychologie und Medizinischen Soziologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Medizinische Psychologie (2. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-14",
+      "title": "Seminar der Medizinischen Psychologie und Medizinischen Soziologie",
+      "titleEn": "Seminar der Medizinischen Psychologie und Medizinischen Soziologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Regelmäßige Teilnahme; keine Prüfung im Studienplan",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-15",
+      "title": "Praktikum zur Einführung in die klinische Medizin (mit Patientenvorstellung)",
+      "titleEn": "Praktikum zur Einführung in die klinische Medizin (mit Patientenvorstellung)",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Regelmäßige Teilnahme; keine Prüfung im Studienplan",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-16",
+      "title": "Wahlfach (Vorklinik)",
+      "titleEn": "Wahlfach (Vorklinik)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Kurs Wahlfach",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-EH",
+      "title": "Ausbildung in Erster Hilfe",
+      "titleEn": "Ausbildung in Erster Hilfe",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung; beim Antrag für das M1 nachzuweisen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-KPD",
+      "title": "Krankenpflegedienst",
+      "titleEn": "Krankenpflegedienst",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "3 Monate, vor dem Studium oder in der vorlesungsfreien Zeit; teilbar in drei Abschnitte von je einem Monat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-17",
+      "title": "Allgemeinmedizin",
+      "titleEn": "Allgemeinmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Allgemeinmedizin (6. Semester); Prüfung Praktikum Allgemeinmedizin, Theorie Allgemeinmedizin (10. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-18",
+      "title": "Anästhesiologie",
+      "titleEn": "Anästhesiologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Anästhesiologie (7. Semester); Prüfung Praktikum Anästhesiologie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-19",
+      "title": "Arbeits- und Sozialmedizin",
+      "titleEn": "Arbeits- und Sozialmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Arbeits- und Sozialmedizin",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-20",
+      "title": "Augenheilkunde",
+      "titleEn": "Augenheilkunde",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Augenheilkunde (8. Semester); Prüfung Praktikum Augenheilkunde (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-21",
+      "title": "Chirurgie",
+      "titleEn": "Chirurgie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Chirurgie (6. Semester); Theorie Chirurgie (7. Semester); Prüfung Praktikum Chirurgie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-22",
+      "title": "Dermatologie",
+      "titleEn": "Dermatologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Dermatologie (6. Semester); Theorie Dermatologie (8. Semester); Prüfung Praktikum Dermatologie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-23",
+      "title": "Frauenheilkunde, Geburtshilfe",
+      "titleEn": "Frauenheilkunde, Geburtshilfe",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Gynäkologie (7. Semester); Prüfung Praktikum Gynäkologie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-26",
+      "title": "Hals-Nasen-Ohrenheilkunde",
+      "titleEn": "Hals-Nasen-Ohrenheilkunde",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie HNO (8. Semester); Prüfung Praktikum HNO (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-27",
+      "title": "Humangenetik",
+      "titleEn": "Humangenetik",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Humangenetik I (5. Semester); Theorie Humangenetik II (10. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-28",
+      "title": "Hygiene, Mikrobiologie, Virologie",
+      "titleEn": "Hygiene, Mikrobiologie, Virologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Hygiene, Theorie Mikrobiologie (5. Semester); Theorie Virologie (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-30",
+      "title": "Innere Medizin",
+      "titleEn": "Innere Medizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Innere Medizin, Theorie Innere Medizin (6. Semester); Theorie Differentialdiagnose, Prüfung Praktikum Innere Medizin (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-31",
+      "title": "Kinderheilkunde",
+      "titleEn": "Kinderheilkunde",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Kinderheilkunde (6. Semester); Prüfung Praktikum Kinderheilkunde (9. Semester); Theorie Kinderheilkunde (10. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-33",
+      "title": "Klinische Chemie, Laboratoriumsdiagnostik",
+      "titleEn": "Klinische Chemie, Laboratoriumsdiagnostik",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Klinische Chemie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-38",
+      "title": "Neurologie",
+      "titleEn": "Neurologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Neurologie (6. Semester); Theorie Neuroradiologie, Theorie Neurologie (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-40",
+      "title": "Orthopädie",
+      "titleEn": "Orthopädie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Orthopädie (6. Semester); Theorie Orthopädie (7. Semester); Prüfung Praktikum Orthopädie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-42",
+      "title": "Pathologie",
+      "titleEn": "Pathologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Allgemeine Pathologie (5. Semester); Theorie Spezielle Pathologie (7. Semester); Theorie Neuropathologie (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-43",
+      "title": "Pharmakologie, Toxikologie",
+      "titleEn": "Pharmakologie, Toxikologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Allgemeine Pharmakologie (5. Semester); Theorie Kurs Allgemeine Pharmakologie (6. Semester); Theorie Spezielle Pharmakologie (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-45",
+      "title": "Psychiatrie und Psychotherapie",
+      "titleEn": "Psychiatrie und Psychotherapie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Psychiatrie (8. Semester); Prüfung Praktikum Psychiatrie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-46",
+      "title": "Psychosomatische Medizin und Psychotherapie",
+      "titleEn": "Psychosomatische Medizin und Psychotherapie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Psychosomatik, OSCE 1 Teil Psychosomatik (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-48",
+      "title": "Rechtsmedizin",
+      "titleEn": "Rechtsmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Rechtsmedizin",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-51",
+      "title": "Urologie",
+      "titleEn": "Urologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Urologie (7. Semester); Prüfung Praktikum Urologie (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-52",
+      "title": "Wahlfach (Klinik)",
+      "titleEn": "Wahlfach (Klinik)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Wahlfach; Kurs mit mindestens 40 Stunden und Lernportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-25",
+      "title": "QB 1: Gesundheitsökonomie, Gesundheitswesen, öffentliches Gesundheitswesen, Epidemiologie, medizinische Biometrie, medizinische Informatik",
+      "titleEn": "QB 1: Gesundheitsökonomie, Gesundheitswesen, öffentliches Gesundheitswesen, Epidemiologie, medizinische Biometrie, medizinische Informatik",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 1 (5. Semester); Prüfung Seminar 1 QB 1 (7. Semester); Prüfung Seminar 2 QB 1 (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-24",
+      "title": "QB 2: Geschichte, Theorie und Ethik in der Medizin",
+      "titleEn": "QB 2: Geschichte, Theorie und Ethik in der Medizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 2 (6. Semester); Prüfung Seminar QB 2 (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-34",
+      "title": "QB 3: Klinische Onkologie",
+      "titleEn": "QB 3: Klinische Onkologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 3 (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-29",
+      "title": "QB 4: Infektiologie, Immunologie",
+      "titleEn": "QB 4: Infektiologie, Immunologie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 4",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-32",
+      "title": "QB 5: Klinisch-Pathologische Konferenz",
+      "titleEn": "QB 5: Klinisch-Pathologische Konferenz",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 5",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-36",
+      "title": "QB 6: Klinische Umweltmedizin",
+      "titleEn": "QB 6: Klinische Umweltmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 6",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-37",
+      "title": "QB 7: Medizin des Alterns und des alten Menschen, Palliativmedizin, Psychosomatik",
+      "titleEn": "QB 7: Medizin des Alterns und des alten Menschen, Palliativmedizin, Psychosomatik",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 7",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-39",
+      "title": "QB 8: Notfallmedizin, einschließlich Akutes Abdomen, Transfusionsmedizin",
+      "titleEn": "QB 8: Notfallmedizin, einschließlich Akutes Abdomen, Transfusionsmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Praktikum Notfallmedizin, Theorie QB 8 (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-35",
+      "title": "QB 9: Klinische Pharmakologie, Pharmakotherapie",
+      "titleEn": "QB 9: Klinische Pharmakologie, Pharmakotherapie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 9",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-44",
+      "title": "QB 10: Prävention, Gesundheitsförderung, Reise- und Tropenmedizin",
+      "titleEn": "QB 10: Prävention, Gesundheitsförderung, Reise- und Tropenmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 10",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-47",
+      "title": "QB 11: Radiologie, Bildgebende Verfahren, Strahlenschutz",
+      "titleEn": "QB 11: Radiologie, Bildgebende Verfahren, Strahlenschutz",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE 1 Teil Radiologie (6. Semester); Theorie QB 11 (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-49",
+      "title": "QB 12: Rehabilitation, Physikalische Medizin, Naturheilverfahren",
+      "titleEn": "QB 12: Rehabilitation, Physikalische Medizin, Naturheilverfahren",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 12",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-41",
+      "title": "QB 13: Palliativmedizin",
+      "titleEn": "QB 13: Palliativmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Seminar QB 13",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-50",
+      "title": "QB 14: Schmerzmedizin",
+      "titleEn": "QB 14: Schmerzmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 14",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-BP1",
+      "title": "Blockpraktikum Innere Medizin",
+      "titleEn": "Blockpraktikum Innere Medizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens 1 Woche, regelmäßige Teilnahme; benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-BP2",
+      "title": "Blockpraktikum Chirurgie",
+      "titleEn": "Blockpraktikum Chirurgie",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens 1 Woche, regelmäßige Teilnahme; benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-BP3",
+      "title": "Blockpraktikum Kinderheilkunde",
+      "titleEn": "Blockpraktikum Kinderheilkunde",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens 1 Woche, regelmäßige Teilnahme; benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-BP4",
+      "title": "Blockpraktikum Frauenheilkunde",
+      "titleEn": "Blockpraktikum Frauenheilkunde",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens 1 Woche, regelmäßige Teilnahme; benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-BP5",
+      "title": "Blockpraktikum Allgemeinmedizin",
+      "titleEn": "Blockpraktikum Allgemeinmedizin",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens 2 Wochen, regelmäßige Teilnahme; benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-FAM",
+      "title": "Famulatur",
+      "titleEn": "Famulatur",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "4 Monate in der vorlesungsfreien Zeit nach dem M1: je ein Monat ambulant, im Krankenhaus und in der hausärztlichen Versorgung, ein Monat nach Wahl",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-PJ",
+      "title": "Praktisches Jahr",
+      "titleEn": "Praktisches Jahr",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 11,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "48 Wochen nach dem M2 in drei Abschnitten von je 16 Wochen: Innere Medizin, Chirurgie und Allgemeinmedizin oder ein anderes klinisches Fach. Beginn in der zweiten Hälfte von Mai oder November",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-M1",
+      "title": "Erster Abschnitt der Ärztlichen Prüfung (M1)",
+      "titleEn": "Erster Abschnitt der Ärztlichen Prüfung (M1)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlich an zwei Tagen (März oder August) und mündlich-praktisch; Note aus beiden Teilen, eine Stelle nach dem Komma",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-M2",
+      "title": "Zweiter Abschnitt der Ärztlichen Prüfung (M2)",
+      "titleEn": "Zweiter Abschnitt der Ärztlichen Prüfung (M2)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlich an drei Tagen (April oder Oktober)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HM-M3",
+      "title": "Dritter Abschnitt der Ärztlichen Prüfung (M3)",
+      "titleEn": "Dritter Abschnitt der Ärztlichen Prüfung (M3)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 12,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündlich-praktisch an zwei Tagen nach dem Praktischen Jahr (Mai bis Juni oder November bis Dezember)",
+      "countsTowardDegree": true
+    }
+  ],
+  "rules": {
+    "winter": {
+      "totalEcts": 64,
+      "regularStudySemesters": 12,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "preclinical",
+          "name": "Leistungsnachweise für das M1 (Vorklinik)",
+          "ects": {
+            "min": 16,
+            "max": 16
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-01",
+              "HM-02",
+              "HM-03",
+              "HM-04",
+              "HM-05",
+              "HM-06",
+              "HM-07",
+              "HM-08",
+              "HM-09",
+              "HM-10",
+              "HM-11",
+              "HM-12",
+              "HM-13",
+              "HM-14",
+              "HM-15",
+              "HM-16"
+            ]
+          }
+        },
+        {
+          "id": "beforeM1",
+          "name": "Erste Hilfe und Krankenpflegedienst",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-EH",
+              "HM-KPD"
+            ]
+          }
+        },
+        {
+          "id": "clinicalSubjects",
+          "name": "Fächer und Wahlfach (Klinik)",
+          "ects": {
+            "min": 22,
+            "max": 22
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-17",
+              "HM-18",
+              "HM-19",
+              "HM-20",
+              "HM-21",
+              "HM-22",
+              "HM-23",
+              "HM-26",
+              "HM-27",
+              "HM-28",
+              "HM-30",
+              "HM-31",
+              "HM-33",
+              "HM-38",
+              "HM-40",
+              "HM-42",
+              "HM-43",
+              "HM-45",
+              "HM-46",
+              "HM-48",
+              "HM-51",
+              "HM-52"
+            ]
+          }
+        },
+        {
+          "id": "crossSections",
+          "name": "Querschnittsbereiche",
+          "ects": {
+            "min": 14,
+            "max": 14
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-25",
+              "HM-24",
+              "HM-34",
+              "HM-29",
+              "HM-32",
+              "HM-36",
+              "HM-37",
+              "HM-39",
+              "HM-35",
+              "HM-44",
+              "HM-47",
+              "HM-49",
+              "HM-41",
+              "HM-50"
+            ]
+          }
+        },
+        {
+          "id": "blockPlacements",
+          "name": "Blockpraktika",
+          "ects": {
+            "min": 5,
+            "max": 5
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-BP1",
+              "HM-BP2",
+              "HM-BP3",
+              "HM-BP4",
+              "HM-BP5"
+            ]
+          }
+        },
+        {
+          "id": "beforeM2",
+          "name": "Famulatur",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-FAM"
+            ]
+          }
+        },
+        {
+          "id": "practicalYear",
+          "name": "Praktisches Jahr",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-PJ"
+            ]
+          }
+        },
+        {
+          "id": "stateExam",
+          "name": "Ärztliche Prüfung",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-M1",
+              "HM-M2",
+              "HM-M3"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "stateExam"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "stateExams": [
+        {
+          "module": "HM-M1",
+          "requires": [
+            "preclinical",
+            "beforeM1"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ]
+        },
+        {
+          "module": "HM-M2",
+          "requires": [
+            "clinicalSubjects",
+            "crossSections",
+            "blockPlacements",
+            "beforeM2"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ]
+        },
+        {
+          "module": "HM-M3",
+          "requires": [
+            "practicalYear"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ]
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "HM-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "HM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "HM-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-46"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-29"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-37"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-48"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-39"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-41"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-50"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "HM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-36"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-49"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-BP5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 11,
+          "ects": 0,
+          "code": "HM-PJ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 12,
+          "ects": 1,
+          "code": "HM-PJ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 12,
+          "ects": 1,
+          "code": "HM-M3"
+        }
+      ]
+    },
+    "summer": {
+      "totalEcts": 64,
+      "regularStudySemesters": 12,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "preclinical",
+          "name": "Leistungsnachweise für das M1 (Vorklinik)",
+          "ects": {
+            "min": 16,
+            "max": 16
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-01",
+              "HM-02",
+              "HM-03",
+              "HM-04",
+              "HM-05",
+              "HM-06",
+              "HM-07",
+              "HM-08",
+              "HM-09",
+              "HM-10",
+              "HM-11",
+              "HM-12",
+              "HM-13",
+              "HM-14",
+              "HM-15",
+              "HM-16"
+            ]
+          }
+        },
+        {
+          "id": "beforeM1",
+          "name": "Erste Hilfe und Krankenpflegedienst",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-EH",
+              "HM-KPD"
+            ]
+          }
+        },
+        {
+          "id": "clinicalSubjects",
+          "name": "Fächer und Wahlfach (Klinik)",
+          "ects": {
+            "min": 22,
+            "max": 22
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-17",
+              "HM-18",
+              "HM-19",
+              "HM-20",
+              "HM-21",
+              "HM-22",
+              "HM-23",
+              "HM-26",
+              "HM-27",
+              "HM-28",
+              "HM-30",
+              "HM-31",
+              "HM-33",
+              "HM-38",
+              "HM-40",
+              "HM-42",
+              "HM-43",
+              "HM-45",
+              "HM-46",
+              "HM-48",
+              "HM-51",
+              "HM-52"
+            ]
+          }
+        },
+        {
+          "id": "crossSections",
+          "name": "Querschnittsbereiche",
+          "ects": {
+            "min": 14,
+            "max": 14
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-25",
+              "HM-24",
+              "HM-34",
+              "HM-29",
+              "HM-32",
+              "HM-36",
+              "HM-37",
+              "HM-39",
+              "HM-35",
+              "HM-44",
+              "HM-47",
+              "HM-49",
+              "HM-41",
+              "HM-50"
+            ]
+          }
+        },
+        {
+          "id": "blockPlacements",
+          "name": "Blockpraktika",
+          "ects": {
+            "min": 5,
+            "max": 5
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-BP1",
+              "HM-BP2",
+              "HM-BP3",
+              "HM-BP4",
+              "HM-BP5"
+            ]
+          }
+        },
+        {
+          "id": "beforeM2",
+          "name": "Famulatur",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-FAM"
+            ]
+          }
+        },
+        {
+          "id": "practicalYear",
+          "name": "Praktisches Jahr",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-PJ"
+            ]
+          }
+        },
+        {
+          "id": "stateExam",
+          "name": "Ärztliche Prüfung",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HM-M1",
+              "HM-M2",
+              "HM-M3"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "stateExam"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "stateExams": [
+        {
+          "module": "HM-M1",
+          "requires": [
+            "preclinical",
+            "beforeM1"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ]
+        },
+        {
+          "module": "HM-M2",
+          "requires": [
+            "clinicalSubjects",
+            "crossSections",
+            "blockPlacements",
+            "beforeM2"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ]
+        },
+        {
+          "module": "HM-M3",
+          "requires": [
+            "practicalYear"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ]
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "HM-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "HM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "HM-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "HM-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-KPD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "HM-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-46"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-29"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "HM-37"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-48"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-39"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-41"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "HM-50"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "HM-47"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "HM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "HM-BP4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-36"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-49"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-BP5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "HM-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 11,
+          "ects": 0,
+          "code": "HM-PJ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 12,
+          "ects": 1,
+          "code": "HM-PJ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 12,
+          "ects": 1,
+          "code": "HM-M3"
+        }
+      ]
+    }
+  },
+  "unchecked": [
+    {
+      "note": "The weights of the partial grades of a proof are announced by each subject and stand in no ordinance: the student enters the grade on the certificate, the app never forms it.",
+      "source": "SO HM § 11 (2)"
+    },
+    {
+      "note": "The semester of a course is a recommendation and can be swapped within a Studienabschnitt.",
+      "source": "SO HM 2022, Anlagen 3 and 4"
+    },
+    {
+      "note": "Courses of the second year need the proofs in Physik, Chemie and Biologie; courses from study semester 9 on every proof and partial proof of semesters 5 and 6. Other courses have conditions of their own.",
+      "source": "SO HM § 26 (5), § 27 (10), footnotes of Anlagen 1 and 2"
+    },
+    {
+      "note": "Three groups of subjects are interdisciplinary proofs, a label on their certificates without an exam of its own.",
+      "source": "ÄApprO § 27 (3); SO HM § 27 (3)"
+    },
+    {
+      "note": "No ordinance names a last study semester.",
+      "source": "SO HM 2016, 2020 and 2022 and ÄApprO, read in full"
+    },
+    {
+      "note": "The degree has no thesis; the Doktorarbeit is voluntary and not part of it.",
+      "source": "ÄApprO § 1"
+    }
+  ]
+}

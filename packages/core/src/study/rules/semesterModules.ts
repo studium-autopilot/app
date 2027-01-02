@@ -6,7 +6,7 @@ import { isDone, stateOf } from "../plan/status";
 import { semesterOfDate, type SemesterName } from "../semester/semesterName";
 import { studyTimeline } from "../semester/studySemesters";
 import type { Timetable } from "../timetable/sessions";
-import { inPlan, placement, trackRules } from "./track";
+import { inPlan, placedSemesters, trackRules } from "./track";
 
 /** A course or group the student is a member of on ILIAS, with its module; when it runs, as far as ILIAS says. */
 export interface CourseMembership {
@@ -59,7 +59,7 @@ export function semesterModules(
       if (state?.status === "running" || state?.status === "registered" || booked.has(module.code)) return true;
       return (
         inPlan(catalog, module, state, profile.track) &&
-        placement(catalog, timeline, module, state, profile.track)?.semester === current
+        placedSemesters(catalog, timeline, module, state, profile.track).includes(current)
       );
     })
     .map((module) => module.code)

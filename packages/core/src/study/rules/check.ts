@@ -90,7 +90,9 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
     groups: part.groups.map((i) => rules.grade.groups[i]),
     weighting: part.weighting,
   })) ?? [rules.grade];
-  for (const { groups, weighting } of sets) {
+  // Only a Staatsexamen's ordinance may form no Gesamtnote; anywhere else missing groups are a mistake.
+  const ungraded = catalog.unit === "proof" && rules.grade.groups.length === 0;
+  for (const { groups, weighting } of ungraded ? [] : sets) {
     const weights = groups.reduce((total, group) => total + (group?.weight ?? 0), 0);
     if (weighting === "factor") {
       // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
@@ -106,6 +108,10 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
     orientationIssues(catalog, rule, "deadline").forEach(at);
     for (const code of rule.modules) if (due.has(code)) at(`deadline: ${code} already in an earlier one`);
     rule.modules.forEach((code) => due.add(code));
+  }
+  for (const exam of rules.stateExams ?? []) {
+    module(exam.module, "state exam");
+    exam.requires.forEach((id) => known(id, "state exam"));
   }
   if (rules.thesis) module(rules.thesis, "thesis");
   // Without a last study semester in the ordinance, the regular ones bound what the plan dates.

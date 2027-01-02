@@ -5,6 +5,7 @@
 import {
   chosenTrack,
   daysBetween,
+  moduleShortName,
   orientationKind,
   trackRules,
   type IsoDate,
@@ -90,6 +91,13 @@ export const ORIENTATION_LABEL: Readonly<
     due: "abzulegen",
     last: "Wiederholung spätestens",
   },
+  firstProof: {
+    name: "Erster Leistungsnachweis",
+    short: "1. LN",
+    done: "erbracht",
+    due: "vorgesehen",
+    last: "spätestens",
+  },
 };
 
 /** An Orientierungsprüfung's state in a short line, as a Heute tile has room for: "OP 12 / 24", "OP bestanden", "Frist erfüllt". */
@@ -100,7 +108,9 @@ export function orientationLine(status: Pick<OrientationStatus, "kind" | "met" |
     : `${label.short} ${decimal(status.ects)} / ${decimal(status.required)}`;
 }
 
-const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesisAllocation">, string>> = {
+type NamedMilestone = "thesis" | "thesisAllocation" | "stateExamApplication" | "stateExamLatest";
+
+const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, NamedMilestone>, string>> = {
   chooseTrack: "Variante wählen",
   orientation: "Orientierungsprüfung",
   furtherDeadline: "Weitere Frist",
@@ -113,7 +123,8 @@ const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesis
 /**
  * The Studienverlauf's milestones; the thesis under the name of its own block in the regulations (EcoBA:
  * "Bachelorarbeit"), or its title where it shares a block with other modules (Sportwissenschaft's Profilbereich). Its topic
- * choice goes with it ("Bachelorarbeit: Themenwahl"); a further exam with a deadline (`index`) under its own name.
+ * choice goes with it ("Bachelorarbeit: Themenwahl"); a further exam with a deadline (`index`) under its own name, and a
+ * Staatsexamen's state exam (`index`) under its short one ("Antrag M1", "Frist Z1").
  */
 export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, kind: MilestoneKind, index = 0): string {
   const rules = trackRules(catalog, track);
@@ -124,6 +135,11 @@ export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, ki
         ? rules.furtherDeadlines?.[index]
         : undefined;
   if (orientation) return ORIENTATION_LABEL[orientationKind(orientation)].name;
+  if (kind === "stateExamApplication" || kind === "stateExamLatest") {
+    const exam = rules.stateExams?.[index]?.module;
+    const word = kind === "stateExamApplication" ? "Antrag" : "Frist";
+    return exam === undefined ? word : `${word} ${moduleShortName(catalog, exam)}`;
+  }
   if (kind !== "thesis" && kind !== "thesisAllocation") return MILESTONE_LABEL[kind];
   const { blocks, thesis } = rules;
   const own = blocks.find(({ pool }) => pool.kind === "modules" && pool.codes.length === 1 && pool.codes[0] === thesis);

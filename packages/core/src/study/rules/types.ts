@@ -182,6 +182,10 @@ export interface Block {
 }
 
 export type ModelPlanEntry =
+  /**
+   * `ects` 0 for a module that counts: a semester a Leistung over several semesters runs in before the one it is completed in, which
+   * has its amount (Innere Medizin in 5 and 6, complete in 9).
+   */
   | { kind: "module"; studySemester: number; ects: number; code: ModuleCode }
   /** ECTS of a block in that semester; several blocks where the plan leaves the choice open ("Profilbildungsbereich BWL/VWL"). */
   | { kind: "block"; studySemester: number; ects: number; blocks: readonly BlockId[] };
@@ -197,9 +201,9 @@ export interface TrackMilestone {
  * Besonderer Teil sets for single module exams without one (KRPO 2021 has no Orientierungsprüfung; its § 32 lets a part's BT
  * set such deadlines, and a missed one ends the Prüfungsanspruch in that part): the same arithmetic, never called an
  * Orientierungsprüfung, and never given the central department's Orientierungsprüfung dates. `intermediateExam`: a Staatsexamen's
- * Zwischenprüfung.
+ * Zwischenprüfung. `firstProof`: at least one Leistungsnachweis by a semester's end (Zahnmedizin).
  */
-export const ORIENTATION_KINDS = ["orientationExam", "moduleDeadline", "intermediateExam"] as const;
+export const ORIENTATION_KINDS = ["orientationExam", "moduleDeadline", "intermediateExam", "firstProof"] as const;
 export type OrientationKind = (typeof ORIENTATION_KINDS)[number];
 
 /**
@@ -220,6 +224,20 @@ export interface OrientationRule {
   groups?: readonly { modules: readonly ModuleCode[]; requiredEcts: number }[];
 }
 
+/** A state exam, listed in the order they are taken: each also asks for the one before it to be passed. */
+export interface StateExamRule {
+  module: ModuleCode;
+  /** The blocks whose Leistungen the application has to show. */
+  requires: readonly BlockId[];
+  /**
+   * The days of the year an application has to have arrived by, as the Approbationsordnung prints them ("01-10" and "06-10"). The
+   * one in the exam's semester counts.
+   */
+  applyBy: readonly string[];
+  /** The study semester by whose end the university's ordinance wants it passed, or only applied for (`applied`). */
+  latest?: { studySemester: number; applied?: true };
+}
+
 export interface TrackRules {
   totalEcts: number;
   regularStudySemesters: number;
@@ -233,7 +251,8 @@ export interface TrackRules {
   /**
    * The Gesamtnote: ECTS-weighted means per group of blocks, weighted; a plain average is one group with weight 1. `weighting`
    * `factor`: each weight multiplies its group's graded ECTS in one ECTS-weighted mean instead of being the group's share
-   * ("die Masterarbeit zählt doppelt", "Mathematik mit dem halben Gewicht"), which stays exact while grades are missing.
+   * ("die Masterarbeit zählt doppelt", "Mathematik mit dem halben Gewicht"), which stays exact while grades are missing. No
+   * groups: the ordinance forms no Gesamtnote (Zahnmedizin), only in a Staatsexamen.
    */
   grade: {
     groups: readonly { blocks: readonly BlockId[]; weight: number }[];
@@ -247,6 +266,8 @@ export interface TrackRules {
   orientation?: OrientationRule;
   /** Exams due by a study semester after the Orientierungsprüfung, in the order they fall due (Rechtswissenschaft's Zwischenprüfung). */
   furtherDeadlines?: readonly OrientationRule[];
+  /** What each state exam asks for before it, in order (Humanmedizin's M1 to M3); absent where the catalog doesn't say. */
+  stateExams?: readonly StateExamRule[];
   /** A composed degree's parts in this track (`ProgrammeCatalog.composition`). */
   parts?: readonly TrackPart[];
   /** The thesis module; the Studienverlauf shows it in its planned semester, else in the last regular one. */
