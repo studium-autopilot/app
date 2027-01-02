@@ -35,6 +35,8 @@ export interface RoadInput {
   /** A day's column in Heute's week, and its hour, in points. */
   column: number;
   hour: number;
+  /** A wide week, as an iPad's: its boxes say the module's code before its name, as Heute's do there. */
+  codes?: boolean;
   /** One of the screen's own pixels, in points: Heute's lines are each this much higher than they are set (`linesFrom`). */
   pixel: number;
   /** Before anything is known: tiles that say what kinds of things will lie here, or (`empty`) only keep their places. */

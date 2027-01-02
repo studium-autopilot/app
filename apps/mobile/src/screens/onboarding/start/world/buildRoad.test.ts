@@ -1,4 +1,4 @@
-import { addDays } from "@studium-autopilot/core";
+import { addDays, bundledCatalog, moduleShortCode, PROGRAMMES } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { road, session, timetable, TODAY } from "./fixtures";
 import type { Road, RoadBox } from "./roadModel";
@@ -52,6 +52,30 @@ describe("the road of a semester", () => {
     expect(now.map((box) => box.planned?.look ?? null)).toEqual([null, null, "lecture", null]);
     expect(now[2]).toMatchObject({ look: "change", changed: true });
     expect(text(now[2])).toContain("aus");
+  });
+
+  it("says the code before the name where Heute's week is wide enough for it", () => {
+    const code = bundledCatalog().modules.find((one) => one.code.length === 4)?.code ?? "";
+    const coded = { ...timetable, series: timetable.series.map((one) => ({ ...one, moduleCode: code })) };
+    const wide = { timetable: coded, column: 130, hour: 44 };
+    const first = (built: Road) => weekOf(built, 1)?.boxes[0]?.lines[0]?.text;
+    expect(first(road({ ...wide, codes: true }))).toMatch(new RegExp(`^${code}`));
+    expect(first(road(wide))).not.toContain(code);
+  });
+
+  it("tells two sessions of one module apart by their kind, also where its code is shortened", () => {
+    const short = PROGRAMMES.map((one) => bundledCatalog(one.id)).flatMap((catalog) =>
+      catalog.modules.flatMap(({ code }) => (moduleShortCode(catalog, code) === code ? [] : [{ catalog, code }])),
+    )[0];
+    expect(short).toBeDefined();
+    const coded = { ...timetable, series: timetable.series.map((one) => ({ ...one, moduleCode: short?.code })) };
+    const sessions = [
+      session("beispiel", "2026-11-18", "10:15", "11:45", { status: "cancelled" }),
+      session("muster", "2026-11-18", "10:15", "11:45"),
+    ];
+    const input = { timetable: { ...coded, sessions }, measure: coded, column: 166, hour: 42, codes: true };
+    const boxes = weekOf(road({ ...input, ...(short && { catalog: short.catalog }) }), 1)?.boxes ?? [];
+    expect(boxes.map(text).join(" | ")).toContain("Übung");
   });
 
   it("makes a tile of each strip where sessions share a box", () => {

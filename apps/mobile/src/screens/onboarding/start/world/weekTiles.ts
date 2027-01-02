@@ -19,6 +19,8 @@ import type { RoadBox } from "./roadModel";
 /** How the boxes of a week say things. */
 export interface BoxWords {
   nameOf: (item: GridItem) => string;
+  /** The name alone, without the module's code before it (an iPhone's week). */
+  named: boolean;
   style: RoomStyle;
   twins: ReadonlySet<GridItem>;
   /** The width of Heute's hours at the left, which the road doesn't have. */
@@ -59,20 +61,24 @@ function tileOf(drawn: Drawn, words: BoxWords): RoadBox {
     null,
     width,
     height,
-    true,
+    words.named,
     words.style,
     words.twins.has(first),
     1,
   );
   const size = content.size ?? 1;
-  const frame = boxFrame(first, width, true, height, size);
+  const frame = boxFrame(first, width, words.named, height, size);
   const set = linesFrom({
     ...{ x: frame.left + frame.padX, y: frame.padY + frame.edgeY, room: frameText(frame, width) },
     ...{ line: frame.line * size, size: TEXT * size, pixel: words.pixel },
   });
   const pale = quiet || first.placeholder;
   const struck = first.cancelReason !== null && !quiet;
-  for (const line of content.name) set.say(line, true, pale ? "muted" : first.exception ? "text" : "lead", struck);
+  const tone = pale ? "muted" : first.exception ? "text" : "lead";
+  if (content.code)
+    set.say([content.shortCode ?? first.moduleCode, content.head].filter(Boolean).join(" "), true, tone, struck);
+  if (content.kind?.ownLine) set.say(content.kind.label, false, "muted");
+  for (const line of content.name) set.say(line, true, tone, struck);
   struckRuns(content.note ?? []).forEach((parts) => {
     const line = parts.map((part) => part.text).join("");
     if (first.unofficial) set.say(line, true, "text");
@@ -94,7 +100,7 @@ const EDGE = 1;
 function stripsOf(drawn: Drawn, words: BoxWords): RoadBox[] {
   const { items, top, left, width, height } = drawnBox(drawn);
   const { groups } = parallelLayout(
-    parallelEntries(items, words.nameOf, true, words.style),
+    parallelEntries(items, words.nameOf, words.named, words.style),
     width,
     height,
     words.style,

@@ -1,4 +1,4 @@
-import { weekGrid, type GridItem, type IsoDate, type WeekGrid } from "@studium-autopilot/core";
+import { weekGrid, withShortCodes, type GridItem, type IsoDate, type WeekGrid } from "@studium-autopilot/core";
 import {
   boxNeed,
   crowdedScale,
@@ -20,10 +20,12 @@ import { tilesOf } from "./weekTiles";
 const LANE_DEPTH = 2.3;
 
 /** How a week of the ground is laid out: exactly as Heute's grid lays it out, so that it can become that grid. */
-export function layoutOf(now: WeekGrid | null, input: RoadInput, measured: WeekGrid | null) {
+export function layoutOf(now: WeekGrid | null, input: RoadInput, measure: WeekGrid | null) {
   const { catalog, column, hour, timetable, calendar, today, minute, modules } = input;
   const nameOf = (item: GridItem) => (item.moduleCode ? moduleShort(catalog, item.moduleCode) : item.title);
   const style = roomStyleFor(column);
+  const named = !input.codes;
+  const measured = measure && withShortCodes(measure, catalog);
   if (input.sample || !now || !timetable || !measured || measured.items.length === 0) {
     const height = modules.length > 0 && !input.sample ? LANE_DEPTH * column : SAMPLE_HOURS * hour;
     return {
@@ -34,20 +36,22 @@ export function layoutOf(now: WeekGrid | null, input: RoadInput, measured: WeekG
       boxes: () => lanes(modules, column * 5, height),
     };
   }
-  const axis = hourAxis(measured.endMinute / 60 - 1, true, 1).width;
+  const axis = hourAxis(measured.endMinute / 60 - 1, named, 1).width;
   const twins = twinsOf(measured.items);
-  const needed = (items: readonly GridItem[], width: number) => boxNeed(items, width, nameOf, true, twins, style, 1);
-  const scale = crowdedScale(measured, column, hour, axis, needed, 1, 1);
+  const needed = (items: readonly GridItem[], width: number) => boxNeed(items, width, nameOf, named, twins, style, 1);
+  const scale = crowdedScale(measured, column, hour, axis, needed, named ? 1 : undefined, 1);
   const height = scaleHeight(scale) + 5;
-  const draw = (grid: WeekGrid): RoadBox[] =>
-    place(grid, column, scale, axis, 1)
+  const draw = (week: WeekGrid): RoadBox[] => {
+    const grid = withShortCodes(week, catalog);
+    return place(grid, column, scale, axis, 1)
       .filter((drawn) => drawnBox(drawn).items.every((item) => item.column < 5))
       .flatMap((drawn) =>
         tilesOf(drawn, {
-          ...{ nameOf, style, axis, twins: twinsOf(grid.items), pixel: input.pixel },
+          ...{ nameOf, named, style, axis, twins: twinsOf(grid.items), pixel: input.pixel },
           ...{ colours: input.colours, maybe: input.maybe, today: grid.days.includes(today) ? today : null },
         }),
       );
+  };
   const both = (grid: WeekGrid, monday: IsoDate): RoadBox[] => {
     const boxes = draw(grid);
     if (!input.asPlanned) return boxes;

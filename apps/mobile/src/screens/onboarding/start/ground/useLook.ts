@@ -64,6 +64,7 @@ export function useLook() {
       roofs: townHigh({ width, height }) * ROOFS,
       column,
       hour: hourAtSize(regular ? 44 : 38, grow),
+      codes: regular,
       art: (road: Road, how?: Parameters<typeof roadArt>[4]) =>
         roadArt(Skia, road, { ink, fonts, paints: paints() }, column, how),
       /** Changes with the look: what lies on the road is made anew. */
