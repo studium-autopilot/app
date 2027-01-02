@@ -40,11 +40,8 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...MATHNAT_BIO_PHY_CONTACTS,
   ...MATHNAT_CHEM_MATH_CONTACTS,
   ...MATHNAT_GEO_BIOCHEM_CONTACTS,
-<<<<<<< HEAD
   ...GEOWISSENSCHAFTEN_CONTACTS,
-=======
   ...NANO_SCIENCE_CONTACTS,
->>>>>>> origin/feat/chemie-nano-science
   ...WISO_POL_SOZ_CONTACTS,
   ...WISO_EZW_EKW_CONTACTS,
   ...WISO_SPORT_CONTACTS,
@@ -61,11 +58,8 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
 export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...MATHNAT_LINKS_A,
   ...MATHNAT_LINKS_B,
-<<<<<<< HEAD
   ...GEOWISSENSCHAFTEN_LINKS,
-=======
   ...NANO_SCIENCE_LINKS,
->>>>>>> origin/feat/chemie-nano-science
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
   ...LEHRAMT_LINKS,
@@ -75,11 +69,8 @@ export const DEPARTMENT_LINKS: readonly Portal[] = [
 
 export const DEPARTMENT_PLACES: readonly Place[] = [
   ...MATHNAT_PLACES,
-<<<<<<< HEAD
   ...GEOWISSENSCHAFTEN_PLACES,
-=======
   ...NANO_SCIENCE_PLACES,
->>>>>>> origin/feat/chemie-nano-science
   ...WISO_OTHER_PLACES,
   ...LEHRAMT_PLACES,
   ...PHIL_PLACES,
