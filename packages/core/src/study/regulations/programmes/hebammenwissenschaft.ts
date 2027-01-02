@@ -46,7 +46,7 @@ export const HEBAMMENWISSENSCHAFT_RULES: readonly StudyRules[] = [
       name: "PO 2020",
       from: "WS 2020/21",
       until: "2028-09-30",
-      onApplicationBy: "2025-03-31",
+      onRequestBy: "2025-03-31",
       sources: [
         { ...BT_HEB_2020, ref: "§ 19 S. 2", page: "S. 35" },
         { ...AT_HEB_2024, ref: "§ 51 S. 3 und 4", page: "S. 246" },

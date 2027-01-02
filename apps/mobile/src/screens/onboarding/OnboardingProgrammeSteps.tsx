@@ -189,7 +189,6 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
   return (
     <View style={styles.stack}>
       {picks.map((pick) => {
-        const hint = poHint(pick.family, pick.choices, start);
         return (
           <View key={pick.family.family} style={styles.stack}>
             <RowGroup {...(pick.label ? { label: pick.label } : {})}>
@@ -206,9 +205,9 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
                 );
               })}
             </RowGroup>
-            {hint ? (
+            {pick.choices.length ? (
               <Txt variant="meta" tone="muted">
-                {hint}
+                {poHint(pick.family, pick.choices, start)}
               </Txt>
             ) : null}
           </View>

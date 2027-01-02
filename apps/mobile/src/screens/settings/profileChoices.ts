@@ -191,25 +191,30 @@ export function poLabel(family: ProgrammeFamily, programme: Programme): string {
   return familyNames(family).length > 1 ? `${programme.po.name} (${programme.name})` : programme.po.name;
 }
 
-/** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027", for some only on application; null where the app knows neither. */
+/**
+ * Which of a start's POs (`poChoices`, its own last) it puts the student under, so the default doesn't read as a guess: their
+ * start's own, or the next one where students had to ask to keep theirs (`onRequestBy`).
+ */
+export function poHint(family: ProgrammeFamily, choices: readonly Programme[], start: SemesterName): string {
+  const own = choices[choices.length - 1] as Programme;
+  const unasked = [...choices].reverse().find((programme) => !programme.po.onRequestBy);
+  const under = `Mit Studienbeginn ${start} studierst du nach der`;
+  return own.po.onRequestBy && unasked
+    ? `${under} ${poLabel(family, unasked)}, außer du hast bis ${fullDate(own.po.onRequestBy)} beantragt, nach der ${poLabel(family, own)} zu bleiben.`
+    : `${under} ${poLabel(family, own)}, außer du bist in eine neuere gewechselt.`;
+}
+
+/**
+ * When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027", with "nur auf Antrag" where its students had to
+ * ask to keep it; null where the app knows neither.
+ */
 export function poMeta(po: PoValidity): string | null {
   const line = joinParts(
     po.from ? `seit ${po.from}` : null,
     po.until ? `gilt bis ${fullDate(po.until)}` : null,
-    po.onApplicationBy ? `nur mit Antrag bis ${fullDate(po.onApplicationBy)}` : null,
+    po.onRequestBy ? `nur auf Antrag bis ${fullDate(po.onRequestBy)}` : null,
   );
   return line ? line.charAt(0).toUpperCase() + line.slice(1) : null;
-}
-
-/** What decides the PO under the PO step's rows, so the preselected one doesn't read as a guess. */
-export function poHint(family: ProgrammeFamily, choices: readonly Programme[], start: SemesterName): string | null {
-  const own = choices.filter(({ po }) => po.onApplicationBy === undefined).at(-1);
-  if (!own) return null;
-  const stay = choices.find(({ po }) => po.onApplicationBy !== undefined);
-  const unless = stay?.po.onApplicationBy
-    ? `hast bis ${fullDate(stay.po.onApplicationBy)} beantragt, in der ${poLabel(family, stay)} zu bleiben`
-    : "bist in eine neuere gewechselt";
-  return `Mit Studienbeginn ${start} studierst du nach der ${poLabel(family, own)}, außer du ${unless}.`;
 }
 
 /**

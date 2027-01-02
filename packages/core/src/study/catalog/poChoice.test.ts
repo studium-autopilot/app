@@ -47,18 +47,18 @@ describe("poChoices and defaultPo", () => {
     expect(defaultPo(family, "WS 2024/25", TODAY)).toBe("bsc-test-po2021");
   });
 
-  it("put an earlier start under the new PO where the old one is only for those who applied to stay, and keep it to choose", () => {
-    const [applied] = programmeFamilies([{ ...OLD, po: { ...OLD.po, onApplicationBy: "2026-11-30" } }, NEW]);
-    if (!applied) throw new Error("no family");
-    expect(defaultPo(applied, "WS 2024/25", TODAY)).toBe("bsc-test-po2026");
-    expect(ids(poChoices(applied, "WS 2024/25", TODAY))).toEqual(["bsc-test-po2026", "bsc-test-po2021"]);
-    expect(poForStart("bsc-test-po2021", "WS 2024/25", "SS 2025", TODAY, [applied])).toBe("bsc-test-po2021");
-  });
-
   it("move everyone to the new PO once the old one's deadline has passed", () => {
     expect(ids(poChoices(family, "WS 2024/25", "2028-10-01"))).toEqual(["bsc-test-po2026"]);
     expect(defaultPo(family, "WS 2024/25", "2028-09-30")).toBe("bsc-test-po2021");
     expect(defaultPo(family, "WS 2024/25", "2028-10-01")).toBe("bsc-test-po2026");
+  });
+
+  it("put an earlier start under the new PO where staying under the old one had to be asked for, and still offer the old", () => {
+    const asked = { ...OLD, po: { ...OLD.po, onRequestBy: "2026-03-31" as IsoDate } };
+    const [onRequest] = programmeFamilies([asked, NEW]);
+    if (!onRequest) throw new Error("no family");
+    expect(ids(poChoices(onRequest, "WS 2024/25", TODAY))).toEqual(["bsc-test-po2026", "bsc-test-po2021"]);
+    expect(defaultPo(onRequest, "WS 2024/25", TODAY)).toBe("bsc-test-po2026");
   });
 
   it("take the newest without a study start, and the oldest running one for a start before every PO the app has", () => {

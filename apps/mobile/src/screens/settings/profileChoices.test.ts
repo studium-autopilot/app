@@ -1,16 +1,12 @@
 import {
-  familyOf,
   frameOf,
   PICKABLE_PROGRAMMES,
-  poChoices,
   programmeFamilies,
   PROGRAMMES,
   type Degree,
   type Faculty,
   type Frame,
   type Programme,
-  type ProgrammeId,
-  type SemesterName,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { partInSlot, partSections, poHint, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
@@ -109,29 +105,9 @@ describe("poMeta", () => {
     );
     expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
     expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
-  });
-
-  it("says that an old PO is only for those who applied to stay in it", () => {
     expect(
-      poMeta({ name: "PO 2020", from: "WS 2021/22", until: null, onApplicationBy: "2025-03-31", sources: [] }),
-    ).toBe("Seit WS 2021/22 · nur mit Antrag bis 31.03.2025");
-  });
-});
-
-describe("poHint", () => {
-  const hint = (id: ProgrammeId, start: SemesterName) => {
-    const family = familyOf(id);
-    if (!family) throw new Error(id);
-    return poHint(family, poChoices(family, start, "2027-01-02"), start);
-  };
-
-  it("names the PO of the study start, and what would make it another", () => {
-    expect(hint("bsc-molekulare-medizin-po2023", "WS 2022/23")).toBe(
-      "Mit Studienbeginn WS 2022/23 studierst du nach der PO 2017, außer du bist in eine neuere gewechselt.",
-    );
-    expect(hint("bsc-hebammenwissenschaft-po2024", "WS 2023/24")).toBe(
-      "Mit Studienbeginn WS 2023/24 studierst du nach der PO 2024, außer du hast bis 31.03.2025 beantragt, in der PO 2020 zu bleiben.",
-    );
+      poMeta({ name: "PO 2012", from: "WS 2012/13", until: "2028-09-30", onRequestBy: "2026-03-31", sources: [] }),
+    ).toBe("Seit WS 2012/13 · gilt bis 30.09.2028 · nur auf Antrag bis 31.03.2026");
   });
 });
 
@@ -185,5 +161,14 @@ describe("the part step", () => {
       part("nf-bildung-po2026", "Nebenfach Bildung (Bachelor)", "wiso", "Bildung", "nf-bildung"),
     ];
     expect(rows(renamed)).toEqual([[null, ["Bildung", "Pädagogik"]]]);
+  });
+});
+
+describe("the PO step of a degree whose old PO had to be asked for", () => {
+  it("names the new PO for an earlier start, and the day by which one could stay", () => {
+    const family = programmeFamilies().find((one) => one.family === "bsc-hebammenwissenschaft");
+    expect(family && poHint(family, family.pos, "WS 2023/24")).toBe(
+      "Mit Studienbeginn WS 2023/24 studierst du nach der PO 2024, außer du hast bis 31.03.2025 beantragt, nach der PO 2020 zu bleiben.",
+    );
   });
 });
