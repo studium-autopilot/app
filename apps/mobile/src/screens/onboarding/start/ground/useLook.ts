@@ -5,6 +5,7 @@ import vollkorn from "../../../../../assets/fonts/VollkornLF-Medium.ttf";
 import { systemFace, type ROW_TYPE, type WorldFonts } from "../world/fonts";
 import { worldInk } from "../world/ink";
 import type { Measure } from "../world/names";
+import { ownPaints } from "../world/ownPaints";
 import { worldPaints } from "../world/paints";
 import { roadArt, type RoadHow } from "../world/recordRoad";
 import type { Road } from "../world/roadModel";
@@ -35,6 +36,8 @@ export function useLook() {
     const paints = later(() =>
       worldPaints(Skia, ink, fonts, { width, height, density: Math.min(3, PixelRatio.get()), ...light }),
     );
+    // A road is recorded while the ground draws: with the shared paints it would keep whatever alpha they have at that moment.
+    const recording = later(() => ownPaints(paints(), Skia));
     const wide = (line: keyof typeof ROW_TYPE) => (text: string) => {
       const font = paints().row[line];
       return font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, one) => sum + one, 0);
@@ -48,7 +51,7 @@ export function useLook() {
       ready: serif !== null,
       ...{ paints, roofs, column, hour, codes, key },
       measure: () => measure,
-      art: (road: Road, how?: RoadHow) => roadArt(Skia, road, { ink, fonts, paints: paints() }, column, how),
+      art: (road: Road, how?: RoadHow) => roadArt(Skia, road, { ink, fonts, paints: recording() }, column, how),
     };
     // The light is the first moment's: the sun doesn't move while the student answers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
