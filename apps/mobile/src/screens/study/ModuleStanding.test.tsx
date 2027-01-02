@@ -34,6 +34,7 @@ const standing = (state: ModuleState | undefined, shown: Exam | null = null, gra
       today={TODAY}
       scale={moduleScale(bundledCatalog("ecoba-po2023"), "B110")}
       gradeLacks={gradeLacks}
+      refused={null}
     />,
   );
 

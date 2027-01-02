@@ -7,7 +7,7 @@ import type { ModuleCode } from "../../moduleCode";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { trackRules } from "../rules/track";
 import type { ProgrammeCatalog, TrackChoice } from "../rules/types";
-import { examProcedureOf, studyRulesOf } from "./registry";
+import { examProcedureOf, generalPart, studyRulesOf } from "./registry";
 import type { ExamProcedure, StudyRules } from "./types";
 
 /**
@@ -23,13 +23,43 @@ function partOf(catalog: Pick<ProgrammeCatalog, "composition">, code: ModuleCode
   return catalog.composition?.parts.find(lists)?.id ?? null;
 }
 
-/** The exam rules a module's exams follow: its part's general part in a degree made of parts, else the programme's. */
+/** A programme's general part as it holds for one module: with the Orientierungsprüfung's retakes, the home's withdrawal. */
+function procedureFor(catalogId: string, code: ModuleCode | null | undefined): ExamProcedure | null {
+  const procedure = examProcedureOf(catalogId);
+  const rules = studyRulesOf(catalogId);
+  if (!procedure || !rules || !code) return procedure;
+  const retake = rules.orientationRetake?.modules.includes(code) ? rules.orientationRetake : null;
+  const home = rules.importedExams?.modules.includes(code) ? generalPart(rules.importedExams.procedure) : null;
+  if (!retake && !home) return procedure;
+  return {
+    ...procedure,
+    ...(retake ? { retake } : {}),
+    ...(home ? { withdrawal: home.withdrawal, illness: home.illness, noShow: home.noShow } : {}),
+  };
+}
+
+/**
+ * The exam rules a module's exams follow: its part's general part in a degree made of parts, else the programme's, with what the
+ * ordinance sets apart for the module. Every reader of a retake or a withdrawal asks here.
+ */
 export function moduleProcedureOf(
   catalog: Pick<ProgrammeCatalog, "id" | "composition">,
   code: ModuleCode | null | undefined,
 ): ExamProcedure | null {
   const part = code ? partOf(catalog, code) : null;
-  return (part === null ? null : examProcedureOf(part)) ?? examProcedureOf(catalog.id);
+  return (part === null ? null : procedureFor(part, code)) ?? procedureFor(catalog.id, code);
+}
+
+/** The programmes of the degree under a general part (its parts, else itself), for what their rules set apart from it. */
+export function rulesUnder(
+  catalog: Pick<ProgrammeCatalog, "id" | "composition">,
+  procedure: ExamProcedure,
+): StudyRules[] {
+  const ids = catalog.composition?.parts.map((part) => part.id) ?? [catalog.id];
+  return ids.flatMap((id) => {
+    const rules = studyRulesOf(id);
+    return rules?.procedure === procedure.id ? [rules] : [];
+  });
 }
 
 /** A general part the degree's exams follow and the names of the parts studied under it; none named where there is only one. */
