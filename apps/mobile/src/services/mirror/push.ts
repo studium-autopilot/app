@@ -273,6 +273,7 @@ async function contact(
   if (plan.length) await write({ known: [...known], oddSizes: Object.fromEntries(oddSizes) });
   await announce(plan);
   const tried = new Set<string>();
+  let falseSizes = true;
   for (const planned of plan) {
     if (over()) break;
     // Several files can have these bytes: one that can't be read now (iCloud's placeholder) holds back none of the others.
@@ -299,10 +300,14 @@ async function contact(
     if (problem) return stop(problem, { contactAt, known: [...known] });
     known.add(blob.entry.sha256);
     gone.delete(blob.entry.sha256);
-    // It went up again for its size, and the server names the same one for the whole file: that says nothing about this file, which
-    // would go up at every push otherwise.
-    const was = odd.get(blob.entry.sha256);
-    if (was !== undefined && (await head(blob.entry.sha256))?.size === was) oddSizes.set(blob.entry.sha256, was);
+    // The server took it whole, so another size it names now is no reason to send it again: it would go up at every push, and one
+    // that breaks off takes the place of the whole one. Asked for the first upload of a push, and for the others if that one's is
+    // wrong or theirs was.
+    if (falseSizes || odd.has(blob.entry.sha256)) {
+      const size = (await head(blob.entry.sha256))?.size;
+      falseSizes = size !== undefined && size !== blob.bytes.length;
+      if (falseSizes && size !== undefined) oddSizes.set(blob.entry.sha256, size);
+    }
     // The status line counts along ("Kopiert … · 12 von 46 Unterlagen").
     const { files, pending } = keep();
     await write({

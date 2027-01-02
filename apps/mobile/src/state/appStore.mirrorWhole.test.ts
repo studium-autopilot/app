@@ -241,10 +241,10 @@ describe("a server that tells false sizes", () => {
     writeFileSync(pdfs(documents)[1] ?? "", MORE);
     let uploads = 0;
     state.onUpload = () => {
-      if (++uploads === 4) state.cutsUpload = "lost";
+      if (++uploads === 12) state.cutsUpload = "lost";
     };
     for (let i = 0; i < 4; i++) await refreshed(store, state);
-    expect(uploads).toBeGreaterThan(4);
+    expect(uploads).toBeGreaterThan(12);
     for (const sha of onServer(server).blobs)
       expect(
         createHash("sha256")

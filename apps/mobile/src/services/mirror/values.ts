@@ -41,8 +41,8 @@ export interface MirrorValues {
   /** What the manifest last sent names: should it be cut off on its way, nothing else knows the files only the server has. */
   named: readonly ManifestFile[];
   /**
-   * The sizes a server names that tells false ones, by blob: it took the file whole and named the same wrong size as before. One
-   * that differs from this is a part, as anywhere else.
+   * The sizes a server names that tells false ones, by blob: what it said right after it took the file whole. Another one than
+   * this is a part, as anywhere else.
    */
   oddSizes: Readonly<Record<string, number>>;
   /** The annotated files this device put there (`mirrorKeep.ts`), from the folder `place` only. */

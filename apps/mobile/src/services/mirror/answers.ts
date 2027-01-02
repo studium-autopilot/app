@@ -34,7 +34,7 @@ interface BlobQuestion {
 
 /**
  * Asks for every blob not in `known`, and for those of `again`. In `gone`: what isn't there, or only as a part nothing can
- * complete. In `odd`: what is there with another size than it has, and that size.
+ * complete. In `odd`: what is there with another size than it has.
  */
 export async function askForBlobs({
   entries,
@@ -46,9 +46,9 @@ export async function askForBlobs({
   again,
   head,
   over,
-}: BlobQuestion): Promise<{ gone: Set<string>; odd: Map<string, number>; problem: AnswerProblem | null }> {
+}: BlobQuestion): Promise<{ gone: Set<string>; odd: Set<string>; problem: AnswerProblem | null }> {
   const gone = new Set<string>();
-  const odd = new Map<string, number>();
+  const odd = new Set<string>();
   // One that is there, but not whole, or nothing says that it is, is neither known, so it goes up again and replaces nothing, nor gone.
   const asked = new Set<string>();
   const here = new Set(entries.map((entry) => entry.sha256));
@@ -75,7 +75,7 @@ export async function askForBlobs({
     }
     known.delete(sha);
     oddSizes.delete(sha);
-    if (answer?.status === 200 && answer.size !== undefined) odd.set(sha, answer.size);
+    if (answer?.status === 200 && answer.size !== undefined) odd.add(sha);
     if (answer?.status !== 200) gone.add(sha);
     // No list names it, and this device has the file with other content or not at all: nothing can complete a part. Without a
     // size it may be the whole one, which counts only while the file is out of reach.
