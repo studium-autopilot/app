@@ -11,7 +11,6 @@ import {
   type Faculty,
   type IsoDate,
   type PartRole,
-  type PoValidity,
   type Programme,
   type ProgrammeId,
   type ProgrammeCatalog,
@@ -19,7 +18,7 @@ import {
   type SemesterName,
   type TrackChoice,
 } from "@studium-autopilot/core";
-import { fullDate, joinParts, TRACK_OPEN } from "../../ui/text";
+import { TRACK_OPEN } from "../../ui/text";
 
 /** The current winter semester (in a summer semester the one before): the default study start. */
 export function defaultStudyStart(today: IsoDate): SemesterName {
@@ -183,17 +182,11 @@ export function renamedLine({ name, family }: PickerRow): string | null {
 }
 
 /**
- * A PO as the PO step and the Prüfungsordnung row name it: "PO 2018", for a renamed programme with the name it carries under
+ * A PO as the first start and the Prüfungsordnung row name it: "PO 2018", for a renamed programme with the name it carries under
  * that PO ("PO 2018 (B.A. Erziehungswissenschaft)"), so the student sees which one was theirs.
  */
 export function poLabel(family: ProgrammeFamily, programme: Programme): string {
   return familyNames(family).length > 1 ? `${programme.po.name} (${programme.name})` : programme.po.name;
-}
-
-/** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027"; null where the app knows neither. */
-export function poMeta(po: PoValidity): string | null {
-  const line = joinParts(po.from ? `seit ${po.from}` : null, po.until ? `gilt bis ${fullDate(po.until)}` : null);
-  return line ? line.charAt(0).toUpperCase() + line.slice(1) : null;
 }
 
 /**

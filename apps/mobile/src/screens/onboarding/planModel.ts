@@ -11,13 +11,9 @@ import {
   type TrackChoice,
 } from "@studium-autopilot/core";
 
-/** What stands where the plan depends on the Variante. */
-export const OPEN_LABEL = "je nach Variante";
 /** Several areas to choose from, by name only while the names stay shorter than this. */
 const FREE_LABEL = "Module nach Wahl";
 const AREAS = 48;
-/** Two lines under a phone's plan, on the narrowest too: longer, they would take the plan's own room. */
-const LINE = 84;
 
 export interface PlanBlock {
   key: string;
@@ -81,39 +77,3 @@ export function planOf(
     }),
   }));
 }
-
-/**
- * "3. Semester: Makro II, Quant. Methoden, Mikro II": the names a phone's columns have no room for, as many as two lines hold,
- * and how many more there are; null outside the plan. Modules come before the areas to choose from, whose names run long.
- */
-export function semesterLine(plan: readonly PlanSemester[], n: number): string | null {
-  const semester = plan.find((one) => one.n === n);
-  if (!semester) return null;
-  const head = `${n}. Semester: `;
-  const known = semester.blocks.filter((block) => !block.open);
-  if (known.length === 0) return head + OPEN_LABEL;
-  const inOrder = [...known.filter((block) => block.code !== null), ...known.filter((block) => block.code === null)];
-  const names = [...new Set(inOrder.map((block) => block.name))];
-  if (`${head}${names.join(", ")}`.length <= LINE) return head + names.join(", ");
-  const shown: string[] = [];
-  for (const name of names) if (`${head}${[...shown, name].join(", ")} und 9 weiteres`.length <= LINE) shown.push(name);
-  if (shown.length === 0) return head + FREE_LABEL;
-  const more = names.length - shown.length;
-  return `${head}${shown.join(", ")} und ${more} ${more === 1 ? "weiteres" : "weitere"}`;
-}
-
-/** Neighbouring semesters that wait for the Variante as one stretch, the others and the student's own (`now`) each on its own. */
-export function stretches(plan: readonly PlanSemester[], now: number | null): PlanSemester[][] {
-  const out: PlanSemester[][] = [];
-  const open = (semester?: PlanSemester) => Boolean(semester?.blocks.length && semester.blocks.every((b) => b.open));
-  for (const semester of plan) {
-    const last = out[out.length - 1];
-    if (last && open(semester) && open(last[0]) && semester.n !== now && last[0]?.n !== now) last.push(semester);
-    else out.push([semester]);
-  }
-  return out;
-}
-
-/** The tallest semester's ECTS, at least a full one's: what the stage's height stands for. */
-export const planHeight = (plan: readonly PlanSemester[]): number =>
-  Math.max(30, ...plan.map((semester) => semester.blocks.reduce((sum, block) => sum + block.ects, 0)));

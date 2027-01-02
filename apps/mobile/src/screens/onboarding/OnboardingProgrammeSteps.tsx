@@ -4,8 +4,6 @@ import {
   programmeFamilies,
   PROGRAMMES,
   programmeOf,
-  semesterOfDate,
-  studySemesterNumber,
   type Degree,
   type IsoDate,
   type Programme,
@@ -13,32 +11,21 @@ import {
   type ProgrammeId,
   type SemesterName,
 } from "@studium-autopilot/core";
-import * as Haptics from "expo-haptics";
 import { useState } from "react";
-import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { RADIUS, Row, RowGroup, SearchField, Segmented, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
-import { useNow } from "../model/useNow";
+import { Row, RowGroup, SearchField, Segmented, SPACE, Txt } from "../../ui";
 
-import {
-  poLabel,
-  poMeta,
-  programmeGroups,
-  renamedLine,
-  rowNames,
-  studyStartChoices,
-  type PickerRow,
-} from "../settings/profileChoices";
+import { programmeGroups, renamedLine, rowNames, type PickerRow } from "../settings/profileChoices";
 import { programmeHits } from "../settings/programmeHits";
 import { noProgrammeInAppText, PROGRAMME_SEARCH_PLACEHOLDER } from "../settings/programmeText";
 
 import { MissingProgramme, type MissingChoice } from "./MissingProgramme";
-import { studyYears } from "./onboardingSteps";
 
 /**
  * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list; a tab
  * with programmes of several faculties groups them under the faculty. Each programme stands once: the caller picks its PO by the
- * study start (`defaultPo`), and the PO step asks only where two fit. Under the list "Mein Studiengang fehlt" (`MissingProgramme`),
+ * study start (`defaultPo`), and the first start asks only where two fit. Under the list "Mein Studiengang fehlt" (`MissingProgramme`),
  * where the student picks their programme from the university's list: one the app doesn't have picks the app's restricted mode,
  * one it has picks its family, as a row of the list would. A row leaves out the degree every
  * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. A renamed programme has a row under
@@ -128,7 +115,7 @@ export function ProgrammeStep({
   );
 }
 
-/** One part's Prüfungsordnung choice in `PoStep`. */
+/** One part's Prüfungsordnung to choose. */
 export interface PoPick {
   /** Heading for the row group when picking a part's PO alongside another or on its own. */
   label?: string;
@@ -138,7 +125,7 @@ export interface PoPick {
   onChange: (po: ProgrammeId) => void;
 }
 
-/** Builds the PO choice groups for `PoStep` across Part 0 and the partner part (wherever `poChoices` leaves >1 PO). */
+/** The regulations to choose from, for the programme and for its partner part, wherever `poChoices` leaves more than one. */
 export function buildPoPicks(input: {
   programmeId: ProgrammeId;
   partnerId: ProgrammeId | undefined;
@@ -179,131 +166,6 @@ export function buildPoPicks(input: {
   ];
 }
 
-/**
- * The Prüfungsordnung, where the study start leaves two or more (`poChoices`) for the main programme or the partner part: each
- * part's start default preselected alongside the newer ones an earlier student may have switched to. Under each what decides it,
- * so the default doesn't read as a guess. A renamed programme's POs carry the name of each (`poLabel`).
- */
-export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: SemesterName }) {
-  return (
-    <View style={styles.stack}>
-      {picks.map((pick) => {
-        const own = pick.choices[pick.choices.length - 1];
-        return (
-          <View key={pick.family.family} style={styles.stack}>
-            <RowGroup {...(pick.label ? { label: pick.label } : {})}>
-              {pick.choices.map((programme) => {
-                const meta = poMeta(programme.po);
-                return (
-                  <Row
-                    key={programme.id}
-                    title={poLabel(pick.family, programme)}
-                    {...(meta ? { meta } : {})}
-                    end={{ kind: "pick", picked: pick.value === programme.id }}
-                    onPress={() => pick.onChange(programme.id)}
-                  />
-                );
-              })}
-            </RowGroup>
-            {own ? (
-              <Txt variant="meta" tone="muted">
-                {`Mit Studienbeginn ${start} studierst du nach der ${poLabel(pick.family, own)}, außer du bist in eine neuere gewechselt.`}
-              </Txt>
-            ) : null}
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
-/**
- * The thirteen study starts as a table of study years (`studyYears`): winter semesters on the left, the summer semester after
- * each on the right, newest first, so a student finds the year they began in before the term. Under it the Fachsemester the
- * choice makes of today, so the pick says what it does.
- */
-export function StartStep({ value, onChange }: { value: SemesterName; onChange: (start: SemesterName) => void }) {
-  const { today } = useNow();
-  const study = useSnapshotSelector((s) => s.study);
-  const now = semesterOfDate(today);
-  const number = studySemesterNumber({ ...study.profile, studyStart: value, leaveSemesters: [] }, today, now);
-  return (
-    <View style={styles.stack}>
-      <View style={styles.table} accessibilityRole="radiogroup">
-        {studyYears(studyStartChoices(today)).map((year) => (
-          <View key={year.winter ?? year.summer} style={styles.year}>
-            <SemesterCell name={year.winter} chosen={value} onChange={onChange} />
-            <SemesterCell name={year.summer} chosen={value} onChange={onChange} />
-          </View>
-        ))}
-      </View>
-      <Txt variant="meta" tone="muted">
-        {number ? `Jetzt im ${number}. Fachsemester` : `1. Fachsemester ab ${value}`}
-      </Txt>
-    </View>
-  );
-}
-
-/** A cell of the study start table: the chosen one on the `selection` tone, as a chosen chip; an empty cell keeps its place. */
-function SemesterCell({
-  name,
-  chosen,
-  onChange,
-}: {
-  name: SemesterName | null;
-  chosen: SemesterName;
-  onChange: (start: SemesterName) => void;
-}) {
-  const { colors } = useTheme();
-  // An empty cell takes a cell's frame and padding unseen: flex shares out the room after them, so a lone cell would grow wider.
-  if (!name) return <View style={[styles.cellSlot, styles.cell, styles.emptyCell]} />;
-  const selected = name === chosen;
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      onPress={() => {
-        void Haptics.selectionAsync();
-        onChange(name);
-      }}
-      style={({ pressed }) => [
-        styles.cellSlot,
-        styles.cell,
-        {
-          borderColor: selected ? colors.selection : colors.borderStrong,
-          backgroundColor: selected ? colors.selection : pressed ? colors.surface2 : colors.card,
-        },
-      ]}
-    >
-      <Txt variant="title500" tone={selected ? "onSelection" : "text"} tabular center>
-        {name}
-      </Txt>
-      {selected ? <SelectionRing radius={RADIUS.control} over={CELL_FRAME} /> : null}
-    </Pressable>
-  );
-}
-
-/** A cell's frame: the unchosen one's line, which a chosen one's ring covers. */
-const CELL_FRAME = 1;
-
-/**
- * The Varianten of the programme and "noch offen" as rows with a check on the chosen one, the pick list of Studiengang and
- * Unterlagen (the step is left out where there is one Variante).
- */
 const styles = StyleSheet.create({
   stack: { gap: SPACE.l },
-  pair: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.l },
-  half: { flex: 1 },
-  table: { gap: SPACE.s },
-  year: { flexDirection: "row", gap: SPACE.s },
-  // Taller than a form's chip: these are the step's whole answer, at a tap target's height and more.
-  cellSlot: { flex: 1, minHeight: 48 },
-  cell: {
-    borderWidth: CELL_FRAME,
-    borderRadius: RADIUS.control,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: SPACE.s,
-  },
-  emptyCell: { borderColor: "transparent" },
 });

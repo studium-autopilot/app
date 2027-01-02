@@ -8,7 +8,7 @@ import {
   type StudyProfile,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { choosesThesisLater, planOf as planOrNone, semesterLine, stretches } from "./planModel";
+import { choosesThesisLater, planOf as planOrNone } from "./planModel";
 
 const study = (programme: string, parts?: StudyProfile["parts"]) => {
   const profile = { programme, ...(parts ? { parts } : {}) } as StudyProfile;
@@ -16,24 +16,13 @@ const study = (programme: string, parts?: StudyProfile["parts"]) => {
 };
 const planOf = (...of: Parameters<typeof planOrNone>) => planOrNone(...of) ?? [];
 const ecoba = study("ecoba-po2023");
-const shape = (track: string, now: number | null) =>
-  stretches(planOf(ecoba, track), now).map((stretch) => stretch.map((semester) => semester.n));
 
-describe("the plan on the first start's stage", () => {
-  it("leaves open what depends on the Variante, as one stretch, until it is chosen", () => {
-    expect(shape("open", null)).toEqual([[1], [2], [3, 4, 5], [6]]);
-    expect(shape("economics", null)).toEqual([[1], [2], [3], [4], [5], [6]]);
-  });
-
-  it("keeps the student's own semester apart from the open ones round it", () => {
-    expect(shape("open", 4)).toEqual([[1], [2], [3], [4], [5], [6]]);
-  });
-
-  it("names a semester's modules, says so where it is open, and nothing outside the plan", () => {
-    const plan = planOf(ecoba, "open");
-    expect(semesterLine(plan, 1)).toBe("1. Semester: BWL, Mathe, Datenanalyse, VWL, Jahresabschluss");
-    expect(semesterLine(plan, 3)).toBe("3. Semester: je nach Variante");
-    expect(semesterLine(plan, 9)).toBeNull();
+describe("the plan of a programme", () => {
+  it("leaves open what depends on the Variante until it is chosen", () => {
+    const open = (track: string) =>
+      planOf(ecoba, track).flatMap(({ n, blocks }) => (blocks.some((block) => block.open) ? [n] : []));
+    expect(open("open")).toEqual([3, 4, 5]);
+    expect(open("economics")).toEqual([]);
   });
 
   it("has something to draw for every programme of the app", () => {
@@ -43,18 +32,6 @@ describe("the plan on the first start's stage", () => {
 
   it("has no plan to draw, instead of an empty one, for a Variante the catalog has none for", () => {
     expect(planOrNone(study("msc-international-business-po2023"), "doubleDegreeWithLanguage")).toBeNull();
-  });
-
-  it("keeps the line to two lines of a phone for every programme, and counts what they don't hold", () => {
-    const lines = PROGRAMMES.flatMap(({ id }) => {
-      const one = study(id);
-      return [...one.catalog.tracks.map((track) => track.id), "open"].flatMap((track) => {
-        const plan = planOf(one, track);
-        return plan.map(({ n }) => semesterLine(plan, n) ?? "");
-      });
-    });
-    expect(lines.filter((line) => line.length > 84)).toEqual([]);
-    expect(lines).toContain("1. Semester: Einf. Methodik, Einf. Antike, Einf. Neuzeit und 1 weiteres");
   });
 
   it("never says a Lehramt degree waits for a Variante: its thesis is one block, whichever subject it is written in", () => {

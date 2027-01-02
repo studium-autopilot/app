@@ -1,5 +1,5 @@
 /** Journey definitions (Studium and a module's page) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
+import { aria, byHand, expect, IPHONE, MENU, monday, programme, tap } from "../journeys-args.mjs";
 
 export const studyJourneys = [
   {
@@ -34,15 +34,7 @@ export const studyJourneys = [
       ...monday("14:00"),
       ...IPHONE,
       "--no-demo",
-      ...tap("Los geht"),
-      "--field",
-      "Studiengang suchen",
-      "--type",
-      "european economics",
-      "--tap-exact",
-      "M.Sc. European Economics",
-      ...Array(4).fill(["--tap-exact", "Weiter"]).flat(),
-      ...tap("Später"),
+      ...byHand(programme("european economics", "M.Sc. European Economics"), "noch offen"),
       "--link",
       "/studium",
       ...aria('button "53 wählbare Module" - text: Tag 47 von 731'),

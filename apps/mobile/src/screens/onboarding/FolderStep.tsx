@@ -15,7 +15,7 @@ export interface FolderPick {
 /**
  * Android's storage step asks for the folder the documents go to (`folderChoice`). Its state is read as the step opens, so after a
  * reinstall the step shows the folder whose grant is gone and the picker opens on it again; the step's button picks until a
- * folder is ready (`OnboardingScreen`). Einstellungen' row picks the same way, and reads the state again when `recheck` changes
+ * folder is ready (`start/pages/FolderPage`). Einstellungen' row picks the same way, and reads the state again when `recheck` changes
  * (a refresh that started or ended).
  */
 export function useFolderPick(recheck?: unknown): FolderPick | null {
