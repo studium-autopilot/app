@@ -9,6 +9,7 @@ const DAY = 86_400_000;
 /** Card, reveal button and ratings share one centred column on wide screens. */
 export const WIDE = 700;
 export const EMPTY: LearningSessionSnapshot = {
+  showing: 0,
   card: null,
   preview: null,
   done: 0,
@@ -19,6 +20,8 @@ export const EMPTY: LearningSessionSnapshot = {
   checkpoint: false,
   mode: "learn",
   forgotten: 0,
+  more: null,
+  summary: { answers: 0, correct: 0, timeMs: 0, learnt: 0 },
 };
 export const noop = () => () => undefined;
 /** Üben knows only "again" and "knew it". */
@@ -51,11 +54,11 @@ export const nextLabel = (state: CardState, now: number) => {
 
 /**
  * Full screen: the card, tap to reveal, four ratings with the next interval under each, "gelernt" where the rating makes the card
- * learnt (Üben: Nochmal and Gewusst; Abfragen: Vergessen and Gewusst, and at the end how many went back to Lernen), undo, a
- * menu for the card on screen (Bearbeiten, Aussetzen, Bis morgen zurückstellen), progress "12 / 40" in cards (a card counts once
- * it is done for today, so Nochmal never moves the 40). When only learning steps longer than the 20 minutes a step may come
- * early are left, it says when they come back and goes on by itself. Reaching the daily goal stops at "Tagesziel erreicht."
- * with Weiter lernen and Für heute beenden.
+ * learnt (Üben: Nochmal and Gewusst; Abfragen: Vergessen and Gewusst, and at the end how many went back to Lernen), undo, a menu
+ * for the card on screen (Bearbeiten, Aussetzen, Bis morgen zurückstellen), progress "12 / 40" in cards (a card counts once it is
+ * done for today, so Nochmal never moves the 40). Undo takes back ratings, Aussetzen and Zurückstellen in turn. When only learning
+ * steps longer than the 20 minutes a step may come early are left, it says when they come back and goes on by itself. Reaching the
+ * daily goal stops at "Tagesziel erreicht." with Weiter lernen and Für heute beenden.
  */
 export const learningSessionStyles = StyleSheet.create({
   screen: { flex: 1, gap: SPACE.m },

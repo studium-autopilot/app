@@ -131,6 +131,19 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
     expect(onChange).toHaveBeenCalledWith("");
   });
 
+  it("SearchField tells a page of its on-screen keyboard, and never on the web, which has none", () => {
+    const heard = vi.fn();
+    const field = (os: "ios" | "web") =>
+      renderUi(<SearchField value="" onChange={vi.fn()} onKeyboard={heard} placeholder="Suchen" />, { os }).findByType(
+        "TextInput",
+      ).props as { onFocus?: () => void; onBlur?: () => void };
+    field("ios").onFocus?.();
+    expect(heard).toHaveBeenLastCalledWith(true);
+    field("ios").onBlur?.();
+    expect(heard).toHaveBeenLastCalledWith(false);
+    expect([field("web").onFocus, field("web").onBlur]).toEqual([undefined, undefined]);
+  });
+
   it("NewsDot is a small round dot in the theme's info colour, silent for screen readers", () => {
     for (const [scheme, palette] of [
       ["light", PALETTES.obsidianLight],

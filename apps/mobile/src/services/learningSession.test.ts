@@ -1,37 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
-import { createAppStore, type AppStoreHandle } from "../state/appStore";
-import { createTestEnvironment } from "./testing/nodeDeps";
+import { close, closeStores, twoCards } from "./testing/cardStore";
 
-const stores: AppStoreHandle[] = [];
-afterEach(async () => {
-  while (stores.length) await stores.pop()?.close();
-});
-
-/** A restart: the store closes before the test's end. */
-async function close(store: AppStoreHandle) {
-  stores.splice(stores.indexOf(store), 1);
-  await store.close();
-}
-
-/** A store with one deck of two basic cards and a clock the test moves. */
-async function twoCards() {
-  let now = Date.UTC(2026, 10, 9, 9, 0);
-  const clock = { now: () => now };
-  const env = createTestEnvironment();
-  const open = async () => {
-    const opened = createAppStore({ ...env.deps(clock), autoRefresh: false });
-    stores.push(opened);
-    await opened.ready;
-    return opened;
-  };
-  const store = await open();
-  const deckId = await store.actions.learning.addDeck({ title: "Statistik", moduleCode: "S110" });
-  await (
-    await store.actions.learning.previewImport(deckId, "Mittelwert :: Summe durch n\n\nMedian :: der mittlere Wert")
-  ).apply();
-  return { store, env, open, deckId, advance: (ms: number) => (now += ms) };
-}
+afterEach(closeStores);
 
 describe("learning session", () => {
   it("rates the card on screen even when a learning step falls due before the answer", async () => {
@@ -164,79 +135,155 @@ describe("learning session", () => {
     expect(events[1]!.t).toBeGreaterThan(events[0]!.t);
   });
 
-  it("brings a deleted card back with Rückgängig, with its review history, also after a restart", async () => {
-    const { store, open } = await twoCards();
-    const session = await store.actions.learning.startLearning({});
-    const rated = session.getSnapshot().card!;
-    await session.answer(3, 3000);
-    session.close();
-    const deckId = rated.deckId;
-    const order = store
-      .getSnapshot()
-      .learning.notes(deckId)
-      .map((n) => n.id);
-    const before = store
-      .getSnapshot()
-      .learning.notes(deckId)
-      .find((n) => n.id === rated.noteId);
-    await store.actions.learning.deleteNote(rated.noteId);
-    expect(
-      store
-        .getSnapshot()
-        .learning.notes(deckId)
-        .map((n) => n.id),
-    ).not.toContain(rated.noteId);
-    await store.actions.learning.restoreNote(rated.noteId);
-    const back = (s: typeof store) => ({
-      note: s
-        .getSnapshot()
-        .learning.notes(deckId)
-        .find((n) => n.id === rated.noteId),
-      cards: s.getSnapshot().learning.noteCards(rated.noteId),
-    });
-    expect(back(store).note).toEqual(before);
-    expect(back(store).cards).toMatchObject([{ cardId: rated.cardId, status: expect.not.stringMatching(/^new$/) }]);
-    expect(back(store).cards[0]!.reviews).toHaveLength(1);
-    // The restored note stands where it stood.
-    expect(
-      store
-        .getSnapshot()
-        .learning.notes(deckId)
-        .map((n) => n.id),
-    ).toEqual(order);
-    await close(store);
-    const again = await open();
-    expect(back(again).note).toEqual(before);
-    expect(back(again).cards[0]!.reviews).toHaveLength(1);
-  });
-
-  it("brings a deleted last card back after the card added since, never on its place (review r2: A:0 B:1 D:2 C:2)", async () => {
+  it("puts a card on screen anew when it comes straight back, so its answer hides again", async () => {
     const { store, deckId } = await twoCards();
-    await store.actions.learning.addNote(deckId, { kind: "basic", front: "Modus", back: "der häufigste Wert" });
-    const notes = () =>
-      store
-        .getSnapshot()
-        .learning.notes(deckId)
-        .map((n) => `${n.front}:${n.position}`);
-    expect(notes()).toEqual(["Mittelwert:0", "Median:1", "Modus:2"]);
-    const last = store.getSnapshot().learning.notes(deckId)[2]!.id;
-    await store.actions.learning.deleteNote(last);
-    await store.actions.learning.addNote(deckId, { kind: "basic", front: "Spannweite", back: "Maximum minus Minimum" });
-    await store.actions.learning.restoreNote(last);
-    expect(notes()).toEqual(["Mittelwert:0", "Median:1", "Spannweite:2", "Modus:3"]);
-  });
-
-  it("doesn't bring a card back into its deck deleted since", async () => {
-    const { store, open, deckId } = await twoCards();
     const [first] = store.getSnapshot().learning.notes(deckId);
     await store.actions.learning.deleteNote(first!.id);
-    await store.actions.learning.deleteDeck(deckId);
-    await store.actions.learning.restoreNote(first!.id);
-    expect(store.getSnapshot().learning.notes(deckId)).toEqual([]);
-    expect(store.getSnapshot().learning.noteCards(first!.id)).toEqual([]);
+    const session = await store.actions.learning.startLearning({});
+    const before = session.getSnapshot();
+    await session.answer(1, 2000);
+    const after = session.getSnapshot();
+    // Neither the card nor the count of done cards tells the two apart.
+    expect([after.card?.cardId, after.done]).toEqual([before.card?.cardId, before.done]);
+    expect(after.showing).toBeGreaterThan(before.showing);
+    // Planned again under an open answer (a sync, the card sheet), it is still the same showing.
+    await session.refresh();
+    expect(session.getSnapshot().showing).toBe(after.showing);
+  });
+
+  it("takes back a suspended and a buried card as it takes back an answer, latest first", async () => {
+    const { store, open } = await twoCards();
+    const session = await store.actions.learning.startLearning({});
+    const first = session.getSnapshot().card!;
+    await session.setCard("suspend");
+    const second = session.getSnapshot().card!;
+    await session.answer(4, 1000);
+    expect(session.getSnapshot()).toMatchObject({ card: null, done: 1, canUndo: true });
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ card: { cardId: second.cardId }, done: 0, canUndo: true });
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ card: { cardId: first.cardId }, remaining: 2, canUndo: false });
+    await session.setCard("bury");
+    await session.undo();
+    const status = (s: typeof store) => s.getSnapshot().learning.noteCards(first.noteId)[0]?.status;
+    expect(status(store)).toBe("new");
+    // The log says so too, not only this session.
     await close(store);
-    const again = await open();
-    expect(again.getSnapshot().learning.notes(deckId)).toEqual([]);
-    expect(again.getSnapshot().learning.noteCards(first!.id)).toEqual([]);
+    expect(status(await open())).toBe("new");
+  });
+
+  it("takes back a card suspended before the learning day ended, past the answers of that day", async () => {
+    const { store, advance } = await twoCards();
+    const session = await store.actions.learning.startLearning({});
+    const { noteId } = session.getSnapshot().card!;
+    await session.setCard("suspend");
+    await session.answer(3, 1000);
+    advance(24 * 60 * 60_000);
+    await session.refresh();
+    expect(session.getSnapshot()).toMatchObject({ done: 0, canUndo: true });
+    await session.undo();
+    expect(store.getSnapshot().learning.noteCards(noteId)[0]?.status).toBe("new");
+    expect(session.getSnapshot().canUndo).toBe(false);
+  });
+
+  it("keeps the choice to go on past the goal when a card suspended before it comes back", async () => {
+    const { store, deckId } = await twoCards();
+    await store.actions.learning.addNote(deckId, { kind: "basic", front: "Modus", back: "häufigster Wert" });
+    await store.actions.learning.setLearningOptions({ dailyGoal: 1 });
+    const session = await store.actions.learning.startLearning({});
+    await session.setCard("suspend");
+    await session.answer(4, 1000);
+    expect(session.getSnapshot().checkpoint).toBe(true);
+    await session.keepGoing();
+    await session.undo();
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 3, canUndo: false });
+    await session.answer(4, 1000);
+    expect(session.getSnapshot()).toMatchObject({ checkpoint: false, done: 1, remaining: 2 });
+  });
+
+  it("practises one module's cards only", async () => {
+    const { store } = await twoCards();
+    const other = await store.actions.learning.addDeck({ title: "Mathe", moduleCode: "B110" });
+    await store.actions.learning.addNote(other, { kind: "basic", front: "a", back: "b" });
+    const key = store.getSnapshot().learning.decks.find((row) => row.deck.id === other)!.deck.moduleCode!;
+    const session = await store.actions.learning.startLearning({ limitKey: key, practice: true });
+    expect(session.getSnapshot()).toMatchObject({ remaining: 1, card: { deckId: other } });
+  });
+
+  it("counts a learning step that comes back later today", async () => {
+    const { store } = await twoCards();
+    await store.actions.learning.setLearningOptions({ learningSteps: [60], newPerModule: 1 });
+    const session = await store.actions.learning.startLearning({});
+    expect(store.getSnapshot().learning.laterToday).toBe(0);
+    await session.answer(1, 1000);
+    expect(store.getSnapshot().learning).toMatchObject({ laterToday: 1, due: { learning: 0 } });
+  });
+
+  it("brings back the round a check answer was given in, also after going on with the next one", async () => {
+    const { store, deckId, advance } = await twoCards();
+    const { learning } = store.actions;
+    const text = Array.from({ length: 23 }, (_, i) => `Frage ${i} :: Antwort ${i}`).join("\n\n");
+    await (await learning.previewImport(deckId, text)).apply();
+    await learning.setLearningOptions({ newPerModule: 100 });
+    // Always "Einfach" until every card is learnt.
+    for (let day = 0; day < 40; day++) {
+      const lesson = await learning.startLearning({});
+      while (lesson.getSnapshot().card) await lesson.answer(4, 1000);
+      lesson.close();
+      advance(24 * 3_600_000);
+    }
+    const session = await learning.startLearning({ check: true });
+    const size = session.getSnapshot().remaining;
+    expect(size).toBe(20);
+    let last = "";
+    while (session.getSnapshot().card) {
+      last = session.getSnapshot().card!.cardId;
+      await session.answer(3, 1000);
+    }
+    await session.goOn();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 5, done: size });
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 1, done: size - 1, card: { cardId: last } });
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 2, done: size - 2 });
+  });
+
+  it("sums up a finished session and goes on with new cards the daily limit held back", async () => {
+    const { store } = await twoCards();
+    await store.actions.learning.setLearningOptions({ newPerModule: 1 });
+    const session = await store.actions.learning.startLearning({});
+    await session.answer(4, 3000);
+    expect(session.getSnapshot()).toMatchObject({
+      card: null,
+      done: 1,
+      more: { kind: "new", count: 1 },
+      summary: { answers: 1, correct: 1, timeMs: 3000 },
+    });
+    await session.goOn();
+    expect(session.getSnapshot()).toMatchObject({ done: 1, remaining: 1, more: null });
+    await session.answer(4, 1000);
+    expect(session.getSnapshot()).toMatchObject({ card: null, done: 2, more: null });
+  });
+
+  it("brings one offer's cards for two taps on it", async () => {
+    const { store, deckId } = await twoCards();
+    const text = Array.from({ length: 28 }, (_, i) => `Frage ${i} :: Antwort ${i}`).join("\n\n");
+    await (await store.actions.learning.previewImport(deckId, text)).apply();
+    await store.actions.learning.setLearningOptions({ newPerModule: 0, newTotal: 0 });
+    const session = await store.actions.learning.startLearning({});
+    expect(session.getSnapshot()).toMatchObject({ card: null, more: { kind: "new", count: 10 } });
+    await Promise.all([session.goOn(), session.goOn()]);
+    expect(session.getSnapshot()).toMatchObject({ remaining: 10 });
+  });
+
+  it("names the next day with cards, new ones waiting behind today's limit among them", async () => {
+    const { store } = await twoCards();
+    await store.actions.learning.setLearningOptions({ newPerModule: 1 });
+    const session = await store.actions.learning.startLearning({});
+    await session.answer(4, 1000);
+    // Nothing is due tomorrow, and still tomorrow brings the second new card.
+    expect(store.getSnapshot().learning.stats(null).forecast[1]).toBe(0);
+    expect(store.getSnapshot().learning.nextDay()).toEqual({ date: "2026-11-10", count: 1 });
   });
 });

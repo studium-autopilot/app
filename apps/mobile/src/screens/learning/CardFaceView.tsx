@@ -1,6 +1,31 @@
-import type { CardFace } from "@studium-autopilot/core";
+import { parseClozeText, parseRichText, plainLines, type CardFace, type RichLine } from "@studium-autopilot/core";
+import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { SPACE, Txt, useTheme } from "../../ui";
+import { RichText, SPACE, useTheme } from "../../ui";
+
+const hidden = (hint: string | null) => `[${hint ?? "…"}]`;
+const hiddenSaid = (hint: string | null) => (hint ? `[${hint}]` : "Lücke");
+
+/** What a face shows: the question, and once revealed the answer under it; a cloze shows its one text, the gap closed or open. */
+function faceLines(
+  face: CardFace,
+  revealed: boolean,
+  hide = hidden,
+): { question: RichLine[]; answer: RichLine[] | null } {
+  if (face.kind === "text")
+    return { question: parseRichText(face.prompt), answer: revealed ? parseRichText(face.answer) : null };
+  return {
+    question: parseClozeText(face.text, face.active, revealed ? null : hide),
+    answer: revealed && face.extra ? parseRichText(face.extra) : null,
+  };
+}
+
+/** The face in words, for a screen reader: "Frage … Antwort: …"; a closed gap is "Lücke". */
+export function faceText(face: CardFace, revealed: boolean): string {
+  const { question, answer } = faceLines(face, revealed, hiddenSaid);
+  const words = plainLines(question);
+  return answer ? `${words}. ${face.kind === "text" ? "Antwort" : "Zusatz"}: ${plainLines(answer)}` : words;
+}
 
 /** A card's front, and with `revealed` its answer; cloze cards hide the active gap as "[…]" (or its hint) until revealed. */
 export function CardFaceView({
@@ -12,55 +37,22 @@ export function CardFaceView({
   revealed: boolean;
   size?: "large" | "small";
 }) {
-  const theme = useTheme();
-  const { colors } = theme;
-  const variant = size === "large" ? "section" : "body";
-  if (face.kind === "text") {
-    return (
-      <View style={styles.face}>
-        <Txt variant={variant} center={size === "large"} selectable>
-          {face.prompt}
-        </Txt>
-        {revealed ? (
-          <>
-            <View style={[styles.rule, { backgroundColor: colors.border }]} />
-            <Txt variant={size === "large" ? "body" : "meta"} center={size === "large"} selectable>
-              {face.answer}
-            </Txt>
-          </>
-        ) : null}
-      </View>
-    );
-  }
+  const { colors } = useTheme();
+  const { question, answer } = useMemo(() => faceLines(face, revealed), [face, revealed]);
+  const large = size === "large";
+  const cloze = face.kind === "cloze";
   return (
     <View style={styles.face}>
-      <Txt variant={variant} center={size === "large"} selectable>
-        {face.segments.map((segment, i) => {
-          if (segment.kind === "text") return segment.text;
-          if (!segment.active) return segment.text;
-          if (!revealed) {
-            return (
-              <Txt key={i} variant={variant} tone="accentText" weight="semibold">
-                {segment.hint ? `[${segment.hint}]` : "[…]"}
-              </Txt>
-            );
-          }
-          return (
-            <Txt
-              key={i}
-              variant={variant}
-              weight="semibold"
-              style={{ backgroundColor: theme.tint(colors.accentText, "soft", colors.card) }}
-            >
-              {segment.text}
-            </Txt>
-          );
-        })}
-      </Txt>
-      {revealed && face.extra ? (
-        <Txt variant="meta" tone="muted" center={size === "large"}>
-          {face.extra}
-        </Txt>
+      <RichText lines={question} variant={large ? "section" : "body"} center={large} selectable />
+      {answer && !cloze ? <View style={[styles.rule, { backgroundColor: colors.border }]} /> : null}
+      {answer ? (
+        <RichText
+          lines={answer}
+          variant={cloze || !large ? "meta" : "body"}
+          tone={cloze ? "muted" : "text"}
+          center={large}
+          selectable
+        />
       ) : null}
     </View>
   );

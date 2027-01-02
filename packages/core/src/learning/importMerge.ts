@@ -39,7 +39,8 @@ export interface ImportPlan {
   unchanged: number;
 }
 
-const questionKey = (front: string) => cleanLine(clozePlain(front)).toLowerCase();
+/** Two notes with this in common ask the same question. */
+export const questionKey = (front: string) => cleanLine(clozePlain(front)).toLowerCase();
 
 /**
  * @param newId returns an unused note id (see `newNoteId`)

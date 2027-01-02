@@ -28,8 +28,8 @@ function dayName(date: IsoDate, today: IsoDate): string {
 
 /** What one day of the history says: "Di 10.11.: 34 Karten · 88 % gewusst · 12 Min.". */
 export function historyDayText(day: HistoryDay, date: IsoDate, today: IsoDate): string {
-  if (!day.reviews) return `${dayName(date, today)}: nichts gelernt`;
-  return `${dayName(date, today)}: ${joinParts(count(day.reviews, "Karte", "Karten"), `${percent(day.correct / day.reviews)} gewusst`, minutes(Math.max(1, day.ms / 60_000)))}`;
+  if (!day.cards) return `${dayName(date, today)}: nichts gelernt`;
+  return `${dayName(date, today)}: ${joinParts(count(day.cards, "Karte", "Karten"), `${percent(day.correct / day.reviews)} gewusst`, minutes(Math.max(1, day.ms / 60_000)))}`;
 }
 
 /**
@@ -38,10 +38,11 @@ export function historyDayText(day: HistoryDay, date: IsoDate, today: IsoDate): 
  */
 export function historySummary(history: readonly HistoryDay[], days: number, label: string): string {
   const shown = history.slice(-days);
-  const reviews = shown.reduce((n, d) => n + d.reviews, 0);
-  const active = shown.filter((d) => d.reviews).length;
-  return reviews
-    ? `${label}: ${count(reviews, "Karte", "Karten")} an ${count(active, "Tag", "Tagen")}`
+  // Cards per day, added up: a card learned on three days is three.
+  const cards = shown.reduce((n, d) => n + d.cards, 0);
+  const active = shown.filter((d) => d.cards).length;
+  return cards
+    ? `${label}: ${count(cards, "Karte", "Karten")} an ${count(active, "Tag", "Tagen")}`
     : `${label}: nichts gelernt`;
 }
 
@@ -88,7 +89,7 @@ export function statFigures(stats: CollectionStats, desiredRetention: number): S
   const week = forecast.slice(1, 8).reduce((n, x) => n + x, 0);
   const figures: (StatFigure | null)[] = [
     today.reviews
-      ? { label: "heute", value: String(today.reviews), sub: `${percent(today.correct / today.reviews)} gewusst` }
+      ? { label: "heute", value: String(today.cards), sub: `${percent(today.correct / today.reviews)} gewusst` }
       : null,
     retention.total
       ? {
@@ -118,34 +119,33 @@ function secondsPerCard(history: readonly HistoryDay[]): number {
   return Math.min(60, Math.max(3, month.reduce((n, d) => n + d.ms, 0) / answers / 1000));
 }
 
-/** How long today's cards take, in whole minutes: a new card is answered once per learning step and once more. 0 for nothing. */
+/** How long today's cards take, in whole minutes: a new card is answered at least once per learning step. 0 for nothing. */
 export function sessionMinutes(due: DueCounts, history: readonly HistoryDay[], learningSteps: number): number {
-  const answers = due.review + due.learning + due.new * (learningSteps + 1);
+  const answers = due.review + due.learning + due.new * Math.max(1, learningSteps);
   return answers ? Math.ceil((secondsPerCard(history) * answers) / 60) : 0;
 }
 
 /**
  * Karteikarten's head line under "Lernen": today's counts and how long they take ("6 fällig · 10 neu · etwa 9 Min."); with
- * nothing left, when the next cards come ("morgen 2 Karten", "in 7 Tagen 5 Karten", "nichts in den nächsten 7 Tagen").
+ * nothing left, when the next cards come (`nextDayText`).
  */
 export function todayLine(
   due: DueCounts,
-  forecast: readonly number[],
+  next: { date: IsoDate; count: number } | null,
+  today: IsoDate,
   minutes: number,
 ): { done: boolean; text: string } {
   if (due.new + due.learning + due.review) {
     return { done: false, text: joinParts(cardKinds(due), minutes ? `etwa ${count(minutes, "Min.", "Min.")}` : null) };
   }
-  const tomorrow = forecast[1] ?? 0;
-  const week = forecast.slice(1, 8).reduce((n, x) => n + x, 0);
-  return {
-    done: true,
-    text: tomorrow
-      ? `morgen ${count(tomorrow, "Karte", "Karten")}`
-      : week
-        ? `in 7 Tagen ${count(week, "Karte", "Karten")}`
-        : "nichts in den nächsten 7 Tagen",
-  };
+  return { done: true, text: nextDayText(next, today) };
+}
+
+/** When the next cards come, new ones among them: "morgen mit 12 Karten", "Do 19.11. mit 5 Karten", "frühestens in einer Woche". */
+export function nextDayText(next: { date: IsoDate; count: number } | null, today: IsoDate): string {
+  return next
+    ? `${dayName(next.date, today)} mit ${count(next.count, "Karte", "Karten")}`
+    : "frühestens in einer Woche";
 }
 
 /** The deck's cards by how well they sit, from new to learnt (`isLearnt`: stability of 21 days or more); suspended and paused apart. */

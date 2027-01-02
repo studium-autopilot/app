@@ -63,9 +63,23 @@ describe("a Lückentext in the card form", () => {
     ]);
   });
 
+  it("never gives a new gap the number of a gap inside another one", () => {
+    const stored = "{{c1::x{{a}} und {{c2::b}}}} {{c1::again}}";
+    expect(clozeNumbers(stored)).toContain(2);
+    expect(numberGaps(`${plainGaps(stored)} {{z}}`, stored)).toContain("{{c3::z}}");
+  });
+
   it("takes a dollar sign for money, not for a formula", () => {
     expect(numberGaps("Der {{Preis}} liegt bei 5 $, die {{Menge}} bei 10 $.")).toBe(
       "Der {{c1::Preis}} liegt bei 5 $, die {{c2::Menge}} bei 10 $.",
     );
+  });
+
+  it("keeps a formula with nested braces whole in its gap", () => {
+    const stored = numberGaps("Es gilt {{$e^{x_{1}}$}} und {{b}}.");
+    expect(stored).toBe("Es gilt {{c1::$e^{x_{1}}$}} und {{c2::b}}.");
+    expect(plainGaps(stored)).toBe("Es gilt {{$e^{x_{1}}$}} und {{b}}.");
+    expect(gapName(stored, 1)).toBe("Lücke „$e^{x_{1}}$“");
+    expect(gapName(stored, 2)).toBe("Lücke „b“");
   });
 });

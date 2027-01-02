@@ -2,7 +2,7 @@
 // session, practice, stats.
 // What the app uses, sync included.
 export { cardStatus, newCardState, type CardPhase, type CardState, type CardStatus } from "./cardState";
-export { CHECK_ROUND, checkOverview, checkRound, SHAKY_RECALL, type CheckOverview } from "./check";
+export { CHECK_ROUND, checkOverview, checkRound, type CheckOverview } from "./check";
 export {
   cardFace,
   cardsOfNote,
@@ -28,7 +28,8 @@ export {
   type LearningEvent,
 } from "./events";
 export type { Rating } from "./fsrs";
-export { planImport, type ExistingNote, type ImportNote } from "./importMerge";
+export { goodPath } from "./goodPath";
+export { planImport, questionKey, type ExistingNote, type ImportNote } from "./importMerge";
 export {
   currentOptions,
   DEFAULT_LEARNING_OPTIONS,
@@ -47,7 +48,7 @@ export {
   type OptionsVersion,
 } from "./options";
 export { parseCardText, type ParseWarningCode } from "./parseText";
-export { parseTsv, type TsvWarningCode } from "./parseTsv";
+export { isSeparated, isTable, parseTsv, type TsvWarningCode } from "./parseTsv";
 export {
   answerPractice,
   practiceSelection,
@@ -90,9 +91,11 @@ export {
   passGoal,
   refreshSession,
   sessionCounts,
+  sessionSummary,
   startSession,
   undoLastAnswer,
   type QueueKind,
+  type SessionSummary,
   type StudySession,
 } from "./session";
 export { collectionStats, FORECAST_DAYS, HISTORY_DAYS, type CollectionStats, type HistoryDay } from "./stats";

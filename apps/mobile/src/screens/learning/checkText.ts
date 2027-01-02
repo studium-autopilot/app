@@ -2,8 +2,8 @@ import type { CheckOverview, DeckStage } from "@studium-autopilot/core";
 import { count, joinParts } from "../../ui/text";
 
 /**
- * The line under Abfragen on Karteikarten: "120 Karten gelernt · 15 wackelig" (below 90 % recall: worth a check), "… · heute
- * alle abgefragt" once a check has asked every one today. Empty without learnt cards.
+ * The line under Abfragen on Karteikarten: "120 Karten gelernt · 15 wackelig" (below the share the student wants to keep: worth a
+ * check), "… · heute alle abgefragt" once a check has asked every one today. Empty without learnt cards.
  */
 export function checkLine(check: CheckOverview): string {
   if (!check.learnt) return "";

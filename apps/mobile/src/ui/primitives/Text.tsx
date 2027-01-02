@@ -105,6 +105,18 @@ export function textScale(variant: TextVariant, fontScale: number): number {
   return Math.min(fontScale, MAX_SCALE[variant] ?? 2);
 }
 
+/** The letters of a `variant` in points as `Txt` draws them, for what is drawn beside text at its size (`richText/`). */
+export function textSize(variant: TextVariant, fontScale: number, compact: boolean): number {
+  const style = (compact && COMPACT[variant]) || VARIANTS[variant];
+  return (style.fontSize ?? TYPE.body) * textScale(variant, fontScale);
+}
+
+/**
+ * The middle of a `variant`'s line over its baseline, in em: what stands beside text, centred on its line, meets the words' baseline
+ * by it. The serif's long descenders push its letters up in their line.
+ */
+export const textMiddle = (variant: TextVariant) => (VARIANTS[variant].fontFamily === DISPLAY_FONT ? 0.22 : 0.35);
+
 /** The line a `variant` takes at the window's `fontScale` (React Native grows the line height with the text); not a phone's serif sizes. */
 export function textLine(variant: TextVariant, fontScale: number): number {
   return (VARIANTS[variant].lineHeight ?? 0) * textScale(variant, fontScale);

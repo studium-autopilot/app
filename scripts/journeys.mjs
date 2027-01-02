@@ -22,6 +22,7 @@ import { todayDataJourneys } from "./journeys/todayData.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { studyJourneys } from "./journeys/study.mjs";
+import { flashcardJourneys } from "./journeys/flashcards.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { campusJourneys } from "./journeys/campus.mjs";
 import { planSetupJourneys } from "./journeys/planSetup.mjs";
@@ -47,6 +48,7 @@ export const JOURNEYS = [
   ...postfachMailJourneys,
   ...assistantLineJourneys,
   ...learningDocsJourneys,
+  ...flashcardJourneys,
   ...campusJourneys,
   ...planSetupJourneys,
   ...mailSettingsJourneys,

@@ -1,20 +1,36 @@
-/** Completion, checkpoint, and check-mode summary views for LearningSessionScreen. */
+/** What a session says when no card is left: finished, waiting, at the daily goal, or the end of a check or of Üben. */
+import { fromDayNumber, learningDay } from "@studium-autopilot/core";
 import { View } from "react-native";
 import type { LearningSessionSnapshot } from "../../state/learning";
-import { Button, count, Icon, ICON, interval, joinParts, Txt, useTheme } from "../../ui";
+import { useSnapshotSelector } from "../../state/store";
+import { Button, count, Icon, ICON, Txt, useTheme } from "../../ui";
+import { useNow } from "../model/useNow";
 import { learningSessionStyles as styles } from "./learningSessionParts";
-import { checkResult } from "./sessionText";
+import { doneHead, doneLines, moreLabel, type SessionScope } from "./sessionText";
 
 export interface LearningSessionDoneProps {
   snapshot: LearningSessionSnapshot;
+  scope: SessionScope;
   now: number;
   goalReached: boolean;
   onKeepGoing: () => void;
+  onGoOn: () => void;
   onClose: () => void;
 }
 
-export function LearningSessionDone({ snapshot, now, goalReached, onKeepGoing, onClose }: LearningSessionDoneProps) {
+export function LearningSessionDone({
+  snapshot,
+  scope,
+  now,
+  goalReached,
+  onKeepGoing,
+  onGoOn,
+  onClose,
+}: LearningSessionDoneProps) {
   const { colors } = useTheme();
+  const { ms } = useNow();
+  const learning = useSnapshotSelector((s) => s.learning);
+  const today = fromDayNumber(learningDay(ms, learning.options.dayStartHour));
   if (snapshot.checkpoint && snapshot.goal) {
     return (
       <View style={styles.done}>
@@ -32,38 +48,30 @@ export function LearningSessionDone({ snapshot, now, goalReached, onKeepGoing, o
       </View>
     );
   }
-  if (snapshot.mode === "check") {
-    return (
-      <View style={styles.done}>
-        <Icon name="checkmark.circle" size={ICON.hero} color={colors.good} />
-        <Txt variant="section" center>
-          {snapshot.done ? "Abfrage fertig." : "Gerade ist nichts abzufragen."}
-        </Txt>
-        <Txt tone="muted" center>
-          {snapshot.done
-            ? checkResult(snapshot.done, snapshot.forgotten)
-            : "Gelernte Karten, die du heute noch nicht hattest, kommen hier dran."}
-        </Txt>
-        <Button label="Schließen" variant="recommended" onPress={onClose} />
-      </View>
-    );
-  }
+  const { due } = learning;
+  const lines = doneLines(snapshot, {
+    scope,
+    now,
+    today,
+    goalReached,
+    elsewhere: due.new + due.review + due.learning + learning.laterToday,
+    next: learning.nextDay(),
+  });
   return (
     <View style={styles.done}>
       <Icon name="checkmark.circle" size={ICON.hero} color={colors.good} />
       <Txt variant="section" center>
-        {snapshot.waiting ? "Gerade nichts fällig." : snapshot.done ? "Fertig für heute." : "Heute nichts zu lernen."}
+        {doneHead(snapshot, scope)}
       </Txt>
-      {snapshot.waiting ? (
-        <Txt tone="muted" center>
-          {`Nächste Karte in ${interval(Math.max(60_000, snapshot.waiting.nextAt - now))}`}
+      {lines.map((line) => (
+        <Txt key={line} tone="muted" center>
+          {line}
         </Txt>
-      ) : snapshot.done ? (
-        <Txt tone="muted" center>
-          {joinParts(`${count(snapshot.done, "Karte", "Karten")} gelernt`, goalReached ? "Tagesziel erreicht" : null)}
-        </Txt>
-      ) : null}
-      <Button label="Schließen" variant="recommended" onPress={onClose} />
+      ))}
+      <View style={styles.choices}>
+        <Button label="Schließen" variant="recommended" wide onPress={onClose} />
+        {snapshot.more ? <Button label={moreLabel(snapshot.more)} wide onPress={onGoOn} /> : null}
+      </View>
     </View>
   );
 }

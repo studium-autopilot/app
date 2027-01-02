@@ -21,6 +21,9 @@ export interface StatsCard {
 
 /** The ratings of one learning day. */
 export interface HistoryDay {
+  /** Different cards rated: a card that went round its learning steps counts once. */
+  cards: number;
+  /** Ratings. */
   reviews: number;
   /** Ratings other than Again. */
   correct: number;
@@ -54,6 +57,7 @@ export function collectionStats(
 ): CollectionStats {
   const ids = new Set(cards.map((c) => c.id));
   const history = Array.from({ length: HISTORY_DAYS }, (): HistoryDay => ({
+    cards: 0,
     reviews: 0,
     correct: 0,
     newCards: 0,
@@ -68,11 +72,15 @@ export function collectionStats(
     leeches: 0,
     forecast: Array.from({ length: FORECAST_DAYS }, () => 0),
   };
+  const seen = new Set<string>();
   for (const r of reviews) {
     if (!ids.has(r.cardId)) continue;
     const ago = today - r.day;
     const day = ago >= 0 ? history[HISTORY_DAYS - 1 - ago] : undefined;
     if (day) {
+      const key = `${r.day}:${r.cardId}`;
+      if (!seen.has(key)) day.cards++;
+      seen.add(key);
       day.reviews++;
       if (r.rating > 1) day.correct++;
       if (r.phaseBefore === "new") day.newCards++;

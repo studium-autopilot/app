@@ -45,7 +45,7 @@ describe("cards an assistant changes", () => {
     expect([outcome, undoToast(outcome)]).toEqual([{ undone: 4, kept: 0, shareKept: false }, "Rückgängig gemacht."]);
     expect(title(store)).toBe("Mathematische Methoden – Grundlagen");
     expect(notes(store)).toHaveLength(12);
-    expect(notes(store).find((note) => note.id === "kds1006")?.front).toBe("Ableitung von ln(x)");
+    expect(notes(store).find((note) => note.id === "kds1006")?.front).toBe("Ableitung von $\\ln(x)$");
     expect(store.getSnapshot().assistantChanges).toEqual([]);
   });
 

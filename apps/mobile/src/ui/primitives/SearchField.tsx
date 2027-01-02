@@ -1,4 +1,5 @@
-import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { useEffect } from "react";
+import { Keyboard, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Icon } from "./Icon";
 import { ICON } from "../tokens/iconSize";
 import { selectionColours } from "../tokens/selectionColours";
@@ -14,15 +15,28 @@ import { useTheme } from "../tokens/useTheme";
 export function SearchField({
   value,
   onChange,
+  onKeyboard,
   placeholder,
   autoFocus,
 }: {
   value: string;
   onChange: (text: string) => void;
+  /**
+   * The on-screen keyboard comes up for this field, or left it; a steady function. Never on the web, which has none: a page that
+   * moves when the field loses focus takes the card away from under the mouse between press and release.
+   */
+  onKeyboard?: (up: boolean) => void;
   placeholder: string;
   autoFocus?: boolean;
 }) {
   const { colors, scheme } = useTheme();
+  const tell = Platform.OS === "web" ? undefined : onKeyboard;
+  // Android's back gesture puts the keyboard away and leaves the field its focus.
+  useEffect(() => {
+    if (!tell) return;
+    const hidden = Keyboard.addListener("keyboardDidHide", () => tell(false));
+    return () => hidden.remove();
+  }, [tell]);
   return (
     // React Native's `Role` has no "search"; react-native-web writes it to the page as it is.
     <View
@@ -33,6 +47,8 @@ export function SearchField({
       <TextInput
         value={value}
         onChangeText={onChange}
+        onFocus={tell && (() => tell(true))}
+        onBlur={tell && (() => tell(false))}
         placeholder={placeholder}
         accessibilityLabel={placeholder}
         // As `TextField`: the keyboard's window can appear after `Appearance.setColorScheme` ran.
