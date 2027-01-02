@@ -73,6 +73,8 @@ export interface AppStoreDeps {
   excludeFromBackup?(uris: readonly string[]): Promise<void>;
   /** Missing in a fresh or restored container (`native/documentFiles.ts`); absent in tests. */
   deviceMarker?: DeviceMarker;
+  /** The Windows app: runs `listener` when the student's folder may be another one now (`native/folderChoice.web.ts`). */
+  onFolderChange?(listener: () => void): void;
   /** The app's folder in iCloud Drive (`native/documentFiles.ts`); absent in tests. */
   iCloud?: ICloudDrive;
   /** TLS sockets to the uni's mail servers (`native/mailSockets.ts`); null in a binary without the module, absent in tests. */

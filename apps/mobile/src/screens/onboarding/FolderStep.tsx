@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { folderChoice, type FolderState } from "../../native/folderChoice";
+import { folderChoice, type FolderState, type PickProblem } from "../../native/folderChoice";
 import { Row, RowGroup, SPACE, Txt } from "../../ui";
 import { folderRow, NOT_LOCAL_TEXT } from "./folderText";
 
-/** The picked folder's state for the storage step on Android; null while it is read, and everywhere else (`folderChoice` null). */
+/** The student's folder where they pick it (`folderChoice`): the storage step on Android, the login's page on Windows, Einstellungen on both. */
 export interface FolderPick {
+  /** Null while it is read. */
   state: FolderState | null;
-  /** The last pick was a cloud provider's folder. */
-  notLocal: boolean;
+  /** Why the last pick changed nothing. */
+  problem: PickProblem | null;
   pick: () => Promise<void>;
 }
 
@@ -20,7 +21,7 @@ export interface FolderPick {
  */
 export function useFolderPick(recheck?: unknown): FolderPick | null {
   const [state, setState] = useState<FolderState | null>(null);
-  const [notLocal, setNotLocal] = useState(false);
+  const [problem, setProblem] = useState<PickProblem | null>(null);
   useEffect(() => {
     let live = true;
     void folderChoice?.state().then((read) => live && setState(read));
@@ -28,13 +29,14 @@ export function useFolderPick(recheck?: unknown): FolderPick | null {
       live = false;
     };
   }, [recheck]);
+  useEffect(() => folderChoice?.onChange?.(setState), []);
   const pick = useCallback(async () => {
     if (!folderChoice) return;
     const result = await folderChoice.pick();
-    setNotLocal(result.kind === "notLocal");
+    setProblem(result.kind === "picked" || result.kind === "cancelled" ? null : result.kind);
     if (result.kind === "picked") setState(await folderChoice.state());
   }, []);
-  return folderChoice ? { state, notLocal, pick } : null;
+  return folderChoice ? { state, problem, pick } : null;
 }
 
 /** The folder as one row, which picks another one when tapped, and the sentence for a refused cloud folder under it. */
@@ -51,7 +53,7 @@ export function FolderStep({ folder }: { folder: FolderPick }) {
           onPress={() => void folder.pick()}
         />
       </RowGroup>
-      {folder.notLocal ? (
+      {folder.problem === "notLocal" ? (
         <Txt variant="meta" tone="warn">
           {NOT_LOCAL_TEXT}
         </Txt>

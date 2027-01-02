@@ -42,6 +42,10 @@ export const CHANNELS = {
   fileCloseWriter: "file:close-writer",
   fileOpen: "file:open",
   fileReveal: "file:reveal",
+  folderState: "folder:state",
+  folderPick: "folder:pick",
+  /** Main process to renderer, with the folder's state (`DesktopFolder.onChange`). */
+  folderChanged: "folder:changed",
   mailOpen: "mail:open",
   mailWrite: "mail:write",
   mailRead: "mail:read",
@@ -92,6 +96,7 @@ export interface DesktopInfo {
 
 /** Channels the main process sends to the page (one-way, never invoked). */
 export type PushChannel =
+  | typeof CHANNELS.folderChanged
   | typeof CHANNELS.uniAnswered
   | typeof CHANNELS.notificationsOpened
   | typeof CHANNELS.relayLiveState
@@ -106,6 +111,7 @@ export type InvokeChannel = Exclude<(typeof CHANNELS)[keyof typeof CHANNELS], Pu
 
 const NON_INVOKE: ReadonlySet<string> = new Set<PushChannel | SyncChannel>([
   CHANNELS.info,
+  CHANNELS.folderChanged,
   CHANNELS.uniAnswered,
   CHANNELS.notificationsOpened,
   CHANNELS.relayLiveState,

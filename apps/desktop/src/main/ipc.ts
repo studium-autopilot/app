@@ -9,6 +9,7 @@ import { isUniError } from "@studium-autopilot/uni";
 import type {
   DesktopAppearance,
   DesktopConnector,
+  DesktopFolder,
   DesktopZoom,
   DesktopZoomChange,
   Wired,
@@ -26,7 +27,8 @@ import { wireError, type UniGate } from "./uni/gate";
 import { isAppUrl } from "./window";
 
 export interface IpcDeps {
-  info: DesktopInfo;
+  /** Read anew at every load of the page: the student's folder can have moved. */
+  info(): DesktopInfo;
   gate: UniGate;
   /** The central data's GET (`central.ts`): only the URLs `fetchCentralData` builds, refused as `blocked-host` otherwise. */
   central(url: string): Promise<HttpBytes>;
@@ -40,6 +42,8 @@ export interface IpcDeps {
   mail: MailGate;
   openDocument(uri: string): Promise<"opened" | "missing">;
   revealDocuments(uris: readonly string[]): Promise<number>;
+  /** Where the documents are (`files/home.ts`), and the dialog that moves them. */
+  folder: Pick<DesktopFolder, "state" | "pick">;
   /** The sync relay (`relay/mainRelay.ts`): S and T stay there; these channels carry plain sync files and the answers about them. */
   relay: MainRelay;
   /** The page's answer to `relay:quitting` (`relay/quitHold.ts`). */
@@ -100,7 +104,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   };
 
   ipc.on(CHANNELS.info, (event) => {
-    event.returnValue = fromApp(event) ? deps.info : null;
+    event.returnValue = fromApp(event) ? deps.info() : null;
   });
 
   /** Tells the page that asked that the university's answer to request `id` is arriving: its id alone, nothing of the answer. */
@@ -155,6 +159,8 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.fileCloseWriter, (w) => files.closeWriter(w));
   handle(CHANNELS.fileOpen, (uri) => deps.openDocument(uri));
   handle(CHANNELS.fileReveal, (uris) => deps.revealDocuments(uris));
+  handle(CHANNELS.folderState, () => deps.folder.state());
+  handle(CHANNELS.folderPick, () => deps.folder.pick());
 
   const mail = deps.mail;
   handle(CHANNELS.mailOpen, (server) => wiredMail(() => mail.open(server)));

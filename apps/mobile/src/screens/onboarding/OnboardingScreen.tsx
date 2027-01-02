@@ -18,6 +18,7 @@ import { useLayout } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { defaultStudyStart, partInSlot } from "../settings/profileChoices";
+import { deviceWord } from "../settings/deviceWord";
 import type { StorageRoot } from "../settings/storageText";
 import { useUniLogin } from "../settings/UniLoginForm";
 import { noteStart } from "../../runtime/arrival";
@@ -132,7 +133,7 @@ export function OnboardingScreen() {
     tracks: thesisLater ? 1 : tracks.length,
     groups: onboardingGroups(interests.groups, interests.departments).length,
     outside: !interests.hasDepartmentGroups,
-    folder: folder !== null,
+    folder: folder !== null && deviceWord() === "Android",
   });
   const step = shownStep(steps, wanted);
   const motion = useStepMotion(step, direction);

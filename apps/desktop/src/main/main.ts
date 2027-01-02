@@ -7,7 +7,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { connect as connectTcp } from "node:net";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   BrowserWindow,
   Menu,
@@ -31,11 +31,10 @@ import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
 import { mainConnectorHttp } from "./connectorHttp";
-import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
 import { openDocument, revealDocuments } from "./files/shellOpen";
-import { removeStaleStaging } from "./files/staging";
+import { openStudentFolder } from "./files/studentFolder";
 import { CHANNELS } from "../channels";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
@@ -91,10 +90,8 @@ function start(profileFolder: string | null, query: string, link: string | null)
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
   );
-  for (const folder of [profile.data, profile.tmp, profile.documents]) mkdirSync(folder, { recursive: true });
+  for (const folder of [profile.data, profile.tmp, profile.workingFolder]) mkdirSync(folder, { recursive: true });
   process.chdir(profile.workingFolder);
-  // A copy across drives that a crash cut short; only files older than this start, so no move of this run is touched.
-  void removeStaleStaging(profile.documents, Date.now());
   // A picked file a crash cut short on its way in ("Datei hinzufügen", `native/desktopFiles.ts`): nothing is in flight yet.
   rmSync(join(profile.tmp, "eigene"), { recursive: true, force: true, maxRetries: 2 });
   // Attachments a mail page opened last time (the page deletes its own when it closes, unless a program still held one open).
@@ -117,9 +114,14 @@ function start(profileFolder: string | null, query: string, link: string | null)
   const pdfTexts = createPdfTexts(() =>
     utilityProcess.fork(join(__dirname, "pdfText.cjs"), [], { serviceName: "PDF-Text", env: {}, stdio: "ignore" }),
   );
-  const files = createMainFiles({ documents: profile.documents, tmp: profile.tmp, attachments }, DISK_IO, (full) =>
-    pdfTexts.read(full),
-  );
+  const folder = openStudentFolder({
+    profile,
+    program: dirname(process.execPath),
+    readPdf: (full) => pdfTexts.read(full),
+    showDialog: (options) => dialog.showOpenDialog(window, options),
+    changed: (state) => toPage?.(CHANNELS.folderChanged, state),
+  });
+  const { files } = folder;
   // Read before anything opens it: a new database means a relay space in the vault is an earlier install's (`relay/mainRelay.ts`).
   const newDatabase = isNewAppDatabase(profile.data);
   const databases = createDatabases(profile.data);
@@ -154,7 +156,7 @@ function start(profileFolder: string | null, query: string, link: string | null)
       console.error("Studium Autopilot: the relay's secret could not be kept:", storeFailureName(error)),
     log: (line) => console.info(`Studium Autopilot: ${line}`),
   });
-  // The window's close and the idle check talk to the page once it exists; neither sends anything to the relay itself.
+  // The window's close, the folder's move and the idle check talk to the page once it exists; neither sends anything to the relay itself.
   let toPage: ((channel: string, value?: unknown) => void) | null = null;
   relay.onChange(() => toPage?.(CHANNELS.relaySyncRequest));
   relay.onLive((state) => toPage?.(CHANNELS.relayLiveState, state));
@@ -184,9 +186,9 @@ function start(profileFolder: string | null, query: string, link: string | null)
     onError: (error) =>
       console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code),
   });
-  const openFolders = [profile.documents, attachments];
+  const openFolders = () => [folder.path(), attachments];
   registerIpc(ipcMain, {
-    info: { appVersion: app.getVersion(), documentsFolder: profile.documents, attachmentsFolder: attachments },
+    info: () => ({ appVersion: app.getVersion(), documentsFolder: folder.path(), attachmentsFolder: attachments }),
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
@@ -195,8 +197,9 @@ function start(profileFolder: string | null, query: string, link: string | null)
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,
     mail,
-    openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
-    revealDocuments: (uris) => revealDocuments(openFolders, shell, uris),
+    openDocument: (uri) => openDocument(openFolders(), { shell, isFromInternet }, uri),
+    revealDocuments: (uris) => revealDocuments(openFolders(), shell, uris),
+    folder,
     relay,
     reminders,
     toasts,
@@ -287,6 +290,7 @@ function start(profileFolder: string | null, query: string, link: string | null)
   window.on("focus", () => returns.focus());
   window.on("closed", () => returns.stop());
   reminders.check();
+  void folder.resume();
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
