@@ -1,5 +1,8 @@
 import {
   bundledCatalog,
+  catalogOf,
+  publishedCalendar,
+  studyProgress,
   type Milestone,
   type OrientationKind,
   type OrientationStatus,
@@ -145,5 +148,44 @@ describe("milestoneLine", () => {
     const view = journeyView(study, prog, "2028-01-01", (kind) => kind);
     expect(view.milestones).toHaveLength(1);
     expect(view.milestones[0]?.state).toBe("option");
+  });
+});
+
+describe("the last day to change the PO in a degree made of parts", () => {
+  const TODAY = "2027-01-02";
+  const steps = (major: string, minor: string) => {
+    const profile = {
+      programme: major,
+      parts: [major, minor],
+      studyStart: "WS 2025/26",
+      track: "open",
+      leaveSemesters: [],
+    };
+    const study = {
+      catalog: catalogOf(profile as unknown as Parameters<typeof catalogOf>[0]),
+      modules: [],
+      courses: [],
+      calendar: publishedCalendar(),
+      profile,
+    } as unknown as StudyData;
+    const name = (kind: string, part?: number) =>
+      part === undefined ? kind : `${kind} ${study.catalog.composition?.parts[part]?.name}`;
+    return journeyView(study, studyProgress(study, TODAY), TODAY, name).milestones.filter((m) => m.kind === "poChange");
+  };
+
+  it("is one step for two subjects due on one day, which names both", () => {
+    const [one, ...others] = steps("hf-allgemeine-rhetorik-po2023", "nf-philosophie-po2021");
+    expect(others).toEqual([]);
+    expect(one).toMatchObject({ date: "2027-03-31", title: "poChange", state: "option" });
+    expect(one!.detail).toMatch(/^Allgemeine Rhetorik, Philosophie · auf Antrag bis 31\.03\.2027 · laut/);
+  });
+
+  it("is a step per subject on two days, each with its name and a key of its own", () => {
+    const both = steps("hf-philosophie-po2021", "nf-allgemeine-rhetorik-po2023");
+    expect(both.map(({ title, date }) => [title, date])).toEqual([
+      ["poChange Allgemeine Rhetorik", "2027-03-31"],
+      ["poChange Philosophie", "2027-09-30"],
+    ]);
+    expect(new Set(both.map(({ key }) => key)).size).toBe(2);
   });
 });

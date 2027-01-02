@@ -1,11 +1,11 @@
-import type { IsoDate, MilestoneKind } from "@studium-autopilot/core";
+import type { IsoDate } from "@studium-autopilot/core";
 import { Fragment, useMemo, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { RADIUS, Txt, useLayout, useTheme } from "../../ui";
 import { journeyLayout } from "./journeyGeometry";
 import { JourneyList } from "./JourneyList";
 import { Diamond, Goal, HERE, Label, Pin, Station, Stroke } from "./JourneyMarks";
-import type { JourneyView } from "./journeyModel";
+import type { JourneyView, MilestoneView } from "./journeyModel";
 
 const DOT = 3;
 
@@ -36,7 +36,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
   const { fontScale } = useWindowDimensions();
   const scale = Math.max(1, Math.min(fontScale, 1.6));
   const [width, setWidth] = useState(0);
-  const [bubble, setBubble] = useState<MilestoneKind | null>(null);
+  const [bubble, setBubble] = useState<string | null>(null);
   const layout = useMemo(
     () =>
       width > 0
@@ -46,7 +46,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
             stops: view.stations.map((s) => ({ start: s.start, end: s.end, lines: s.lines })),
             goal: view.goal.lines,
             today,
-            milestones: view.milestones.map((m) => ({ key: m.kind, date: m.at, behind: m.behind, label: m.label })),
+            milestones: view.milestones.map((m) => ({ key: m.key, date: m.at, behind: m.behind, label: m.label })),
             pin: view.goal.reached ? null : HERE,
           })
         : null,
@@ -55,14 +55,14 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
   const firstExtra = view.stations.findIndex((s) => s.extra);
   const extraFrom = layout && firstExtra >= 0 ? (layout.stations[firstExtra]?.at ?? Infinity) : Infinity;
   const late = colors.warn;
-  const opened = view.milestones.find((m) => m.kind === bubble);
+  const opened = view.milestones.find((m) => m.key === bubble);
   const openedSpot = layout?.diamonds.find((d) => d.key === bubble);
   const select = (key: string) => {
     setBubble(null);
     onSelect(key);
   };
-  const openMilestone = (kind: MilestoneKind, semester: string | null) => {
-    setBubble(bubble === kind ? null : kind);
+  const openMilestone = ({ key, semester }: MilestoneView) => {
+    setBubble(bubble === key ? null : key);
     if (semester) onSelect(semester);
   };
 
@@ -105,7 +105,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
               at: spot.at,
               station: undefined,
               spot,
-              milestone: view.milestones.find((m) => m.kind === spot.key),
+              milestone: view.milestones.find((m) => m.key === spot.key),
             })),
           ]
             .sort((a, b) => a.at - b.at)
@@ -123,13 +123,13 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
               if (!milestone) return null;
               return (
                 <Pressable
-                  key={milestone.kind}
-                  onPress={() => openMilestone(milestone.kind, milestone.semester)}
+                  key={milestone.key}
+                  onPress={() => openMilestone(milestone)}
                   accessibilityRole="button"
                   accessibilityLabel={`${milestone.title}, ${milestone.detail}`}
                   style={[styles.diamondHit, { left: spot.x - 22, top: spot.y - 22 }]}
                 >
-                  <Diamond state={milestone.state} open={bubble === milestone.kind} />
+                  <Diamond state={milestone.state} open={bubble === milestone.key} />
                 </Pressable>
               );
             })}
@@ -158,7 +158,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
             tone={view.goal.late ? "warn" : view.goal.reached ? "good" : "accentText"}
           />
           {layout.diamonds.map((spot) => {
-            const milestone = view.milestones.find((m) => m.kind === spot.key);
+            const milestone = view.milestones.find((m) => m.key === spot.key);
             if (!milestone || !spot.label) return null;
             const { label } = spot;
             const tone = DIAMOND_TONE[milestone.state];
@@ -181,7 +181,7 @@ function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
                   />
                 ) : null}
                 <Pressable
-                  onPress={() => openMilestone(milestone.kind, milestone.semester)}
+                  onPress={() => openMilestone(milestone)}
                   accessible={false}
                   importantForAccessibility="no-hide-descendants"
                   accessibilityElementsHidden

@@ -86,6 +86,11 @@ export const EKW_PART_RULES: readonly StudyRules[] = [
         { ...A_18, ref: "Art. 2 Abs. 1", page: "S. 240 f." },
         { ...BT_HF, ref: "§ 13 S. 3", page: "S. 56" },
       ],
+      changeBy: {
+        date: "2027-09-30",
+        to: "PO 2025",
+        sources: [{ ...BT_HF, ref: "§ 13 S. 3-7", page: "S. 56" }],
+      },
     },
     procedure: "ekw-ba2018",
     allExamsBy: null,
@@ -126,6 +131,11 @@ export const EKW_PART_RULES: readonly StudyRules[] = [
         { ...A_18, ref: "Art. 2 Abs. 1", page: "S. 240 f." },
         { ...BT_NF, ref: "§ 9 S. 3", page: "S. 59 f." },
       ],
+      changeBy: {
+        date: "2027-09-30",
+        to: "PO 2025",
+        sources: [{ ...BT_NF, ref: "§ 9 S. 3-7", page: "S. 59 f." }],
+      },
     },
     procedure: "ekw-ba2018",
     allExamsBy: null,

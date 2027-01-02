@@ -68,6 +68,15 @@ const bachelorGrade = (sources: readonly RuleSource[]) => ({
   sources: [...sources, { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" }],
 });
 
+/** Both Bachelors' PO 2021: where it began (`own`) and the amendment that made the PO 2026 (`next`), whose Art. 2 ends it. */
+const bachelorPo2021 = (own: RuleSource, next: Omit<RuleSource, "ref">): StudyRules["po"] => ({
+  name: "PO 2021",
+  from: "WS 2021/22",
+  until: "2031-03-31",
+  sources: [own, { ...next, ref: "Art. 2 S. 3" }],
+  changeBy: { date: "2027-03-31", to: "PO 2026", sources: [{ ...next, ref: "Art. 2 S. 3-7" }] },
+});
+
 /** No Besonderer Teil here allows credits beyond the degree, which the Rahmenordnung leaves to it (§ 2 Abs. 5 S. 1). */
 const NO_ADDITIONAL_BSC = { maxEcts: 0, sources: [{ ...BRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 70" }] };
 const NO_ADDITIONAL_MSC = { maxEcts: 0, sources: [{ ...MRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 115" }] };
@@ -107,15 +116,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-psychologie-po2021",
     procedure: "brpo2021-psychologie",
-    po: {
-      name: "PO 2021",
-      from: "WS 2021/22",
-      until: "2031-03-31",
-      sources: [
-        { ...BT_BSC, ref: "§ 16 S. 2", page: "S. 286" },
-        { ...BT_BSC_2026, ref: "Art. 2 S. 3", page: "S. 71" },
-      ],
-    },
+    po: bachelorPo2021({ ...BT_BSC, ref: "§ 16 S. 2", page: "S. 286" }, { ...BT_BSC_2026, page: "S. 71" }),
     allExamsBy: {
       studySemester: 10,
       wording: NO_FAULT,
@@ -172,15 +173,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-psychologie-polyvalent-po2021",
     procedure: "brpo2021-psychologie",
-    po: {
-      name: "PO 2021",
-      from: "WS 2021/22",
-      until: "2031-03-31",
-      sources: [
-        { ...BT_POLY, ref: "§ 20 S. 2", page: "S. 78" },
-        { ...BT_POLY_2026, ref: "Art. 2 S. 3", page: "S. 75" },
-      ],
-    },
+    po: bachelorPo2021({ ...BT_POLY, ref: "§ 20 S. 2", page: "S. 78" }, { ...BT_POLY_2026, page: "S. 75" }),
     allExamsBy: {
       studySemester: 10,
       wording: NO_FAULT,

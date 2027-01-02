@@ -30,6 +30,7 @@ vi.mock("@studium-autopilot/core", async (importOriginal) => {
   };
 });
 
+const TODAY = "2027-01-02";
 const study = { catalog: { id: "ecoba-po2023", tracks: [] } } as unknown as StudyData;
 const composedStudy = {
   catalog: {
@@ -47,7 +48,7 @@ const composedStudy = {
 } as unknown as StudyData;
 const progress = { milestones: [] } as unknown as StudyProgress;
 const additionalLine = (data: StudyData = study) =>
-  studyRuleGroups(data, progress, (kind) => kind).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
+  studyRuleGroups(data, progress, (kind) => kind, TODAY).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
 // The line's soft hyphens and word joiners (`tie`) out, its no-break spaces as spaces.
 const [SHY, JOINER, NBSP] = [0xad, 0x2060, 0xa0].map((code) => String.fromCharCode(code)) as [string, string, string];
 const plain = (text: string | undefined) => text?.split(SHY).join("").split(JOINER).join("").split(NBSP).join(" ");
@@ -134,6 +135,7 @@ describe("studyRuleGroups: all exams by", () => {
       { catalog: { id, tracks: [] } } as unknown as StudyData,
       progress,
       (kind) => kind,
+      TODAY,
     ).flatMap((g) => g.lines);
     expect(lines.map((line) => plain(line.text))).toContain(
       `Alle Prüfungen bis zum Ende des ${semester}. Fachsemesters; später, wer die Fristüberschreitung nicht zu vertreten hat, sonst erlischt der Prüfungsanspruch`,
@@ -152,6 +154,7 @@ describe("studyRuleGroups: all exams by", () => {
       { catalog: med, profile: { track: med.undecidedTrack } } as unknown as StudyData,
       progress,
       (kind) => kind,
+      TODAY,
     ).find((g) => g.title === "allExams");
     const texts = group?.lines.map((line) => plain(line.text));
     expect(texts?.[0]).toBe("Alle Prüfungen bis zum Ende des 8. Fachsemesters, sonst erlischt der Prüfungsanspruch");
@@ -171,7 +174,7 @@ describe("studyRuleGroups: all exams by", () => {
         { part: "nf-b", wording: "bis zu 2 Semester später", sources: [srcB] },
       ],
     };
-    const group = studyRuleGroups(composedStudy, progress, (kind) => kind).find((g) => g.title === "allExams");
+    const group = studyRuleGroups(composedStudy, progress, (kind) => kind, TODAY).find((g) => g.title === "allExams");
     expect(group?.lines.map((line) => plain(line.text))).toEqual([
       "Alle Prüfungen bis zum Ende des 12. Fachsemesters, sonst erlischt der Prüfungsanspruch",
       "Politikwissenschaft, Betriebswirtschaftslehre: bis zu 2 Semester später",
@@ -180,21 +183,52 @@ describe("studyRuleGroups: all exams by", () => {
 });
 
 describe("studyRuleGroups: asking for the next PO", () => {
-  const of = (id: string, kinds: readonly string[]) =>
+  const lines = (programme: string, parts: readonly string[] = [], today = TODAY) =>
     studyRuleGroups(
-      { catalog: { ...bundledCatalog(id), tracks: [] } } as unknown as StudyData,
-      { milestones: kinds.map((kind) => ({ kind })) } as unknown as StudyProgress,
+      {
+        catalog: catalogOf({ programme, ...(parts.length ? { parts: [programme, ...parts] } : {}) } as Parameters<
+          typeof catalogOf
+        >[0]),
+        profile: { track: "open" },
+      } as unknown as StudyData,
+      progress,
       (kind) => kind,
-    ).find((group) => group.title === "poChange")?.lines[0]?.text;
+      today,
+    )
+      .find((group) => group.title === "poChange")
+      ?.lines.map((line) => plain(line.text));
 
-  it("stands there while its step does, with the last day, where to ask and what holds without asking", () => {
+  it("says to the last day where to ask, the form the office has, and what holds without asking", () => {
     const old = "bsc-sportwissenschaft-sportmanagement-po2018";
-    const text = plain(of(old, ["poChange"]));
+    expect(lines(old, [], "2027-03-31")).toEqual([
+      "In die PO 2026 auf schriftlichen Antrag, der bis 31.03.2027 beim zuständigen Prüfungsamt eingegangen sein muss. " +
+        "Das Formular hat das Prüfungsamt; unterschrieben geht es auch als Scan per Mail. " +
+        "Ohne Antrag gilt für dich weiter die PO 2018, für Prüfungen nach dem 31.03.2031 die PO 2026. " +
+        "Beim Wechsel wird Bestandenes nach der neuen PO angerechnet, Fehlversuche in derselben Prüfung zählen weiter",
+    ]);
+    expect(lines(old, [], "2027-04-01")).toBeUndefined();
+  });
+
+  it("names no form where the office has none, and the PO that comes in between", () => {
+    const [text] = lines("hf-allgemeine-rhetorik-po2019", ["nf-philosophie-po2026"]) ?? [];
+    expect(text).toMatch(/^Allgemeine Rhetorik \(Hauptfach\): In die PO 2026 auf schriftlichen Antrag/);
+    expect(text).not.toContain("Formular");
     expect(text).toContain(
-      "In die PO 2026 auf schriftlichen Antrag, der bis 31.03.2027 beim Prüfungsamt eingegangen sein muss",
+      "Ohne Antrag gilt für dich weiter die PO 2019, für Prüfungen nach dem 30.09.2028 die PO 2023 und nach dem 31.03.2032 die PO 2026",
     );
-    expect(text).toContain("Das Formular hat das Prüfungsamt");
-    expect(text).toContain("Ohne Antrag gilt für dich weiter die PO 2018");
-    expect(of(old, [])).toBeUndefined();
+  });
+
+  it("gives each subject its own line with its name and day", () => {
+    const both = lines("hf-philosophie-po2021", ["nf-allgemeine-rhetorik-po2023"]);
+    expect(both).toHaveLength(2);
+    expect(both?.[0]).toMatch(
+      /^Philosophie \(Hauptfach\): .* der bis 30\.09\.2027 .* die PO 2021, .* 31\.03\.2032 die PO 2026/,
+    );
+    expect(both?.[1]).toMatch(
+      /^Allgemeine Rhetorik \(Nebenfach\): .* der bis 31\.03\.2027 .* die PO 2023, .* 31\.03\.2032 die PO 2026/,
+    );
+    const lehramt = lines("bed-deutsch-po2022", ["bed-sport-po2015", "bed-bildungswissenschaften-po2015"]);
+    expect(lehramt).toHaveLength(1);
+    expect(lehramt?.[0]).toMatch(/^Sport: In die PO 2026 /);
   });
 });

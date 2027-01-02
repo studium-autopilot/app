@@ -32,6 +32,10 @@ export interface Segment {
 const DOT_STEP = 9;
 /** A diamond this close to a station moves on along the path, so the ring doesn't cover it. */
 const CLEAR = 26;
+/** Two diamonds next to each other on the path. */
+const SPACING = 16;
+/** What a diamond's name needs beside the pin over the distance that keeps the two marks apart. */
+const NAME_ROOM = 12;
 export interface JourneyStop {
   start: IsoDate;
   end: IsoDate;
@@ -98,7 +102,8 @@ function distanceOf(stops: readonly JourneyStop[], t: Track, date: IsoDate): num
   return t.length;
 }
 
-export function journeyLayout(input: JourneyInput): JourneyLayout {
+/** `nameRoom`: how much further today moves back from a step ahead in its semester, tried where a diamond has no name without it. */
+export function journeyLayout(input: JourneyInput, nameRoom = 0): JourneyLayout {
   const { width, scale, stops } = input;
   const n = stops.length;
   const lineWidth = (lines: readonly [string, string]) =>
@@ -155,6 +160,19 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
   const pinned = input.pin !== null;
   const isBehind = (m: JourneyInput["milestones"][number]) => m.behind ?? m.date < input.today;
   const byDate = [...input.milestones].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  // Steps still ahead in one semester end with the last one before the next ring, each earlier one before it. Where today is so late
+  // that the pin would take their room, it moves back in its semester: a deadline never stands in the semester after its own.
+  const ahead = byDate
+    .filter((m) => !isBehind(m))
+    .map((milestone) => ({ milestone, ...inSemester(distanceOf(stops, t, milestone.date)) }))
+    .map(({ at, ...own }, i, all) => {
+      const last = own.hi - SPACING * all.slice(i + 1).filter((other) => other.hi === own.hi).length;
+      return { ...own, last, at: Math.min(at, Math.max(own.lo, last)) };
+    });
+  const now = inSemester(distanceOf(stops, t, input.today));
+  const nextHere = ahead.find((m) => m.hi === now.hi);
+  if (pinned && nextHere)
+    pinAt = Math.min(pinAt, Math.max(now.lo - CLEAR + RING_CLEAR + 6, nextHere.last - apart - nameRoom));
   // Behind the pin a diamond may come closer to it and to its station's ring, its corner just off the ring (its name keeps off
   // the pin's head anyway): in a semester's first weeks the pin then moves on as little as it can.
   const behindApart = mode === "wave" ? 16 : 12;
@@ -171,20 +189,19 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
   let low = -Infinity;
   for (const p of behind) {
     p.at = Math.max(p.at, low);
-    low = p.at + 16;
+    low = p.at + SPACING;
   }
   const lastBehind = behind[behind.length - 1];
   if (pinned && lastBehind && pinAt < lastBehind.at + behindApart) pinAt = offPinRing(lastBehind.at + behindApart);
   const placed = [...behind];
   /** Where an ahead diamond may move on to when its name finds no place: the end of its semester. */
   const roomOf = new Map<string, number>();
-  for (const milestone of byDate.filter((m) => !isBehind(m))) {
-    const { hi, at: own } = inSemester(distanceOf(stops, t, milestone.date));
+  for (const { milestone, hi, at: own } of ahead) {
     let at = own;
     if (pinned && at < pinAt + near) at = pinAt + apart;
-    for (const stop of t.stops) if (Math.abs(at - stop) < CLEAR) at = stop + CLEAR;
+    if (at > hi) for (const stop of t.stops) if (Math.abs(at - stop) < CLEAR) at = stop + CLEAR;
     if (at > t.length - CLEAR) at = t.length - 2 * CLEAR;
-    while (placed.some((p) => Math.abs(p.at - at) < 16)) at += 16;
+    while (placed.some((p) => Math.abs(p.at - at) < SPACING)) at += SPACING;
     placed.push({ key: milestone.key, label: milestone.label, at });
     roomOf.set(milestone.key, Math.max(at, hi));
   }
@@ -255,6 +272,11 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
       : { diamonds: named, pin: { ...here, at: pinAt, pill: first.pill } };
   })();
   const { diamonds, pin } = arranged;
+  const nameless = diamonds.filter((d) => !d.label).length;
+  if (pinned && nextHere && nameless > 0 && nameRoom === 0) {
+    const wider = journeyLayout(input, NAME_ROOM);
+    if (wider.diamonds.filter((d) => !d.label).length < nameless) return wider;
+  }
 
   const walked: Segment[] = [];
   let previous: Point | null = null;

@@ -1,4 +1,4 @@
-import type { IsoDate, MilestoneKind } from "@studium-autopilot/core";
+import type { IsoDate } from "@studium-autopilot/core";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { PRESSED_OPACITY, RADIUS, SPACE, Txt, useTheme } from "../../ui";
@@ -23,7 +23,7 @@ export function JourneyList({
   selected: string | null;
   onSelect: (semester: string) => void;
 }) {
-  const [opened, setOpened] = useState<MilestoneKind | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
   const steps = journeySteps(view, today);
   return (
     <View>
@@ -70,11 +70,11 @@ export function JourneyList({
       );
     }
     const { milestone } = step;
-    const open = opened === milestone.kind;
+    const open = opened === milestone.key;
     return (
       <Pressable
         onPress={() => {
-          setOpened(open ? null : milestone.kind);
+          setOpened(open ? null : milestone.key);
           if (milestone.semester) onSelect(milestone.semester);
         }}
         accessibilityRole="button"

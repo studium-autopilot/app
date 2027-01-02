@@ -120,8 +120,7 @@ const po2018 = (
     changeBy: {
       date: "2027-03-31",
       to: "PO 2026",
-      wording:
-        "Das Formular hat das Prüfungsamt; unterschrieben geht es auch als Scan per Mail. Ohne Antrag gilt für dich weiter die PO 2018, für Prüfungen nach dem 31.03.2031 die PO 2026. Beim Wechsel wird Bestandenes nach der PO 2026 angerechnet, Fehlversuche in derselben Prüfung zählen weiter",
+      form: "Das Formular hat das Prüfungsamt; unterschrieben geht es auch als Scan per Mail",
       sources: [
         { ...BT_2026, ref: "§ 17 S. 3-7", page: "S. 50 f." },
         {

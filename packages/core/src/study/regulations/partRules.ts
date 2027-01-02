@@ -4,11 +4,12 @@
  * module's withdrawal and retake rules and the thesis's admission are its part's, never the first part's for all.
  */
 import type { ModuleCode } from "../../moduleCode";
+import type { IsoDate } from "../../time/isoDate";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { trackRules } from "../rules/track";
 import type { ProgrammeCatalog, TrackChoice } from "../rules/types";
 import { examProcedureOf, generalPart, studyRulesOf } from "./registry";
-import type { ExamProcedure, StudyRules } from "./types";
+import type { ExamProcedure, PoChange, PoValidity, StudyRules } from "./types";
 
 /**
  * The part whose catalog lists the module first, where it counts (AT B.Ed./M.Ed. § 3 (3)); null outside a degree made of parts.
@@ -86,6 +87,23 @@ export function partProcedures(catalog: Pick<ProgrammeCatalog, "id" | "compositi
   if (out.length > 1) return out;
   const one = out[0]?.procedure ?? own;
   return one ? [{ procedure: one, parts: [] }] : [];
+}
+
+/**
+ * The changes to a next PO the student may still ask for on that day: each part's own in a degree made of parts, with its index, as
+ * its own Besonderer Teil sets it; else the programme's.
+ */
+export function openPoChanges(
+  catalog: Pick<ProgrammeCatalog, "id" | "composition">,
+  today: IsoDate,
+): { po: PoValidity; change: PoChange; part?: number }[] {
+  const parts = catalog.composition?.parts;
+  return (parts?.map((part) => part.id) ?? [catalog.id]).flatMap((id, index) => {
+    const po = studyRulesOf(id)?.po;
+    return po?.changeBy && today <= po.changeBy.date
+      ? [{ po, change: po.changeBy, ...(parts ? { part: index } : {}) }]
+      : [];
+  });
 }
 
 /** The thesis rules of the track: in a degree made of parts those of the part that holds its thesis, else the programme's. */

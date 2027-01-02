@@ -84,7 +84,7 @@ export interface Milestone {
   months?: readonly number[];
   /** Where the regulations set it; absent where only the catalog does (the Orientierungsprüfung, the degree). */
   rule?: Sourced;
-  /** A degree made of parts: the part whose step it is (an index into `composition.parts`), each with its own Orientierungsprüfung. */
+  /** A degree made of parts: the part whose step it is (an index into `composition.parts`), each with its own Orientierungsprüfung and last day to change its PO. */
   part?: number;
 }
 

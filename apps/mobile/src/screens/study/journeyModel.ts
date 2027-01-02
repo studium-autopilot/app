@@ -40,6 +40,8 @@ export interface StationView {
 export type DiamondState = "done" | "open" | "missed" | "option" | "passed";
 
 export interface MilestoneView {
+  /** One per kind and day (`onePerDay`): two subjects' steps of one kind may fall on two days. */
+  key: string;
   kind: MilestoneKind;
   date: IsoDate;
   /** Where the path draws it: a done step where it was reached (the Orientierungsprüfung passed a year early), else its date. */
@@ -257,12 +259,16 @@ export function journeyView(
     accessibilityLabel: `${degree}: ${reached ? "alle ECTS erreicht" : beyond ? `nach mehr als ${count(shown, "Semester", "Semestern")}` : `Abschluss ${forecast.estimated ? "voraussichtlich " : ""}${fullDate(forecast.end)}`}`,
   };
 
+  // Which subjects' POs one step for a day stands for; a step of a single part has its name in the title.
+  const partNames = (m: DayMilestone) =>
+    m.parts?.flatMap((index) => study.catalog.composition?.parts[index]?.name ?? []).join(", ");
   // Only what falls on the path: the last study semester the rules allow (FS 9) shows once the forecast runs that far.
   const pathEnd = journey.stations[journey.stations.length - 1]?.entry.semester.end ?? "";
   const milestones = onePerDay(progress.milestones.filter((m) => m.kind !== "degree" && m.date <= pathEnd)).map(
     (m): MilestoneView => {
       const orientation = milestoneOrientation(progress, m);
       return {
+        key: `${m.kind}-${m.date}`,
         kind: m.kind,
         date: m.date,
         at: m.reached ?? m.date,
@@ -275,7 +281,7 @@ export function journeyView(
         detail:
           m.kind === "orientation" && orientation && !m.done
             ? joinParts(milestoneMeta(m), `${decimal(orientation.ects)} / ${orientation.required} ECTS`)
-            : milestoneLine(progress, m),
+            : joinParts(m.kind === "poChange" && partNames(m), milestoneLine(progress, m)),
         state: diamondState(m),
         semester: milestoneSemester(progress, m),
       };

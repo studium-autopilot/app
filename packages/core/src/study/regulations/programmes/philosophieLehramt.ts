@@ -39,6 +39,11 @@ export const PHILOSOPHIE_LEHRAMT_RULES: readonly StudyRules[] = [
         { ...BT_BED_26, ref: "§ 13 S. 3", page: "S. 227" },
         OFFICE,
       ],
+      changeBy: {
+        date: "2027-03-31",
+        to: "PO 2026",
+        sources: [{ ...BT_BED_26, ref: "§ 13 S. 3-7", page: "S. 227 f." }],
+      },
     },
     procedure: "bed2015",
     allExamsBy: { studySemester: 12, sources: bedExams },
@@ -114,6 +119,11 @@ export const PHILOSOPHIE_LEHRAMT_RULES: readonly StudyRules[] = [
         { ...BT_MED_26, ref: "§ 13 S. 3", page: "S. 250" },
         OFFICE,
       ],
+      changeBy: {
+        date: "2027-03-31",
+        to: "PO 2026",
+        sources: [{ ...BT_MED_26, ref: "§ 13 S. 3-7", page: "S. 250 f." }],
+      },
     },
     procedure: "med2018",
     allExamsBy: { studySemester: 8, sources: medExams },
