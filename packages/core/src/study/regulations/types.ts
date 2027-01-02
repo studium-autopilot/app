@@ -6,7 +6,6 @@
  * it off as the ordinance's. Numbers and enums; `wording` is a short German summary in the ordinance's terms where no shape fits
  * (thesis admission, the Gesamtnote), as a catalog keeps a module's assessment.
  */
-import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
 import type { ModuleCode } from "../../moduleCode";
 import type { SemesterName } from "../semester/semesterName";
