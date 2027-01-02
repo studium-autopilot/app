@@ -116,6 +116,7 @@ export function createUniGate(deps: UniGateDeps): UniGate {
           url: request.url,
           ...(prepared.form ? { form: prepared.form } : {}),
           redirect: request.redirect,
+          ...(request.anonymous ? { anonymous: true } : {}),
           maxBytes: stored ? Math.max(request.maxBytes, LIMITS.pageMaxBytes) : request.maxBytes,
           timeoutMs: stored ? Math.max(request.timeoutMs, LIMITS.pageTimeoutMs) : request.timeoutMs,
           signal,

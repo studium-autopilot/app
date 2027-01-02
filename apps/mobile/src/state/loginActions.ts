@@ -10,9 +10,10 @@
 import type { ChapterList } from "@studium-autopilot/core";
 import { isDemoUsername } from "@studium-autopilot/demo";
 import { enterDemo, leaveDemo, mayEnterDemo } from "../services/demo";
-import { connectUniLogin, disconnectUniLogin } from "../services/login";
+import { connectUniLogin, disconnectUniLogin, discoverFeeds } from "../services/login";
 import { clearAttachments, closeMailbox } from "../services/mail";
 import { stopMirrorPush } from "../services/mirror/push";
+import { readDegrees, uniReach } from "../services/recordedDegrees";
 import type { Runtime } from "../services/runtime";
 import type { AccountActions } from "./connections";
 import type { Act } from "./learningActions";
@@ -31,27 +32,39 @@ export interface LoginWork {
   chapterLists(r: Runtime): readonly ChapterList[];
 }
 
+/**
+ * Nothing runs any more under the account signed in. The first start's reading in Alma counts too: what it still brings belongs
+ * to the account it began with, and would land after that one's data went.
+ */
+async function settled(r: Runtime, work: LoginWork): Promise<void> {
+  await r.uni.firstReading;
+  // Asked for again by the student, after the first reading failed.
+  await r.uni.degrees;
+  await work.settled();
+}
+
 /** Nothing runs any more that reads or writes the data a change of mode replaces. */
 async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   // A sync never writes the demo's invented data, nor merges into it.
   await work.syncs.idle();
   await stopMirrorPush(r);
-  await work.settled();
+  await settled(r, work);
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
-export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+export function loginActions(act: Act, work: LoginWork): Omit<AccountActions, "refresh"> {
   const inTurn = <T>(change: () => Promise<T>): Promise<T> => {
     const run = work.changing.now ? work.changing.now.then(change) : change();
     work.changing.hold(run);
     return run;
   };
   const actions = {
-    saveUniLogin: act(async (r, userName: string, password: string) => {
+    saveUniLogin: act(async (r, userName: string, password: string, degreesFirst = false) => {
       if (isDemoUsername(userName)) {
         await quiet(r, work);
         if (!mayEnterDemo(r)) return "rejected";
         await enterDemo(r, work.chapterLists);
+        if (degreesFirst) void readDegrees(r);
         work.refresh(r);
         return "demo";
       }
@@ -62,14 +75,22 @@ export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "s
         void work.syncs.run(r).catch(() => undefined);
       } else if (r.uni.login.userName !== null && userName.trim() !== r.uni.login.userName) {
         // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
-        await work.settled();
+        await settled(r, work);
       }
-      const outcome = await connectUniLogin(r, userName, password);
-      if (outcome === "verified") work.refresh(r);
+      const outcome = await connectUniLogin(r, userName, password, !degreesFirst);
+      if (outcome !== "verified") return outcome;
+      // The first start goes on at once, with the degrees as soon as Alma named them.
+      if (degreesFirst)
+        r.uni.firstReading = readDegrees(r)
+          .then(() => discoverFeeds(r))
+          // No link stored is a failure like any other: the refresh looks again.
+          .catch(() => undefined)
+          .finally(() => work.refresh(r));
+      else work.refresh(r);
       return outcome;
     }),
     removeUniLogin: act(async (r) => {
-      await work.settled();
+      await settled(r, work);
       await closeMailbox(r);
       await clearAttachments(r).catch(() => undefined);
       // Neither deletes anything in iCloud: leaving the demo brings the student's synced data back.
@@ -82,7 +103,10 @@ export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "s
     }),
   };
   return {
-    saveUniLogin: (userName, password) => inTurn(() => actions.saveUniLogin(userName, password)),
+    uniReach: act(uniReach),
+    readDegrees: act(readDegrees),
+    saveUniLogin: (userName, password, degreesFirst) =>
+      inTurn(() => actions.saveUniLogin(userName, password, degreesFirst)),
     removeUniLogin: () => inTurn(() => actions.removeUniLogin()),
   };
 }
