@@ -4,7 +4,7 @@
  * connections, the two SQLite files, the secrets (DPAPI), the student's folder in Explorer and the text of its PDFs.
  *
  * What stays as on web for now, so nothing leaves the PC but requests to the university, its mail servers and the central data:
- * no "Fehlt etwas?", notifications denied, no AI connector, no mirror to the student's server and no sync between devices (each
+ * no "Fehlt etwas?", no AI connector, no mirror to the student's server and no sync between devices (each
  * absent, so the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
@@ -14,6 +14,7 @@ import type { AppStoreDeps } from "../services/runtime";
 import { WINDOW_SYNC_EVERY_MS, type DesktopBridge, type DesktopDb, type DesktopDbName } from "./desktopBridge";
 import { createDesktopFiles } from "./desktopFiles";
 import { desktopMailSockets } from "./desktopMail";
+import { desktopNotifier } from "./desktopNotifier";
 import { desktopSecrets } from "./desktopSecrets";
 import { desktopTransport, unwrapWired } from "./desktopTransport";
 
@@ -57,6 +58,8 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     files: createDesktopFiles(bridge),
     pageTexts: async (path) => (await bridge.files.pageTexts(path)) ?? "unavailable",
     mailSockets: desktopMailSockets(bridge.mail),
+    notifier: desktopNotifier(bridge.notifications),
+    windowInFront: () => document.hasFocus(),
     appVersion: "windows",
     // No background task continues a sync the foreground budget would cut off: the refresh syncs the documents to the end.
     noBackgroundRefresh: true,
