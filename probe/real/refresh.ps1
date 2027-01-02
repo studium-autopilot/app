@@ -25,24 +25,24 @@ function Runs { @(Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue)
 function Time { (Get-Date).ToUniversalTime().ToString('HH:mm:ss') }
 $stamp = "$env:LOCALAPPDATA\Packages\$family\LocalCache\Roaming\Studium Autopilot\data\windows-refresh.txt"
 # Watches one run without a window: seconds until it ended, every window seen, and the most memory.
-function Watch-Run($seconds) { $t = Get-Date; $seen = @(); $most = 0
+function Watch-Run($seconds) { $t = Get-Date; while (-not (Runs) -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 50 }; "started: $([bool](Runs))"; $t = Get-Date; $seen = @(); $most = 0
   while (((Get-Date) - $t).TotalSeconds -lt $seconds) { $r = Runs; if (-not $r) { break }; $w = [Hand]::Visible([int[]]$r.Id); if ($w) { $seen += $w }; $m = ($r | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB; if ($m -gt $most) { $most = $m }; Start-Sleep -Milliseconds 500 }
   "$(Time) ran $([int]((Get-Date) - $t).TotalSeconds) s, windows seen: [$(($seen | Select-Object -Unique) -join ' ')], at most $([int]$most) MB, still runs: $([bool](Runs))" }
 Open-App '/'; Drive state | Out-Null; Start-Sleep 5; "file after the first start: $(Test-Path $stamp)"; Drive quit; Start-Sleep 6; "app runs: $([bool](Runs))"
 if ($What -eq 'act') {
   '--- too early'; [Hand]::RunTask(); Start-Sleep 5; "started within the hour: $([bool](Runs))"
-  '--- due'; Set-Content $stamp 0 -NoNewline; Start-Sleep 2; "$(Time) task"; [Hand]::RunTask(); Start-Sleep 2; "started: $([bool](Runs))"; Watch-Run 240; "stamp $(Get-Content $stamp)"
-  '--- the log in the app'; Open-App '/einstellungen/daten'; Drive state; Drive shot "$Out\after-refresh.png"; Drive quit; Start-Sleep 6
-  '--- opened while it refreshes'; Set-Content $stamp 0 -NoNewline; Start-Sleep 1; [Hand]::RunTask(); while (-not (Runs)) { Start-Sleep -Milliseconds 100 }; Start-Sleep -Milliseconds 1500; "before: windows [$([Hand]::Visible([int[]](Runs).Id))]"
-  $t = Get-Date; "started as $([Start]::App($id, ''))"; while (-not [Hand]::Visible([int[]](Runs).Id) -and ((Get-Date) - $t).TotalSeconds -lt 30) { Start-Sleep -Milliseconds 50 }; "window after $([int]((Get-Date) - $t).TotalMilliseconds) ms"; Start-Sleep 4; Shot 'opened-meanwhile'; Start-Sleep 90; "still open: [$([Hand]::Visible([int[]](Runs).Id))]"; Shot 'opened-later'
-  Runs | Stop-Process -Force; Start-Sleep 3
+  '--- due'; Set-Content $stamp 0 -NoNewline; Start-Sleep 2; "$(Time) task"; [Hand]::RunTask(); Watch-Run 240; "stamp $(Get-Content $stamp)"
+  '--- the log in the app'; Open-App '/einstellungen/daten'; Drive log; Drive shot "$Out\after-refresh.png"; Drive quit; Start-Sleep 6
+  '--- opened while it starts and refreshes'; foreach ($wait in 0, 200, 400, 600, 800, 1000, 1300, 1600) { Set-Content $stamp 0 -NoNewline; Start-Sleep 1; [Hand]::RunTask(); while (-not (Runs)) { Start-Sleep -Milliseconds 20 }; Start-Sleep -Milliseconds $wait
+    $hidden = @(Runs | Sort-Object StartTime | % Id)[0]; $t = Get-Date; [void][Start]::App($id, ''); $w = ''; while (-not $w -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 50; $now = @(Runs | % Id); if ($now) { $w = [Hand]::Visible([int[]]$now) } }; $ms = [int]((Get-Date) - $t).TotalMilliseconds
+    Start-Sleep 8; $now = @(Runs | % Id); "opened $wait ms after its start: window after $ms ms, the same app: $($now -contains $hidden), 8 s later [$(if ($now) { [Hand]::Visible([int[]]$now) })]"; if ($wait -eq 600) { Shot 'opened-meanwhile' }; Runs | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
   '--- opened while it quits, 8 tries'; foreach ($wait in 0, 50, 100, 200, 300, 500, 800, 1200) { Set-Content $stamp 0 -NoNewline; Start-Sleep 1; [Hand]::RunTask(); $n = 0; while ((Runs).Count -lt 3 -and $n++ -lt 100) { Start-Sleep -Milliseconds 100 }
     while ((Runs).Count -ge 3) { Start-Sleep -Milliseconds 20 }; Start-Sleep -Milliseconds $wait; [void][Start]::App($id, ''); Start-Sleep 9; "after $wait ms: window [$([Hand]::Visible([int[]](@(Runs | % Id) + 0)))]"; Runs | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
   '--- click on news after the app quit'; Open-App '/'; Drive present '/einstellungen/mitteilungen'; Start-Sleep 5; "app runs: $([bool](Runs))"
   foreach ($k in 0x5B, 0x4E) { [Hand]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; foreach ($k in 0x4E, 0x5B) { [Hand]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep 5; Shot 'news'
   [void][Hand]::SetCursorPos(790, 275); Start-Sleep -Milliseconds 500; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 25; Shot 'news-clicked'; "app runs: $([bool](Runs))"
 } else {
-  if ($What -eq 'never') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name Disabled, DisabledByUser, SleepDisabled -Value 1 -Type DWord; 'set to Never, as the switch in Windows writes it' }
+  if ($What -eq 'never') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name Disabled -Value 1 -Type DWord; foreach ($n in 'DisabledByUser', 'SleepDisabled') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name $n -Value 1 -Type DWord }; 'set to Never, as the switch in Windows writes it' }
   Set-Content $stamp 0 -NoNewline; "$(Time) waiting for Windows"; $t = Get-Date
   while (-not (Runs) -and ((Get-Date) - $t).TotalMinutes -lt 34) { Start-Sleep 1 }; "$(Time) started by Windows: $([bool](Runs))"; if (Runs) { Watch-Run 240 } }
 Copy-Item "$d\*.log" $Out; '--- watch.log'; Get-Content "$d\watch.log" | % { $_.Substring(0, [Math]::Min(300, $_.Length)) }

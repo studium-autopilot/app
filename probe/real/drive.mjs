@@ -11,6 +11,11 @@ const send = (method, params = {}) => new Promise((r) => { open.set(++n, r); soc
 const run = async (expression) => { const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text); return result.result.value; };
 for (let i = 0; i < 120 && !(await run("!!document.documentElement?.hasAttribute('data-sa-ready')")); i++) await sleep(1000);
 if (what === "state") console.log(await run("JSON.stringify({ path: location.pathname, whenClosed: studiumDesktop.remindersWhenClosed, text: document.body.innerText.slice(0, 1500) })"));
+if (what === "log") {
+  await sleep(1500);
+  console.log(await run(`(() => { const plain = (t) => t.replace(/[\u00ad\u2060]/g, ""); const row = [...document.querySelectorAll('[role=button],button,[tabindex="0"]')].filter((e) => plain(e.innerText).includes("Wann und wie die App aktualisiert hat")).pop(); row?.click(); return row ? "opened the log" : "no row"; })()`));
+  await sleep(2500); console.log(await run(`document.body.innerText.replace(/[\u00ad\u2060]/g, "").split("Wann und wie die App aktualisiert hat").pop().replace(/\n+/g, " | ").slice(0, 900)`));
+}
 if (what === "shot") { const { result } = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(rest[0], Buffer.from(result.data, "base64")); console.log("picture", rest[0]); }
 if (what === "plan") {
   const now = Date.now();
