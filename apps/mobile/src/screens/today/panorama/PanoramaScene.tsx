@@ -13,7 +13,6 @@ import type { HillView } from "../hill/hillModel";
 import { birdShapes, hillShapes } from "../hill/landShapes";
 import { useWalk } from "../hill/useWalk";
 import { Walker } from "../hill/Walker";
-import { walkShapes } from "../hill/walkShapes";
 import { RisingLanterns, Snowfall } from "../river/Air";
 import type { Cargo } from "../river/art/Cargo";
 import { Flag, Pole, WrittenLantern } from "../river/art/Marks";
@@ -27,6 +26,7 @@ import { Layers } from "../scene/Layers";
 import { swing, useLoop } from "../scene/useLoop";
 import type { SkyNow } from "../scene/useSky";
 import { placesIn, placesOfWillows } from "./places";
+import { useWay } from "./steady";
 
 export interface PanoramaSceneProps {
   river: River;
@@ -83,18 +83,7 @@ export function PanoramaScene(props: PanoramaSceneProps) {
     ],
     [places, light, month],
   );
-  const path = useMemo(
-    () =>
-      hill
-        ? walkShapes(places.hill, light, {
-            here: from,
-            goal: hill.goal,
-            reached: hill.reached && from === hill.here,
-            month,
-          })
-        : [],
-    [places, light, hill, from, month],
-  );
+  const path = useWay(places.hill, light, month, hill, from);
   const birds = useMemo(() => birdShapes(places.hill, light), [places, light]);
   // The last house may reach past its end, so its drawing is as wide as the picture.
   const frontFrame = useMemo(() => ({ ...places.front, width }), [places, width]);

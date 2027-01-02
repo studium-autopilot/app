@@ -13,7 +13,7 @@ import { useNewStones } from "../church/useNewStones";
 import { waitingModules } from "../church/waiting";
 import { useDesk } from "../desk/useDesk";
 import { hillView } from "../hill/hillModel";
-import { frameFor, WIDE } from "../river/frame";
+import { WIDE } from "../river/frame";
 import { datesOfWeek, riverOf, type RiverDate } from "../river/riverModel";
 import { allWritten, headOfWeek, headToday, portsAhead, portsOfWeek } from "../river/riverWords";
 import { useSky } from "../scene/useSky";
@@ -24,6 +24,7 @@ import { numbersOf } from "./numberModel";
 import { PanoramaHead, usePanoramaHead } from "./PanoramaHead";
 import { PanoramaScene } from "./PanoramaScene";
 import { Ports } from "./Ports";
+import { useFrame } from "./steady";
 import { useOutOfSight, type Scrolled } from "./useOutOfSight";
 import { useStill } from "./useStill";
 import { useWeekScrub } from "./useWeekScrub";
@@ -74,7 +75,7 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
   const lines = headLines({ today, status, week: week ? head : null, width, inset, size, wide: wide && !largeText });
   const { height: guess } = usePanoramaHead(width, now.minute, name, lines.length);
   const [words, setWords] = useState<number | null>(null);
-  const frame = useMemo(() => frameFor(width, river, words ?? guess), [width, river, words, guess]);
+  const frame = useFrame(width, river, words ?? guess);
 
   const inSight = !useOutOfSight(scrolled, frame.height) && focused;
 
