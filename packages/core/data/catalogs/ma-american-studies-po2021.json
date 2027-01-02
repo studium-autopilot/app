@@ -1,0 +1,412 @@
+{
+  "id": "ma-american-studies-po2021",
+  "programme": "M.A. American Studies",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. American Studies 2021 (AmtlBek 2021 Nr. 8, S. 256-261; geändert AmtlBek 2025 Nr. 7, S. 132 f.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. American Studies, Stand 04.04.2025",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "AMS-MA 01",
+      "title": "Central Concepts and Competences",
+      "titleEn": "Central Concepts and Competences",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (5 Seiten, 50 %) und Portfolio (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 02",
+      "title": "American Literature / Culture",
+      "titleEn": "American Literature / Culture",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 03",
+      "title": "American Literature / Culture and Theory",
+      "titleEn": "American Literature / Culture and Theory",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (15-20 Seiten); Independent Studies unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 04",
+      "title": "Historical Dimensions in American Literature and Culture",
+      "titleEn": "Historical Dimensions in American Literature and Culture",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 05",
+      "title": "Special Topics in American Literature and Culture",
+      "titleEn": "Special Topics in American Literature and Culture",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 06",
+      "title": "Interdisciplinary Profile",
+      "titleEn": "Interdisciplinary Profile",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "unbenotet, nach den Anforderungen der gewählten Kurse",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 07",
+      "title": "Academic Skills: Colloquium & Workshop",
+      "titleEn": "Academic Skills: Colloquium & Workshop",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 08",
+      "title": "Practices and Applications",
+      "titleEn": "Practices and Applications",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikum, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AMS-MA 09",
+      "title": "Master Thesis and Oral Exam",
+      "titleEn": "Master Thesis and Oral Exam",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP, ca. 80 Seiten, 4 Monate) und mündliche Prüfung (10 CP, 60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. American Studies"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "ccc",
+          "name": "Central Concepts and Competences",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AMS-MA 01"
+            ]
+          }
+        },
+        {
+          "id": "core",
+          "name": "Core Curriculum",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AMS-MA 02",
+              "AMS-MA 03",
+              "AMS-MA 04",
+              "AMS-MA 05"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Interdisciplinary Profile, Academic Skills, Practice",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AMS-MA 06",
+              "AMS-MA 07",
+              "AMS-MA 08"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis and Oral Exam",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AMS-MA 09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "AMS-MA 09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "AMS-MA 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "AMS-MA 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AMS-MA 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "AMS-MA 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "AMS-MA 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AMS-MA 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "AMS-MA 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "AMS-MA 07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "AMS-MA 08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "AMS-MA 07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "AMS-MA 09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "titleWording",
+      "modules": [
+        "AMS-MA 04"
+      ],
+      "note": "The handbook's title; the BT table prints it without 'American' before 'Literature'."
+    },
+    {
+      "id": "summerStart",
+      "modules": [
+        "AMS-MA 01"
+      ],
+      "note": "AMS-MA 01's seminar runs in winter only, the plan is a winter start's, as in the M.A. English Literatures and Cultures. A summer starter's first winter is FS 2: they move the module there with their own semester."
+    },
+    {
+      "id": "colloquiumTerm",
+      "modules": [
+        "AMS-MA 07"
+      ],
+      "note": "The Research Colloquium runs in summer only, the Research Project and the Workshop every semester (MHB S. 14); the module runs over FS 3 and 4, so it counts as offered in both terms."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "AMS-MA 08: an internship of 12 CP outside the programme; the Prüfungsausschuss may allow exceptions and names substitutes.",
+      "source": "BT § 5 Abs. 2 (S. 259)"
+    },
+    {
+      "note": "AMS-MA 07 needs 01 to 03 and one of 04 or 05 first.",
+      "source": "MHB AMS-MA 07 (S. 14)"
+    },
+    {
+      "note": "Passed exams cannot be retaken to improve the grade.",
+      "source": "BT § 12 (S. 260)"
+    },
+    {
+      "note": "The thesis is written in English unless the Prüfungsausschuss allows another language.",
+      "source": "BT § 10 Abs. 3 (S. 260)"
+    }
+  ]
+}

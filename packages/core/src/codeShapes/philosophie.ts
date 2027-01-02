@@ -33,4 +33,11 @@ export const PHILOSOPHIE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["MEDPHIL-PHIL-ME_04"],
   },
+  {
+    // M.A. Philosophie: five areas of four modules each (PHIL-MA_01-A to PHIL-MA_05-D) and the thesis PHIL-MA_06.
+    department: "philosophie",
+    pattern: "PHIL-MA_(?:0[1-5]-[A-D]|06)",
+    inText: true,
+    examples: ["PHIL-MA_01-A", "PHIL-MA_05-D", "PHIL-MA_06"],
+  },
 ];

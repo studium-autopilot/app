@@ -18,4 +18,11 @@ export const RHETORIK_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["ARHT-RHT_BA-1", "ARHT-RHT_BA-10", "ARHT-RHT_BA-12", "ARHT-RHT_BA-17"],
   },
+  {
+    // M.A. Allgemeine Rhetorik: PO 2026's RHT_MA-01 to -14, PO 2023's and 2019's RHT_MA-1 to -14, the same modules.
+    department: "rhetorik",
+    pattern: "RHT_MA-(?:0?[1-9]|1[0-4])",
+    inText: true,
+    examples: ["RHT_MA-01", "RHT_MA-1", "RHT_MA-14"],
+  },
 ];

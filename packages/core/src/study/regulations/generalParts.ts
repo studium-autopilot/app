@@ -76,8 +76,9 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // names one gets an entry of its own with that source).
   rahmenordnung("brpo2021-uni", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("krpo2021-uni", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021),
-  withRhetorikRetakes(rahmenordnung("krpo2021-rhetorik", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021)),
+  withRhetorikRetakes(rahmenordnung("krpo2021-rhetorik", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021), "ba"),
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
+  withRhetorikRetakes(rahmenordnung("mrpo2021-rhetorik", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021), "ma"),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("brpo2021-informatik", "BRPO 2021", BRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),

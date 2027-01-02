@@ -1,6 +1,6 @@
 /**
- * The rules of the Seminar für Sprachwissenschaft's programmes over the whole study: B.A. and M.A. Computerlinguistik, and B.A.
- * Allgemeine Sprachwissenschaft as Hauptfach and Nebenfach. All keep general parts from before the Rahmenordnungen (the
+ * The rules of the Seminar für Sprachwissenschaft's programmes over the whole study: Computerlinguistik (B.A., Nebenfach, M.A.)
+ * and Allgemeine Sprachwissenschaft (B.A. as Hauptfach and Nebenfach, M.A.). All keep general parts from before the Rahmenordnungen (the
  * Computerlinguistik B.A. its 2014 one, the others the Fachbereich Neuphilologie's of 2017), and none sets a last study semester
  * for all exams or a number of Zusatzleistungen. A part's `grade` is its Fachnote; the frame (`neuphil2017`) makes the Gesamtnote. Taken from the Besondere Teile
  * with their 2016 amendments, the general parts and the module handbooks (read 12.12.2026), each with its paragraph and page.
@@ -23,6 +23,18 @@ const BT_ASW_2016 = {
   url: ORDINANCES,
 };
 const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: ORDINANCES };
+const BT_CL_NF = { doc: "BT Nebenfach Computerlinguistik 2013", kind: "ordinance" as const, url: ORDINANCES };
+const BT_CL_NF_2016 = {
+  doc: "BT Nebenfach Computerlinguistik, Änderung 2016",
+  kind: "ordinance" as const,
+  url: ORDINANCES,
+};
+const BT_ASW_MA = { doc: "BT M.A. Allgemeine Sprachwissenschaft 2013", kind: "ordinance" as const, url: ORDINANCES };
+const BT_ASW_MA_2016 = {
+  doc: "BT M.A. Allgemeine Sprachwissenschaft, Änderung 2016",
+  kind: "ordinance" as const,
+  url: ORDINANCES,
+};
 const MHB_CL_MA = { doc: "Modulhandbuch M.A. Computerlinguistik", kind: "handbook" as const, url: ORDINANCES };
 
 export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
@@ -101,6 +113,69 @@ export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
       cut: true,
       sources: [
         { ...BT_CL_MA, ref: "§ 10", page: "S. 802" },
+        { ...AT_NEUPHIL_MA, ref: "§ 21 Abs. 2", page: "S. 210" },
+        { ...AT_NEUPHIL_MA, ref: "§ 14 Abs. 3 S. 2", page: "S. 206" },
+      ],
+    },
+    additional: null,
+  },
+  {
+    catalogId: "nf-computerlinguistik-po2013",
+    po: {
+      name: "PO 2013",
+      from: "WS 2013/14",
+      until: null,
+      sources: [
+        { ...BT_CL_NF, ref: "§ 13 S. 2", page: "S. 797" },
+        { ...BT_CL_NF_2016, ref: "Art. 2", page: "S. 674" },
+      ],
+    },
+    procedure: "at-neuphil-ba-2017-computerlinguistik",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: null,
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: Schnitt aller benoteten Module nach ECTS gewichtet",
+      decimals: 2,
+      cut: null,
+      sources: [
+        { ...BT_CL_NF, ref: "§ 12 S. 1", page: "S. 797" },
+        { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" },
+      ],
+    },
+    additional: null,
+  },
+  {
+    catalogId: "ma-allgemeine-sprachwissenschaft-po2013",
+    po: {
+      name: "PO 2013",
+      from: "SS 2013",
+      until: null,
+      sources: [
+        { ...BT_ASW_MA, ref: "§ 11 S. 2", page: "S. 251" },
+        { ...BT_ASW_MA_2016, ref: "Art. 2", page: "S. 426" },
+      ],
+    },
+    procedure: "at-neuphil-ma-2017",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: {
+      admission: {
+        wording: "Erfolgreiche Teilnahme an den Lehrveranstaltungen des Pflicht- und Wahlpflichtbereichs",
+        ects: null,
+        sources: [{ ...BT_ASW_MA, ref: "§ 8", page: "S. 250" }],
+      },
+      allocation: null,
+    },
+    abroadApplication: null,
+    grade: {
+      wording:
+        "40 % Prüfungsmodul (Masterarbeit und mündliche Prüfung), 60 % Schnitt der übrigen benoteten Module nach ECTS gewichtet",
+      decimals: 2,
+      cut: true,
+      sources: [
+        { ...BT_ASW_MA, ref: "§ 10", page: "S. 251" },
         { ...AT_NEUPHIL_MA, ref: "§ 21 Abs. 2", page: "S. 210" },
         { ...AT_NEUPHIL_MA, ref: "§ 14 Abs. 3 S. 2", page: "S. 206" },
       ],

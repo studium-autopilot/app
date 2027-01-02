@@ -1,0 +1,361 @@
+{
+  "id": "nf-computerlinguistik-po2013",
+  "programme": "Nebenfach Computerlinguistik/Computational Linguistics (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "sprachwissenschaft",
+  "faculty": "phil",
+  "part": {
+    "frame": "neuphil2017",
+    "role": "minor",
+    "subject": "computerlinguistik",
+    "name": "Computerlinguistik",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Computerlinguistik 2013",
+        "ref": "§ 1, § 2 Abs. 2 S. 2",
+        "page": "S. 794 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2013/"
+      },
+      {
+        "doc": "AT B.A. Neuphilologie 2017",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1 S. 4 Nr. 2",
+        "page": "S. 176 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT Nebenfach Computerlinguistik 2013 (AmtlBek 2013 Nr. 16, S. 794-798), geändert 2016 (AmtlBek 2016 Nr. 23, S. 673-675)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT B.A. Neuphilologie 2017 (AmtlBek 2017 Nr. 7, S. 175-196)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Computational Linguistics, Bachelor Nebenfach, 06.06.2023",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISCL-BA-01",
+      "title": "Einführungsmodul Computerlinguistik",
+      "titleEn": "Introductory module: Computational Linguistics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Modulklausur (210 Min.); Programmieraufgaben im Tutorium als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-04",
+      "title": "Grundlagen-Modul Programmieren",
+      "titleEn": "Introductory module: Programming",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.); Programmieraufgaben im Tutorium als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-01",
+      "title": "Linguistic Fundamentals",
+      "titleEn": "Linguistic Fundamentals",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-02",
+      "title": "Methods 1",
+      "titleEn": "Methods 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) in Mathematical Methods: Logic; Programming and Data Analysis ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-05",
+      "title": "Grundlagen-Modul Symbolische Computerlinguistik: Texttechnologie",
+      "titleEn": "Introductory module: Symbolic Computational Linguistics: Text Technology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Programmieraufgaben als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BANF-01",
+      "title": "Grundlagenmodul Symbolische Computerlinguistik: Parsing und Grammatikformalismen",
+      "titleEn": "Introductory module: Symbolic Computational Linguistics: Parsing and Grammar formalisms",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.) in Parsing; Grammatikformalismen unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BANF-02",
+      "title": "Spezialisierungsmodul",
+      "titleEn": "Specialization module",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (oder Klausur/mündliche Prüfung, 20 %) und Hausarbeit (80 %) im Hauptseminar",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Computerlinguistik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module des Nebenfachs",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISCL-BA-01",
+              "ISCL-BA-04",
+              "ISCL-BA-05",
+              "ISCL-BANF-01",
+              "ISCL-BANF-02"
+            ]
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Linguistische Grundlagen. Mit Hauptfach Allgemeine Sprachwissenschaft zählen sie dort; was sie hier ersetzt, ist offen: frag das Seminar",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-BA-01",
+              "ASW-BA-02"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "linguistics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "ISCL-BA-01",
+          "ISCL-BA-04"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ISCL-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ISCL-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASW-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASW-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISCL-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISCL-BANF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ISCL-BANF-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "ISCL-BANF-02"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "planVsTable",
+      "modules": [],
+      "note": "The BT's table recommends FS 1 for ASW-BA-01 and -02, FS 3 for ISCL-BA-04 and FS 2 for ISCL-BA-05; the handbook's plan FS 3, 2 and 4, which fits the terms the modules run in. The handbook's plan is used."
+    },
+    {
+      "id": "orientationDeadline",
+      "modules": [
+        "ISCL-BA-01",
+        "ISCL-BA-04"
+      ],
+      "note": "AT § 9: the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "ISCL-BA-01",
+        "ISCL-BA-04"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 (2) S. 2 (S. 192) applies the cut after two decimals to the Bachelornote only; neither ordinance says so for the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average."
+    },
+    {
+      "id": "titles",
+      "modules": [],
+      "note": "The five modules shared with the B.A. Computerlinguistik keep that programme's titles ('Grundlagen-Modul Programmieren'); this ordinance prints 'Grundlagenmodul Programmieren'."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: ISCL-BA-05, ISCL-BANF-01, ASW-BA-01 and -02 by the end of FS 4, the Prüfungsanspruch lost after FS 6. The app has one deadline per part.",
+      "source": "AT § 13 S. 1 bis 3 (S. 182)"
+    },
+    {
+      "note": "The handbook's plan has ISCL-BANF-01 in FS 5 and 6, after the Zwischenprüfung's regular date (FS 4) but within the last one (FS 6).",
+      "source": "BT § 9 Abs. 2 (2016) (S. 674)"
+    },
+    {
+      "note": "Prerequisites: ISCL-BA-04 after ISCL-BA-01; ISCL-BANF-01 after ASW-BA-01, -02 and ISCL-BA-01; ISCL-BANF-02 after ISCL-BA-01 and ASW-BA-01.",
+      "source": "MHB ISCL-BANF-01 (S. 13)"
+    },
+    {
+      "note": "With the Hauptfach Allgemeine Sprachwissenschaft, ASW-BA-01 and -02 (12 CP) belong to both parts. Neither ordinance nor handbook says what replaces them; the degree counts them once, in the Hauptfach, and leaves 12 CP open in the Nebenfach, whose block says so. AT § 3 Abs. 1 S. 6 (S. 177) leaves overlaps to an advisory talk.",
+      "source": "MHB 3.1 (S. 5)"
+    },
+    {
+      "note": "The last day to withdraw from an exam. AT § 33 Abs. 5 sends imported exams to the rules of the programme they come from: ten working days in the B.A. Computerlinguistik (ISCL-BA-01, -04, -05), one before a written and three before an oral exam in the Fachbereich Neuphilologie's general part. The app shows no day and gives the earlier rule as unconfirmed.",
+      "source": "AT B.A. Neuphilologie 2017 § 33 Abs. 1 und 5 (S. 193 f.); AT B.A. Computerlinguistik 2014 § 33 Abs. 1 (S. 491 f.)"
+    }
+  ]
+}

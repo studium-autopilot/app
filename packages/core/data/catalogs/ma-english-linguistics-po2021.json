@@ -1,0 +1,378 @@
+{
+  "id": "ma-english-linguistics-po2021",
+  "programme": "M.A. English Linguistics",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. English Linguistics 2021 (AmtlBek 2021 Nr. 8, S. 262-267; geändert AmtlBek 2025 Nr. 7, S. 126 f.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. English Linguistics, 25.04.2022",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ELI-MA-01",
+      "title": "Descriptive Linguistics",
+      "titleEn": "Descriptive Linguistics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), Klausur (180 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-02",
+      "title": "Linguistic Methodology",
+      "titleEn": "Linguistic Methodology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), Klausur (180 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-03",
+      "title": "Psycholinguistics and Applied Linguistics",
+      "titleEn": "Psycholinguistics and Applied Linguistics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), Klausur (180 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-04",
+      "title": "Theoretical Linguistics",
+      "titleEn": "Theoretical Linguistics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.), Klausur (180 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-05",
+      "title": "Interdisciplinary Profile",
+      "titleEn": "Interdisciplinary Profile",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "unbenotet, nach den Anforderungen der gewählten Kurse",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-06",
+      "title": "Research I: Academic Writing",
+      "titleEn": "Research I: Academic Writing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio, benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-07",
+      "title": "Research II: Research Project",
+      "titleEn": "Research II: Research Project",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-08",
+      "title": "Practice and Application",
+      "titleEn": "Practice and Application",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikum, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELI-MA-09",
+      "title": "Master Thesis and Oral Exam",
+      "titleEn": "Master Thesis and Oral Exam",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP, 4 Monate) und mündliche Prüfung (10 CP, 60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. English Linguistics"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Linguistics",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELI-MA-01",
+              "ELI-MA-02",
+              "ELI-MA-03",
+              "ELI-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Interdisciplinary Profile, Research, Practice",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELI-MA-05",
+              "ELI-MA-06",
+              "ELI-MA-07",
+              "ELI-MA-08"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis and Oral Exam",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELI-MA-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "ELI-MA-09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ELI-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ELI-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ELI-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ELI-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ELI-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ELI-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ELI-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ELI-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ELI-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ELI-MA-09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codeSpelling",
+      "modules": [],
+      "note": "The handbook prints ELI-MA-01; the BT mixes it with ELI-MA 01. The handbook's form is the code."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Across ELI-MA-01 to -04 at least two exams are written and at least one is oral.",
+      "source": "MHB 1.4 footnote (S. 4)"
+    },
+    {
+      "note": "ELI-MA-08: an internship of 12 CP outside the programme; the Prüfungsausschuss may allow exceptions and names substitutes.",
+      "source": "BT § 5 Abs. 2 (S. 265)"
+    },
+    {
+      "note": "ELI-MA-07 needs two of ELI-MA-01 to -04 first.",
+      "source": "MHB ELI-MA-07 (S. 12)"
+    },
+    {
+      "note": "Passed exams cannot be retaken to improve the grade.",
+      "source": "BT § 11 (S. 266)"
+    }
+  ]
+}

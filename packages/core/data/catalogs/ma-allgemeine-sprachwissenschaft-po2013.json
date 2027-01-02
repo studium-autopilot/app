@@ -1,0 +1,494 @@
+{
+  "id": "ma-allgemeine-sprachwissenschaft-po2013",
+  "programme": "M.A. Allgemeine Sprachwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "sprachwissenschaft",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Allgemeine Sprachwissenschaft 2013 (AmtlBek 2013 Nr. 5, S. 247-251), geändert 2016 (AmtlBek 2016 Nr. 17, S. 424-426)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT M.A. Neuphilologie 2017 (AmtlBek 2017 Nr. 7, S. 197-214)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Allgemeine Sprachwissenschaft, 06.06.2023",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ASW-MA-01",
+      "title": "Linguistic Basics",
+      "titleEn": "Linguistic Basics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) in Syntax & Semantik; die zwei weiteren Proseminare ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-02",
+      "title": "Research Topic: Language Variation & Change",
+      "titleEn": "Research Topic: Language Variation & Change",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung (30 Min.), Projektarbeit oder Hausarbeit im ersten Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-03",
+      "title": "Research Topic: Language Structure",
+      "titleEn": "Research Topic: Language Structure",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung (30 Min.), Projektarbeit oder Hausarbeit im ersten Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-04",
+      "title": "Research Topic: Language Processing",
+      "titleEn": "Research Topic: Language Processing",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung (30 Min.), Projektarbeit oder Hausarbeit im ersten Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-05",
+      "title": "Research Trends I",
+      "titleEn": "Research Trends I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung (30 Min.), Projektarbeit oder Hausarbeit im ersten Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-06",
+      "title": "Research Trends II",
+      "titleEn": "Research Trends II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung (30 Min.), Projektarbeit oder Hausarbeit im ersten Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-07",
+      "title": "Research Apprenticeship: Language Variation & Change A",
+      "titleEn": "Research Apprenticeship: Language Variation & Change A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Hausarbeit im Projektseminar; Literature Survey ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-08",
+      "title": "Research Apprenticeship: Language Variation & Change B",
+      "titleEn": "Research Apprenticeship: Language Variation & Change B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Hausarbeit im Projektseminar; Literature Survey ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-09",
+      "title": "Research Apprenticeship: Language Structure A",
+      "titleEn": "Research Apprenticeship: Language Structure A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Hausarbeit im Projektseminar; Literature Survey ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-10",
+      "title": "Research Apprenticeship: Language Structure B",
+      "titleEn": "Research Apprenticeship: Language Structure B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Hausarbeit im Projektseminar; Literature Survey ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-11",
+      "title": "Research Apprenticeship: Language Processing A",
+      "titleEn": "Research Apprenticeship: Language Processing A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Hausarbeit im Projektseminar; Literature Survey ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-12",
+      "title": "Research Apprenticeship: Language Processing B",
+      "titleEn": "Research Apprenticeship: Language Processing B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Hausarbeit im Projektseminar; Literature Survey ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-MA-13",
+      "title": "Prüfungsmodul",
+      "titleEn": "Exam module",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP, 65 %) und mündliche Prüfung (4 CP, 60 Min., 35 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Allgemeine Sprachwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Linguistic Basics; nach dem Tübinger B.A. Allgemeine Sprachwissenschaft stattdessen Research Trends I",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASW-MA-01",
+              "ASW-MA-05"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "topics",
+          "name": "Research Topics und Research Trends II",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-MA-02",
+              "ASW-MA-03",
+              "ASW-MA-04",
+              "ASW-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "apprenticeships",
+          "name": "Research Apprenticeships (drei aus sechs)",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASW-MA-07",
+              "ASW-MA-08",
+              "ASW-MA-09",
+              "ASW-MA-10",
+              "ASW-MA-11",
+              "ASW-MA-12"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-MA-13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "basics",
+              "topics",
+              "apprenticeships"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "ASW-MA-13",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "basics"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ASW-MA-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "apprenticeships"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "basics"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ASW-MA-03"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "apprenticeships"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ASW-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ASW-MA-06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "apprenticeships"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ASW-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "ASW-MA-13"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "generalPart",
+      "modules": [],
+      "note": "The BT refers to the Neuphilologie M.A. general part 'in der jeweils geltenden Fassung'; that is the version of 2017 (AmtlBek 2017 Nr. 7), as for the M.A. Computerlinguistik."
+    },
+    {
+      "id": "apprenticeshipTerms",
+      "modules": [
+        "ASW-MA-07",
+        "ASW-MA-08",
+        "ASW-MA-09",
+        "ASW-MA-10",
+        "ASW-MA-11",
+        "ASW-MA-12"
+      ],
+      "note": "'mindestens jedes zweite Semester' (MHB S. 15-20) names no term; kept as both."
+    },
+    {
+      "id": "titles",
+      "modules": [],
+      "note": "The BT table prints 'Research Topic' and the subject on two lines; joined with a colon here. The titles are English in the German handbook too."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Who has the Tübingen B.A. modules ASW-BA-03 and ASW-BA-05 must take ASW-MA-05 instead of ASW-MA-01; everybody else takes ASW-MA-01.",
+      "source": "BT § 3 Abs. 2 (2016) (S. 425)"
+    },
+    {
+      "note": "The thesis and the oral exam can each be repeated once only, other exams twice.",
+      "source": "AT § 20 Abs. 1 S. 1, Abs. 3 (S. 209)"
+    }
+  ]
+}
