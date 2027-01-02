@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEGIN, flowAfter, type Flow, type FlowEvent } from "./flow";
+import { BEGIN, flowAfter, stepOf, type Flow, type FlowEvent } from "./flow";
 
 const walk = (...events: FlowEvent[]): Flow => events.reduce(flowAfter, BEGIN);
 
@@ -9,6 +9,13 @@ describe("the way through the first start", () => {
     expect(there.trail).toEqual(["start", "login"]);
     expect(flowAfter(there, { kind: "back" }).page).toBe("login");
     expect(flowAfter(BEGIN, { kind: "back" })).toBe(BEGIN);
+  });
+
+  it("doesn't ask for the folder again on the way back from the sign-in", () => {
+    const asked = walk({ kind: "go", to: "folder" });
+    expect(stepOf(asked.page)).toBe("login");
+    expect(flowAfter(flowAfter(asked, { kind: "go", to: "login" }), { kind: "back" }).page).toBe("start");
+    expect(flowAfter(flowAfter(asked, { kind: "go", to: "programme" }), { kind: "back" }).page).toBe("folder");
   });
 
   it("has no way back to the sign-in once the university has answered", () => {
