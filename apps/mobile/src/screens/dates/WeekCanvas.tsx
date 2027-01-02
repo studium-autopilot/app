@@ -102,6 +102,8 @@ export function WeekCanvas({
     fill: height - head - due - 2 * line,
   });
   const scrolls = axis.height + 2 * line > height - head - due;
+  // Folded, the morning is a stripe across the top: the free days' names stand under it.
+  const stripe = axis.gaps[0]?.top === 0 ? GAP : 0;
   const nowDay = days.indexOf(today);
   const nowY = nowDay >= 0 && axis.shows(minute) ? axis.y(minute) : null;
   return (
@@ -171,7 +173,7 @@ export function WeekCanvas({
               ]}
             >
               {free.ground[i] ? (
-                <Txt variant="small" tone="muted" center style={styles.free}>
+                <Txt variant="small" tone="muted" center style={[styles.free, { marginTop: SPACE.xl + stripe }]}>
                   {free.ground[i]}
                 </Txt>
               ) : null}
@@ -297,7 +299,7 @@ const styles = StyleSheet.create({
   column: { flex: 1 },
   grounds: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row" },
   // As wide as its day: 4 pt at either side broke "Weihnachtspau-se" on an 11" iPad.
-  free: { marginTop: SPACE.xl, paddingHorizontal: 1 },
+  free: { paddingHorizontal: 1 },
   hour: { position: "absolute", left: 0, right: 0, flexDirection: "row" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
   fold: { position: "absolute", right: 0 },
