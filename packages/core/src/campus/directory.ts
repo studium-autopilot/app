@@ -3,7 +3,7 @@ import type { ProgrammeCatalog } from "../study/rules/types";
 import { CONTACTS } from "./contacts";
 import { STUDY_LINKS } from "./links";
 import { PLACES, PORTALS } from "./places";
-import type { CampusDirectory, Contact, WeeklySlot } from "./types";
+import type { CampusDirectory, Contact, Portal, WeeklySlot } from "./types";
 
 /**
  * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
@@ -91,26 +91,46 @@ function forDegree(contact: Contact, degrees: ReadonlySet<Degree>): Contact {
   return { ...contact, hours: contact.hours.filter(matches), ...(people ? { people } : {}) };
 }
 
+/** Two subjects at one office (the Prüfungsamt of the Geisteswissenschaften): one entry with the people of both. */
+function oneOffice(contacts: readonly Contact[]): Contact[] {
+  const offices = new Map<string, Contact>();
+  for (const contact of contacts) {
+    const { id: _id, department: _department, people, source: _source, ...office } = contact;
+    const key = JSON.stringify(office);
+    const first = offices.get(key);
+    offices.set(key, first ? { ...first, people: [...(first.people ?? []), ...(people ?? [])] } : contact);
+  }
+  return [...offices.values()];
+}
+
+/** A page two subjects share (the Brechtbau-Bibliothek, the Prüfungsordnungen), once: the first subject's. */
+const oncePerPage = (links: readonly Portal[]): Portal[] =>
+  links.filter((link, i) => links.findIndex(({ url }) => url === link.url) === i);
+
 /**
  * Kontakte & Orte for a student of `programme` (a programme id or the student's catalog, composed degrees included): hours,
  * people and pages that are for another degree are left out (the Studienfachberatung's Master hours and the Master FAQ for a
  * Bachelor student), and so are the offices, buildings and pages of a department none of the student's parts belong to (the
  * Fachbereich Wirtschaftswissenschaft's for an Informatik student). An unknown programme counts as a Bachelor of no department:
- * the university's entries only.
+ * the university's entries only. What two subjects share stands once.
  */
 export function campusDirectory(programme: DirectoryInput): CampusDirectory {
   const scope = scopeOf(programme);
   const own = ofDepartments(scope.departments);
   return {
-    contacts: CONTACTS.filter(own)
-      .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
-      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
-      .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+    contacts: oneOffice(
+      CONTACTS.filter(own)
+        .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
+        .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
+        .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+    ),
     places: PLACES.filter(own),
-    links: STUDY_LINKS.filter(own)
-      .filter((link) => shownTo(degreesFor(scope, link.department))(link))
-      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),
-    portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),
+    links: oncePerPage(
+      STUDY_LINKS.filter(own)
+        .filter((link) => shownTo(degreesFor(scope, link.department))(link))
+        .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),
+    ),
+    portals: oncePerPage(PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal))),
   };
 }
 
