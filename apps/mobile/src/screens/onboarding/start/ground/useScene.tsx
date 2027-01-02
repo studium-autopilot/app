@@ -11,7 +11,7 @@ import { ProgrammeList } from "../pages/ProgrammeList";
 import { barPlace, headTop, titleLine } from "../parts/place";
 import { fly, flyIn, wait } from "../world/flights";
 import { Ground } from "../world/Ground";
-import { FIRST } from "../world/rehearsal";
+import { FIRST } from "../world/rehearsed";
 import { before, shotOf, type Place } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
@@ -61,14 +61,14 @@ export function useScene(input: SceneInput): Scene {
   const place = placeOf({ step, reading, away });
   const listed = place === null;
   const dawn = useDawn({
-    ...{ art: roads.first, paints: look.paints, frame, cam: begins, today: column, still },
+    ...{ art: roads.first, look, frame, cam: begins, today: column, still },
     hidden: listed,
   });
   const names = useNames({
     ...{ list, moves, world, look, frame, still, lane: 0 },
     early: moves && !still && place === "start",
     onLaid: (first, far) =>
-      roads.first ? warmRest(roads.first, look.paints(), frame, column, first, far) : Promise.resolve(),
+      roads.first ? warmRest(roads.first, look, frame, column, first, far) : Promise.resolve(),
   });
   const now = useRef({ place, shot, lift: dawn.lift, leave: names.leave });
   useEffect(() => {
@@ -142,7 +142,7 @@ export function useScene(input: SceneInput): Scene {
         {dawn.ready ? (
           <Ground
             world={world}
-            paints={look.paints()}
+            look={look}
             width={frame.width}
             height={frame.height}
             under={frame.names - 14}

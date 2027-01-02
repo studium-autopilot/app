@@ -1,15 +1,27 @@
-import type { RoadArt, WeekArt, When } from "./art";
+import type { RoadArt, Slabs, WeekArt } from "./art";
 import { PER_UNIT } from "./camera";
 import { faceOf } from "./faces";
 import type { WorldFonts } from "./fonts";
 import type { WorldInk } from "./ink";
+import { momentOf, type When } from "./moments";
 import type { WorldPaints } from "./paints";
 import { record, type Api } from "./record";
 import type { Road } from "./roadModel";
-import { DAY_DEPTH, drawSlabs, type SlabPart } from "./slabs";
+import { DAY_DEPTH, drawDate, drawKeyShadow, keyShape } from "./slabs";
 import { blocksOf } from "./tiles";
 
 const READABLE = 0.7;
+
+/** How a road is laid. */
+export interface RoadHow {
+  /** Only its places, without a date or a word. */
+  bare?: boolean;
+  /** The road it turns over from. */
+  from?: Road | null;
+  when?: When;
+  /** Up to this week tiles have words. */
+  lettered?: number;
+}
 
 /** Everything of the ground that doesn't change from frame to frame, recorded once. */
 export function roadArt(
@@ -17,17 +29,7 @@ export function roadArt(
   road: Road,
   look: { ink: WorldInk; fonts: WorldFonts; paints: WorldPaints },
   column: number,
-  {
-    bare = false,
-    from = null,
-    when = SWEEP,
-    lettered = 4,
-  }: {
-    bare?: boolean;
-    from?: Road | null;
-    when?: When;
-    /** Up to this week tiles have words. */ lettered?: number;
-  } = {},
+  { bare = false, from = null, when = { kind: "sweep" }, lettered = 4 }: RoadHow = {},
 ): RoadArt {
   const { ink, fonts, paints } = look;
   const scale = PER_UNIT / column;
@@ -47,19 +49,29 @@ export function roadArt(
         name: bare ? "" : day.today ? "Heute" : day.name,
       }));
       const row = { index: week.index, kind: week.kind, days };
-      const recorded = (deep: number, closed: boolean) => {
-        const part = (name: SlabPart) =>
-          record(api, (canvas) => drawSlabs(canvas, row, name, deep * PER_UNIT, closed, paints));
-        return { shadow: part("shadow"), side: part("side"), top: part("top") };
+      const slabs = (units: number, closed: boolean): Slabs => {
+        const deep = units * PER_UNIT;
+        return {
+          shadow: record(api, (canvas) => {
+            for (const day of days) drawKeyShadow(canvas, paints, day.x / PER_UNIT, deep, 0);
+          }),
+          keys: days.map((day) => keyShape(day.x / PER_UNIT, deep)),
+          dates:
+            closed && days.some((day) => day.number)
+              ? record(api, (canvas) => {
+                  for (const day of days) drawDate(canvas, row, day, paints, 1);
+                })
+              : null,
+        };
       };
       return {
         ...row,
         word: bare ? null : week.word,
-        slabs: { closed: recorded(DAY_DEPTH, true), open: recorded(road.depth, false) },
+        slabs: { closed: slabs(DAY_DEPTH, true), open: slabs(road.depth, false) },
         blocks: blocksOf(
           week,
           from?.weeks.find((one) => one.index === week.index)?.boxes ?? null,
-          when,
+          momentOf(when),
           (boxes, words, tall) => faceOf(api, boxes, { ink, fonts, scale, words })(tall),
           { height, was: from ? from.depth * column : height, column, lettered },
         ),
@@ -68,6 +80,3 @@ export function roadArt(
     }),
   };
 }
-
-/** From left to right over the week and from the student's feet to the horizon, a little uneven, as things are set down. */
-const SWEEP: When = (box, week) => week * 0.07 + box.x / 1000 + ((box.y * 7) % 10) / 120;

@@ -13,6 +13,16 @@ const series = (id: string, kind: "lecture" | "exercise", title: string) => ({
   ...{ id, kind, title, source: "central" as const, semester: "WS 2026/27" },
 });
 
+/** The semesters with exams in them, as the app has them: the first are written while the lectures still run. */
+export const EXAMS = {
+  ...publishedCalendar(),
+  examPeriods: [
+    { semester: "WS 2026/27", sitting: "main" as const, start: "2027-01-29", end: "2027-02-13", estimated: false },
+    { semester: "WS 2026/27", sitting: "resit" as const, start: "2027-03-30", end: "2027-04-10", estimated: true },
+    { semester: "SS 2027", sitting: "main" as const, start: "2027-07-16", end: "2027-07-30", estimated: true },
+  ],
+};
+
 /** Wednesday 11 November 2026, and the lectures of its week and the next. */
 export const TODAY = "2026-11-11";
 export const timetable: Timetable = {

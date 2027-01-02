@@ -1,4 +1,5 @@
-import type { Block, Change, Face, When } from "./art";
+import type { Block, Change, Face } from "./art";
+import type { Moment } from "./moments";
 import { NEVER, STANDS, type RoadBox, type RoadWeek } from "./roadModel";
 
 /** From this week on a week's boxes are one picture. */
@@ -37,7 +38,7 @@ function takeBefore(box: RoadBox, left: RoadBox[]): RoadBox | null {
 export function blocksOf(
   week: RoadWeek,
   was: readonly RoadBox[] | null,
-  when: When,
+  when: Moment,
   face: (boxes: readonly RoadBox[], words: boolean | "near", height: number) => Face,
   { height, was: before, column, lettered }: { height: number; was: number; column: number; lettered: number },
 ): Block[] {
