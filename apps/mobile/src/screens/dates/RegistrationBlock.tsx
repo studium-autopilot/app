@@ -1,7 +1,8 @@
-import { type IsoDate, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
+import { catalogModule, type IsoDate, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import {
+  assessment,
   Button,
   dayMonth,
   DenseRow,
@@ -52,9 +53,7 @@ export function RegistrationBlock({
   const soon = window.phase === "open" && window.until !== undefined && endsSoon(window.until, today);
   const general = items.some((item) => !item.ownWindow);
   const open = items.some((item) => itemWindow(item, checklist).phase === "open");
-  const toTick = items.some(
-    (item) => item.alma?.kind !== "registered" && itemWindow(item, checklist).phase !== "upcoming",
-  );
+  const toTick = items.some((item) => !read(item.alma) && itemWindow(item, checklist).phase !== "upcoming");
   return (
     <View style={[styles.block, { borderTopColor: colors.border }]}>
       <View style={[styles.head, { paddingHorizontal: pad }]}>
@@ -117,13 +116,16 @@ export function RegistrationBlock({
   );
 }
 
+/** Alma's page lists the exam: registered or in another status, which the student's tick doesn't change. */
+const read = (alma: ChecklistItem["alma"]) => alma?.kind === "registered" || alma?.kind === "status";
+
 /** Nobody is registered before the window opens, so there is no circle to say it then; one ticked before can be taken back. */
 const maySay = (item: ChecklistItem, checklist: RegistrationChecklist) =>
   item.on || itemWindow(item, checklist).phase !== "upcoming";
 
 /**
  * One module: still to register while the window is open, or "von dir eingetragen" once the student said so; its exam's day or
- * "Termin folgt"; the tap to say it. Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
+ * "Termin folgt", or the form of assessment of a module without one; the tap to say it. Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
  * can't undo: what Alma says isn't the student's switch. Another status Alma gives stands in Alma's word.
  */
 function ChecklistRow({
@@ -148,20 +150,24 @@ function ChecklistRow({
   const toggle = useAlmaSwitch();
   const { code, exam, ownWindow, alma } = item;
   const own = ownWindow ? windowState(ownWindow.phase, ownWindow.until, today) : null;
-  const read = alma?.kind === "registered";
-  const states: RowState[] = read
-    ? [{ label: alma.on === today ? "laut Alma" : `laut Alma, Stand ${dayMonth(alma.on)}`, tone: "good" }]
-    : alma?.kind === "status" && !item.on
-      ? [{ label: alma.text, tone: "warn" }]
-      : item.on
-        ? [{ label: "von dir eingetragen", tone: "neutral" }]
-        : own
-          ? own.state
-          : open
-            ? [{ label: "noch anmelden", tone: soon ? "warn" : "neutral" }]
-            : [];
+  const states: RowState[] =
+    alma?.kind === "registered"
+      ? [{ label: alma.on === today ? "laut Alma" : `laut Alma, Stand ${dayMonth(alma.on)}`, tone: "good" }]
+      : alma?.kind === "status"
+        ? [{ label: alma.text, tone: "warn" }]
+        : item.on
+          ? [{ label: "von dir eingetragen", tone: "neutral" }]
+          : own
+            ? own.state
+            : open
+              ? [{ label: "noch anmelden", tone: soon ? "warn" : "neutral" }]
+              : [];
   const meta = joinParts(
-    exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today)) : "Termin folgt",
+    exam
+      ? joinParts(shortDate(exam.date, today), distance(exam.date, today))
+      : item.dateToFollow
+        ? "Termin folgt"
+        : assessment(catalogModule(catalog, code)?.assessment ?? ""),
     own?.meta,
   );
   return (
@@ -171,9 +177,9 @@ function ChecklistRow({
       states={states}
       meta={meta}
       end={
-        read
+        alma?.kind === "registered"
           ? { kind: "check", checked: true, label: `${code} laut Alma angemeldet` }
-          : tickable
+          : tickable && !read(alma)
             ? {
                 kind: "check",
                 checked: item.on,

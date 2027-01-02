@@ -122,7 +122,8 @@ export interface AgentDate {
   end?: number;
   place?: string;
   module?: ModuleCode;
-  source: EventSource;
+  /** An exam the student is registered for in Alma is `own`, with Alma's link (`agentDate`). */
+  source: Exclude<EventSource, "alma">;
   estimated: boolean;
   /** The cohort's word, which no official source confirms (always `estimated` too). */
   unofficial?: true;
