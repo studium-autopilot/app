@@ -201,7 +201,7 @@ function placeOf(road: Road, news: News | null, column: number): { x: number; y:
 
 /** Whether anything with an hour lies in this week. */
 const holdsHours = (road: Road): boolean =>
-  road.dated && road.weeks.some((week) => week.index === 0 && week.boxes.length > 0);
+  road.dated && road.weeks.some((week) => week.index === 0 && week.boxes.some((box) => box.look !== "empty"));
 
 /** This week once nothing changes it any more: Heute taking in new hours while the ground comes down on it would stop it in mid-air. */
 async function settledRoad(read: () => Road, looks: number): Promise<Road> {

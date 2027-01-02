@@ -95,7 +95,7 @@ export function buildRoad(input: RoadInput): Road {
           ? layout.boxes(week.monday, index === 0 ? grid : null)
           : [],
       word: wordOf(week, kind, before),
-      flags: input.sample ? sampleFlags(kind, index) : flagsOf(week.monday, index, layout, input),
+      flags: input.sample === "said" ? sampleFlags(kind, index) : flagsOf(week.monday, index, layout, input),
     });
     before = kind;
   });

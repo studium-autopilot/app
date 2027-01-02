@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { planOf } from "../../planModel";
 import type { Own } from "../model/useOwn";
 import { session, TODAY } from "../world/fixtures";
-import { ownRoad } from "./ownRoad";
+import { heuteRoad, ownRoad } from "./ownRoad";
 
 const catalog: ProgrammeCatalog = bundledCatalog();
 const SEMESTER = 3;
@@ -47,5 +47,19 @@ describe("the road of a semester that hangs on a Variante", () => {
     expect(code).not.toBe("");
     expect(lies(true)).toBe(1);
     expect(lies(false)).toBe(0);
+  });
+
+  it("keeps the places until the end where Heute has nothing for them yet, with no date that is made up", () => {
+    const nothing = { series: [], sessions: [] };
+    const due = { date: TODAY, kind: "deadline" as const, minute: 720 };
+    const now = (flags: (typeof due)[]) =>
+      heuteRoad({ modules: [] }, { study: { catalog }, timetable: nothing, flags }, measures).weeks;
+    expect(
+      now([])
+        .find((week) => week.index === 0)
+        ?.boxes.map((box) => box.look),
+    ).toContain("empty");
+    expect(now([]).flatMap((week) => week.flags)).toEqual([]);
+    expect(now([due]).flatMap((week) => week.flags)).toHaveLength(1);
   });
 });

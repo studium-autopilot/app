@@ -31,13 +31,21 @@ export function ownRoad(
   return buildRoad({ ...common, ...possible, ...known, timetable });
 }
 
-/** The road as Heute will have it: what is off this week turns over from what was planned, and the next dates have their flags. */
-export const heuteRoad = (own: Own | null, { study, timetable, flags }: Heute, measures: Measures): Road =>
-  buildRoad({
-    ...{ ...measures, catalog: study.catalog, timetable, modules: own?.modules ?? [] },
-    ...{ asPlanned: asPlanned(timetable), flags },
-  });
+/**
+ * The road as Heute will have it: what is off this week turns over from what was planned, and the next dates have their flags. Of
+ * a semester the app knows nothing of yet the places stay: that is what the words over it speak of.
+ */
+export function heuteRoad(
+  own: Pick<Own, "modules"> | null,
+  { study, timetable, flags }: Pick<Heute, "timetable" | "flags"> & { study: Pick<Heute["study"], "catalog"> },
+  measures: Measures,
+): Road {
+  const common = { ...measures, catalog: study.catalog, flags };
+  const modules = own?.modules ?? [];
+  if (timetable.series.length === 0 && modules.length === 0) return emptyRoad(common, common);
+  return buildRoad({ ...common, timetable, modules, asPlanned: asPlanned(timetable) });
+}
 
 /** The same weeks with only the places of what will lie there. */
-export const emptyRoad = ({ catalog }: Pick<Own, "catalog">, measures: Measures): Road =>
+export const emptyRoad = ({ catalog }: Pick<Own, "catalog">, measures: Measures & Pick<RoadInput, "flags">): Road =>
   buildRoad({ ...measures, catalog, timetable: null, modules: [], sample: "empty" });
