@@ -29,8 +29,8 @@ const cardOf = (programme: string, studyStart: string, size: "card" | "named") =
 
 it.each(["card", "named"] as const)("says that the plan is over to a student past it, on a %s plan", (size) => {
   const law = cardOf("stex-rechtswissenschaft-po2019", "SS 2022", size);
-  expect(law).toContain("Der Musterstudienplan endet mit dem 8. Semester, du bist im 10.");
+  expect(law).toContain("Der Musterplan endet mit dem 8. Semester, du bist im 10.");
   const bsc = cardOf("ecoba-po2023", "SS 2023", size);
-  expect(bsc).toContain("Der Musterstudienplan endet mit dem 6. Semester, du bist im 8.");
+  expect(bsc).toContain("Der Musterplan endet mit dem 6. Semester, du bist im 8.");
   expect(cardOf("ecoba-po2023", "WS 2024/25", size)).not.toContain("endet");
 });
