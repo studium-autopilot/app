@@ -78,8 +78,6 @@ describe("the Orientierungsprüfung's own retakes", () => {
       if (!own) continue;
       const general = examProcedureOf(id)?.retake;
       expect([own.graceWeeks, own.passedRepeatable], id).toEqual([general?.graceWeeks, general?.passedRepeatable]);
-      // The catalog of Physik 2013 has no rule for it: one of two and one of two others, which ECTS from one list can't say.
-      if (id === "bsc-physik-po2013") continue;
       expect(orientationOf(id).length, id).toBeGreaterThan(0);
       for (const rule of orientationOf(id)) expect([...own.modules].sort(), id).toEqual([...rule.modules].sort());
     }
