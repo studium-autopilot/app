@@ -1,6 +1,6 @@
 # The package's folder: manifest, pictures and the entries an app would have written. package.py <folder>
 import json, struct, sys, time, zlib, base64, os
-to = sys.argv[1]; os.makedirs(to + "/assets", exist_ok=True)
+to = sys.argv[1]; at = "app\\\\" if len(sys.argv) > 2 else ""; os.makedirs(to + "/assets", exist_ok=True)
 def png(w, h, rgb):
     c = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     return b"\x89PNG\r\n\x1a\n" + c(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + c(b"IDAT", zlib.compress((b"\0" + bytes(rgb) * w) * h)) + c(b"IEND", b"")
@@ -23,7 +23,7 @@ widgets = {"Frist": one(frist, [{"from": now - day, "data": f}, {"from": now + d
 json.dump(widgets, open(to + "/entries.json", "w", encoding="utf-8"), ensure_ascii=False)
 def definition(id, name, sizes):
     return f'<Definition Id="{id}" DisplayName="{name}" Description="Probe {name}" AllowMultiple="false"><Capabilities>' + "".join(f'<Capability><Size Name="{s}" /></Capability>' for s in sizes) + '</Capabilities><ThemeResources><Icons><Icon Path="assets\\logo.png" /></Icons><Screenshots><Screenshot Path="assets\\shot.png" DisplayAltText="Probe" /></Screenshots><DarkMode /><LightMode /></ThemeResources></Definition>'
-classes = '' if len(sys.argv) < 3 else '<Extensions><Extension Category="windows.activatableClass.inProcessServer"><InProcessServer><Path>Microsoft.Windows.Widgets.dll</Path><ActivatableClass ActivatableClassId="Microsoft.Windows.Widgets.Providers.WidgetUpdateRequestOptions" ThreadingModel="both" /><ActivatableClass ActivatableClassId="Microsoft.Windows.Widgets.Providers.WidgetManager" ThreadingModel="both" /></InProcessServer></Extension></Extensions>'
+classes = '' if len(sys.argv) < 3 else '<Extensions><Extension Category="windows.activatableClass.inProcessServer"><InProcessServer><Path>app\\Microsoft.Windows.Widgets.dll</Path><ActivatableClass ActivatableClassId="Microsoft.Windows.Widgets.Providers.WidgetUpdateRequestOptions" ThreadingModel="both" /><ActivatableClass ActivatableClassId="Microsoft.Windows.Widgets.Providers.WidgetManager" ThreadingModel="both" /></InProcessServer></Extension></Extensions>'
 defs = definition("Frist", "Frist Probe", ["medium", "large"]) + definition("Link", "Link Probe", ["medium", "large"]) + definition("Alt", "Alt Probe", ["medium"]) + definition("Klein", "Klein Kontrolle", ["small", "medium"])
 open(to + "/AppxManifest.xml", "w", encoding="utf-8").write(f'''<?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap uap3 com rescap">
@@ -32,10 +32,10 @@ open(to + "/AppxManifest.xml", "w", encoding="utf-8").write(f'''<?xml version="1
 <Resources><Resource Language="de-DE" /></Resources>
 <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
 <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
-<Applications><Application Id="App" Executable="widgets.exe" EntryPoint="Windows.FullTrustApplication">
+<Applications><Application Id="App" Executable="{at}widgets.exe" EntryPoint="Windows.FullTrustApplication">
 <uap:VisualElements BackgroundColor="#2763ba" DisplayName="Widget Probe" Description="Widget Probe" Square150x150Logo="assets\\logo.png" Square44x44Logo="assets\\logo.png" />
 <Extensions>
 <uap:Extension Category="windows.protocol"><uap:Protocol Name="saprobe" /></uap:Extension>
-<com:Extension Category="windows.comServer"><com:ComServer><com:ExeServer Executable="widgets.exe" Arguments="-Embedding" DisplayName="Widgets"><com:Class Id="5C0B7C1E-6E2F-4B0E-9D57-3A1C2E8F4D60" DisplayName="Widgets" /></com:ExeServer></com:ComServer></com:Extension>
+<com:Extension Category="windows.comServer"><com:ComServer><com:ExeServer Executable="{at}widgets.exe" Arguments="-Embedding" DisplayName="Widgets"><com:Class Id="5C0B7C1E-6E2F-4B0E-9D57-3A1C2E8F4D60" DisplayName="Widgets" /></com:ExeServer></com:ComServer></com:Extension>
 <uap3:Extension Category="windows.appExtension"><uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="Widget Probe" Id="widgets" PublicFolder="Public"><uap3:Properties><WidgetProvider><ProviderIcons><Icon Path="assets\\logo.png" /></ProviderIcons><Activation><CreateInstance ClassId="5C0B7C1E-6E2F-4B0E-9D57-3A1C2E8F4D60" /></Activation><Definitions>{defs}</Definitions></WidgetProvider></uap3:Properties></uap3:AppExtension></uap3:Extension>
 </Extensions></Application></Applications>{classes}</Package>''')

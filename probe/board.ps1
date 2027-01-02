@@ -19,6 +19,10 @@ foreach ($n in 'mpssvc', 'BFE', 'wuauserv', 'UsoSvc', 'DoSvc', 'BITS', 'InstallS
   if ($sv.StartType -eq 'Disabled') { Set-Service $n -StartupType Manual -ErrorAction SilentlyContinue; if ((Get-Service $n).StartType -eq 'Disabled') { Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$n" Start 3 -ErrorAction SilentlyContinue } }
   if ($sv.Status -ne 'Running') { Start-Service $n -ErrorAction SilentlyContinue }; "service ${n}: $was -> $((Get-Service $n).Status)" }
 Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore' -ErrorAction SilentlyContinue | Select-Object * -ExcludeProperty PS* | Format-List | Out-String
+# The image's own policies cut Windows off from Microsoft's update servers, and with them the Store's downloads.
+$wu = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+Remove-ItemProperty $wu DoNotConnectToWindowsUpdateInternetLocations, DisableWindowsUpdateAccess -ErrorAction SilentlyContinue; gpupdate /target:computer /force | Out-Null
+Restart-Service wuauserv, UsoSvc -Force -ErrorAction SilentlyContinue; Start-Sleep 3
 if ($Way -eq 'winget') {
   'winget show:'; & $winget show --id $id --source msstore --accept-source-agreements --disable-interactivity 2>&1 | ? { $_ -match '\w' } | Select-Object -First 14
   'winget install:'; & $winget install --id $id --source msstore --accept-source-agreements --accept-package-agreements --disable-interactivity 2>&1 | ? { $_ -match '[a-z]{3}' } | Select-Object -Last 6 }

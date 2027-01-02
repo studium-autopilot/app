@@ -27,18 +27,29 @@ public sealed class Provider : IWidgetProvider {
   }
 }
 static class Program {
+  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Serve() {
+      var services = new RegistrationServices();
+      int cookie = services.RegisterTypeForComClients(typeof(Provider), RegistrationClassContext.LocalServer, RegistrationConnectionType.MultipleUse);
+      Say("provider up");
+      while (!Provider.Idle(20)) Thread.Sleep(1000);
+      services.UnregisterTypeForComClients(cookie); Say("nobody looks: exit, peak " + (Process.GetCurrentProcess().PeakWorkingSet64 >> 20) + " MB");
+  }
+  // Without a board: do Microsoft's types load, can our class be served, do their classes start?
+  static void Check() {
+    Try("provider type", () => { new RegistrationServices().UnregisterTypeForComClients(new RegistrationServices().RegisterTypeForComClients(typeof(Provider), RegistrationClassContext.LocalServer, RegistrationConnectionType.MultipleUse)); });
+    Try("update options", () => { var o = new WidgetUpdateRequestOptions("x"); o.Data = "{}"; });
+    Try("widget manager", () => { var m = WidgetManager.GetDefault(); Say("  manager " + (m != null)); });
+  }
+  static void Try(string what, Action run) { try { run(); Say(what + ": ok"); } catch (Exception e) { Say(what + ": " + e.GetType().Name + " " + e.Message.Trim()); } }
   public static readonly string Entries = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Widget Probe", "widgets.json");
   const string Log = @"C:\ProgramData\sa-probe\provider.log";
   public static void Say(string line) { try { Directory.CreateDirectory(Path.GetDirectoryName(Log)); File.AppendAllText(Log, DateTime.UtcNow.ToString("HH:mm:ss.fff") + " [" + Process.GetCurrentProcess().Id + " fx] " + line + "\n"); } catch { } }
   [MTAThread] static int Main(string[] a) {
     try {
       if (a.Length == 2 && a[0] == "write") { Directory.CreateDirectory(Path.GetDirectoryName(Entries)); File.Copy(a[1], Entries, true); Say("app wrote " + Entries); return 0; }
+      if (a.Length == 1 && a[0] == "check") { Check(); return 0; }
       if (a.Length == 0 || a[0] != "-Embedding") { Say("app started: " + string.Join(" ", a)); return 0; }
-      var services = new RegistrationServices();
-      int cookie = services.RegisterTypeForComClients(typeof(Provider), RegistrationClassContext.LocalServer, RegistrationConnectionType.MultipleUse);
-      Say("provider up");
-      while (!Provider.Idle(20)) Thread.Sleep(1000);
-      services.UnregisterTypeForComClients(cookie); Say("nobody looks: exit, peak " + (Process.GetCurrentProcess().PeakWorkingSet64 >> 20) + " MB"); return 0;
+      Serve(); return 0;
     } catch (Exception e) { Say("failed: " + e); return 1; }
   }
 }
