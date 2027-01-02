@@ -209,6 +209,9 @@ export const MARK_COLOURS = perLook(markColours);
 
 export const SPACE = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
+/** The most a box's line may shrink to fit where the estimate was short: unseen, unlike half a size. */
+export const SHRINK = 0.88;
+
 /** The gap between a row's title and its meta line, in every kind of row. */
 export const LINE_GAP = 2;
 

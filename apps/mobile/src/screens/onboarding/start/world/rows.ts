@@ -5,15 +5,15 @@ import { depthOf, PER_UNIT, project } from "./camera";
 import { drawLoose } from "./keys";
 import { placeOf, ROW_DEEP, ROW_PITCH, type NameList, type NameRow } from "./names";
 import type { WorldPaints } from "./paints";
-import { DAY_DEPTH, drawKey, drawWide } from "./slabs";
-import { DAY_HEIGHT, layersOf, plane, ramp, ROW_HEIGHT, weekStart, type WorldView } from "./view";
+import { DAY_DEPTH, drawKey, drawWide, drawWideShadow } from "./slabs";
+import { DAY_HEIGHT, plane, ramp, ROW_HEIGHT, weekStart, type WorldView } from "./view";
 
 /** The words on a programme's key. */
 function drawWords(canvas: SkCanvas, row: NameRow, paints: WorldPaints, alpha: number, blue: boolean): void {
   "worklet";
   for (const line of row.lines) {
     // The way out under the last programme is said more quietly than they are.
-    const says = row.kind === "name" && (line.font === "name" || line.font === "small" || line.font === "fine");
+    const says = row.kind === "name" && (line.font === "large" || line.font === "small" || line.font === "fine");
     const paint = says ? paints.number : paints.faint;
     const used = blue ? paints.onToday : paint;
     used.setAlphaf(alpha);
@@ -43,35 +43,26 @@ function drawRow(
   const held = press && press.on === "row" && press.at === row.rank ? down : 0;
   const lift = ROW_HEIGHT * there * (1 - 0.78 * held);
   const key = paints.key.plain;
-  const layers = there > 0.5 ? layersOf(view.cam, x, y, lift) : 1;
   if (there > 0.6) {
     plane(canvas, view, 0, x, y);
-    drawWide(canvas, paints, "plain", "shadow", deep);
+    drawWideShadow(canvas, paints, deep);
     canvas.restore();
   }
-  key.side.setAlphaf(there);
-  for (let layer = 0; layer < layers; layer++) {
-    plane(canvas, view, (lift * layer) / layers, x, y);
-    drawWide(canvas, paints, "plain", "side", deep);
-    canvas.restore();
-  }
-  key.side.setAlphaf(1);
-  plane(canvas, view, lift, x, y);
-  key.top.setAlphaf(there);
-  key.rim.setAlphaf(there);
-  drawWide(canvas, paints, "plain", "top", deep);
-  key.top.setAlphaf(1);
-  key.rim.setAlphaf(1);
+  for (const part of [key.side, key.rim, key.top]) part.setAlphaf(there);
+  drawWide(canvas, paints, "plain", view, deep, { x, y, from: 0, to: lift });
+  for (const part of [key.side, key.rim, key.top]) part.setAlphaf(1);
   const blue = view.lit > 0.01 && row.rank === view.chosen;
   if (blue) {
     const { today } = paints.key;
     today.top.setAlphaf(view.lit);
     today.rim.setAlphaf(view.lit);
-    drawWide(canvas, paints, "today", "top", deep);
+    drawWide(canvas, paints, "today", view, deep, { x, y, from: null, to: lift });
     today.top.setAlphaf(1);
     today.rim.setAlphaf(1);
   }
-  if (view.list?.taken !== row.key) drawWords(canvas, row, paints, there * at.words, false);
+  if (view.list?.taken === row.key) return;
+  plane(canvas, view, lift, x, y);
+  drawWords(canvas, row, paints, there * at.words, false);
   canvas.restore();
 }
 
@@ -101,9 +92,9 @@ function drawTint(
   const { today } = paints.key;
   today.top.setAlphaf(view.lit);
   today.rim.setAlphaf(view.lit);
-  plane(canvas, view, at.lift, at.x, at.y);
-  for (const day of week.days) drawKey(canvas, paints, "today", "top", day.x / PER_UNIT, at.deep, at.join);
-  canvas.restore();
+  const lies = { x: at.x, y: at.y, from: null, to: at.lift };
+  for (const day of week.days)
+    drawKey(canvas, paints, "today", view, { column: day.x / PER_UNIT, deep: at.deep, join: at.join, ...lies });
   today.top.setAlphaf(1);
   today.rim.setAlphaf(1);
 }

@@ -27,6 +27,7 @@ export {
 export { maturityColours, type MaturityKind } from "./maturityColours";
 export { EVENING_SKY, MORNING_SKY, RIVER, TREE_YEAR, type SkyFrame, type TreePaint } from "./riverPalette";
 export { ROAD } from "./roadPalette";
+export { pastLook } from "./pastLook";
 export { RADIUS, SYSTEM_RADIUS, appIconRadius, concentric, enclosing } from "./radius";
 export {
   CATEGORY_COLOURS,
@@ -43,6 +44,7 @@ export {
   POSTER,
   PRESSED_OPACITY,
   SCRIM,
+  SHRINK,
   SPACE,
   TAP,
   TINT,
