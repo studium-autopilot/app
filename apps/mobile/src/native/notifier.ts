@@ -30,7 +30,10 @@ export interface Notifier {
   permission(): Promise<NotificationPermission>;
   /** Shows the system prompt (only while undetermined). */
   request(): Promise<NotificationPermission>;
-  /** Cancels every pending notification of the app and schedules these instead; calls run whole, one after another. */
+  /**
+   * Makes these the app's pending notifications; calls run whole, one after another. Rejects when the system refused or didn't
+   * answer one of them; the others are planned all the same.
+   */
   replaceScheduled(list: readonly ScheduledNotification[]): Promise<void>;
   /** Shows one right away (new documents after a background refresh, changes a refresh found). */
   present(notification: NotificationContent): Promise<void>;
