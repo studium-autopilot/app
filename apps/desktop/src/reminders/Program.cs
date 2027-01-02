@@ -112,7 +112,7 @@ static class Program {
     var listed = new HashSet<string>(ToastNotificationManager.History.GetHistory().Select(toast => toast.Tag));
     var left = new List<Reminder>(); var missed = new List<Reminder>();
     foreach (var one in plan) {
-      var outcome = one.At > now ? Outcome.Wait : one.Settle(now, waiting.Contains(one.Tag), listed.Contains(one.Tag), () => Presence.At(Presence.Since(one.At)));
+      var outcome = one.At > now ? Outcome.Wait : one.Settle(now, waiting.Contains(one.Tag), listed.Contains(one.Tag), () => Presence.At(one.At, Presence.Around(one.At, now)));
       if (outcome == Outcome.Wait) left.Add(one);
       if (outcome == Outcome.Missed) missed.Add(one);
     }
@@ -147,8 +147,9 @@ static class Program {
 
   static void Check(JsonArray cases) {
     foreach (var one in cases.Select(value => value.GetObject())) {
-      var marks = one.GetNamedArray("marks").Select(mark => (Mark)Enum.Parse(typeof(Mark), mark.GetString(), true)).ToList();
-      var outcome = new Reminder(one.GetNamedObject("reminder")).Settle((long)one.GetNamedNumber("now"), one.GetNamedBoolean("waiting"), one.GetNamedBoolean("listed"), () => Presence.At(marks));
+      var notes = one.GetNamedArray("notes").Select(note => note.GetObject()).Select(note => new Note((long)note.GetNamedNumber("time"), (Mark)Enum.Parse(typeof(Mark), note.GetNamedString("what"), true))).ToList();
+      var reminder = new Reminder(one.GetNamedObject("reminder"));
+      var outcome = reminder.Settle((long)one.GetNamedNumber("now"), one.GetNamedBoolean("waiting"), one.GetNamedBoolean("listed"), () => Presence.At(reminder.At, notes));
       Console.WriteLine(outcome.ToString().ToLowerInvariant());
     }
   }

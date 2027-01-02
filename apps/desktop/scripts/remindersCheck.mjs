@@ -9,48 +9,78 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DUE = Date.UTC(2026, 10, 16, 17);
 
-/** `marks`: what Windows wrote down after the due time, oldest first. */
+/** The student signed in this morning. */
+const MORNING = [
+  [-600, "start"],
+  [-599, "signIn"],
+];
+/** The PC was switched off at 16:00 and is on again the next morning. */
+const OFF = [...MORNING, [-120, "signOut"], [-119, "stop"], [840, "start"], [841, "signIn"]];
+
+/** `notes`: what Windows wrote down, in minutes from the due time. */
 const CASES = [
   ["it has only just been due", "wait", { after: 30_000 }],
-  ["Windows still holds it, a moment after waking", "wait", { after: 3 * MINUTE, waiting: true, marks: ["wake"] }],
-  ["it lies in the notification centre", "done", { after: HOUR, listed: true }],
-  [
-    "it lies there though the PC was off at the time",
-    "done",
-    { after: HOUR, listed: true, marks: ["start", "signIn"] },
-  ],
-  ["shown and wiped away, the PC still on", "done", { after: HOUR }],
+  ["Windows still holds it, a moment after waking", "wait", { after: 3 * MINUTE, waiting: true, notes: MORNING }],
+  ["it lies in the notification centre", "done", { after: HOUR, listed: true, notes: MORNING }],
+  ["it lies there though the PC was off at the time", "done", { after: 15 * HOUR, listed: true, notes: OFF }],
+  ["shown and wiped away, the PC still on", "done", { after: HOUR, notes: MORNING }],
   [
     "shown, wiped away, then switched off and on",
     "done",
-    { after: 14 * HOUR, marks: ["signOut", "stop", "start", "signIn"] },
+    { after: 15 * HOUR, notes: [...MORNING, [60, "signOut"], [61, "stop"], [840, "start"], [841, "signIn"]] },
   ],
-  ["shown, wiped away, then slept and woke", "done", { after: 14 * HOUR, marks: ["sleep", "wake"] }],
-  ["shown, wiped away, slept, then signed out", "done", { after: HOUR, marks: ["sleep", "wake", "signOut", "signIn"] }],
-  ["the PC was off", "missed", { after: 14 * HOUR, marks: ["start", "signIn"] }],
+  [
+    "shown, wiped away, then the battery ran out",
+    "done",
+    { after: 15 * HOUR, notes: [...MORNING, [1, "ran"], [840, "start"], [841, "signIn"]] },
+  ],
+  [
+    "the battery had run out before",
+    "missed",
+    { after: 15 * HOUR, notes: [...MORNING, [840, "start"], [841, "signIn"]] },
+  ],
+  ["the PC was off", "missed", { after: 15 * HOUR, notes: OFF }],
   [
     "the PC was off and had been on twice since",
     "missed",
-    { after: 14 * HOUR, marks: ["start", "signIn", "signOut", "stop", "start", "signIn"] },
+    { after: 16 * HOUR, notes: [...OFF, [850, "signOut"], [851, "stop"], [900, "start"], [901, "signIn"]] },
   ],
-  ["the PC slept", "missed", { after: 14 * HOUR, marks: ["wake"] }],
+  ["the PC was on, nobody signed in", "missed", { after: HOUR, notes: [...MORNING, [-60, "signOut"], [30, "signIn"]] }],
   [
-    "the PC slept and was switched off afterwards",
+    "the PC was on after a restart, nobody signed in yet",
     "missed",
-    { after: 14 * HOUR, marks: ["wake", "signOut", "stop", "start", "signIn"] },
+    {
+      after: HOUR,
+      notes: [
+        [-10, "start"],
+        [30, "signIn"],
+      ],
+    },
   ],
-  ["the PC was on, nobody signed in", "missed", { after: HOUR, marks: ["signIn"] }],
-  ["missed for more than a day", "done", { after: 24 * HOUR, marks: ["start", "signIn"] }],
+  [
+    "the log begins later, with the PC going off",
+    "done",
+    {
+      after: 15 * HOUR,
+      notes: [
+        [60, "signOut"],
+        [840, "start"],
+      ],
+    },
+  ],
+  ["the log begins later, with a sign-in", "missed", { after: 15 * HOUR, notes: [[840, "signIn"]] }],
+  ["the log is empty", "done", { after: HOUR }],
+  ["missed for more than a day", "done", { after: 24 * HOUR, notes: OFF }],
 ];
 
 /** Throws with the cases that came out otherwise. */
 export function checkReminders(exe = REMINDERS_EXE) {
-  const input = CASES.map(([, , { after, waiting = false, listed = false, marks = [] }]) => ({
+  const input = CASES.map(([, , { after, waiting = false, listed = false, notes = [] }]) => ({
     reminder: { tag: "t", at: DUE, late: [{ until: DUE + 24 * HOUR, title: "", body: "" }] },
     now: DUE + after,
     waiting,
     listed,
-    marks,
+    notes: notes.map(([minutes, what]) => ({ time: DUE + minutes * MINUTE, what })),
   }));
   const result = spawnSync(exe, ["check"], { input: JSON.stringify(input), encoding: "utf8" });
   if (result.status !== 0) throw new Error(`reminders.exe: ${result.error?.message ?? result.stderr}`);
