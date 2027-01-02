@@ -75,7 +75,7 @@ function magisterRules(input: {
     abroadApplication: null,
     grade: {
       wording:
-        "70 % Schnitt der 19 Modulprüfungen (MOP 1 bis 5, MGP 1 bis 8, MVP 1 bis 6), 20 % Magisterarbeit, 10 % Schlussprüfung; der Schnitt wird vorher schon auf eine Nachkommastelle gekürzt",
+        "70 % Schnitt der 19 Modulprüfungen (MOP 1 bis 5, MGP 1 bis 8, MVP 1 bis 6; schon auf eine Nachkommastelle gekürzt), 20 % Magisterarbeit, 10 % Schlussprüfung",
       decimals: 1,
       cut: true,
       sources: at.grade,
