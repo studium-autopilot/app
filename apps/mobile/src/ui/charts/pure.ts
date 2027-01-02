@@ -7,7 +7,7 @@ import { SPACE } from "../tokens/theme";
 /** Every space inside `SemesterColumns` (between columns, cells, and a cell's parts). */
 export const COLUMN_GAP = SPACE.xs;
 
-export { boxContent } from "./boxContent";
+export { type BoxContent, boxContent } from "./boxContent";
 export { MIN_PIECE, boxLines, linesFit, nameForms, nameHead, roomForm, roomForms, type RoomStyle } from "./boxLines";
 export type { CellLook } from "./CellLegend";
 export type { PinText } from "./ExamDayStrip";
@@ -16,7 +16,6 @@ export { struckRuns } from "./exceptionLines";
 export { kindsBetween, monthWeeks, type MonthEntry } from "./monthLanes";
 export { phaseLegend, phasesBetween, type DayPhase } from "./monthPhases";
 export { PARALLEL_LINE, moreLine, parallelFrame, parallelLayout, parallelSet } from "./parallelLines";
-export { pastLook } from "./pastLook";
 export { TAP_SLOP } from "./scrub";
 export { openRegistrationAction, seasonAction } from "./seasonAction";
 export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./SemesterColumns";

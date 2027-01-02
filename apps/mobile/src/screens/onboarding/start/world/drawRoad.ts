@@ -11,7 +11,7 @@ import { NEAREST, weekStart, type WorldView } from "./view";
 /** The whole ground from the horizon to the student's feet, far to near. */
 export function drawRoad(canvas: SkCanvas, road: RoadArt, paints: WorldPaints, view: WorldView, x: number): void {
   "worklet";
-  const { cam, open, list, names } = view;
+  const { cam, open, list, names, alone } = view;
   // Above the horizon there is no ground: a recording looked up there would come back empty.
   const horizon = Math.max(0, horizonOf(cam) + 3);
   if (horizon >= view.height) return;
@@ -28,12 +28,22 @@ export function drawRoad(canvas: SkCanvas, road: RoadArt, paints: WorldPaints, v
     return;
   }
   drawGlow(canvas, road, paints, view, x);
+  let fading = false;
   for (let i = road.weeks.length - 1; i >= 0; i--) {
     const week = road.weeks[i];
     if (!week) continue;
     const y = weekStart(week.index, open, road.depth + view.deep);
     const near = depthOf(cam, y);
     if (near > 60) continue;
+    const goes = alone > 0 && week.index !== 0;
+    if (goes && alone > 0.98) continue;
+    // One layer for all that go: each by itself would show through where they overlap.
+    if (goes && !fading) {
+      paints.sky.setAlphaf(1 - alone);
+      canvas.saveLayer(paints.sky);
+      paints.sky.setAlphaf(1);
+    } else if (!goes && fading) canvas.restore();
+    fading = goes;
     if (near < NEAREST && cam.pitch < 80) {
       drawUnderFoot(canvas, week, paints, view, road, x, y);
       if (open > 0.5 && week.index >= 0 && depthOf(cam, y + road.depth) > NEAREST) {
@@ -46,5 +56,6 @@ export function drawRoad(canvas: SkCanvas, road: RoadArt, paints: WorldPaints, v
     if (open > 0.02) drawBlocks(canvas, week, paints, view, x, y, project(cam, 0, y, 0).scale > road.readable);
     if (open > 0.5 && !view.leaving) drawFlags(canvas, week, paints, view, x, y, road.depth + view.deep, false);
   }
+  if (fading) canvas.restore();
   canvas.restore();
 }

@@ -3,7 +3,8 @@ import { PixelRatio } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../../../state/store";
 import { useNow } from "../../../model/useNow";
 import type { Own } from "../model/useOwn";
-import type { RoadArt, When } from "../world/art";
+import type { RoadArt } from "../world/art";
+import type { When } from "../world/moments";
 import { buildRoad } from "../world/buildRoad";
 import { lay } from "../world/laying";
 import type { Road } from "../world/roadModel";
@@ -24,8 +25,6 @@ export type Laying = "said" | "empty";
 const FLAGS = 0.55;
 /** A turn of the tiles waits this long, in ms: the page has begun to go by then. */
 const TURNS = 60;
-/** The answer runs down the road from the town to the student's feet, as the mark flies. */
-const ANSWER: When = (box, week) => Math.max(0, 2 - week) * 0.2 + box.x / 900 + ((box.y * 7) % 10) / 160;
 
 interface How {
   x: number;
@@ -137,7 +136,7 @@ export function useRoads(input: {
     if (at.current !== x) last.current = roads.get(own.semester) ?? bare;
     at.current = x;
     const after = Math.max(40, due.current - Date.now());
-    const art = put(road, key, { x, after, beside, flags: null, when: ANSWER });
+    const art = put(road, key, { x, after, beside, flags: null, when: { kind: "answer" } });
     if (art) roads.set(own.semester, art);
   }, [own, choice, sample, published, calendar, measures, heute, look, put]);
   return {

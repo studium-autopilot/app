@@ -1,5 +1,4 @@
-import { pastLook } from "../../../../ui/charts/pure";
-import { mix, ROAD, type Theme } from "../../../../ui/tokens";
+import { mix, pastLook, ROAD, type Theme } from "../../../../ui/tokens";
 import type { RoadBox } from "./roadModel";
 
 export interface BoxInk {
