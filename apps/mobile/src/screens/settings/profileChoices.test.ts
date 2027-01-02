@@ -1,15 +1,19 @@
 import {
+  familyOf,
   frameOf,
   PICKABLE_PROGRAMMES,
+  poChoices,
   programmeFamilies,
   PROGRAMMES,
   type Degree,
   type Faculty,
   type Frame,
   type Programme,
+  type ProgrammeId,
+  type SemesterName,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
+import { partInSlot, partSections, poHint, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
 const programme = (
@@ -111,6 +115,23 @@ describe("poMeta", () => {
     expect(
       poMeta({ name: "PO 2020", from: "WS 2021/22", until: null, onApplicationBy: "2025-03-31", sources: [] }),
     ).toBe("Seit WS 2021/22 · nur mit Antrag bis 31.03.2025");
+  });
+});
+
+describe("poHint", () => {
+  const hint = (id: ProgrammeId, start: SemesterName) => {
+    const family = familyOf(id);
+    if (!family) throw new Error(id);
+    return poHint(family, poChoices(family, start, "2027-01-02"), start);
+  };
+
+  it("names the PO of the study start, and what would make it another", () => {
+    expect(hint("bsc-molekulare-medizin-po2023", "WS 2022/23")).toBe(
+      "Mit Studienbeginn WS 2022/23 studierst du nach der PO 2017, außer du bist in eine neuere gewechselt.",
+    );
+    expect(hint("bsc-hebammenwissenschaft-po2024", "WS 2023/24")).toBe(
+      "Mit Studienbeginn WS 2023/24 studierst du nach der PO 2024, außer du hast bis 31.03.2025 beantragt, in der PO 2020 zu bleiben.",
+    );
   });
 });
 

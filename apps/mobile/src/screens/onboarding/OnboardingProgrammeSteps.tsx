@@ -21,6 +21,7 @@ import { RADIUS, Row, RowGroup, SearchField, Segmented, SelectionRing, SPACE, Tx
 import { useNow } from "../model/useNow";
 
 import {
+  poHint,
   poLabel,
   poMeta,
   programmeGroups,
@@ -188,7 +189,7 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
   return (
     <View style={styles.stack}>
       {picks.map((pick) => {
-        const own = pick.choices[pick.choices.length - 1];
+        const hint = poHint(pick.family, pick.choices, start);
         return (
           <View key={pick.family.family} style={styles.stack}>
             <RowGroup {...(pick.label ? { label: pick.label } : {})}>
@@ -205,9 +206,9 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
                 );
               })}
             </RowGroup>
-            {own ? (
+            {hint ? (
               <Txt variant="meta" tone="muted">
-                {`Mit Studienbeginn ${start} studierst du nach der ${poLabel(pick.family, own)}, außer du bist in eine neuere gewechselt.`}
+                {hint}
               </Txt>
             ) : null}
           </View>
