@@ -6,7 +6,7 @@ const EXE = "C:\\Users\\student\\AppData\\Local\\Programs\\studium-autopilot\\St
 const none = () => false;
 const fromSource: LaunchContext = { firstArg: 2, build: "source", packaged: false, hasSwitch: none };
 const shipped: LaunchContext = { firstArg: 1, build: "release", packaged: true, hasSwitch: none };
-const accepted = { kind: "accepted", profileFolder: null, query: "" };
+const accepted = { kind: "accepted", profileFolder: null, query: "", background: false, route: null };
 
 describe("release launch-arg refusal", () => {
   it("accepts source/check harness switches, and in release accepts only nothing or an absolute file path", () => {
@@ -14,9 +14,14 @@ describe("release launch-arg refusal", () => {
       kind: "accepted",
       profileFolder: "D:\\probe",
       query: "?saDemo=1",
+      background: false,
+      route: null,
     });
     expect(launchOf([EXE], shipped)).toEqual(accepted);
     expect(launchOf([EXE, "C:\\Users\\student\\Downloads\\Folien.pdf"], shipped)).toEqual(accepted);
+    expect(launchOf([EXE, "-Embedding"], shipped)).toEqual(accepted);
+    expect(launchOf([EXE, "refresh"], shipped)).toEqual({ ...accepted, background: true });
+    expect(launchOf([EXE, "page:/termine/a"], shipped)).toEqual({ ...accepted, route: "/termine/a" });
     expect(launchOf([EXE, "--sa-profile=D:\\x", "--sa-query=?saDemo=1"], { ...shipped, build: "check" }).kind).toBe(
       "accepted",
     );
@@ -36,6 +41,9 @@ describe("release launch-arg refusal", () => {
       "/remote-debugging-port=9333",
       "app://studium/?saDemo=1",
       "D:relative.pdf",
+      "-Embedding=x",
+      "--refresh",
+      "page:https://example.org",
     ]) {
       expect(launchOf([EXE, arg], shipped), arg).toEqual({ kind: "refused", argument: arg });
     }

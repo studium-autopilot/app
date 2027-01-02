@@ -187,7 +187,7 @@ export function OnboardingScreen() {
     const leavingProgramme = crossesProgramme(step, next);
     // Not past the programme step while it is open.
     if (leavingProgramme && programmeOpen) return;
-    // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
+    // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`).
     if (leavingProgramme && other) void actions.study.askForProgramme(missingName);
     if (step === "about") storeAbout();
     setDirection(forward ? 1 : -1);

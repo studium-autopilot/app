@@ -3,6 +3,7 @@
  * the root layout, so the background task is defined before the first render (iOS may start the app only to run it), and by
  * Android's entry, because Android may start the app without rendering at all (`index.android.ts`).
  */
+import { refreshWithoutWindow } from "../native/desktopPlatform";
 import { createExpoDeps } from "../native/expoDeps";
 import { showNotificationsInForeground } from "../native/expoNotifier";
 import { arrivalOver } from "../runtime/arrival";
@@ -14,4 +15,8 @@ export const store = createAppStore({ ...createExpoDeps(), questionMayCome: arri
 void store.ready.catch(() => undefined);
 
 defineBackgroundRefresh((expired, short) => store.backgroundRefresh(expired, short));
+refreshWithoutWindow(
+  () => store.backgroundRefresh(),
+  () => store.foreground(),
+);
 showNotificationsInForeground();

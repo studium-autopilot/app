@@ -1,6 +1,5 @@
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
 import { Button, EmptyState, LockCard, NoticeLine, RowGroup, Screen } from "../../ui";
@@ -10,7 +9,6 @@ import { openFolder } from "../documents/openFolder";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { otherProgrammeLine } from "../settings/programmeText";
-import { offersSuggestions } from "../settings/suggestionText";
 import { VpnNotice } from "../shared/VpnNotice";
 
 /**
@@ -38,7 +36,7 @@ export function OtherProgrammeStudy() {
       }}
     >
       <VpnNotice />
-      <NoticeLine text={otherProgrammeLine(settings.programmeRequest, offersSuggestions(desktopScreens()))}>
+      <NoticeLine text={otherProgrammeLine(settings.programmeRequest)}>
         <Button
           label="Studiengang ändern"
           icon="graduationcap"

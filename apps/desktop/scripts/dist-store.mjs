@@ -2,7 +2,7 @@
  * Builds the Microsoft Store package (docs/desktop.md) from the checked-out commit, as `dist.mjs` builds
  * the installer: refuses a working tree with any change, builds the release (`build.mjs --web --release`), then an unsigned AppX
  * with electron-builder, then unpacks it and checks it (`storeCheck.mjs`): the manifest's identity, version, language, minimum
- * Windows, Application Id and only `runFullTrust`; the tile images drawn from the icon (`tiles.mjs`) and no others; `app.asar`
+ * Windows, Application Id, only `runFullTrust` and only the extensions of `storeExtensions.mjs`, with their programs; the tile images drawn from the icon (`tiles.mjs`) and no others; `app.asar`
  * holding only what the installer packs, with a `main.cjs` built as the release; the fuses; no signature and no update file.
  * Only then it copies the package to `artifacts/desktop/` and prints its path, size and sha256.
  *
@@ -13,7 +13,17 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractFile } from "@electron/asar";
@@ -22,8 +32,10 @@ import { build as buildPackage, Platform } from "electron-builder";
 import { asarFiles, buildKinds } from "./checkCopy.mjs";
 import { appVersion, builderConfig, FUSES, fuseStates, NO_SIGNING_SEARCH, prepareRelease } from "./installer.mjs";
 import { identityProblems, PLACEHOLDER_IDENTITY, placeholdersLeft, storeConfig, storeVersion } from "./store.mjs";
-import { assetProblems, manifestImages, manifestProblems, packedFileProblems } from "./storeCheck.mjs";
+import { assetProblems, helperProblems, manifestImages, manifestProblems, packedFileProblems } from "./storeCheck.mjs";
+import { extensionsXml } from "./storeExtensions.mjs";
 import { STORE_IDENTITY } from "./storeIdentity.mjs";
+import { buildReminders } from "./reminders.mjs";
 import { tileSpecs, writeTiles } from "./tiles.mjs";
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -81,12 +93,16 @@ const icon = join(root, "apps/mobile/assets/icon.png");
 const assets = join(work, "build");
 const tiles = writeTiles(icon, assets);
 say(`${tiles.files.length} tile images drawn from ${icon}, background ${tiles.backgroundColor}`);
+buildReminders();
+const extensions = join(work, "extensions.xml");
+writeFileSync(extensions, extensionsXml(), "utf8");
 const config = storeConfig({
   version,
   commit,
   icon,
   output: join(work, "out"),
   assets,
+  extensions,
   identity,
   placeholder,
   backgroundColor: tiles.backgroundColor,
@@ -129,6 +145,7 @@ decodeNames(unpacked);
 const problems = [];
 const manifest = readFileSync(join(unpacked, "AppxManifest.xml"), "utf8");
 problems.push(...manifestProblems(manifest, { identity, version, backgroundColor: tiles.backgroundColor }));
+problems.push(...helperProblems(readdirSync(join(unpacked, "app"))));
 const packed = new Map(
   readdirSync(join(unpacked, "assets")).map((file) => [file, readFileSync(join(unpacked, "assets", file))]),
 );

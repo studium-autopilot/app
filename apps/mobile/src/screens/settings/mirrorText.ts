@@ -8,6 +8,9 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { MirrorCheck, MirrorSnapshot } from "../../state/mirror";
 import { count, instant, joinParts } from "../../ui/text";
 
+/** Where the copy would be set up, in the Windows app, which can't make one yet (`native/desktopDeps.ts`). */
+export const NO_MIRROR_ON_WINDOWS = "Gibt es in der Windows-App noch nicht";
+
 export const MIRROR_CONSENT_PARTS: readonly { label: string; text: string }[] = [
   {
     label: "Was auf deinen Server geht",

@@ -1,6 +1,6 @@
 /**
  * The IPC channels between the preload and the main process: one per call of the bridge (`DesktopBridge` in
- * `@studium-autopilot/bridge`), none that takes a free URL or disk path, and two the main process sends to the page.
+ * `@studium-autopilot/bridge`), none that takes a free URL or disk path, and those the main process sends to the page.
  * Both sides import this list.
  */
 export const CHANNELS = {
@@ -10,6 +10,7 @@ export const CHANNELS = {
   uniAbort: "uni:abort",
   uniClearCookies: "uni:clear-cookies",
   centralGet: "central:get",
+  suggestionSend: "suggestion:send",
   dbOpen: "db:open",
   dbExec: "db:exec",
   dbRun: "db:run",
@@ -47,6 +48,16 @@ export const CHANNELS = {
   mailClose: "mail:close",
   windowAppearance: "window:appearance",
   windowZoom: "window:zoom",
+  networkDataUse: "network:data-use",
+  notificationsReplace: "notifications:replace",
+  notificationsPresent: "notifications:present",
+  notificationsTakeOpened: "notifications:take-opened",
+  /** Main process to renderer, without arguments: a notification was clicked (`DesktopNotifications.onOpened`). */
+  notificationsOpened: "notifications:opened",
+  backgroundKeep: "background:keep",
+  backgroundDone: "background:done",
+  /** Main process to renderer, without arguments: the student opened the app started without a window (`DesktopBackground.onShown`). */
+  backgroundShown: "background:shown",
   /** Main process to renderer, with a uni request's id alone: the university's answer to it is arriving (`DesktopUni.onAnswered`). */
   uniAnswered: "uni:answered",
   // The sync relay (`DesktopRelay`): S and T never cross, so none of these takes or returns them.
@@ -78,13 +89,18 @@ export const CHANNELS = {
 
 /** What the preload learns once, synchronously, before the page runs. */
 export interface DesktopInfo {
+  appVersion: string;
   documentsFolder: string;
   attachmentsFolder: string;
+  remindersWhenClosed: boolean;
+  startedInBackground: boolean;
 }
 
 /** Channels the main process sends to the page (one-way, never invoked). */
 export type PushChannel =
   | typeof CHANNELS.uniAnswered
+  | typeof CHANNELS.notificationsOpened
+  | typeof CHANNELS.backgroundShown
   | typeof CHANNELS.relayLiveState
   | typeof CHANNELS.relaySyncRequest
   | typeof CHANNELS.relayQuitting;
@@ -98,6 +114,8 @@ export type InvokeChannel = Exclude<(typeof CHANNELS)[keyof typeof CHANNELS], Pu
 const NON_INVOKE: ReadonlySet<string> = new Set<PushChannel | SyncChannel>([
   CHANNELS.info,
   CHANNELS.uniAnswered,
+  CHANNELS.notificationsOpened,
+  CHANNELS.backgroundShown,
   CHANNELS.relayLiveState,
   CHANNELS.relaySyncRequest,
   CHANNELS.relayQuitting,

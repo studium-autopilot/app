@@ -17,37 +17,35 @@ describe("programmeName", () => {
 });
 
 describe("requestState", () => {
-  it("reports pending and sent states only for active unbundled requests when sending is enabled", () => {
-    expect(requestState(null, true)).toBeNull();
-    expect(requestState({ programme: MISSING, sent: false }, false)).toBeNull();
-    expect(requestState({ programme: MISSING, sent: false }, true)).toBe("Wunsch geht raus, sobald du online bist.");
-    expect(requestState({ programme: MISSING, sent: true }, true)).toBe("Wunsch ist angekommen.");
+  it("reports pending and sent states only for active unbundled requests", () => {
+    expect(requestState(null)).toBeNull();
+    expect(requestState({ programme: MISSING, sent: false })).toBe("Wunsch geht raus, sobald du online bist.");
+    expect(requestState({ programme: MISSING, sent: true })).toBe("Wunsch ist angekommen.");
   });
 
   it("suppresses both pending and sent notices after a terminal refusal", () => {
-    expect(requestState({ programme: MISSING, sent: false, refused: true }, true)).toBeNull();
-    expect(requestState({ programme: MISSING, sent: false, refused: true }, false)).toBeNull();
+    expect(requestState({ programme: MISSING, sent: false, refused: true })).toBeNull();
   });
 
   it("suppresses pending and sent notices once the requested programme is bundled in the app", () => {
-    expect(requestState({ programme: BUNDLED, sent: false }, true)).toBeNull();
-    expect(requestState({ programme: BUNDLED, sent: true }, true)).toBeNull();
+    expect(requestState({ programme: BUNDLED, sent: false })).toBeNull();
+    expect(requestState({ programme: BUNDLED, sent: true })).toBeNull();
   });
 });
 
 describe("otherProgrammeLine", () => {
   it("shows missing notice and request state for an unbundled programme", () => {
-    const pending = otherProgrammeLine({ programme: MISSING, sent: false }, true);
+    const pending = otherProgrammeLine({ programme: MISSING, sent: false });
     expect(pending).toContain(`${MISSING} ist noch nicht in der App.`);
     expect(pending).toContain("Wunsch geht raus, sobald du online bist.");
 
-    const sent = otherProgrammeLine({ programme: MISSING, sent: true }, true);
+    const sent = otherProgrammeLine({ programme: MISSING, sent: true });
     expect(sent).toContain(`${MISSING} ist noch nicht in der App.`);
     expect(sent).toContain("Wunsch ist angekommen.");
   });
 
   it("keeps the chosen programme name without claiming pending or sent after a terminal refusal", () => {
-    const line = otherProgrammeLine({ programme: MISSING, sent: false, refused: true }, true);
+    const line = otherProgrammeLine({ programme: MISSING, sent: false, refused: true });
     expect(line).toContain(`${MISSING} ist noch nicht in der App.`);
     expect(line).not.toContain("Wunsch geht raus, sobald du online bist.");
     expect(line).not.toContain("Wunsch ist angekommen.");
@@ -59,14 +57,12 @@ describe("otherProgrammeLine", () => {
       { programme: BUNDLED, sent: true },
       { programme: BUNDLED, sent: false, refused: true as const },
     ]) {
-      for (const sends of [true, false]) {
-        const line = otherProgrammeLine(request, sends);
-        expect(line).toContain(`${BUNDLED} ist jetzt in der App.`);
-        expect(line).toContain("Studiengang ändern");
-        expect(line).not.toContain("noch nicht in der App");
-        expect(line).not.toContain("Wunsch geht raus, sobald du online bist.");
-        expect(line).not.toContain("Wunsch ist angekommen.");
-      }
+      const line = otherProgrammeLine(request);
+      expect(line).toContain(`${BUNDLED} ist jetzt in der App.`);
+      expect(line).toContain("Studiengang ändern");
+      expect(line).not.toContain("noch nicht in der App");
+      expect(line).not.toContain("Wunsch geht raus, sobald du online bist.");
+      expect(line).not.toContain("Wunsch ist angekommen.");
     }
   });
 });

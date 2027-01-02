@@ -7,7 +7,6 @@ import { TopicSwitches } from "../dates/TopicSheet";
 import { deviceWord } from "./deviceWord";
 import { GroupRows } from "./GroupRows";
 import { groupNote, hasDepartmentSources, topicNote } from "./sourceText";
-import { offersSuggestions } from "./suggestionText";
 
 /**
  * Quellen und Interessen (Philip's decisions in `App Quellen`), all of it in sight (Philip, 18.11.: "already folded out … otherwise
@@ -37,17 +36,15 @@ export function SourcesContent() {
           action={{ label: "Aktualisieren", onPress: () => void actions.account.refresh("central") }}
         />
       )}
-      {offersSuggestions(desktopScreens()) ? (
-        <View style={styles.start}>
-          <Button
-            label="Quelle fehlt?"
-            icon="plus.bubble"
-            variant="quiet"
-            small
-            onPress={() => router.push({ pathname: "/wunsch", params: { kind: "source" } })}
-          />
-        </View>
-      ) : null}
+      <View style={styles.start}>
+        <Button
+          label="Quelle fehlt?"
+          icon="plus.bubble"
+          variant="quiet"
+          small
+          onPress={() => router.push({ pathname: "/wunsch", params: { kind: "source" } })}
+        />
+      </View>
     </>
   );
 }
