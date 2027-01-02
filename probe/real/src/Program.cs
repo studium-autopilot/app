@@ -23,16 +23,30 @@ struct Card { public string Template; public string Data; }
 
 static class Cards {
   /// <summary>Before the app wrote any: the words the phones' widgets have then.</summary>
-  const string None = "{\"type\":\"AdaptiveCard\",\"version\":\"1.5\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"Noch keine Termine\",\"isSubtle\":true,\"wrap\":true}]}";
+  static Card None(string widget) {
+    string words = widget == "learn" ? "Noch nichts geplant" : "Noch keine Termine";
+    return new Card {
+      Template = "{\"type\":\"AdaptiveCard\",\"version\":\"1.5\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"" + words + "\",\"isSubtle\":true,\"wrap\":true}]}",
+      Data = "{}"
+    };
+  }
 
   public static string File { get {
     return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Studium Autopilot", "data", "windows-widgets.json");
   } }
 
+  /// <summary>Empty before the app wrote any. The app may replace the file meanwhile.</summary>
+  public static string Load() {
+    try {
+      using (var file = new FileStream(File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+      using (var reader = new StreamReader(file)) return reader.ReadToEnd();
+    } catch (IOException) { return ""; }
+  }
+
   /// <summary>The last entry whose time has come; after `until` what the widget says instead of keeping an old one.</summary>
   public static Card At(string json, string widget, long now) {
     JsonObject all;
-    if (!JsonObject.TryParse(json, out all) || !all.ContainsKey(widget)) return new Card { Template = None, Data = "{}" };
+    if (!JsonObject.TryParse(json, out all) || !all.ContainsKey(widget)) return None(widget);
     var one = all.GetNamedObject(widget);
     var entries = one.GetNamedArray("entries").Select(entry => entry.GetObject()).ToList();
     // A clock set back shows the first.
@@ -65,9 +79,7 @@ public sealed class Provider : IWidgetProvider {
 
   static void Show(IWidgetContext widget) {
     Called();
-    string json;
-    try { json = File.ReadAllText(Cards.File); } catch (IOException) { json = ""; }
-    var card = Cards.At(json, widget.GetDefinitionId(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+    var card = Cards.At(Cards.Load(), widget.GetDefinitionId(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
     Board.Show(widget.GetId(), card.Template, card.Data);
   }
 }
