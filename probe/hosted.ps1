@@ -9,11 +9,13 @@ function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-
 Add-Type 'using System; using System.Runtime.InteropServices; public class Hand { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, IntPtr e); }'
 function Click($x, $y) { [void][Hand]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 500; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
 function Centre { foreach ($k in 0x5B, 0x4E) { [Hand]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; foreach ($k in 0x4E, 0x5B) { [Hand]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep 4 }
-# This screen is always 1024 x 768: the bell in the notification centre switches "do not disturb" off.
-Start-Sleep 8; Centre; Click 913 33; Start-Sleep 1; Shot '0-bell'; Centre
+# This screen is always 1024 x 768 and "do not disturb" is on: the reminder lies in the notification centre, whose light panel covers 700,560.
+function IsOpen { $i = New-Object Drawing.Bitmap 1, 1; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(700, 560, 0, 0, $i.Size); $c = $i.GetPixel(0, 0); $c.R -gt 200 -and $c.G -gt 200 -and $c.B -gt 200 }
 $log = 'C:\ProgramData\sa-probe\watch.log'; $end = (Get-Date).AddSeconds(150)
 while ((Get-Date) -lt $end -and -not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'shown \[[^\]]*A')) { Start-Sleep 1 }
-Start-Sleep 2; Shot 'A-shown'; Click 820 660; Start-Sleep 12; Shot 'B-clicked'
-if (-not ((Get-Content C:\ProgramData\sa-probe\app.log) -match 'activated')) { 'the banner led nowhere, now the notification centre'; Centre; Shot 'C-centre'; Click 790 275; Start-Sleep 12; Shot 'D-clicked' }
+Start-Sleep 2; Shot 'A-shown'
+foreach ($try in 1..3) {
+  if (-not (IsOpen)) { Centre }; "try $try, notification centre open: $(IsOpen)"; Shot "B-before-click-$try"; Click 790 275; Start-Sleep 10; Shot "C-clicked-$try"
+  if ((Get-Content C:\ProgramData\sa-probe\app.log) -match 'activated') { break } }
 Copy-Item C:\ProgramData\sa-probe\*.log $Out; Get-ChildItem $Out\*.log | % { "--- $($_.Name)"; Get-Content $_ }
 "--- notification settings"; Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -ErrorAction SilentlyContinue | Out-String
