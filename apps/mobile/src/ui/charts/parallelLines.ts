@@ -3,20 +3,30 @@ import { boxLines, linesFit, nameForms, nameHead, roomFit, roomSet, type RoomSty
 import { SHRINK, textWidth, UNSEEN, type Face } from "../text/textWidth";
 import { count, partRuns, plural } from "../text/format";
 
-/** Height of one line in a shared box. */
-export const PARALLEL_LINE = 16;
-/** The box's padding above and below and its frame: counted without the frame, the last line sat on it (review 17.11.). */
-const PAD = 2 * 3 + 2 * 1;
+/** Height of one line in a shared box: a point under a box of its own, so three strips in two hours keep their rooms on an iPad. */
+export const PARALLEL_LINE = 15;
+/** How far a line may draw into the next: Windows' face ends 16 pt down at 12 pt, and the tails of "g" and "y" were cut. */
+const TAILS = 2;
+
 /**
- * A shared box's padding beside its text and the gap after a session's colour bar: 2 and 3, in a phone's column (under 70 pt)
- * 1 and 2. With 12 pt of padding, frame, bar and gap a 393 pt iPhone's box held "abschluss" in no line, and its names broke
- * into "Jahres-", "ab-", "schluss" (review 17.11.).
+ * A line of a shared box at its text's `scale`. It steps by exactly what `parallelLayout` counts (iOS sets a 15 pt line half a
+ * point taller on an iPad, and six of them cut the last), and draws `TAILS` past that.
+ */
+export function parallelLine(scale: number): { lineHeight: number; height: number; marginBottom: number } {
+  return { lineHeight: PARALLEL_LINE, height: (PARALLEL_LINE + TAILS) * scale, marginBottom: -TAILS * scale };
+}
+
+/** What `strips` keep around their lines: 1 pt above and below each and between them. */
+const around = (strips: number) => 3 * strips - 1;
+/**
+ * A strip's `gap` between its colour edge and the text and its `pad` after it: 5 and 2, in a phone's column (under 70 pt) 1 and
+ * none, so a 393 pt iPhone's strip holds "abschluss" on one line, as a box of its own does.
  */
 export function parallelFrame(width: number): { pad: number; gap: number; inset: number } {
-  const pad = width < 70 ? 1 : 2;
-  const gap = width < 70 ? 2 : 3;
-  // The frame on both sides and the 3 pt bar.
-  return { pad, gap, inset: 2 * pad + 2 + 3 + gap };
+  const pad = width < 70 ? 0 : 2;
+  const gap = width < 70 ? 1 : 5;
+  // With the 3 pt edge and the frame of an outlined strip on the other side.
+  return { pad, gap, inset: 3 + gap + pad + 1 };
 }
 /**
  * The most lines a module's name takes in a shared box ("Jahres-", "ab-", "schluss" in an iPhone SE's column); a longer title
@@ -110,7 +120,7 @@ export function parallelLayout(
   return parallelSet(
     entries,
     (width - parallelFrame(width).inset) / scale,
-    Math.max(1, Math.floor((height - PAD) / (PARALLEL_LINE * scale))),
+    Math.max(1, Math.floor((height - around(groupsOf(entries).length)) / (PARALLEL_LINE * scale))),
     style,
   );
 }
@@ -142,6 +152,15 @@ export function moreLine(groups: readonly ParallelGroup[], sessions: number, wid
     text: textWidth(words, "semibold") <= width ? words : `+${hidden}`,
     label: count(hidden, "weiterer Termin", "weitere Termine"),
   };
+}
+
+/**
+ * What a shared box says whose `sessions` all fall out and whose names don't fit beside "Fällt aus": how many where the line,
+ * `width` wide (measured at 12 pt, as `textWidth`), holds it, else the words alone, as a phone's column does.
+ */
+export function allOffLine(sessions: number, width: number): string {
+  const words = `${sessions} fallen aus`;
+  return textWidth(words, "semibold") <= width ? words : "Fällt aus";
 }
 
 /**
@@ -223,7 +242,10 @@ export function parallelNeed(
   const total = (form: Form) => layoutAs(entries, modules, text, form, style, heads)?.used ?? 0;
   const must = total(FORMS[FORMS.length - 1]!);
   const want = Math.max(must, total({ rooms: 2, kinds: false, codes: false, later: true }));
-  return { must: PAD + must * PARALLEL_LINE * scale, want: PAD + want * PARALLEL_LINE * scale };
+  return {
+    must: around(modules.length) + must * PARALLEL_LINE * scale,
+    want: around(modules.length) + want * PARALLEL_LINE * scale,
+  };
 }
 
 /** The forms that differ for these entries, richest first: codes only where every module has one, kinds where some session has one. */
@@ -359,20 +381,21 @@ function headOf(first: ParallelEntry, code: string | null, text: number, style: 
       used: name.length + (note?.length ?? 0),
     };
   }
-  for (let lines = 1; lines <= SHARED_NAME_LINES + 1 + ROOM_LINES; lines++) {
+  for (let lines = 1; lines <= SHARED_NAME_LINES + 1; lines++) {
     const content = boxContent({
       code,
       shortCode: code ? (first.shortCode ?? null) : null,
       name: first.name,
       room: null,
       style,
-      note: first.note ? [first.note.text] : [],
-      noteFace: first.note?.face ?? "regular",
+      note: [],
+      noteFace: "regular",
       kind: null,
       width: text,
       lines,
     });
-    if (whole(content, first.name) && (!code || content.code) && (!note || content.note)) return content;
+    if (whole(content, first.name) && (!code || content.code))
+      return note ? { ...content, note, used: content.used + note.length } : content;
   }
   return null;
 }
@@ -399,5 +422,8 @@ function noteSet(text: string, width: number, face: Face): string[] | null {
   if (lines.length === 1 && linesFit(lines, width, face)) return lines;
   const shrunk = boxLines(text, width / SHRINK, face);
   if (linesFit(shrunk, width / SHRINK, face)) return shrunk;
-  return linesFit(lines, width, face) ? lines : null;
+  if (linesFit(lines, width, face)) return lines;
+  // The chat's word on a time takes two lines ("ab", "14:30 ⓘ") before its class goes unnamed.
+  const apart = boxLines(text, width, face, false);
+  return linesFit(apart, width, face) ? apart : null;
 }

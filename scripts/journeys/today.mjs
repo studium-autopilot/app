@@ -31,7 +31,7 @@ export const todayJourneys = [
       ...monday("14:00"),
       "--viewport",
       "ipad",
-      ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Übungsgruppe fehlt"),
+      ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Gruppe wählen (2)"),
     ],
   },
   {
@@ -44,7 +44,7 @@ export const todayJourneys = [
       ...IPHONE,
       ...aria(
         'button "Nächste Frist Abgabe Übungsblatt 4 Mi 18.11. · in 2 Tagen · 12:00" - button "Nächste Prüfung Klausur Global Strategy Mo 07.12. · in 21 Tagen" - button "Lernen 2 Std. 35 Min. noch nichts abgehakt · 13 Karten" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0" - text: Semesterverlauf',
-        'frei jetzt Woche - button "Übungsgruppe wählen (2)"',
+        'beginnt später - button "Gruppe wählen (2)"',
         'button "6 weitere Fristen" - button "4 Änderungen 2 im Stundenplan · 2 in ILIAS" - button "7 neue Unterlagen" - button "Seiten und Einstellungen"',
       ),
       "--expect-not",
@@ -87,12 +87,26 @@ export const todayJourneys = [
       ...monday("14:00"),
       ...IPHONE,
       // Global Strategy isn't asked for: its tutorial's English title in ILIAS names the slot.
-      ...tap("Übungsgruppe wählen (2)"),
+      ...tap("Gruppe wählen (2)"),
       ...expect("Jahresabschluss Tutorium", "Quant. Methoden Übung"),
       "--expect-not",
       "Global Strategy Übung",
       ...tap("Jahresabschluss Tutorium"),
       ...expect("Wähle deine Gruppe, dann zeigt deine Woche nur sie."),
+    ],
+  },
+  {
+    // The last course without a group is the button's own: the opened list, which would say it again, is gone.
+    id: "heute-group-chosen",
+    area: "heute",
+    covers: ["heute-groups"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      ...tap("Gruppe wählen (2)", "Jahresabschluss Tutorium", "Gruppe 1"),
+      ...aria('button "Gruppe wählen: Quant. Methoden Übung"'),
+      "--expect-aria-not",
+      'button "Quant. Methoden Übung"',
     ],
   },
   {
