@@ -12,8 +12,8 @@ import { worldInk } from "./ink";
 import { layNames } from "./names";
 import { worldPaints } from "./paints";
 import { roadArt } from "./recordRoad";
-import { shotOf, type Frame } from "./shots";
-import { skiaInNode } from "./skiaInNode";
+import { landed, shotOf, type Frame } from "./shots";
+import { skiaInNode, strength } from "./skiaInNode";
 import { drawHaze } from "./sky";
 import type { WorldView } from "./view";
 
@@ -74,6 +74,18 @@ describe("a frame of the road", () => {
     expect(differs(shown, frame("light", "semester", { sky: 0 }))).toBeGreaterThan(0.1);
     const chosen = frame("light", "semester", { names: 1, list, sky: 0, lit: 1, chosen: 1 });
     expect(differs(shown, chosen)).toBeGreaterThan(0.02);
+  });
+
+  it("leaves this week alone as it comes down on Heute", () => {
+    const grid = { x: 40, y: 480, width: 340 };
+    const cam = landed(FRAME, 0, 9, { grid, column: 68, tall: 330 });
+    const over = (alone: number, boxes = 9) => frame("light", "semester", { haze: 0, flags: 0, boxes, cam, alone });
+    /** How much lies where Heute has its greeting and its picture, above this week's first hour. */
+    const above = (surface: SkSurface) => strength(surface.makeImageSnapshot(), 0, (grid.y - 60) / FRAME.height);
+    expect(above(over(0))).toBeGreaterThan(0.2);
+    expect(above(over(0.5))).toBeLessThan(above(over(0)) * 0.6);
+    expect(above(over(1))).toBe(0);
+    expect(differs(over(1), over(1, 0))).toBeGreaterThan(0.005);
   });
 
   it("lifts the weeks in turn while the university answers", () => {

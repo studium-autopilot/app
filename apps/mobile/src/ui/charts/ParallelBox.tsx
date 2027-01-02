@@ -6,7 +6,7 @@ import { textScale, Txt } from "../primitives/Text";
 import { SHRINK } from "../text/textWidth";
 import { MarkedLine } from "../primitives/UnofficialMark";
 import { useTheme } from "../tokens/useTheme";
-import { pastLook } from "./pastLook";
+import { pastLook } from "../tokens/pastLook";
 import { parallelEntries, sharedBoxLabel } from "./weekBoxes";
 import { RADIUS } from "../tokens/radius";
 

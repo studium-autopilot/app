@@ -1,5 +1,5 @@
 import type { SkCanvas } from "@shopify/react-native-skia";
-import { planeMatrix, project, type Camera } from "./camera";
+import { planeMatrix, type Camera } from "./camera";
 import type { NameList } from "./names";
 import { DAY_DEPTH } from "./slabs";
 
@@ -63,6 +63,8 @@ export interface WorldView {
   /** The one tile the camera is close to, by its middle on the ground, and how far those before it have made way (0 to 1). */
   spot: { x: number; y: number } | null;
   cleared: number;
+  /** How far the other weeks are gone: in Heute's card stands this one alone. */
+  alone: number;
 }
 
 /** Nearer than this before the camera nothing can be drawn. */
@@ -107,15 +109,6 @@ export function waveAt(view: WorldView, index: number, late: number): number {
   if (t >= 1) return 0;
   const up = Math.sin(Math.PI * t);
   return up * up * WAVE.high * view.swell;
-}
-
-/** A solid is its outline laid over itself, from the ground to its top: as many times as keep its side smooth at this size. */
-export function layersOf(cam: Camera, y: number, lift: number): number {
-  "worklet";
-  const at = project(cam, 0, y, 0);
-  const tall = lift * at.scale * Math.cos((cam.pitch * Math.PI) / 180);
-  // Close before the camera, and on an iPad, coarser steps would be seen as teeth along a slanting edge.
-  return Math.max(1, Math.min(24, Math.ceil(tall / (tall > 16 ? 1.2 : 1.6))));
 }
 
 export function plane(canvas: SkCanvas, view: WorldView, z: number, x: number, y: number): void {

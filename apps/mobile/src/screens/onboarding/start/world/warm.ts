@@ -10,6 +10,7 @@ import { drawHaze } from "./sky";
 import type { WorldView } from "./view";
 import type { NameList } from "./names";
 import type { WorldPaints } from "./paints";
+import type { Look } from "../ground/useLook";
 import { closeShot, namesShot, shotOf, type Frame } from "./shots";
 
 /** A picture that will be on the screen: a road, and how it is looked at then. */
@@ -91,7 +92,7 @@ export function firstPicture(
 }
 
 /** What the way to the first page shows: the bare calendar, the tiles as they come, and the page as it stands. */
-export function warmOpening(art: RoadArt, paints: WorldPaints, frame: Frame, today: number): Promise<void> {
+export function warmOpening(art: RoadArt, look: Look, frame: Frame, today: number): Promise<void> {
   const { cam } = shotOf("start", frame, { today, lane: 0, words: 0 });
   return warm(
     [
@@ -99,14 +100,14 @@ export function warmOpening(art: RoadArt, paints: WorldPaints, frame: Frame, tod
       { art, view: atRest(frame, cam, { open: 0.6, boxes: 0.3 }) },
       { art, view: atRest(frame, cam, {}) },
     ],
-    paints,
+    look.paints(),
   );
 }
 
 /** Everything after it, up to the way into Heute. */
 export function warmRest(
   art: RoadArt,
-  paints: WorldPaints,
+  look: Look,
   frame: Frame,
   today: number,
   list: NameList,
@@ -128,12 +129,12 @@ export function warmRest(
       { art, view: atRest(frame, at("semester"), { lid, lidded: 1 }) },
       { art, view: atRest(frame, at("week"), { boxes: 0.4 }) },
       { art, view: atRest(frame, closeShot(frame, 0, { x: 1.5, y: 1.6 }).cam, {}) },
-      { art, view: atRest(frame, { ...at("semester"), pitch: 74 }, { haze: 0.4, flags: 0.4 }) },
+      { art, view: atRest(frame, { ...at("semester"), pitch: 74 }, { haze: 0.4, flags: 0.4, alone: 0.5 }) },
       {
         art,
         view: atRest(frame, { ...at("semester"), pitch: 90 }, { haze: 0, flags: 0, stretch: 1.02 }),
       },
     ],
-    paints,
+    look.paints(),
   );
 }
