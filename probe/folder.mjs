@@ -59,7 +59,7 @@ try {
   check("nothing is gone from U: after the kill", same(list("U:\\Uni\\Studium Autopilot"), full));
   ({ app, page } = await launch());
   check("the next start finishes the move", await shows("In Dokumente › Studium Autopilot", 120_000)); for (let i = 0; i < 300 && existsSync("U:\\Uni\\Studium Autopilot"); i++) await sleep(200);
-  check("every file is back, none is half or twice", same(list(home), full)); check("the folder on U: is gone", !existsSync("U:\\Uni\\Studium Autopilot")); shot("5-after-the-kill");
+  check("every file is back, none is half or twice", same(list(home), full)); { const now = list(home); const extra = now.filter((l) => !full.includes(l)), gone = full.filter((l) => !now.includes(l)); if (extra.length + gone.length) say(`  more: ${extra.slice(0, 5).join(" ; ")}  less: ${gone.slice(0, 5).join(" ; ")}`); } check("the folder on U: is gone", !existsSync("U:\\Uni\\Studium Autopilot")); shot("5-after-the-kill");
 
   // No room, and a folder the app refuses.
   say(`dialog: ${await pick("X:\\")}`);
