@@ -8,6 +8,7 @@
   android:minHeight="110dp"
   android:minResizeWidth="130dp"
   android:minResizeHeight="130dp"
+  android:previewImage="@drawable/home_widget_next_preview"
   android:resizeMode="horizontal|vertical"
   android:targetCellWidth="2"
   android:targetCellHeight="2"
