@@ -152,6 +152,25 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("gives each Nano-Science degree its own coordinator, in the building they sit in, and both the same offices", () => {
+    const own = (id: Parameters<typeof campusDirectory>[0]) =>
+      campusDirectory(id).contacts.filter((c) => c.department === "nano-science");
+    const advice = (id: Parameters<typeof campusDirectory>[0]) =>
+      own(id)
+        .filter((c) => c.id.endsWith("-studienfachberatung"))
+        .map((c) => [c.people?.[0]?.name, c.address?.street]);
+    for (const po of ["bsc-nano-science-po2025", "bsc-nano-science-po2018"] as const)
+      expect(advice(po)).toEqual([["Dr. Anita Jannasch", "Auf der Morgenstelle 32"]]);
+    for (const po of ["msc-nano-science-po2025", "msc-nano-science-po2014"] as const)
+      expect(advice(po)).toEqual([["Dr. Claudio Schrenk", "Auf der Morgenstelle 18"]]);
+    expect(ids(own("bsc-nano-science-po2025"))).not.toContain("nano-science-independent-studies");
+    expect(ids(own("msc-nano-science-po2025"))).not.toContain("nano-science-bachelorarbeit");
+    for (const po of ["bsc-nano-science-po2025", "msc-nano-science-po2025"] as const)
+      expect(own(po).find((c) => c.id === "nano-science-pruefungsamt")?.email).toBe(
+        "pruefungsamt.nano-science@uni-tuebingen.de",
+      );
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");
