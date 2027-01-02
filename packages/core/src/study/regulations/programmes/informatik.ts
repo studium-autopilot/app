@@ -1,7 +1,7 @@
 /**
  * The rules of the Fachbereich Informatik's programmes (Mathematisch-Naturwissenschaftliche Fakultät) over the whole study, from
- * their Besondere Teile in the university's Amtliche Bekanntmachungen, each with its paragraph and page. Exams follow BRPO/MRPO
- * 2021 with the department's certificate deadline (`-informatik`: three working days after the exam, from its Anmeldemodalitäten
+ * their Besondere Teile in the university's Amtliche Bekanntmachungen, each with its paragraph and page (the M.Sc.
+ * Kognitionswissenschaft's in `kognitionswissenschaftMaster.ts`). Exams follow BRPO/MRPO/KRPO 2021 with the department's certificate deadline (`-informatik`: three working days after the exam, from its Anmeldemodalitäten
  * leaflet). No source in the app dates a thesis topic round or an Erasmus application for them, so those are null. Every Besonderer
  * Teil here cuts the Gesamtnote after the first decimal ("alle weiteren Nachkommastellen werden ohne Rundung gestrichen"), which
  * `decimals` and `cut` carry; `wording` keeps the ordinance's own words for what the app has no field for.
@@ -14,10 +14,14 @@ const bt = (doc: string, year: number): RuleSource => ({ doc, kind: "ordinance",
 const BT_INFO = bt("BT B.Sc. Informatik 2021", 2021);
 const BT_MEDIEN = bt("BT B.Sc. Medieninformatik 2021", 2021);
 const BT_BIO = bt("BT B.Sc. Bioinformatik 2021", 2021);
+const BT_MEDIZIN = bt("BT B.Sc. Medizininformatik 2021", 2021);
 const BT_KOGWIS = bt("BT B.Sc. Kognitionswissenschaft 2022", 2022);
 const BT_INFO_MA = bt("BT M.Sc. Informatik 2021", 2021);
+const BT_MEDIEN_MA = bt("BT M.Sc. Medieninformatik 2021", 2021);
 const BT_BIO_MA = bt("BT M.Sc. Bioinformatik 2021", 2021);
+const BT_MEDIZIN_MA = bt("BT M.Sc. Medizininformatik 2021", 2021);
 const BT_ML = bt("BT M.Sc. Machine Learning 2021", 2021);
+const BT_NF = bt("BT Nebenfach Informatik 2021", 2021);
 
 const GRADE = "Durchschnitt der nach CP gewichteten Noten aller benoteten Module";
 /** The deadline paragraph's second sentence, in every Besonderer Teil here: "es sei denn, die Fristüberschreitung ist von der
@@ -25,13 +29,13 @@ const GRADE = "Durchschnitt der nach CP gewichteten Noten aller benoteten Module
 const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
 
 /**
- * The three Bachelors of the shared handbook have the same Besonderer Teil apart from its pages and the thesis admission;
- * §§ 11 to 16 stand on one page in each.
+ * The four Bachelors of the shared handbook have the same Besonderer Teil apart from its pages and the thesis admission;
+ * §§ 11 to 16 stand on one page in each, only Medizininformatik's § 16 on the next.
  */
 function infoBachelor(
   catalogId: string,
   doc: RuleSource,
-  pages: { s3: string; s11to16: string; s17: string },
+  pages: { s3: string; s11to16: string; s16?: string; s17: string },
   admission: string,
 ): StudyRules {
   return {
@@ -52,7 +56,12 @@ function infoBachelor(
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: GRADE, decimals: 1, cut: true, sources: [{ ...doc, ref: "§ 16", page: pages.s11to16 }] },
+    grade: {
+      wording: GRADE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...doc, ref: "§ 16", page: pages.s16 ?? pages.s11to16 }],
+    },
     additional: {
       maxEcts: 30,
       wording: "nur aus den in § 5 Abs. 1 genannten Modulen des Studiengangs",
@@ -123,6 +132,12 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
     { s3: "S. 306", s11to16: "S. 309", s17: "S. 310" },
     "Pflichtmodule im Umfang von zusammen mindestens 120 CP",
   ),
+  infoBachelor(
+    "bsc-medizininformatik-po2021",
+    BT_MEDIZIN,
+    { s3: "S. 312", s11to16: "S. 315", s16: "S. 316", s17: "S. 316" },
+    "Module im Umfang von zusammen mindestens 120 CP (davon 108 CP der Pflichtmodule)",
+  ),
   {
     catalogId: "bsc-kognitionswissenschaft-po2022",
     po: {
@@ -162,12 +177,26 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
       sources: [{ ...BT_KOGWIS, ref: "§ 2 Abs. 3", page: "S. 256" }],
     },
   },
-  // The Informatik and Bioinformatik Masters' track (Fokus or Basismodule; Variante A, B or C) is set at admission.
+  // The Informatik, Bioinformatik and Medizininformatik Masters' track (Fokus or Basismodule; Variante A, B or C) is set at admission.
   infoMaster(
     "msc-informatik-po2021",
     BT_INFO_MA,
     MASTER_REFS,
     { s3: "S. 336", s11: "S. 338", s14: "S. 339", s16: "S. 339", s17: "S. 339" },
+    45,
+  ),
+  infoMaster(
+    "msc-medieninformatik-po2021",
+    BT_MEDIEN_MA,
+    MASTER_REFS,
+    { s3: "S. 328", s11: "S. 332", s14: "S. 332", s16: "S. 333", s17: "S. 333" },
+    45,
+  ),
+  infoMaster(
+    "msc-medizininformatik-po2021",
+    BT_MEDIZIN_MA,
+    MASTER_REFS,
+    { s3: "S. 357", s11: "S. 360", s14: "S. 361", s16: "S. 361", s17: "S. 361" },
     45,
   ),
   infoMaster(
@@ -185,4 +214,33 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
     30,
     `${GRADE}; der Studienbereich Expanded Perspectives zählt nicht`,
   ),
+  {
+    catalogId: "nf-informatik-po2021",
+    po: {
+      name: "PO 2021",
+      from: "WS 2021/22",
+      until: null,
+      sources: [{ ...BT_NF, ref: "§ 12 S. 2", page: "S. 320" }],
+    },
+    procedure: "krpo2021-informatik",
+    allExamsBy: {
+      studySemester: 10,
+      wording: "mit einem Hauptfach von 7 oder 8 Semestern 1 oder 2 Semester später",
+      sources: [{ ...BT_NF, ref: "§ 10", page: "S. 320" }],
+    },
+    trackChoice: null,
+    thesis: null,
+    abroadApplication: null,
+    grade: {
+      wording: "Fachgesamtnote: Durchschnitt der nach CP gewichteten Noten aller benoteten Module des Nebenfachs",
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_NF, ref: "§ 11", page: "S. 320" }],
+    },
+    additional: {
+      maxEcts: 30,
+      wording: "nur aus den Modulen des Nebenfachs",
+      sources: [{ ...BT_NF, ref: "§ 3 Abs. 3", page: "S. 318" }],
+    },
+  },
 ];

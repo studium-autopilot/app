@@ -115,6 +115,8 @@ describe("searchProgrammes", () => {
     expect(names("MeWi")).toContain("M.A. Medienwissenschaft");
     expect(names("UFG")).toContain("M.A. Ur- und Frühgeschichtliche Archäologie");
     expect(names("klipp")).toEqual(["M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie"]);
+    for (const short of ["APP", "MAPP"]) expect(names(short)[0], short).toBe("M.Sc. Astro and Particle Physics");
+    expect(names("mmp")).toEqual(["M.Sc. Mathematical Physics"]);
   });
 
   it("searches a shortened name's full one too", () => {
@@ -128,6 +130,11 @@ describe("searchProgrammes", () => {
     );
     expect(names("Psychology")).toEqual(expect.arrayContaining(["B.Sc. Psychologie", "M.Sc. Psychologie"]));
     expect(names("bachelor physics")[0]).toBe("B.Sc. Physik");
+    expect(names("Teilchenphysik")).toContain("M.Sc. Astro and Particle Physics");
+    expect(names("Mathematische Physik")).toEqual(["M.Sc. Mathematical Physics"]);
+    expect(names("medical informatics")).toEqual(
+      expect.arrayContaining(["B.Sc. Medizininformatik", "M.Sc. Medizininformatik/Medical Informatics"]),
+    );
     expect(names("Betriebswirtschaftslehre")).toContain("B.Sc. International Business Administration");
     expect(names("Volkswirtschaftslehre")).toContain("B.Sc. Economics and Business Administration");
     // The faculty's own word, in both numbers, finds its programmes before the Lehramt subject that is named so.

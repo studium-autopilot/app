@@ -59,6 +59,16 @@ export const MATHNAT_LINKS_B: readonly Portal[] = [
     "Vorkurs, OMB+, Einführung und Math Hour",
     `${MATH}/studium-und-lehre/studienanfaenger/`,
   ),
+  {
+    ...deptLink(
+      "mathematik",
+      "mmp-studium",
+      "Mathematical Physics",
+      "Aufbau des Studiengangs, Mentoring und häufige Fragen",
+      "https://www.math.uni-tuebingen.de/en/mmp",
+    ),
+    programmes: ["msc-mathematical-physics"],
+  },
   deptLink(
     "mathematik",
     "modulhandbuecher",

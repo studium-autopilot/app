@@ -12,6 +12,8 @@ import maPeaceResearch from "../../../../data/catalogs/ma-peace-research-and-int
 import maPublicPolicy from "../../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
 import mscAccounting from "../../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscAdvancedBiochemistry from "../../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
+import mscAstroParticle2017 from "../../../../data/catalogs/msc-astro-and-particle-physics-po2017.json";
+import mscAstroParticle2025 from "../../../../data/catalogs/msc-astro-and-particle-physics-po2025.json";
 import mscBee from "../../../../data/catalogs/msc-biodiversity-ecology-and-evolution-po2024.json";
 import mscBiochemistry2012 from "../../../../data/catalogs/msc-biochemistry-po2012.json";
 import mscBioinformatik from "../../../../data/catalogs/msc-bioinformatik-po2021.json";
@@ -25,8 +27,16 @@ import mscGeneralManagement from "../../../../data/catalogs/msc-general-manageme
 import mscInformatik from "../../../../data/catalogs/msc-informatik-po2021.json";
 import mscInternationalBusiness from "../../../../data/catalogs/msc-international-business-po2023.json";
 import mscKlipp from "../../../../data/catalogs/msc-klinische-psychologie-und-psychotherapie-po2023.json";
+import mscKognitionswissenschaft2018 from "../../../../data/catalogs/msc-kognitionswissenschaft-po2018.json";
+import mscKognitionswissenschaft2022 from "../../../../data/catalogs/msc-kognitionswissenschaft-po2022.json";
 import mscMachineLearning from "../../../../data/catalogs/msc-machine-learning-po2021.json";
 import mscManagementEconomics from "../../../../data/catalogs/msc-management-and-economics-po2023.json";
+import mscMathPhysics2019 from "../../../../data/catalogs/msc-mathematical-physics-po2019.json";
+import mscMathPhysics2026 from "../../../../data/catalogs/msc-mathematical-physics-po2026.json";
+import mscMathematik2019 from "../../../../data/catalogs/msc-mathematik-po2019.json";
+import mscMathematik2026 from "../../../../data/catalogs/msc-mathematik-po2026.json";
+import mscMedieninformatik from "../../../../data/catalogs/msc-medieninformatik-po2021.json";
+import mscMedizininformatik from "../../../../data/catalogs/msc-medizininformatik-po2021.json";
 import mscMib from "../../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
 import mscPhysik from "../../../../data/catalogs/msc-physik-po2025.json";
 import mscPsy2021 from "../../../../data/catalogs/msc-psychologie-po2021.json";
@@ -47,6 +57,8 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscAdvancedBiochemistry),
   // Renamed with PO 2026, which keeps its students under PO 2012 until 31.03.2030 (BT Advanced Biochemistry § 15 S. 3).
   programme("master", mscBiochemistry2012, "msc-advanced-biochemistry"),
+  programme("master", mscAstroParticle2025),
+  programme("master", mscAstroParticle2017),
   programme("master", mscBee),
   programme("master", mscBioinformatik),
   programme("master", mscCib),
@@ -58,8 +70,16 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscGeneralManagement),
   programme("master", mscInformatik),
   programme("master", mscInternationalBusiness),
+  programme("master", mscKognitionswissenschaft2022),
+  programme("master", mscKognitionswissenschaft2018),
   programme("master", mscMachineLearning),
   programme("master", mscManagementEconomics),
+  programme("master", mscMathPhysics2026),
+  programme("master", mscMathPhysics2019),
+  programme("master", mscMathematik2026),
+  programme("master", mscMathematik2019),
+  programme("master", mscMedieninformatik),
+  programme("master", mscMedizininformatik),
   programme("master", mscMib),
   programme("master", mscPhysik),
   programme("master", mscPsy2024),

@@ -113,6 +113,22 @@ export const MATHNAT_CHEM_MATH_CONTACTS: readonly Contact[] = [
 
   // ── Mathematik ─────────────────────────────────────────────────────────────
   {
+    id: "mathematik-mmp-studienfachberatung",
+    department: "mathematik",
+    programmes: ["msc-mathematical-physics"],
+    name: "Mathematical Physics",
+    about: "Koordination des Studiengangs; Modulwahl mit der eigenen Mentorin oder dem eigenen Mentor",
+    address: tuebingen("Auf der Morgenstelle 10", "72076"),
+    hours: [{ kind: "mail", slots: [] }],
+    people: [
+      { name: "Prof. Marius Lemm", role: "Koordination, Mathematik", email: "mmp@math.uni-tuebingen.de" },
+      { name: "Prof. Roland Roth", role: "Koordination, Physik", email: "mmp@math.uni-tuebingen.de" },
+    ],
+    email: "mmp@math.uni-tuebingen.de",
+    web: "https://www.math.uni-tuebingen.de/en/mmp",
+    source: { url: "https://www.math.uni-tuebingen.de/en/mmp", checked: "2027-01-01" },
+  },
+  {
     id: "mathematik-studienfachberatung",
     department: "mathematik",
     name: "Fachberatungszentrum Mathematik (FBZ)",
@@ -136,13 +152,13 @@ export const MATHNAT_CHEM_MATH_CONTACTS: readonly Contact[] = [
     id: "mathematik-pruefungsamt",
     department: "mathematik",
     name: "Prüfungsamt Mathematik (ZPA)",
-    about: "Zuständig für alle Mathematik-Studiengänge",
+    about: "Zuständig für alle Mathematik-Studiengänge und Mathematical Physics",
     address: tuebingen("Wilhelmstraße 19"),
     hours: ZPA_COUNTER_HOURS,
     people: [
       {
         name: "Sandra Grahl",
-        role: "Alle Mathematik-Studiengänge",
+        role: "Mathematik, Mathematical Physics",
         email: "pruefungsamt.mathematik-physik@uni-tuebingen.de",
         phone: "+49 7071 29-76168",
         room: "Raum 1.01b",
