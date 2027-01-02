@@ -50,9 +50,10 @@ beforeEach(() => {
       on: () => undefined,
     } as unknown as IpcMain,
     {
-      info: { documentsFolder: documents, attachmentsFolder: attachments },
+      info: { appVersion: "1.0.11", documentsFolder: documents, attachmentsFolder: attachments },
       gate: {} as UniGate,
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
+      suggest: async () => 201,
       connector: async () => null,
       databases,
       secrets: {} as Vault,

@@ -22,12 +22,11 @@ export function programmeName(profile: Pick<StudyProfile, "programme">, request:
 }
 
 /**
- * Under the request's field and in Einstellungen: where the request is. `sends` is false in the Windows app, which has no
- * "Fehlt etwas?" (`offersSuggestions`) and so never sends it: there it says nothing rather than promise it goes out. Also
- * silent once the programme is bundled in the app or after a terminal refusal stopped automatic retries.
+ * Under the request's field and in Einstellungen: where the request is. Silent once the programme is bundled in the app or after
+ * a terminal refusal stopped automatic retries.
  */
-export function requestState(request: Request, sends: boolean): string | null {
-  if (!request || !sends || request.refused || requestInApp(request)) return null;
+export function requestState(request: Request): string | null {
+  if (!request || request.refused || requestInApp(request)) return null;
   return request.sent ? "Wunsch ist angekommen." : "Wunsch geht raus, sobald du online bist.";
 }
 
@@ -36,28 +35,21 @@ export function requestState(request: Request, sends: boolean): string | null {
  * brought the requested programme meanwhile, it points to Studiengang instead of claiming it is still missing or pending. The
  * pages that only the regulations fill are away (`ui/pages.ts`); the courses below it are all there is.
  */
-export function otherProgrammeLine(request: Request, sends: boolean): string {
+export function otherProgrammeLine(request: Request): string {
   if (request && requestInApp(request)) {
     return `${request.programme} ist jetzt in der App. Wähle ihn über „Studiengang ändern“ aus, dann hast du auch Module, Noten, ECTS und Lernplan.`;
   }
   const missing = request
     ? `${request.programme} ist noch nicht in der App.`
     : "Dein Studiengang ist noch nicht in der App.";
-  const state = requestState(request, sends);
+  const state = requestState(request);
   return `${missing} Module, Noten, ECTS und Lernplan folgen mit dem Studiengang.${state ? ` ${state}` : ""}`;
 }
 
-/** The Studiengang sheet's button that stores "Mein Studiengang fehlt": it says it sends only where the app does. */
-export function missingProgrammeAction(sends: boolean): string {
-  return sends ? "Senden" : "Übernehmen";
-}
-
-/** Under the field for the programme's name at the first start: where the name goes (`sends` as above) and what the app leaves out. */
-export function missingProgrammeNote(sends: boolean): string {
-  const without =
-    "Bis er in der App ist, hast du Unterlagen, Termine, Karteikarten und Postfach, aber keine Module, Noten und ECTS.";
-  return sends ? `Geht ohne deinen Namen an den Entwickler, sobald du online bist. ${without}` : without;
-}
+/** Under the field for the programme's name at the first start: where the name goes and what the app leaves out. */
+export const MISSING_PROGRAMME_NOTE =
+  "Geht ohne deinen Namen an den Entwickler, sobald du online bist. Bis er in der App ist, hast du Unterlagen, Termine, " +
+  "Karteikarten und Postfach, aber keine Module, Noten und ECTS.";
 
 /** The programme picker (`ProgrammePicker`): its field, a programme the app has, and what it says when the list ends or is empty. */
 export const PROGRAMME_SEARCH_PLACEHOLDER = "Studiengang suchen";
