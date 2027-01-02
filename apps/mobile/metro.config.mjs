@@ -3,7 +3,7 @@
  * the dead imports in Babel-compiled `widgets/*.tsx` (all app SwiftUI views live in `.ios.tsx` adapters), swap `expo-widgets` so
  * the debug route retains widget layout sources, and wrap the react-native-web APIs the app's calls need (`web-shims/react-native/`).
  * Web and Android bundles share one stand-in for `expo-symbols`, drawing the Material glyph named in `web-shims/materialSymbols.js`.
- * iOS resolves exactly as without this file.
+ * iOS resolves exactly as without this file, and `.wasm` counts as an asset: Skia's WebAssembly for the web (`start/stage/`).
  */
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
@@ -14,6 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const shim = (file) => join(here, "web-shims", file);
 
 const config = getDefaultConfig(here);
+config.resolver.assetExts.push("wasm");
 // On web, Babel's react-native-web plugin has already turned `import { Alert } from "react-native"` into the file
 // `react-native-web/dist/exports/Alert`, and names it has no file for (ActionSheetIOS) into `react-native-web/dist/index`.
 const WEB_STAND_INS = {

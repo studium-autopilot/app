@@ -146,6 +146,8 @@ export async function openRuntime(
       throttles: null,
       timeoutProbe: null,
       hostContact: null,
+      degrees: null,
+      firstReading: null,
     },
     mensa: {
       loading: new Set(),

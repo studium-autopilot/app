@@ -209,6 +209,9 @@ export const MARK_COLOURS = perLook(markColours);
 
 export const SPACE = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
+/** The most a box's line may shrink to fit where the estimate was short: unseen, unlike half a size. */
+export const SHRINK = 0.88;
+
 /** The gap between a row's title and its meta line, in every kind of row. */
 export const LINE_GAP = 2;
 
@@ -243,7 +246,7 @@ export const TYPE = {
   /** A module's code in a phone's month and in the semester planner: read at a glance, the day's list has it in full. */
   mini: 10,
   display: 34,
-  /** The end of the first start: "Willkommen, Lena." (`ArrivalCover`). */
+  /** The first start's first words (`Opening`). */
   hero: 56,
   /** A poster's one sentence (`Poster`), in the system face at its heaviest. */
   poster: 68,

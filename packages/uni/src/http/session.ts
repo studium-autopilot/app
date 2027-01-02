@@ -45,6 +45,8 @@ export interface PageRequest {
   form?: readonly FormField[];
   /** "follow" (default) or "manual" to receive a 3xx with its Location. */
   redirect?: "follow" | "manual";
+  /** Sends no cookie and keeps none, whatever the service's other requests do. */
+  anonymous?: boolean;
   maxBytes?: number;
   /** Default `LIMITS.pageTimeoutMs`. */
   timeoutMs?: number;
@@ -219,6 +221,7 @@ export function createSession(deps: SessionDeps): Session {
               body === null ? base.headers : { ...base.headers, "content-type": "application/x-www-form-urlencoded" },
             body,
             redirect: request.redirect ?? "follow",
+            ...(request.anonymous ? { anonymous: true } : {}),
             maxBytes: request.maxBytes ?? LIMITS.pageMaxBytes,
             timeoutMs,
             ...(answerMs !== null && answerMs < timeoutMs ? { answerTimeoutMs: answerMs } : {}),

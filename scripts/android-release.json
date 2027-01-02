@@ -24,6 +24,7 @@
     "libreact_codegen_safeareacontext.so": "react-native-safe-area-context",
     "libreanimated.so": "react-native-reanimated",
     "librnscreens.so": "react-native-screens",
+    "librnskia.so": "@shopify/react-native-skia",
     "libworklets.so": "react-native-worklets"
   }
 }

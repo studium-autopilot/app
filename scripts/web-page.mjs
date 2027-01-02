@@ -46,6 +46,7 @@ const TYPES = {
   ".png": "image/png",
   ".ttf": "font/ttf",
   ".json": "application/json",
+  ".wasm": "application/wasm",
 };
 
 /** A --resize value as a size: a viewport's name or `WxH` in points. */
@@ -142,6 +143,7 @@ export const pageQuery = (settings, scale) =>
     ...(settings.mensa !== null ? { saMensa: settings.mensa } : {}),
     ...(settings.mail !== null ? { saMail: settings.mail } : {}),
     ...(settings.reminder ? { saReminder: "1" } : {}),
+    saGround: settings.ground ? "moves" : "pictures",
     ...(settings.runtime ? { saRuntime: settings.runtime } : {}),
     ...(settings.desktop ? { saDesktop: "1" } : {}),
     ...(scale !== null ? { saFontScale: String(scale) } : {}),

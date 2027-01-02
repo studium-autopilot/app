@@ -307,7 +307,6 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       addingDone: async () => adding.now,
       toTheEnd: (work) => hold.during(work),
       holdAdding: adding.hold,
-      toTheEnd: (work) => hold.during(work),
       unawaited,
     }),
     mensa: mensaActions(act),

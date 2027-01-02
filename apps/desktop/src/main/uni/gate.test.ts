@@ -26,7 +26,7 @@ describe("uni gate session", () => {
     expect(starts[1].hops[0]?.cookie).toBe("PHPSESSID=one");
     await starts[1].gate.clearCookies(["ovidius.uni-tuebingen.de"]);
     await starts[2].gate.text(dashboard, null);
-    expect(starts[2].hops[0]?.cookie).toBeNull();
+    expect(starts[2].hops[0]?.cookie).toBe("");
   });
 });
 
@@ -55,6 +55,17 @@ describe("uni gate host allowlist and throttling (rule 10)", () => {
     });
     expect(await blocked(cross.gate.text(get(`${ILIAS}/ilias.php`), null))).toBe("blocked-host");
     expect(hostsReached(cross.hops)).toEqual(["ovidius.uni-tuebingen.de"]);
+  });
+
+  it("sends no cookie with a request that wants none, and keeps none of its answer", async () => {
+    const box = rig({
+      "GET ovidius.uni-tuebingen.de/login.php": { body: "", setCookie: "PHPSESSID=visit; path=/" },
+      "GET ovidius.uni-tuebingen.de/robots.txt": { body: "", setCookie: "PHPSESSID=other; path=/" },
+    });
+    await box.gate.text(get(`${ILIAS}/login.php`), null);
+    await box.gate.text({ ...get(`${ILIAS}/robots.txt`), anonymous: true }, null);
+    await box.gate.text(get(`${ILIAS}/login.php`), null);
+    expect(box.hops.map((hop) => hop.cookie)).toEqual(["", "", "PHPSESSID=visit"]);
   });
 
   it("follows same-service redirects and enforces Alma's 2 s throttle", async () => {

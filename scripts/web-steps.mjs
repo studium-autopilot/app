@@ -190,6 +190,8 @@ export async function runSteps(
       await rollThenPress(await find(page, pressable({ kind, value, ...step })));
     } else if (kind === "type") {
       const field = await find(page, fillable(step));
+      // `fill` reaches a field that something invisible covers; a student's click doesn't.
+      await field.click({ trial: true, timeout: STEP_TIMEOUT });
       // A date field (`DateTimeRow.web.tsx`) takes only `YYYY-MM-DD`; a step gives the day as the student reads it.
       const day = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value);
       const date = day && (await field.evaluate((node) => node.type === "date"));

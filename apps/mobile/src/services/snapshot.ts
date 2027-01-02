@@ -157,6 +157,7 @@ export function createSnapshotBuilder(
       assistantChanges: AppSnapshot["assistantChanges"],
       deckArrivals: AppSnapshot["deckArrivals"],
       mirrored: AppSnapshot["mirror"],
+      published: AppSnapshot["published"],
     ): AppSnapshot => ({
       ready: true,
       failed: null,
@@ -165,6 +166,7 @@ export function createSnapshotBuilder(
       clock,
       study: studyData,
       timetable,
+      published,
       timetableChanges: changes,
       courseGroups,
       enrollments,
@@ -274,6 +276,7 @@ export function createSnapshotBuilder(
           rt.mirror.pushing !== null,
           rt.device.demo && !rt.deps.mirror?.standIn,
         ),
+        rt.reference.timetables.central,
       );
     },
   };

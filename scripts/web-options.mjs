@@ -26,10 +26,20 @@ export const PAGE_OPTIONS = {
   "text-scale": null,
   demo: "normal",
 };
-/** The page's flags; `desktop`: the Windows app's words and controls (`saDesktop=1`, `desktopPlatform.web.ts`). */
-export const PAGE_FLAGS = { dark: false, "no-demo": false, desktop: false, "assistant-reminder": false };
+/**
+ * The page's flags; `desktop`: the Windows app's words and controls (`saDesktop=1`, `desktopPlatform.web.ts`), `moving-ground`: the
+ * first start's road moves however slowly this machine draws it, and lies there as pictures without the flag (`saGround`,
+ * `start/stage/stage.ts`).
+ */
+export const PAGE_FLAGS = {
+  dark: false,
+  "no-demo": false,
+  desktop: false,
+  "assistant-reminder": false,
+  "moving-ground": false,
+};
 
-const NETWORKS = ["outside", "offline", "slow"];
+const NETWORKS = ["open", "outside", "offline", "slow"];
 const CONNECTOR_STARTS = [
   "connected",
   "ended",
@@ -153,7 +163,7 @@ const oneOf = (flag, value, allowed) =>
 
 /**
  * The page options as settings for `web-page.mjs#openPage`: `{ route, date, clock ([hours, minutes] or null), viewports,
- * textScale, notifications, network, connector, sync, relay, mirror, central, mensa, mail, demo, dark, noDemo, desktop, reminder, runtime }`, or `{ error }` naming the first option that
+ * textScale, notifications, network, connector, sync, relay, mirror, central, mensa, mail, demo, dark, noDemo, desktop, reminder, ground, runtime }`, or `{ error }` naming the first option that
  * is malformed (web-shot turns it into exit 2).
  */
 export function pageSettings(options, flags) {
@@ -214,6 +224,7 @@ export function pageSettings(options, flags) {
     noDemo,
     desktop: flags.desktop,
     reminder: flags["assistant-reminder"],
+    ground: flags["moving-ground"],
     runtime: options.runtime,
   };
 }

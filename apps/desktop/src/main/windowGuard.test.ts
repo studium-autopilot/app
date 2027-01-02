@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { exportFile, serveExport } from "./protocol";
+import { CONTENT_SECURITY_POLICY, DRAWING_POLICY, exportFile, serveExport } from "./protocol";
 import { guardContents, isAppUrl, navigationOf, openOutside, windowOptions, type GuardedContents } from "./window";
 
 let root = "";
@@ -21,10 +21,71 @@ describe("window and protocol sandbox", () => {
     mkdirSync(join(root, "_expo"), { recursive: true });
     writeFileSync(join(root, "index.html"), "<!doctype html>");
     writeFileSync(join(root, "_expo", "entry.js"), "1");
-    const serve = serveExport(root, { fetch: async () => new Response("x", { status: 200 }) }, false);
+    const serve = serveExport(root, root, { fetch: async () => new Response("x", { status: 200 }) }, false);
     expect((await serve(new Request("app://studium/?saDemo=1"))).status).toBe(404);
     expect((await serve(new Request("app://studium/termine"))).status).toBe(200);
     expect((await serve(new Request("app://studium/_expo/entry.js?v=1"))).status).toBe(200);
+  });
+
+  it("lets only the drawing worker's own file run WebAssembly, and no file run `eval` or reach another host", async () => {
+    expect(CONTENT_SECURITY_POLICY.split("; ")).toEqual([
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self' data:",
+      "connect-src 'self' blob:",
+      "media-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'none'",
+      "frame-src 'none'",
+      "frame-ancestors 'none'",
+    ]);
+    expect(DRAWING_POLICY.split("; ")).toEqual([
+      "default-src 'none'",
+      "script-src 'self' 'wasm-unsafe-eval'",
+      "connect-src 'self'",
+    ]);
+    const base = mkdtempSync(join(tmpdir(), "sa-desktop-policy-"));
+    root = join(base, "web");
+    const js = join(root, "_expo", "static", "js", "web");
+    const files = ["groundWorker-0a1b2c.js", "index-0a1b2c.js", "groundWorker-0a1b2c.js.map", "otherWorker-0a1b2c.js"];
+    mkdirSync(js, { recursive: true });
+    for (const file of files) writeFileSync(join(js, file), "1");
+    writeFileSync(join(root, "index.html"), "<!doctype html>");
+    const serve = serveExport(root, base, { fetch: async () => new Response("x", { status: 200 }) }, false);
+    const policyOf = async (path: string) => {
+      const { headers } = await serve(new Request(`app://studium${path}`));
+      expect(headers.get("x-content-type-options"), path).toBe("nosniff");
+      return headers.get("content-security-policy");
+    };
+    const at = "/_expo/static/js/web/";
+    expect(await policyOf(`${at}groundWorker-0a1b2c.js`)).toBe(DRAWING_POLICY);
+    // A page of the app, whatever its address says, keeps the page's.
+    const pages = ["/", "/termine", `${at}groundWorker-0a1b2c.html`];
+    for (const path of [...pages, ...files.slice(1).map((file) => at + file)])
+      expect(await policyOf(path), path).toBe(CONTENT_SECURITY_POLICY);
+  });
+
+  it("serves the system's face by two names, and nothing else from there", async () => {
+    const base = mkdtempSync(join(tmpdir(), "sa-desktop-fonts-"));
+    root = join(base, "web");
+    const fonts = join(base, "Fonts");
+    for (const folder of [root, fonts]) mkdirSync(folder);
+    writeFileSync(join(root, "index.html"), "<!doctype html>");
+    for (const file of ["segoeui.ttf", "seguisb.ttf", "arial.ttf"]) writeFileSync(join(fonts, file), "1");
+    const asked: string[] = [];
+    const net = { fetch: async (url: string) => (asked.push(url), new Response("x", { status: 200 })) };
+    const serve = serveExport(root, fonts, net, false);
+    const status = async (path: string) => (await serve(new Request(`app://studium${path}`))).status;
+    expect(await status("/_system/segoe-ui.ttf")).toBe(200);
+    expect(await status("/_system/segoe-ui-semibold.ttf")).toBe(200);
+    expect(asked.map((url) => url.split("/").pop())).toEqual(["segoeui.ttf", "seguisb.ttf"]);
+    for (const path of ["/_system/arial.ttf", "/_system/../Fonts/arial.ttf", "/_system/segoe-ui.ttf/../arial.ttf"])
+      expect(await status(path), path).toBe(404);
+    rmSync(join(fonts, "segoeui.ttf"));
+    expect(await status("/_system/segoe-ui.ttf")).toBe(404);
   });
 
   it("enforces sandbox/isolation/no-devTools, blocks webviews/redirects, and allowlists external URLs", () => {

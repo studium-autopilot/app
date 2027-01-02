@@ -1,9 +1,16 @@
 /**
  * Alma (HISinOne) pages after `packages/uni/fixtures/alma`: the start page with #mobileLoginForm, the logged-in start page
  * (logout link plus the hidden #sessionTimeoutLoginForm), the rejection, the timetable page with the hidden iCal dialog and the
- * page "Belegungen" with the student's exam registrations, or nothing registered.
+ * page "Belegungen" with the student's exam registrations, or nothing registered. "Studienservice" has the degrees but no personal
+ * data: the demo student has none.
  */
-import { parseSemesterName, weekday, type IsoDate, type SemesterName } from "@studium-autopilot/core";
+import {
+  parseSemesterName,
+  weekday,
+  type IsoDate,
+  type RecordedDegree,
+  type SemesterName,
+} from "@studium-autopilot/core";
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import { esc } from "../ilias/markup";
 
@@ -145,6 +152,42 @@ Ihr aktueller Status:
 </div></li></ul></div></td>
 <td class=" column2"><div><button type="submit" value="Ab-/Ummelden" class="submit_door_out_arrow_red"><span>Ab-/Ummelden</span></button></div></td></tr></tbody></table></div>
 </td></tr></table></div></div>`;
+}
+
+/** The name of the button that opens "Meine Studiengänge". */
+export const STUDY_TAB = "studyserviceForm:content.2";
+
+/** "Studienservice": `degrees` with their tab open, null for the tab the page opens on. */
+export function almaStudyServicePage(degrees: readonly RecordedDegree[] | null): string {
+  const form = "studyserviceForm";
+  const shown = degrees
+    ? degrees.map((degree, i) => degreeBlock(`${form}:stgStudent:${i}`, degree)).join("\n")
+    : "<h2>Einzureichende Unterlagen</h2><p>Es liegen keine einzureichenden Unterlagen vor.</p>";
+  return page(
+    "Studienservice",
+    `${loggedInHeader}
+<form id="${form}" name="${form}" method="post" action="${ALMA_PATHS.studyService.split("?")[0]}?_flowExecutionKey=${degrees ? "e1s2" : "e1s1"}">
+<h1>Studienservice</h1>
+<button type="submit" id="${form}:documents_TabBtn" name="${form}:content.1"><span>Einzureichende Unterlagen</span></button>
+<button type="submit" id="${form}:stgStudent_TabBtn" name="${STUDY_TAB}"><span>Meine Studiengänge</span></button>
+${shown}
+<input type="hidden" name="${form}_SUBMIT" value="1">
+</form>`,
+  );
+}
+
+function degreeBlock(id: string, degree: RecordedDegree): string {
+  const cell = (row: number, name: string, text: string) =>
+    `<td><span id="${id}:table:${row}:${name}Outputtext">${esc(text)}</span></td>`;
+  const rows = degree.subjects.map(
+    (one, row) =>
+      `<tr>${cell(row, "subject", one.name)}${cell(row, "subjectIndicator", one.mark)}` +
+      cell(row, "examinationVersion", one.poYear === null ? "" : `Prüfungsordnungsversion ${one.poYear}`) +
+      `${cell(row, "studysemester", one.semester === null ? "" : `${one.semester},0`)}</tr>`,
+  );
+  return `<div id="${id}:fieldsetDegreeProgram_1"><h2>${esc(degree.heading)}</h2><table>
+<thead><tr><th>Fach</th><th>Fachkennzeichen</th><th>Prüfungsordnungsversion</th><th>Fachsemester</th></tr></thead>
+<tbody>${rows.join("\n")}</tbody></table></div>`;
 }
 
 export const ALMA_START = ALMA_ORIGIN + ALMA_PATHS.start;

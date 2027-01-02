@@ -236,9 +236,8 @@ async function reportProblems(page, name, shortened = () => false) {
 }
 
 /**
- * A first start as the certification notes describe it: "Los geht’s", the programme found by its search, "Weiter" on each step
- * with what is preselected otherwise, then user name "demo" and a password on the last step, "Verbinden". True when Heute shows
- * the demo's next deadline.
+ * A first start as the certification notes describe it: "Mit der Uni verbinden", "Trotzdem anmelden" where the university can't be
+ * reached, user name "demo" and a password, "Verbinden", "Stimmt". True when Heute shows the demo's next deadline.
  */
 async function walkDemoLogin(page, shot, out) {
   mkdirSync(out, { recursive: true });
@@ -251,30 +250,26 @@ async function walkDemoLogin(page, shot, out) {
     await shot(file);
     console.log(`${file}`);
   };
-  await page.getByRole("button", { name: "Los geht’s", exact: true }).first().waitFor({ timeout: 60_000 });
-  await record("willkommen");
-  await click("Los geht’s");
-  await page.getByRole("textbox", { name: "Studiengang suchen", exact: true }).fill("Economics and Business");
-  await click("B.Sc. Economics and Business Administration");
-  for (let i = 0; i < 12; i++) {
-    await page.waitForTimeout(800);
-    const userName = page.getByLabel("Benutzername", { exact: true });
-    if (await userName.isVisible().catch(() => false)) break;
-    const heading = await page.evaluate(() => document.querySelector("[role=heading]")?.textContent ?? "");
-    await record(
-      `schritt-${
-        heading
-          .replace(/­/g, "")
-          .replace(/[^A-Za-zÄÖÜäöüß]+/g, "-")
-          .replace(/^-|-$/g, "") || i + 1
-      }`,
-    );
-    await click("Weiter");
+  await page.getByRole("button", { name: "Mit der Uni verbinden", exact: true }).first().waitFor({ timeout: 60_000 });
+  await record("start");
+  await click("Mit der Uni verbinden");
+  const userName = page.getByLabel("Benutzername", { exact: true });
+  const anyway = page.getByRole("button", { name: "Trotzdem anmelden", exact: true });
+  await userName.or(anyway).first().waitFor({ timeout: 30_000 });
+  // The answer to whether the university can be reached may still be on its way.
+  await page.waitForTimeout(8000);
+  if (await anyway.isVisible()) {
+    await record("nicht-erreichbar");
+    await anyway.click();
   }
-  await page.getByLabel("Benutzername", { exact: true }).fill("demo");
+  await userName.click();
+  await userName.fill("demo");
   await page.getByLabel("Passwort", { exact: true }).fill("beliebig");
   await record("uni-login");
   await click("Verbinden");
+  await page.getByRole("button", { name: "Stimmt", exact: true }).waitFor({ timeout: 60_000 });
+  await record("studiengang");
+  await click("Stimmt");
   const deadline = page.getByText("Abgabe Übungsblatt 4").first();
   const arrived = await deadline.waitFor({ timeout: 120_000 }).then(
     () => true,

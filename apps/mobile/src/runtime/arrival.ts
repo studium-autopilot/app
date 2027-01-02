@@ -13,6 +13,8 @@ export interface Start {
 let started: Start | null = null;
 /** The start whose arrival stands over Heute. */
 let standing: Start | null = null;
+/** Heute is there, and the student is still taking it in. */
+let looking = false;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());
 
@@ -20,17 +22,24 @@ export const noteStart = (name: string): void => {
   started = { name };
 };
 
-/** The first start is over: its arrival stands now, once; without a start there is none. */
-export function raiseArrival(): void {
-  if (started === null) return;
+/** The first start is over: its arrival stands now, once; false without a start, which has none. */
+export function raiseArrival(): boolean {
+  if (started === null) return false;
   standing = started;
   started = null;
   tell();
+  return true;
 }
 
-/** The cover has lifted off Heute. */
-export function endArrival(): void {
+/** The cover has lifted off Heute. For `lookMs` more the student sees nothing but Heute: no question of the system's comes over it. */
+export function endArrival(lookMs = 0): void {
   standing = null;
+  looking = lookMs > 0;
+  if (looking)
+    setTimeout(() => {
+      looking = false;
+      tell();
+    }, lookMs);
   tell();
 }
 
@@ -51,7 +60,7 @@ export const useArrival = (): Start | null =>
 export function arrivalOver(): Promise<void> {
   return new Promise((resolve) => {
     const check = () => {
-      if (started !== null || standing !== null) return;
+      if (started !== null || standing !== null || looking) return;
       listeners.delete(check);
       resolve();
     };

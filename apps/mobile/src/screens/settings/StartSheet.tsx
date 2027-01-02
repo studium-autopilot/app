@@ -1,6 +1,6 @@
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { SheetScreen } from "../../ui";
-import { StartStep } from "../onboarding/OnboardingStepViews";
+import { StartStep } from "../onboarding/StartStep";
 
 /** Studienbeginn, from Einstellungen: the first start's table. It stays open after a pick, which says what it makes of today. */
 export function StartSheet() {

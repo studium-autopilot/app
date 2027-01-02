@@ -23,8 +23,8 @@ export const RADIUS = {
   card: 10,
   /** The flashcard of a learning session. */
   flashcard: 14,
-  /** The app icon at 96 pt, as the home screen rounds it. */
-  appIcon: 22,
+  /** A key of the first start's road, and the controls made of the same stuff. */
+  key: 15,
   /** Android's action sheet (its top corners) and text prompt, the app's own, as Material 3 rounds a bottom sheet and a dialog. */
   overlay: 28,
   /** The ≡ list's panel on an iPad, as iPadOS 26 rounds a popover (`SYSTEM_RADIUS.popover`). */
@@ -32,14 +32,6 @@ export const RADIUS = {
   /** Fully round: pills, dots, lines, circles (React Native rounds no more than half the shorter side). */
   pill: 999,
 } as const;
-
-/** The size the home screen rounds its icon at `RADIUS.appIcon`. */
-const APP_ICON_SIZE = 96;
-
-/** An app icon `size` pt across, rounded at the home screen's share (the welcome's smaller icon). */
-export function appIconRadius(size: number): number {
-  return (size * RADIUS.appIcon) / APP_ICON_SIZE;
-}
 
 /**
  * The corners of the system's containers the app puts rounded shapes into (iOS/iPadOS 26). Popover: measured on the ≡ menu in

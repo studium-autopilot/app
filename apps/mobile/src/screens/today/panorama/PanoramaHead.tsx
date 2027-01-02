@@ -13,6 +13,7 @@ import {
   TYPE_COMPACT,
   useLayout,
 } from "../../../ui";
+import { landingRef } from "../../../runtime/landing";
 import { greetingIn } from "../todayHead";
 
 export interface PanoramaHeadProps {
@@ -62,7 +63,13 @@ export function PanoramaHead({ minute, name, width, lines, ink, onHeight }: Pano
     >
       <View style={styles.row}>
         {/* No line limit: where a font runs wider than the estimate, it wraps after the comma or between the name's words, never "…". */}
-        <View accessible accessibilityRole="header" accessibilityLabel={sentence(head.lines)} style={styles.grow}>
+        <View
+          ref={landingRef("greeting")}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={sentence(head.lines)}
+          style={styles.grow}
+        >
           <Txt variant="display" hyphens={false} style={[styles.greeting, type]}>
             {first}
           </Txt>

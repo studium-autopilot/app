@@ -52,7 +52,8 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     openDb: () => openDesktopDb(bridge.db, "app"),
     openSearchDb: () => openDesktopSearchDb(bridge.db),
     secrets: desktopSecrets(bridge.secrets),
-    transport: desktopTransport(bridge.uni),
+    // `saNetwork` (source builds only) names the invented university: a test of the first start never asks the real one.
+    transport: web.demoNetwork ? web.transport : desktopTransport(bridge.uni),
     centralGet: async (url) => unwrapWired(await bridge.central.get(url)),
     files: createDesktopFiles(bridge),
     pageTexts: async (path) => (await bridge.files.pageTexts(path)) ?? "unavailable",

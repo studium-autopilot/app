@@ -51,6 +51,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
       courses: [],
     },
     timetable: EMPTY_TIMETABLE,
+    published: EMPTY_TIMETABLE,
     timetableChanges: [],
     courseGroups: [],
     enrollments: null,

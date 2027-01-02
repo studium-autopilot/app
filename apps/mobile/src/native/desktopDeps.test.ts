@@ -101,3 +101,11 @@ it("names the changed pages of a new version", async () => {
   const versions = store.getSnapshot().documents.newFiles.flatMap((file) => file.newVersion ?? []);
   expect(versions).toEqual([{ changedPages: [[2, 3]] }]);
 });
+
+it("asks the invented university where a launch argument names its network, and the real one otherwise", () => {
+  const env = createTestEnvironment();
+  const web = webDeps(env);
+  const { bridge } = fakeBridge(env);
+  expect(createDesktopDeps({ ...web, demoNetwork: "open" }, bridge).transport).toBe(web.transport);
+  expect(createDesktopDeps(web, bridge).transport).not.toBe(web.transport);
+});

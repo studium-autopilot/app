@@ -9,26 +9,26 @@ import {
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Appearance, AppState, Platform, StyleSheet, View } from "react-native";
+import { Appearance, AppState, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import { desktopScreens, onWindowClosing, setWindowAppearance } from "../src/native/desktopPlatform";
 import { useConnectionAlerts } from "../src/screens/settings/useConnectionAlerts";
-import { ArrivalCover } from "../src/screens/onboarding/ArrivalCover";
+import { StartStage } from "../src/screens/onboarding/start/StartStage";
 import { SheetSyncNote } from "../src/screens/shell/SyncNote";
 import { CrashScreen, RenderGuard } from "../src/screens/shared/CrashScreen";
 import { StartFailure } from "../src/screens/shared/StartFailure";
 import { registerBackgroundRefresh } from "../src/services/backgroundTask";
 import { store } from "../src/state/current";
 import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "../src/state/store";
-import { useArrival } from "../src/runtime/arrival";
 import { copyText } from "../src/platform/copyText";
 import { FallbackStatusBar } from "../src/runtime/FallbackStatusBar";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
 import { goBack, openPage } from "../src/runtime/navigation";
 import { deepLinkStack } from "../src/runtime/pages";
+import { splashIsHeld } from "../src/runtime/splashHold";
 import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
-import { firstStartBar, rootStackOptions } from "../src/runtime/stackOptions";
+import { rootStackOptions } from "../src/runtime/stackOptions";
 import { windowColorScheme } from "../src/runtime/systemAppearance";
 import { useBackKeys } from "../src/runtime/usePageKeys";
 import {
@@ -124,8 +124,7 @@ function AppStack() {
   const { colors } = theme;
   const fontsReady = useAppFonts();
   const { regular } = useLayout();
-  // The arrival's cover, or a page that is a poster: the system's bar is light on both.
-  const arrival = useArrival() !== null;
+  // A page that is a poster: the system's bar is light on it.
   const poster = usePosterUp();
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
@@ -149,7 +148,8 @@ function AppStack() {
 
   useEffect(() => {
     if (!waiting) {
-      void SplashScreen.hideAsync();
+      // The first start lets go of it once its own mark stands under the splash's.
+      if (!splashIsHeld()) void SplashScreen.hideAsync();
       return;
     }
     const id = setTimeout(() => void SplashScreen.hideAsync(), SPLASH_LIMIT_MS);
@@ -221,7 +221,7 @@ function AppStack() {
     <ThemeProvider value={navTheme}>
       {/* The screens draw the system's bar (`rootStackOptions`). */}
       <FallbackStatusBar scheme={theme.scheme} />
-      <Stack screenOptions={rootStackOptions(theme, regular, arrival || poster)}>
+      <Stack screenOptions={rootStackOptions(theme, regular, poster)}>
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
         <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
@@ -252,15 +252,7 @@ function AppStack() {
           <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
-          {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
-          <Stack.Screen
-            name="einrichtung"
-            options={{
-              headerShown: false,
-              title: "Willkommen",
-              statusBarStyle: firstStartBar(theme.scheme, failed !== null, Platform.OS),
-            }}
-          />
+          <Stack.Screen name="einrichtung" options={{ headerShown: false, title: "Willkommen" }} />
           {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
           <Stack.Protected guard={desktopScreens()} redirectTo="/">
             <Stack.Screen name="verbinden" options={{ ...sheet, title: "Mit deinen Geräten verbinden" }} />
@@ -271,7 +263,7 @@ function AppStack() {
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
       <StartLinkOpener storeReady={ready} onboarded={onboarded} />
-      <ArrivalCover />
+      <StartStage />
       {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>

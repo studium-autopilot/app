@@ -11,7 +11,7 @@ import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { SheetScreen } from "../../ui";
-import { ProgrammeStep } from "../onboarding/OnboardingStepViews";
+import { ProgrammeStep } from "../onboarding/OnboardingProgrammeSteps";
 import { missingProgrammeAction } from "./programmeText";
 import { offersSuggestions } from "./suggestionText";
 import { goBack } from "../../runtime/navigation";

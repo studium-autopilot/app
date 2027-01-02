@@ -16,7 +16,7 @@ vi.mock("../../state/store", () => ({
 }));
 
 import { olderPoNote, studyStartChoices } from "../settings/profileChoices";
-import { StartStep } from "./OnboardingProgrammeSteps";
+import { StartStep } from "./StartStep";
 
 const shown = (value: string | null, leave?: string[]) => {
   const tree = renderUi(<StartStep value={value} {...(leave ? { leave } : {})} onChange={vi.fn()} />);

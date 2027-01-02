@@ -10,10 +10,10 @@ install check.
 ```text
 Studium Autopilot is for students of the University of Tübingen (Germany). It signs in to the university's systems (ILIAS, Alma, university mail) with the student's own university login, which we cannot share, and ILIAS and Alma answer only inside the university network or over the university's VPN (eduVPN). The app has a built-in demo mode for testing, which needs no account of yours or ours:
 
-1. Start the app. On the first screen, click "Los geht’s".
-2. On "Was studierst du?", type Economics and Business into the search field, click "B.Sc. Economics and Business Administration", then "Weiter".
-3. Click "Weiter" on each of the next steps ("Studienbeginn", "Welche Variante?", "Über dich", "Was interessiert dich?"). The preselected answers are fine.
-4. On the last step, "Mit der Uni verbinden", enter the user name demo and any password (for example demo), then click "Verbinden".
+1. Start the app. On the first screen, click "Mit der Uni verbinden".
+2. The app checks whether the university can be reached. Outside its network the page says so: click "Trotzdem anmelden" (sign in anyway). The demo needs no network.
+3. Enter the user name demo and any password (for example demo), then click "Verbinden".
+4. The app names the invented student's programme and semester. Click "Stimmt" (that's right).
 5. The app shows "Heute" for an invented student: courses, documents, deadlines, the week's timetable, grades, flashcards and a mailbox. The ≡ button at the bottom right lists every page. Every university server is simulated inside the app; in demo mode it connects nowhere. Its documents are real files in Documents\Studium Autopilot.
 6. To start over: ≡ › Einstellungen › Uni-Login › "Demo beenden".
 

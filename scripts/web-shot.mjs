@@ -5,7 +5,7 @@
  *   node scripts/web-shot.mjs --build [--export-limit S]   web export into artifacts/web/export, then shoot (20–130 s, a cold
  *                                                     Metro cache and a busy PC the upper end)
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
- *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied|silent] [--network outside|offline|slow]
+ *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied|silent] [--network open|outside|offline|slow]
  *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|
  *                                         plan-cards|plan-new-deck|plan-list|plan-list-late|text-off|cards-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
@@ -19,7 +19,7 @@
  *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right | --roll-then-tap) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not | --expect-in-view) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
- *                             [--demo normal|worst|worst-<name>|edge|large|done|new] [--desktop] [--assistant-reminder] [--runtime N]
+ *                             [--demo normal|worst|worst-<name>|edge|large|done|new] [--desktop] [--moving-ground] [--assistant-reminder] [--runtime N]
  *
  * --build exports one at a time per checkout: a second --build in the same checkout waits for the first (a line every 15 s),
  * then exports itself; the export goes to `export.next` and replaces `export` only when it worked, so a run shooting the last
@@ -44,7 +44,8 @@
  * (`saDemo=0`) instead of the demo; a --route then is the page's own address with its query, as a link the app starts from
  * (`--no-demo --route "/einrichtung?von=obsidian&v=1"`), since the app opens `saRoute` only once set up. --notifications granted
  * runs with notifications allowed (default denied), silent as on a phone that never answers whether they are. --desktop shows the screens as the Windows app does (`saDesktop=1`,
- * docs/desktop.md); the data stays the demo's.
+ * docs/desktop.md); the data stays the demo's. --moving-ground (`saGround`) has the first start's road move, as on
+ * nearly every computer; without it the page shows the pictures of it that a very slow one has.
  * The AI connector is a stand-in in the page (apps/mobile/src/native/
  * webConnector.ts): the page links through Einstellungen › KI-Assistenten, and claude.ai connects 4 s after a code. --connector
  * (`saConnector`) sets what it knows instead: a link made starts with claude.ai and a new chatgpt.com (`connected`), the same with
@@ -72,10 +73,11 @@
  * --network takes the demo device off campus once its first sync is done
  * (`saNetwork`): `outside` the university network without eduVPN, ILIAS and Alma time out, so the first refresh
  * ends with the eduVPN notice; `offline` every host does, and it ends offline; `slow` ILIAS and Alma answer each request 1.5 s
- * late, so a pull's refresh runs for some seconds after its spinner (the sync note). Scenarios on top of the demo,
+ * late, so a pull's refresh runs for some seconds after its spinner (the sync note); `open` is the campus itself, for a
+ * --no-demo start that signs in. Scenarios on top of the demo,
  * web only: --central (`saCentral`) `paused` the central data's emergency stop, `stale` its manifest unreadable, both
  * once the demo student synced, so a --pull (or a later refresh) shows them; `bundled` serves the first start (--no-demo only)
- * the bundled central data, so it asks the interests step. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
+ * the bundled central data, so its road holds the published lectures. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
  * that isn't the feed (`broken`), a plan with two unreadable entries (`partial`) or a closure over days the feed lists (`break`). --mail (`saMail`) the demo Postfach sends in
  * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`, `wrong-recipient`,
  * `too-large`), has no mail (`empty`), one (`one`), 500 (`many`), or one more without a sender and with a mailto link (`edge`, uid

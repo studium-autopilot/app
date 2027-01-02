@@ -15,6 +15,7 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeldBack } from "../../runtime/startGate";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
   dateRange,
@@ -62,6 +63,7 @@ export function TodayScreen() {
     }),
     shallowEqual,
   );
+  const held = useHeldBack("lists");
   const pull = useRefresh();
   const { today } = useNow();
   const { width, regular, margin, pad } = useLayout();
@@ -268,7 +270,7 @@ export function TodayScreen() {
                   />
                 )}
               </Section>
-              <TodayAgenda today={today} footer={footer} release={release} />
+              {held && !regular ? null : <TodayAgenda today={today} footer={footer} release={release} />}
             </Section>
           </>
         )}

@@ -38,7 +38,7 @@ import type { Credentials, SecretStore } from "../native/credentials";
 import type { DeviceMarker, ICloudDrive } from "../native/documentFiles";
 import type { AppFileSystem } from "../native/files";
 import type { Notifier } from "../native/notifier";
-import type { ConnectionsSnapshot, RefreshOutcome } from "../state/connections";
+import type { ConnectionsSnapshot, DegreeReading, RefreshOutcome } from "../state/connections";
 import type { DocumentsSnapshot } from "../state/documents";
 import type { LearningSession } from "../state/learning";
 import type { BackgroundTime } from "./backgroundHold";
@@ -166,6 +166,10 @@ export interface UniRuntime {
   throttles: Throttles | null;
   timeoutProbe: TimeoutProbe | null;
   hostContact: HostContact | null;
+  /** The degrees Alma has for this login, while they are read and once they are (`services/recordedDegrees.ts`). */
+  degrees: Promise<DegreeReading> | null;
+  /** What the first start reads in Alma after the sign-in, one after the other: a change of account waits for it. */
+  firstReading: Promise<void> | null;
 }
 
 /** In-flight Studierendenwerk meal plan fetches (`services/mensa.ts`). */

@@ -7,7 +7,7 @@
 // would list build tools that never ship). One list for both apps: a package only one platform's bundle pulls in is listed too.
 // Native: the packages autolinking adds to the iOS and Android builds, plus the libraries React Native and expo-updates pull in
 // as pods, with their licence texts from GitHub. Fonts: the files in apps/mobile/assets/fonts. The Windows app's own: Electron,
-// its Chromium and the PDF reader, marked `windows` (only that app's Lizenzen lists them). <dir> is an export of
+// its Chromium, the PDF reader and Skia's WebAssembly, marked `windows` (only that app's Lizenzen lists them). <dir> is an export of
 // `node scripts/release-bundle.mjs export`; without --export the script runs that itself (about 3 min). Run it after a
 // dependency change and commit the result. A text the committed list holds for the same package and version is taken from it
 // (scripts/licenses-known.mjs); --offline downloads nothing and fails on anything new (Checks: GitHub's limits and moving
@@ -24,6 +24,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { knownEntry, knownTexts, textSource } from "./licenses-known.mjs";
 import { pdfReaderEntries } from "./licenses-pdfium.mjs";
+import { canvasKitEntries, skiaEntries } from "./licenses-skia.mjs";
 import { bundleDir, exportBundles, exportEnv, PLATFORMS } from "./release-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -144,6 +145,7 @@ async function windowsEntries() {
   ];
   for (const entry of entries)
     if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
+  entries.push(...(await canvasKitEntries(createRequire(join(app, "package.json")), textFor)));
   entries.push(...pdfReaderEntries(dirname(dirname(desktopRequire.resolve("@hyzyla/pdfium/pdfium.wasm")))));
   return entries.map((entry) => ({ ...entry, windows: true }));
 }
@@ -346,6 +348,7 @@ async function main() {
     entries.set(name, { name, version, license, text: await joinedTextFor(name, version, ...[text].flat()) });
   }
 
+  for (const entry of await skiaEntries(root, textFor)) entries.set(entry.name, entry);
   for (const { name, version, license, text } of FONTS)
     entries.set(name, { name, version, license, text: readFileSync(join(root, text), "utf8") });
   for (const entry of await windowsEntries()) entries.set(entry.name, entry);

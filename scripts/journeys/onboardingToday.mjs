@@ -1,5 +1,5 @@
 /** Journey definitions (onboardingToday) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, inView, IPHONE, MENU, monday, next, showAll, tab, tap } from "../journeys-args.mjs";
+import { aria, byHand, expect, inView, IPHONE, MENU, monday, next, showAll, tab, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
   // Termine, Prüfungen
@@ -143,10 +143,7 @@ export const onboardingTodayJourneys = [
       ...monday("14:00"),
       ...IPHONE,
       "--no-demo",
-      ...tap("Los geht"),
-      ...ecoba,
-      ...next(4),
-      ...tap("Später"),
+      ...byHand(),
       ...expect("Woche 6 von 16"),
       ...MENU,
       "--tap-exact",

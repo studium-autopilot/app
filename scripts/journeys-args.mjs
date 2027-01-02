@@ -11,18 +11,21 @@ export const aria = (...lines) => lines.flatMap((line) => ["--expect-aria", line
 export const inView = (...texts) => texts.flatMap((text) => ["--expect-in-view", text]);
 export const tap = (...labels) => labels.flatMap((label) => ["--tap", label]);
 /**
- * Weiter, `times` times, by its exact name: `--tap` takes the first visible match, and a row of the programme step holds the
- * word too ("B.A. Soziale Arbeit und Weiterbildung").
+ * The programme picked by its name in the first start's list or in Einstellungen, found by the search: `--tap` takes the first
+ * visible match, and a row may hold the word of another.
  */
-export const next = (times = 1) => Array.from({ length: times }, () => ["--tap-exact", "Weiter"]).flat();
-/** The programme step's answer, found by its search: nothing is preselected, and Weiter waits for it. */
-export const ecoba = [
-  "--field",
-  "Studiengang suchen",
-  "--type",
-  "ecoba",
+export const programme = (query, name) => ["--field", "Studiengang suchen", "--type", query, "--tap-exact", name];
+export const ecoba = programme("ecoba", "B.Sc. Economics and Business Administration");
+/** From the first words to the list: the harness has no network, and the first start then offers the way by hand. */
+export const toList = tap("Mit der Uni verbinden", "Studiengang selbst wählen");
+/** The first start by hand, without the Uni-Login, up to Heute: a first semester of `picked`, whose Variante is asked only where it matters. */
+export const byHand = (picked = ecoba, variante = null) => [
+  ...toList,
+  ...picked,
+  ...tap("1. Semester"),
+  ...(variante ? ["--tap-exact", variante] : []),
   "--tap-exact",
-  "B.Sc. Economics and Business Administration",
+  "Weiter",
 ];
 export const MENU = ["--tap", "Seiten und Einstellungen"];
 /** A tab of a switch by its exact name ("Monat" is a word of other rows too). */
