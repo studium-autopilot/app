@@ -91,6 +91,14 @@ describe("B.Sc. Medizintechnik", () => {
     expect(rules.map((rule) => rule?.po.until)).toEqual(["2029-09-30", "2030-09-30", null]);
     expect(rules.map((rule) => rule?.thesis?.admission?.ects)).toEqual([126, 120, 120]);
   });
+
+  it("wants the certificate within a week, and dates the first retake only", () => {
+    for (const year of [2020, 2024, 2025]) {
+      const procedure = examProcedureOf(`bsc-medizintechnik-po${year}`)!;
+      expect(procedure.illness.certificate?.calendarDays, String(year)).toBe(7);
+      expect(procedure.retake, String(year)).toMatchObject({ withinSemesters: [2], maxAttempts: 3 });
+    }
+  });
 });
 
 describe("B.Sc. Pflege", () => {

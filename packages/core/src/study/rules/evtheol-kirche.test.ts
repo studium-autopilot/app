@@ -55,19 +55,29 @@ describe.each([
     expect(load).toEqual([33, 30, 32, 29, 30, 30, 32, 32, 28, 24]);
   });
 
+  const pool = (id: string): readonly string[] => {
+    const own = rules.blocks.find((block) => block.id === id)?.pool;
+    return own && "codes" in own ? own.codes : [];
+  };
+
   it("takes one Basismodul of each pair with the Proseminararbeit, never none or both", () => {
     const sumOf = (codes: readonly string[]) =>
       planCheck(catalog, passed(codes), [], "open").sums.find((sum) => sum.blocks.includes("basis-at"));
-    const pool = (id: string): readonly string[] => {
-      const own = rules.blocks.find((block) => block.id === id)?.pool;
-      return own && "codes" in own ? own.codes : [];
-    };
     const [atPaper, at] = pool("basis-at");
     const [ntPaper, nt] = pool("basis-nt");
     expect(sumOf([atPaper!, nt!])).toMatchObject({ ects: 21, ok: true });
     expect(sumOf([at!, ntPaper!])).toMatchObject({ ects: 21, ok: true });
     expect(sumOf([at!, nt!])).toMatchObject({ ok: false });
     expect(sumOf([atPaper!, ntPaper!])).toMatchObject({ ok: false });
+  });
+
+  it("takes three of the four Aufbaumodule with the Hauptseminararbeit", () => {
+    const pairs = ["aufbau-at", "aufbau-nt", "aufbau-kg", "aufbau-st"].map(pool);
+    const withPapers = (papers: number) => {
+      const codes = pairs.map(([paper, without], i) => (i < papers ? paper! : without!));
+      return planCheck(catalog, passed(codes), [], "open").sums.find((sum) => sum.blocks.includes("aufbau-at"))?.ok;
+    };
+    expect([2, 3, 4].map(withPapers)).toEqual([false, true, false]);
   });
 
   it("forms the grade from the final exam alone, one decimal, cut", () => {
