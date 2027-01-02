@@ -35,8 +35,8 @@ export const LIMITS = {
  * device, or `idleDays` without a PUT.
  */
 export const OPEN = {
-  perDay: 20,
-  atOnce: 200,
+  perDay: 100,
+  atOnce: 235,
   /** A heavy two-device space after a year is 1.14 MB. */
   spaceBytes: 2_000_000,
   /** Two devices' months of four years; each is a row more for the janitor to delete. */

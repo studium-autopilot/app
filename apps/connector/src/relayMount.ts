@@ -51,11 +51,12 @@ export interface RelayEnv extends OpenEnv {
 }
 
 /**
- * What one cron run of the relay's janitor and sweep may use. An invocation's 50 D1 queries are shared with the connector's
- * janitor, its health check and the alert gate; the 21 statements are the janitor's alone, what is left once every other part's
- * most is counted (docs/relay.md, pinned by `cronQueries.test.ts`).
+ * What one cron run of the relay's janitor and sweep may use. The 40 statements are the janitor's alone: seven spaces a run, so a
+ * day's 25 runs delete more than a day creates, and with every other part of the run far below the 1,000 D1 queries an invocation
+ * may make (docs/relay.md). The rows keep a day of nothing but deletions, beside the `open` spaces' share, below where the brake
+ * stops new devices. Both are held by `relayCleanup.test.ts`.
  */
-export const RELAY_CRON_BUDGET = { statements: 21, rowsWritten: 1_000, sweepPages: 3 } as const;
+export const RELAY_CRON_BUDGET = { statements: 40, rowsWritten: 550, sweepPages: 3 } as const;
 
 export interface MountConfig<E> {
   platform: Platform;
