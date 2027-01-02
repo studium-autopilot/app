@@ -2,6 +2,7 @@
  * Pure TypeScript German formatting, typesetting, text-width measurement, and domain word tables.
  * Safe to import from Node unit tests, widgets, and pure screen models (zero React Native runtime imports).
  */
+export { amount, completeText, moduleAmount, unitName } from "./amount";
 export { capsHeadBeside, type CapsHeadInput } from "./capsHead";
 export { courseLanguageSuffix, withCourseLanguage } from "./courseLanguage";
 export {
@@ -78,6 +79,7 @@ export {
   isPhaseKind,
   itemTypeLabel,
   itemTypePlural,
+  deadlinesLine,
   milestoneLabel,
   orientationLine,
   trackLabel,

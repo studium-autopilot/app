@@ -10,6 +10,7 @@ import {
   groupDepartmentsOf,
   hasDepartmentGroups,
   inCentralDepartment,
+  profileInCatalog,
   type Clock,
   type EventTopic,
   type ModuleLiterature,
@@ -63,6 +64,7 @@ export function createSnapshotBuilder(
   const notReady = emptySnapshot(clock, catalog, published);
 
   const departments = memo(departmentsOf);
+  const profile = memo(profileInCatalog);
   const examPeriods = memo(examPeriodsFor);
   const groupDepartments = memo(groupDepartmentsOf);
   const followed = memo(
@@ -109,7 +111,7 @@ export function createSnapshotBuilder(
       catalog: ownPlan(rt.catalog, rt.user.profile),
       // Only exam periods of the student's department(s) enter the calendar.
       calendar: studyView.calendar(rt.published, examPeriods(rt.reference.examPeriods, departments(rt.catalog))),
-      profile: rt.user.profile,
+      profile: profile(rt.catalog, rt.user.profile),
       modules: rt.user.modules,
       central: rt.reference.events.central,
       offers: rt.reference.events.offers,

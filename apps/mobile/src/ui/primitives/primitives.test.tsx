@@ -17,7 +17,7 @@ import { IconButton } from "./IconButton";
 import { LockCard } from "./LockCard";
 import { NEWS_DOT, NewsDot } from "./NewsBadge";
 import { SearchField } from "./SearchField";
-import { Segmented } from "./Segmented";
+import { Segmented, segmentLines } from "./Segmented";
 import { Txt } from "./Text";
 import { TextField } from "./TextField";
 import { ToastProvider, useToast } from "./Toast";
@@ -162,6 +162,20 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
     press(tabs[1]!);
     expect(onChange).toHaveBeenCalledWith("docs");
     expect(testEnv.haptics).toBe(1);
+  });
+
+  it("Segmented puts the five degrees in two rows on a phone, and leaves every shorter control as it was", () => {
+    const lines = (labels: readonly string[], width: number, scale = 1) =>
+      segmentLines(
+        labels.map((label) => ({ label })),
+        TYPE.meta * scale,
+        width,
+      );
+    const degrees = ["Bachelor", "Master", "Lehramt", "Staatsexamen", "Nebenfach"];
+    for (const phone of [360, 390, 430]) expect(lines(degrees, phone - 2 * SPACE.xl)).toBe("two");
+    expect(lines(degrees, 600)).toBe("one");
+    expect(lines(degrees, 320, 3)).toBe("each");
+    expect(lines(["Frage · Antwort", "Beidseitig", "Lückentext", "Bild"], 200)).toBe("each");
   });
 
   it("ChoiceChips (radio) and ToggleChips (checkbox) report selection state and fire callbacks", () => {

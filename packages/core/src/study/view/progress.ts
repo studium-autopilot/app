@@ -5,7 +5,7 @@
  */
 import type { ModuleCode } from "../../moduleCode";
 import { daysBetween, type IsoDate } from "../../time/isoDate";
-import { catalogModule } from "../catalog/lookup";
+import { catalogModule, unitOf } from "../catalog/lookup";
 import type { StudyData } from "../data";
 import { isDone, stateOf, type ModuleStatus } from "../plan/status";
 
@@ -24,7 +24,7 @@ import {
 } from "../semester/studySemesters";
 import { openEcts, planEntries, spreadParts, type OpenEcts } from "./modelPlan";
 
-import { milestones } from "./milestones";
+import { milestoneDeadline, milestones } from "./milestones";
 
 export interface ProgressModule {
   code: ModuleCode;
@@ -54,11 +54,12 @@ export interface ProgressSemester {
 /**
  * `abroadApplication` and `thesisAllocation` are steps the regulations time in months of a study semester (the Erasmus
  * application in November of the 3rd, thesis preferences in June/July of the 4th); `allExams` is the end of the last study
- * semester the regulations allow.
+ * semester the regulations allow; `furtherDeadline` one of the track's `furtherDeadlines` (`Milestone.index`).
  */
 export type MilestoneKind =
   | "chooseTrack"
   | "orientation"
+  | "furtherDeadline"
   | "abroadApplication"
   | "studyAbroad"
   | "thesisAllocation"
@@ -86,6 +87,8 @@ export interface Milestone {
   rule?: Sourced;
   /** A degree made of parts: the part whose step it is (an index into `composition.parts`), each with its own Orientierungsprüfung. */
   part?: number;
+  /** Which of the track's `furtherDeadlines` it is. */
+  index?: number;
 }
 
 /** Why the study takes longer: the pace so far, a module the student planned later, a failed module's retake, or the time already past the end. */
@@ -147,7 +150,8 @@ interface PlacedModule extends ProgressModule {
 const sum = (values: readonly number[]) => Math.round(values.reduce((total, value) => total + value, 0) * 10) / 10;
 
 /**
- * How many study semesters the study takes: the pace so far (ECTS per finished semester), the latest semester the student
+ * How many study semesters the study takes: the pace so far (ECTS per finished semester; none where the amounts count Leistungen,
+ * which a plan spreads far from evenly), the latest semester the student
  * planned a module they still need in, a failed module's retake (in its planned semester if that is still ahead, else the one
  * after today's) and, before all ECTS are in, today's study semester. More than the regular study semesters is `behind`, its
  * cause the largest of these (the student's own plan first).
@@ -162,7 +166,8 @@ function forecast(
   const { catalog, profile } = data;
   const number = (name: SemesterName) => studySemesterNumber(profile, today, name) ?? 0;
   const finished = timeline.semesters.filter((s) => !s.leave && s.semester.end < today).length;
-  const pace = ects.earned > 0 && finished > 0 ? ects.earned / finished : null;
+  const even = unitOf(catalog) === "ects";
+  const pace = even && ects.earned > 0 && finished > 0 ? ects.earned / finished : null;
   const now = number(timeline.current.semester.name);
   let plan = 0;
   let retake = 0;
@@ -214,7 +219,7 @@ function journeyStations(data: StudyData, today: IsoDate, regular: number, progn
 }
 
 /**
- * The end of the first semester whose modules, with those before, meet the Orientierungsprüfung (of one part, where given), at the
+ * The end of the first semester whose modules, with those before, meet a milestone's Orientierungsprüfung or later exam, at the
  * latest today: another of its modules passed later moves nothing. A module spread over semesters is passed in its last one.
  */
 function orientationReached(
@@ -222,17 +227,16 @@ function orientationReached(
   semesters: readonly ProgressSemester[],
   ects: EctsSummary,
   today: IsoDate,
-  part: number | undefined,
+  milestone: Milestone,
 ): IsoDate {
-  const of = (summary: EctsSummary) => (part === undefined ? summary.orientation : summary.parts?.[part]?.orientation);
-  const passed = of(ects)?.passed ?? [];
+  const passed = milestoneDeadline(ects, milestone)?.passed ?? [];
   const has = (s: ProgressSemester) => s.modules.some((m) => passed.includes(m.code));
   const met = semesters.filter(has).find((semester) => {
     const later = new Set(
       semesters.slice(semesters.indexOf(semester) + 1).flatMap((s) => s.modules.map((m) => m.code)),
     );
     const modules = data.modules.filter((state) => !passed.includes(state.code) || !later.has(state.code));
-    return of(ectsSummary({ ...data, modules }, today))?.met;
+    return milestoneDeadline(ectsSummary({ ...data, modules }, today), milestone)?.met;
   });
   const end = met?.entry.semester.end ?? today;
   return end < today ? end : today;
@@ -351,9 +355,7 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     afterEnd: today > last.semester.end,
     ects,
     milestones: milestones(data, timeline, stations, ects, today).map((m) =>
-      m.kind === "orientation" && m.done
-        ? { ...m, reached: orientationReached(data, semesters, ects, today, m.part) }
-        : m,
+      m.done && milestoneDeadline(ects, m) ? { ...m, reached: orientationReached(data, semesters, ects, today, m) } : m,
     ),
     journey: {
       day: Math.max(0, Math.min(totalDays, daysBetween(first.semester.start, today) + 1)),

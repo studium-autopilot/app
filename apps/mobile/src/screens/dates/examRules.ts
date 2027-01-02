@@ -28,7 +28,7 @@ const before = (n: number) => `${count(n, "Werktag", "Werktage")} vorher`;
 export function illnessLine(procedure: ExamProcedure): RuleLine {
   const { illness } = procedure;
   const { certificate } = illness;
-  if (!certificate) return line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
+  if (!certificate) return line(illness.wording ?? "Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
   const due =
     "calendarDays" in certificate
       ? `bis zum ${certificate.calendarDays}. Tag nach der Prüfung`
@@ -97,12 +97,15 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const { retake } = procedure;
   const failed = failedGrade(procedure);
   const [first, ...rest] = retake.withinSemesters;
-  const lines: RuleLine[] = [
-    line(
-      `Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`,
-      retake,
-    ),
-  ];
+  const lines: RuleLine[] =
+    retake.maxAttempts === null
+      ? []
+      : [
+          line(
+            `Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`,
+            retake,
+          ),
+        ];
   if (retake.wording !== undefined) {
     lines.push(line(retake.wording, retake));
   } else if (first !== undefined && rest.length === 0) {
@@ -137,10 +140,11 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
 }
 
 /** "schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht". */
-function withdrawalText(withdrawal: ExamProcedure["withdrawal"]): string {
+function withdrawalText(withdrawal: ExamProcedure["withdrawal"]): string | null {
   const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
   const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
-  return `schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`;
+  const written = withdrawal.writtenWorkingDays;
+  return written === null ? null : `schriftliche Prüfungen bis ${before(written)}${oral}${saturday}`;
 }
 
 /**
@@ -148,20 +152,23 @@ function withdrawalText(withdrawal: ExamProcedure["withdrawal"]): string {
  * ordinance's word, and that the university's website names later days only where an office the exams belong to does.
  */
 function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
-  const { oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed } = withdrawal;
+  const { oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed, wording } = withdrawal;
+  if (wording) return [line(wording, withdrawal)];
+  const days = withdrawalText(withdrawal);
+  if (days === null) return [];
   const saturday = saturdayCounts ? "" : ", Samstage zählen nicht";
   const doubt = withdrawal.sources.some((source) => source.kind !== "ordinance")
     ? "Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt"
     : "Frag dein Prüfungsamt, ob das für dich gilt";
   const unsure = (exams: string, until: string) =>
     line(`${exams}: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}. ${doubt}`, null, withdrawal);
-  if (unconfirmed) return [unsure("Ohne Grund abmelden", withdrawalText(withdrawal))];
+  if (unconfirmed) return [unsure("Ohne Grund abmelden", days)];
   if (oralUnconfirmed && oralWorkingDays !== null)
     return [
       line(`Ohne Grund abmelden: ${withdrawalText({ ...withdrawal, oralWorkingDays: null })}`, withdrawal),
       unsure("Ohne Grund von mündlichen Prüfungen abmelden", `bis ${before(oralWorkingDays)}${saturday}`),
     ];
-  return [line(`Ohne Grund abmelden: ${withdrawalText(withdrawal)}`, withdrawal)];
+  return [line(`Ohne Grund abmelden: ${days}`, withdrawal)];
 }
 
 /** The rule of the Orientierungsprüfung made of these modules, the same in every track. */
@@ -176,8 +183,9 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
   const rules = rulesUnder(catalog, procedure);
   const imported = rules.flatMap(({ importedExams: exams }) => {
     const home = exams && generalPart(exams.procedure);
-    if (!home) return [];
-    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${withdrawalText(home.withdrawal)}`;
+    const freely = home && withdrawalText(home.withdrawal);
+    if (!freely) return [];
+    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${freely}`;
     return [line(text, exams, merged(exams, home.withdrawal))];
   });
   const orientation = rules.flatMap(({ orientationRetake: retake }) => {
@@ -190,12 +198,10 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
     if (retake.open) return [line(`${exams}: ${openRetakeText(retake.open, rule)}${passed}`, retake)];
     const [first] = retake.withinSemesters;
     if (first === undefined) return [];
-    const attempts = count(retake.maxAttempts, "Versuch", "Versuche");
+    const most = retake.maxAttempts;
+    const attempts = most === null ? "" : `höchstens ${count(most, "Versuch", "Versuche")}, `;
     return [
-      line(
-        `${exams}: höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung${passed}`,
-        retake,
-      ),
+      line(`${exams}: ${attempts}die Wiederholung spätestens ${inSemester(first)} nach der Prüfung${passed}`, retake),
     ];
   });
   return { imported, orientation };
@@ -211,7 +217,10 @@ export function examRuleGroups(procedure: ExamProcedure, catalog: ProgrammeCatal
       lines: [
         ...withdrawalLines(withdrawal),
         illnessLine(procedure),
-        line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
+        line(
+          noShow.wording ?? `Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`,
+          noShow,
+        ),
         ...imported,
       ],
     },
@@ -241,9 +250,10 @@ export function examRuleGroups(procedure: ExamProcedure, catalog: ProgrammeCatal
       title: "Nachteilsausgleich",
       lines: [
         line(
-          disadvantage.weeksBefore === null
-            ? "Auf Antrag beim Prüfungsausschuss"
-            : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`,
+          disadvantage.wording ??
+            (disadvantage.weeksBefore === null
+              ? "Auf Antrag beim Prüfungsausschuss"
+              : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`),
           disadvantage,
         ),
       ],

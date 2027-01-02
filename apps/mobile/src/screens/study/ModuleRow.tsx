@@ -3,6 +3,7 @@ import {
   orientationKind,
   orientationRuleOf,
   trackRules,
+  unitOf,
   type Exam,
   type IsoDate,
 } from "@studium-autopilot/core";
@@ -41,6 +42,7 @@ export function ModuleRow({
     orientation,
     largeText,
     scale: moduleScale(study.catalog, item.module.code),
+    unit: unitOf(study.catalog),
   });
   return (
     <DenseRow

@@ -255,6 +255,15 @@ describe("illnessLine", () => {
       "Krank: unverzüglich zurücktreten, mit ärztlichem Attest",
     );
   });
+
+  it("tells a law student which certificate doesn't do, and that the Staatsprüfung has rules of its own", () => {
+    const law = procedureOf("stex-rechtswissenschaft-po2019");
+    expect(plain(illnessLine(law).text)).toContain(
+      "eine Arbeitsunfähigkeitsbescheinigung reicht in der Regel nicht aus",
+    );
+    const adjusted = textsOf("Nachteilsausgleich", "stex-rechtswissenschaft-po2019")[0];
+    expect(adjusted).toMatch(/mindestens eine Woche vor der Prüfung\. Für die Staatsprüfung/);
+  });
 });
 
 describe("partRuleLines: a degree whose parts follow different general parts", () => {

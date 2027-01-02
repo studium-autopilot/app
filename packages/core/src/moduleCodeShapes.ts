@@ -39,6 +39,7 @@ import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
 import { SPORT_BACHELOR_SHAPES } from "./codeShapes/sportBachelor";
+import { STAATSEXAMEN_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/staatsexamenRechtswissenschaft";
 import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
@@ -217,6 +218,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["EKW-M 1", "EKW-M 5", "EKW-MA-MuSa-01", "EKW-MA-Div-02", "EKW-MA-Dig-03"],
   },
   ...NF_RECHTSWISSENSCHAFT_SHAPES,
+  ...STAATSEXAMEN_RECHTSWISSENSCHAFT_SHAPES,
   {
     // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
     department: "physik",

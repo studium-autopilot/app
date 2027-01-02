@@ -14,6 +14,7 @@ import {
   studyTimeline,
   titleKey,
   trackRules,
+  unitOf,
   visibleEvents,
   type CourseSeries,
   type EventData,
@@ -24,6 +25,7 @@ import {
   type ModuleState,
   type ModuleStatus,
   type OrientationRule,
+  type OrientationStatus,
   type ProgrammeCatalog,
   type ProgressSemester,
   type SemesterName,
@@ -75,11 +77,12 @@ export function moduleItems(study: StudyData, timeline: StudyTimeline): ModuleIt
  * many as its ECTS make, named by its code; the rest stay empty. Where every module is needed each is one slot: modules of 12, 9
  * and 9 ECTS are no multiples of each other, and four slots for them would leave one empty for good. Where one module of each
  * group is needed (B.Sc. Physik 2013: a Grundkurs and a Mathematik) each group is one. Null where the track has none. `rule`: one
- * part's own, in a degree made of parts.
+ * part's own, in a degree made of parts. Leistungen fill no more slots than the rule counts (three Klausuren without the
+ * Grundlagenfach: two).
  */
 export function orientationSlots(
   study: StudyData,
-  passed: readonly ModuleCode[],
+  { passed, ects }: Pick<OrientationStatus, "passed" | "ects">,
   rule: OrientationRule | undefined = trackRules(study.catalog, study.profile.track).orientation,
 ): (ModuleCode | null)[] | null {
   if (!rule) return null;
@@ -94,7 +97,8 @@ export function orientationSlots(
     const size = ectsOf(code) || slot;
     return Array.from({ length: Math.max(1, Math.round(size / slot)) }, () => code);
   });
-  return Array.from({ length: count }, (_, i) => filled[i] ?? null);
+  const most = unitOf(study.catalog) === "ects" ? count : Math.floor(ects / slot);
+  return Array.from({ length: count }, (_, i) => (i < most ? (filled[i] ?? null) : null));
 }
 
 /**
@@ -173,12 +177,25 @@ export function semesterGroups(
     const outside = [...semester.choosable, ...semester.modules.filter((m) => !m.inPlan).map((m) => m.code)].filter(
       (code) => !listed.has(code),
     );
+    // A Staatsexamen's plan names lectures that count for no Leistung: listed after the semester's Leistungen.
+    const lectures = trackRules(study.catalog, study.profile.track).modelPlan.flatMap((entry) =>
+      entry.kind === "module" && entry.ects === 0 && entry.studySemester === semester.entry.studySemester
+        ? [entry.code]
+        : [],
+    );
     // As the grid has them: a module the model plan spreads (SQ100) belongs to both of its semesters.
     const here = new Set(semester.modules.map((m) => m.code));
     return {
       key: name,
       semester,
-      items: items.filter((i) => here.has(i.module.code)),
+      items: [
+        ...items.filter((i) => here.has(i.module.code)),
+        // One set back to "offen" has a state but no semester of its own: it stays where the plan has it.
+        ...items.filter((i) => i.semester === null && lectures.includes(i.module.code)),
+        ...study.catalog.modules
+          .filter((m) => lectures.includes(m.code) && !listed.has(m.code))
+          .map((module) => itemOf(study, progress.timeline, module)),
+      ],
       choosable: study.catalog.modules
         .filter((m) => outside.includes(m.code))
         .map((module) => itemOf(study, progress.timeline, module)),
@@ -188,7 +205,8 @@ export function semesterGroups(
   const shown = groups.filter(
     (g) => g.semester?.when !== "future" || g.items.length || g.milestones.length || g.choosable.length,
   );
-  const open = items.filter((i) => i.semester === null);
+  const placed = new Set(groups.flatMap((g) => g.items.map((i) => i.module.code)));
+  const open = items.filter((i) => i.semester === null && !placed.has(i.module.code));
   return open.length ? [...shown, { key: "none", semester: null, items: open, choosable: [], milestones: [] }] : shown;
 }
 
@@ -211,10 +229,13 @@ const DEFAULT_ATTEMPTS = 3;
 
 /**
  * The attempts the module page's "Versuch" offers: up to the module's own part's limit (two under the AT B.A. Computerlinguistik),
- * and one stored beyond it as well, so the row still shows it.
+ * and one stored beyond it as well, so the row still shows it. Where the rules set no limit for every exam (`maxAttempts` null: the
+ * law faculty's Übungen), always one more than is stored.
  */
 export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
-  const max = Math.max(moduleProcedureOf(catalog, code)?.retake.maxAttempts ?? DEFAULT_ATTEMPTS, stored ?? 1);
+  const used = stored ?? 1;
+  const limit = moduleProcedureOf(catalog, code)?.retake.maxAttempts;
+  const max = limit === null ? Math.max(DEFAULT_ATTEMPTS, used + 1) : Math.max(limit ?? DEFAULT_ATTEMPTS, used);
   return Array.from({ length: max }, (_, index) => String(index + 1));
 }
 
@@ -231,6 +252,24 @@ export function hasExam(catalog: ProgrammeCatalog, module: ModuleFacts): boolean
     rules.blocks.some(({ pool }) => pool.kind === "own" && pool.module === module.code),
   );
   return module.countsTowardDegree && !standsForCourses && !isThesis(catalog, module.code);
+}
+
+/**
+ * What choosing a status writes. A failed module taken up again is on its next attempt, as registering its exam on Prüfungen has it
+ * (`registerPatch`): else nothing says any more that one is used, and a last day counted from it moves back. "Offen" right after
+ * "nicht bestanden" (`justFailed`: chosen on this visit) only undoes that tap.
+ */
+export function statusPatch(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  state: ModuleState | undefined,
+  next: ModuleStatus,
+  justFailed: boolean,
+): Partial<Omit<ModuleState, "code">> {
+  const again = state?.status === "failed" && !isDone(next) && !(justFailed && next === "open");
+  if (!again || !(hasExam(catalog, module) || isThesis(catalog, module.code))) return { status: next };
+  const attempt = state.attempt ?? 1;
+  return { status: next, attempt: Math.min(attempt + 1, attemptChoices(catalog, module.code, attempt).length) };
 }
 
 /**

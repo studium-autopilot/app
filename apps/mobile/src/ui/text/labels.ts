@@ -9,6 +9,7 @@ import {
   trackRules,
   type IsoDate,
   type CourseKind,
+  type EctsSummary,
   type EventCategory,
   type MilestoneKind,
   type ModuleStatus,
@@ -21,7 +22,7 @@ import {
 } from "@studium-autopilot/core";
 import type { EventKind } from "../tokens/theme";
 import { TONE_TEXT, type Tone } from "../tokens/tone";
-import { decimal } from "./format";
+import { decimal, joinParts } from "./format";
 
 export { TONE_TEXT, type Tone };
 
@@ -67,11 +68,28 @@ export const OUTSIDE_BLOCKS = "Weitere";
 /**
  * An Orientierungsprüfung rule by what it is (`OrientationKind`): its name; `short` where room is short (a module row, a model
  * plan cell, a Heute tile: "OP 12 / 24"); `done` once met. Module deadlines a Besonderer Teil sets under KRPO 2021, which has no
- * Orientierungsprüfung, are never called one: "Fristmodule", the modules due by a study semester.
+ * Orientierungsprüfung, are never called one: "Fristmodule", the modules due by a study semester. `due` and `last` go before the
+ * two days of a rule with an earlier semester: an Orientierungsprüfung "soll" be passed by it, a Zwischenprüfung "muss", and only
+ * its repeat has longer.
  */
-export const ORIENTATION_LABEL: Readonly<Record<OrientationKind, { name: string; short: string; done: string }>> = {
-  orientationExam: { name: "Orientierungsprüfung", short: "OP", done: "bestanden" },
-  moduleDeadline: { name: "Fristmodule", short: "Frist", done: "erfüllt" },
+export const ORIENTATION_LABEL: Readonly<
+  Record<OrientationKind, { name: string; short: string; done: string; due: string; last: string }>
+> = {
+  orientationExam: {
+    name: "Orientierungsprüfung",
+    short: "OP",
+    done: "bestanden",
+    due: "vorgesehen",
+    last: "spätestens",
+  },
+  moduleDeadline: { name: "Fristmodule", short: "Frist", done: "erfüllt", due: "vorgesehen", last: "spätestens" },
+  intermediateExam: {
+    name: "Zwischenprüfung",
+    short: "ZP",
+    done: "bestanden",
+    due: "abzulegen",
+    last: "Wiederholung spätestens",
+  },
 };
 
 /** An Orientierungsprüfung's state in a short line, as a Heute tile has room for: "OP 12 / 24", "OP bestanden", "Frist erfüllt". */
@@ -85,6 +103,7 @@ export function orientationLine(status: Pick<OrientationStatus, "kind" | "met" |
 const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesisAllocation">, string>> = {
   chooseTrack: "Variante wählen",
   orientation: "Orientierungsprüfung",
+  furtherDeadline: "Weitere Frist",
   abroadApplication: "Bewerbung fürs Auslandssemester",
   studyAbroad: "Auslandssemester",
   degree: "Ende der Regelstudienzeit",
@@ -94,16 +113,33 @@ const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesis
 /**
  * The Studienverlauf's milestones; the thesis under the name of its own block in the regulations (EcoBA:
  * "Bachelorarbeit"), or its title where it shares a block with other modules (Sportwissenschaft's Profilbereich). Its topic
- * choice goes with it ("Bachelorarbeit: Themenwahl").
+ * choice goes with it ("Bachelorarbeit: Themenwahl"); a further exam with a deadline (`index`) under its own name.
  */
-export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, kind: MilestoneKind): string {
-  const orientation = kind === "orientation" ? trackRules(catalog, track).orientation : undefined;
+export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, kind: MilestoneKind, index = 0): string {
+  const rules = trackRules(catalog, track);
+  const orientation =
+    kind === "orientation"
+      ? rules.orientation
+      : kind === "furtherDeadline"
+        ? rules.furtherDeadlines?.[index]
+        : undefined;
   if (orientation) return ORIENTATION_LABEL[orientationKind(orientation)].name;
   if (kind !== "thesis" && kind !== "thesisAllocation") return MILESTONE_LABEL[kind];
-  const { blocks, thesis } = trackRules(catalog, track);
+  const { blocks, thesis } = rules;
   const own = blocks.find(({ pool }) => pool.kind === "modules" && pool.codes.length === 1 && pool.codes[0] === thesis);
   const name = own?.name ?? catalog.modules.find((module) => module.code === thesis)?.title ?? "Abschlussarbeit";
   return kind === "thesis" ? name : `${name}: Themenwahl`;
+}
+
+/** Heute's line under the progress: the Orientierungsprüfung, then each further exam with a deadline ("OP bestanden · ZP 1 / 3"). */
+export function deadlinesLine({
+  orientation,
+  furtherDeadlines = [],
+}: Pick<EctsSummary, "orientation" | "furtherDeadlines">): string | undefined {
+  return (
+    joinParts(...(orientation ? [orientation, ...furtherDeadlines] : furtherDeadlines).map(orientationLine)) ||
+    undefined
+  );
 }
 
 export const TRACK_OPEN = "noch offen";

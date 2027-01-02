@@ -5,9 +5,10 @@
 import * as v from "valibot";
 import { isModuleCode } from "../../moduleCode";
 import { catalogIssues } from "../rules/check";
-import { FACULTIES, ORIENTATION_KINDS, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
+import { AMOUNT_UNITS, FACULTIES, ORIENTATION_KINDS, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
 import { FRAME_IDS } from "./frames/index";
 
+const term = v.picklist(["winter", "summer"]);
 const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const ects = v.pipe(v.number(), v.minValue(0));
@@ -24,7 +25,7 @@ const ModuleSchema = v.object({
   graded: v.boolean(),
   areas: v.array(v.string()),
   recommendedSemester: count,
-  offered: v.array(v.picklist(["winter", "summer"])),
+  offered: v.array(term),
   everySecondYear: v.exactOptional(v.object({ semesters: v.array(count), years: v.picklist(["even", "odd"]) })),
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
@@ -55,6 +56,16 @@ const PlanEntrySchema = v.variant("kind", [
   v.object({ kind: v.literal("block"), studySemester: count, ects, blocks: v.array(v.string()) }),
 ]);
 
+const OrientationSchema = v.object({
+  kind: v.exactOptional(v.picklist(ORIENTATION_KINDS)),
+  modules: v.array(code),
+  requiredEcts: ects,
+  deadlineStudySemester: count,
+  dueStudySemester: v.exactOptional(count),
+  repeatWithinSemesters: v.exactOptional(count),
+  groups: v.exactOptional(v.array(v.object({ modules: v.array(code), requiredEcts: ects }))),
+});
+
 const TrackRulesSchema = v.object({
   totalEcts: ects,
   regularStudySemesters: count,
@@ -73,15 +84,8 @@ const TrackRulesSchema = v.object({
     groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })),
     weighting: v.exactOptional(v.picklist(["share", "factor"])),
   }),
-  orientation: v.exactOptional(
-    v.object({
-      kind: v.exactOptional(v.picklist(ORIENTATION_KINDS)),
-      modules: v.array(code),
-      requiredEcts: ects,
-      deadlineStudySemester: count,
-      groups: v.exactOptional(v.array(v.object({ modules: v.array(code), requiredEcts: ects }))),
-    }),
-  ),
+  orientation: v.exactOptional(OrientationSchema),
+  furtherDeadlines: v.exactOptional(v.array(OrientationSchema)),
   thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
   milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
@@ -110,6 +114,7 @@ const CatalogSchema = v.object({
   university: v.string(),
   department: v.nullable(key),
   faculty: v.nullable(v.picklist(FACULTIES)),
+  unit: v.exactOptional(v.picklist(AMOUNT_UNITS)),
   // Letters, then letters or digits: an older PO's prefix carries its year (SOZ18-).
   codePrefix: v.exactOptional(v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9]*-$/))),
   part: v.exactOptional(PartSchema),
@@ -118,7 +123,7 @@ const CatalogSchema = v.object({
   areas: v.array(
     v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.exactOptional(v.boolean()) }),
   ),
-  tracks: v.array(v.object({ id: v.string(), name: v.string() })),
+  tracks: v.array(v.object({ id: v.string(), name: v.string(), start: v.exactOptional(term) })),
   undecidedTrack: v.string(),
   trackChoiceStudySemester: v.exactOptional(count),
   rules: byId(TrackRulesSchema),

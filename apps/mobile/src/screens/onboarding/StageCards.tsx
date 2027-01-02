@@ -1,4 +1,4 @@
-import { studySemesterNumber, semesterOfDate } from "@studium-autopilot/core";
+import { profileInCatalog, studySemesterNumber, semesterOfDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
@@ -134,7 +134,9 @@ export function FolderCard({ flow, fill = false }: PieceProps & { flow: Flow }) 
   const { today } = useNow();
   const { studyStart, track, folder } = flow.draft;
   const n = studySemesterNumber({ ...study.profile, studyStart, leaveSemesters: [] }, today, semesterOfDate(today));
-  const plan = draftPlan(study.profile, studyStart, track) ?? [];
+  // Where the study start decides the plan, nobody was asked for the track: the one that start has, as `PlanCard`.
+  const own = profileInCatalog(study.catalog, { ...study.profile, studyStart, track });
+  const plan = draftPlan(study.profile, studyStart, own.track) ?? [];
   const named = (column: (typeof plan)[number]) => column.blocks.filter((block) => block.code !== null && !block.open);
   // The semester the student is in; where its modules wait for the Variante, the plan's first.
   const here = plan.find((column) => column.n === (n ?? 1));

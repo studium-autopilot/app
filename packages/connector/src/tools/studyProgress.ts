@@ -2,9 +2,15 @@
  * `study_progress`: grades, ECTS and the regulations' checks as the app computed them; the server adds no rule of its own. With
  * `module`, those modules with their exams; without, the student's planned and started modules. A value in juristischen Punkten
  * carries `scale: "punkte"` and the result a note on that scale, and a degree without a Gesamtnote (its parts grade on different
- * scales) one on why: both only where they apply, so other students' results stay as they were (docs/connector.md).
+ * scales) one on why; a Staatsexamen counts `proofs` where others have `ects`: each only where it applies, so other students' results stay as they were (docs/connector.md).
  */
-import type { AgentModule, AgentProgress, AgentSnapshot, OrientationKind } from "@studium-autopilot/core";
+import {
+  isStateExam,
+  type AgentModule,
+  type AgentProgress,
+  type AgentSnapshot,
+  type OrientationKind,
+} from "@studium-autopilot/core";
 import { clock } from "../format";
 import { NOTES, PART_ROLE_NAMES } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
@@ -12,6 +18,12 @@ import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
 import { A, B, compact, dateTitle, O, output, personal, S } from "./rows";
 import type { ToolDefinition } from "./types";
+
+/** What a result's amounts are: ECTS, or in a Staatsexamen the proofs the app counts, which must never read as ECTS. */
+type AmountKey = "ects" | "proofs";
+
+const amountKey = (snapshot: AgentSnapshot): AmountKey =>
+  isStateExam(snapshot.profile.programme.id) ? "proofs" : "ects";
 
 function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: boolean) {
   const exams = withExams
@@ -33,7 +45,7 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
   return compact({
     code: module.code,
     name: module.name,
-    ects: module.ects,
+    [amountKey(snapshot)]: module.ects,
     status: module.status,
     grade: module.points ?? module.grade,
     scale: module.points === undefined ? undefined : PUNKTE,
@@ -52,6 +64,7 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
 const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = {
   orientationExam: "orientierungspruefung",
   moduleDeadline: "module_deadlines",
+  intermediateExam: "zwischenpruefung",
 };
 
 /**
@@ -71,14 +84,14 @@ type Orientation = NonNullable<AgentProgress["orientation"]>;
  * weights on `mixedScales`, where there is no Gesamtnote and `groups` stays out so older apps' cross-scale weights never leak).
  * Wherever a value comes in Punkten, `scale` says so and the value is the one in Punkten, whatever else a snapshot holds.
  */
-function gradeRow(grade: Grade) {
+function gradeRow(grade: Grade, key: AmountKey) {
   const groups =
     grade.mixedScales && grade.parts?.length
       ? undefined
       : grade.groups.map((group) =>
           compact({
             weight: grade.mixedScales ? undefined : group.weight,
-            ects: group.ects,
+            [key]: group.ects,
             mean: group.points ?? group.mean ?? undefined,
             scale: group.points === undefined ? undefined : PUNKTE,
           }),
@@ -89,7 +102,7 @@ function gradeRow(grade: Grade) {
       grade: part.points ?? part.grade,
       scale: part.points === undefined ? undefined : PUNKTE,
       weight: grade.mixedScales ? undefined : part.weight,
-      ects: part.ects,
+      [key]: part.ects,
     }),
   );
   const own = grade.points ?? onGermanScale(grade);
@@ -108,7 +121,7 @@ function gradeRow(grade: Grade) {
  * Early-deadline status: for one rule its own numbers and kind; where several parts of a composed degree each set one, each
  * part's entry on its own so neither different deadlines nor Orientierungsprüfung vs. Fristmodule collapse into one.
  */
-function orientationRow(orientation: Orientation) {
+function orientationRow(orientation: Orientation, key: AmountKey) {
   if (orientation.parts && orientation.parts.length > 1) {
     const hasExam = orientation.parts.some((part) => part.kind === "orientationExam");
     const hasDeadlines = orientation.parts.some((part) => part.kind === "moduleDeadline");
@@ -119,7 +132,7 @@ function orientationRow(orientation: Orientation) {
       name: part.name,
       kind: ORIENTATION_KIND[part.kind],
       status: part.met ? "met" : "open",
-      ects: part.ects,
+      [key]: part.ects,
       required: part.required,
       due: part.deadline,
     }));
@@ -128,7 +141,7 @@ function orientationRow(orientation: Orientation) {
   return compact({
     kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
     status: orientation.met ? "met" : "open",
-    ects: orientation.ects,
+    [key]: orientation.ects,
     required: orientation.required,
     due: orientation.deadline,
     note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
@@ -147,15 +160,32 @@ function onGermanScale(grade: Grade): Pick<Grade, "current" | "target" | "outloo
 const GERMAN_BEST = 1;
 const GERMAN_PASS = 4;
 
-/** The notes a result needs: why there is no Gesamtnote, and what Punkte are, each only where it applies. */
-function gradeNote(grade: Grade | undefined, modules: readonly AgentModule[]): string | undefined {
+/** Some of the exams are graded, but the app formed no Gesamtnote yet. */
+const lacksExam = (grade: Grade): boolean =>
+  (grade.points ?? grade).current === null && grade.groups.some((group) => (group.points ?? group.mean) !== null);
+
+/** The notes a result needs: why there is no Gesamtnote, what Punkte are, what proofs count and which day is the last, each only where it applies. */
+function resultNote(
+  grade: Grade | undefined,
+  modules: readonly AgentModule[],
+  key: AmountKey,
+  milestones: readonly { kind: string }[] = [],
+  repeatOpen = false,
+): string | undefined {
   const punkte =
     modules.some((module) => module.points !== undefined) ||
     (grade !== undefined &&
       (grade.points !== undefined ||
         grade.groups.some((g) => g.points !== undefined) ||
         grade.parts?.some((p) => p.points !== undefined)));
-  const notes = [grade?.mixedScales ? NOTES.noOverall : "", punkte ? NOTES.punkte : ""].filter(Boolean);
+  const notes = [
+    grade?.mixedScales ? NOTES.noOverall : "",
+    punkte ? NOTES.punkte : "",
+    key === "proofs" ? NOTES.proofs : "",
+    key === "proofs" && grade && lacksExam(grade) ? NOTES.examsApart : "",
+    milestones.some(({ kind }) => kind === "intermediateExam") ? NOTES.intermediateExam : "",
+    milestones.some(({ kind }) => kind === "intermediateExam") && repeatOpen ? NOTES.orientationRepeat : "",
+  ].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;
 }
 
@@ -186,6 +216,7 @@ export const studyProgress: ToolDefinition = {
     const filter = resolveModules(words, snapshot);
     if (!filter.ok) return filter;
     const { profile, progress } = snapshot;
+    const key = amountKey(snapshot);
     const programme = compact({
       name: profile.programme.name,
       study_semester: profile.studySemester ?? undefined,
@@ -194,7 +225,7 @@ export const studyProgress: ToolDefinition = {
     if (filter.codes !== null) {
       const picked = snapshot.modules.filter((module) => matches(filter.codes, module.code));
       const modules = picked.map((module) => moduleRow(module, snapshot, true));
-      const body = compact({ programme, modules, note: gradeNote(undefined, picked) });
+      const body = compact({ programme, modules, note: resultNote(undefined, picked, key) });
       return {
         ok: true,
         value: fitList(personal(record, now.now(), body), "modules", () => NEXT.narrow("study_progress")),
@@ -202,7 +233,9 @@ export const studyProgress: ToolDefinition = {
     }
     const { ects, grade, orientation, areas, milestones } = progress;
     const listed = snapshot.modules.filter((module) => module.inPlan || module.status !== "open");
-    const row = gradeRow(grade);
+    const row = gradeRow(grade, key);
+    // A part failed in the first study semester has one certain last day; later the app can't know when it was failed.
+    const repeatOpen = orientation?.met === false && (profile.studySemester ?? 1) > 1;
     // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
     const leftOut = grade.partsMissing?.length
       ? [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role])
@@ -212,7 +245,7 @@ export const studyProgress: ToolDefinition = {
       now.now(),
       compact({
         programme,
-        ects: {
+        [key]: {
           done: ects.earned,
           required: ects.total,
           by_block: ects.blocks.map((block) => ({
@@ -228,7 +261,7 @@ export const studyProgress: ToolDefinition = {
           parts_left_out: leftOut,
           note: leftOut && qualifies(row) ? NOTES.partsLeftOut : undefined,
         }),
-        orientation: orientation ? orientationRow(orientation) : undefined,
+        orientation: orientation ? orientationRow(orientation, key) : undefined,
         areas: areas?.map((area) => ({
           name: area.name,
           ects: area.ects,
@@ -247,7 +280,7 @@ export const studyProgress: ToolDefinition = {
           }),
         ),
         modules: listed.map((module) => moduleRow(module, snapshot, false)),
-        note: gradeNote(grade, listed),
+        note: resultNote(grade, listed, key, milestones, repeatOpen),
       }),
     );
     return { ok: true, value: fitList(value, "modules", () => NEXT.narrow("study_progress")) };

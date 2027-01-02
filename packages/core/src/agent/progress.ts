@@ -19,6 +19,7 @@ import { assignment, inPlan, trackRules } from "../study/rules/track";
 import type { BlockId, ProgrammeCatalog, TrackChoice } from "../study/rules/types";
 import { semesterOfDate } from "../study/semester/semesterName";
 import { studySemesterNumber } from "../study/semester/studySemesters";
+import { milestoneDeadline } from "../study/view/milestones";
 import { studyProgress, type Milestone } from "../study/view/progress";
 import type { IsoDate } from "../time/isoDate";
 import type { AgentModule, AgentOrientationPart, AgentOutlook, AgentProfile, AgentProgress } from "./types";
@@ -153,12 +154,13 @@ function orientationParts(catalog: ProgrammeCatalog, ects: EctsSummary): AgentOr
 
 /**
  * A milestone's kind for an assistant: the step of a part whose Besonderer Teil sets Fristmodule instead of an
- * Orientierungsprüfung (`OrientationKind`) is "moduleDeadlines", never "orientation", each part by its own kind.
+ * Orientierungsprüfung (`OrientationKind`) is "moduleDeadlines", never "orientation", each part by its own kind; a further exam
+ * with a deadline is that exam ("intermediateExam").
  */
 function milestoneKind(milestone: Milestone, ects: EctsSummary): string {
-  if (milestone.kind !== "orientation") return milestone.kind;
-  const status = milestone.part === undefined ? ects.orientation : ects.parts?.[milestone.part]?.orientation;
-  return status?.kind === "moduleDeadline" ? "moduleDeadlines" : milestone.kind;
+  const status = milestoneDeadline(ects, milestone);
+  if (status?.kind === "moduleDeadline") return "moduleDeadlines";
+  return milestone.kind === "furtherDeadline" && status ? status.kind : milestone.kind;
 }
 
 export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {

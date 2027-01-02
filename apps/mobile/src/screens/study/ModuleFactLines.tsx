@@ -1,4 +1,10 @@
-import type { ModuleFacts, ModuleState, ProgrammeCatalog, TrackChoice } from "@studium-autopilot/core";
+import {
+  unitOf,
+  type ModuleFacts,
+  type ModuleState,
+  type ProgrammeCatalog,
+  type TrackChoice,
+} from "@studium-autopilot/core";
 import { keepParts, partRuns, Txt } from "../../ui";
 import { factLine } from "./factLine";
 import { regulationLine } from "./regulationLine";
@@ -22,7 +28,7 @@ export function ModuleFactLines({
 }) {
   const regulations = regulationLine(catalog, module, state, track);
   const [facts, regulationRun] = partRuns([
-    keepParts(factLine(module, running)),
+    keepParts(factLine(module, running, unitOf(catalog))),
     regulations && keepParts(regulations),
   ]);
   return (

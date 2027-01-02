@@ -1,7 +1,9 @@
 import {
   bundledCatalog,
   catalogOf,
+  ectsSummary,
   gradeGroups,
+  publishedCalendar,
   type GradeScale,
   type ModuleState,
   type ProgrammeCatalog,
@@ -10,7 +12,8 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { gradeParts } from "./gradeParts";
-import { attemptChoices, byBlock, moduleItems, orientationSlots, timelineOf } from "./studyModel";
+import { registerPatch } from "../dates/almaRegistration";
+import { attemptChoices, byBlock, moduleItems, orientationSlots, statusPatch, timelineOf } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
@@ -129,23 +132,33 @@ describe("gradeParts' decimals", () => {
   });
 });
 
+/** The slots once these modules are passed. */
+const slots = (study: ReturnType<typeof studyOf>, ...passed: string[]) => {
+  const ects = study.catalog.modules.filter((m) => passed.includes(m.code)).reduce((sum, m) => sum + m.ects, 0);
+  return orientationSlots(study, { passed, ects });
+};
+
 describe("orientationSlots", () => {
   const ecoba = bundledCatalog("ecoba-po2023");
 
   it("fills a part's own rule, not the track's", () => {
     const study = studyOf(ecoba, "economics");
-    expect(orientationSlots(study, ["B110"])).toEqual(["B110", null, null, null]);
+    expect(orientationSlots(study, { passed: ["B110"], ects: 6 })).toEqual(["B110", null, null, null]);
     expect(
-      orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 }),
+      orientationSlots(
+        study,
+        { passed: ["B110"], ects: 6 },
+        { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 },
+      ),
     ).toEqual(["B110", null]);
   });
 
   it("gives each module one slot where all are needed, so none stays empty once they are passed", () => {
     // 12, 9 and 9 ECTS: four slots of the smallest would fill only three.
     const study = studyOf(bundledCatalog("hf-politikwissenschaft-po2019"), "standard");
-    expect(orientationSlots(study, [])).toEqual([null, null, null]);
-    expect(orientationSlots(study, ["APOL-M1"])).toEqual(["APOL-M1", null, null]);
-    expect(orientationSlots(study, ["APOL-M1", "POL-M2", "POL-M3"])).toEqual(["APOL-M1", "POL-M2", "POL-M3"]);
+    expect(slots(study)).toEqual([null, null, null]);
+    expect(slots(study, "APOL-M1")).toEqual(["APOL-M1", null, null]);
+    expect(slots(study, "APOL-M1", "POL-M2", "POL-M3")).toEqual(["APOL-M1", "POL-M2", "POL-M3"]);
   });
 });
 
@@ -153,14 +166,14 @@ describe("orientationSlots where one module of each group is needed", () => {
   it("gives each group one slot, filled by any of its modules and by one only", () => {
     // 12 and 9 ECTS: three slots of the smallest would leave one empty once both are passed.
     const study = studyOf(bundledCatalog("bsc-physik-po2013"), "standard");
-    expect(orientationSlots(study, [])).toEqual([null, null]);
-    expect(orientationSlots(study, ["PGK1", "PGK2"])).toEqual(["PGK1", null]);
-    expect(orientationSlots(study, ["MP2", "PGK2"])).toEqual(["PGK2", "MP2"]);
+    expect(slots(study)).toEqual([null, null]);
+    expect(slots(study, "PGK1", "PGK2")).toEqual(["PGK1", null]);
+    expect(slots(study, "MP2", "PGK2")).toEqual(["PGK2", "MP2"]);
   });
 
   it("does so for one fixed module and one of three (Geschichtswissenschaft 2012)", () => {
     const study = studyOf(bundledCatalog("hf-geschichtswissenschaft-po2012"), "standard");
-    expect(orientationSlots(study, ["Gesch_BA_GM_3"])).toEqual([null, "Gesch_BA_GM_3"]);
+    expect(slots(study, "Gesch_BA_GM_3")).toEqual([null, "Gesch_BA_GM_3"]);
   });
 });
 
@@ -190,6 +203,54 @@ describe("attemptChoices", () => {
 
   it("keeps an attempt stored beyond the limit, so the row still shows it", () => {
     expect(attemptChoices(degree, "ISCL-BA-01", 3)).toEqual(["1", "2", "3"]);
+  });
+
+  it("always offers one more where the rules set no limit", () => {
+    const law = bundledCatalog("stex-rechtswissenschaft-po2019");
+    expect(attemptChoices(law, "ÜA ZR", undefined)).toEqual(["1", "2", "3"]);
+    expect(attemptChoices(law, "ÜA ZR", 3)).toEqual(["1", "2", "3", "4"]);
+  });
+});
+
+describe("statusPatch", () => {
+  const law = bundledCatalog("stex-rechtswissenschaft-po2019");
+  const exam = law.modules.find((m) => m.code === "OP GL")!;
+  const failed: ModuleState = { code: exam.code, status: "failed" };
+  const chosen = (state: ModuleState | undefined, next: ModuleState["status"], justFailed = false) =>
+    statusPatch(law, exam, state, next, justFailed);
+
+  it("puts a failed module that is taken up again on its next attempt, as registering it on Prüfungen does", () => {
+    expect(chosen(failed, "registered")).toEqual(registerPatch(failed, "main"));
+    expect(chosen(failed, "registered", true)).toEqual({ status: "registered", attempt: 2 });
+    for (const next of ["open", "planned", "running"] as const)
+      expect(chosen(failed, next)).toEqual({ status: next, attempt: 2 });
+    // The law faculty's rules set no number for every exam: the fourth attempt counts as the fourth.
+    expect(chosen({ ...failed, attempt: 3 }, "registered")).toEqual({ status: "registered", attempt: 4 });
+  });
+
+  it("leaves the attempt alone for a result, a first try, and an undone tap on nicht bestanden", () => {
+    expect(chosen(failed, "passed")).toEqual({ status: "passed" });
+    expect(chosen(failed, "recognised")).toEqual({ status: "recognised" });
+    expect(chosen(undefined, "registered")).toEqual({ status: "registered" });
+    expect(chosen({ ...failed, status: "registered", attempt: 2 }, "failed")).toEqual({ status: "failed" });
+    expect(chosen(failed, "open", true)).toEqual({ status: "open" });
+  });
+
+  it("keeps the last day of the Orientierungsprüfung, and how sure it is, when the repeat is registered", () => {
+    const profile = { programme: law.id, studyStart: "WS 2026/27", track: "winter", leaveSemesters: [] };
+    const lastDay = (state: ModuleState, today: string) => {
+      const study = { ...studyOf(law, "winter", [state]), calendar: publishedCalendar(), profile };
+      const { deadline, assumed, earlier } = ectsSummary(study, today).orientation ?? {};
+      return { deadline, assumed, earlier };
+    };
+    const registered = { ...failed, ...chosen(failed, "registered") };
+    // In the first semester the failure can only be from it; in the second the app no longer knows which of the two it was.
+    const first = { deadline: "2027-09-30", assumed: undefined, earlier: undefined };
+    const second = { deadline: "2028-03-31", assumed: true, earlier: "2027-09-30" };
+    for (const state of [failed, registered]) {
+      expect(lastDay(state, "2027-02-20")).toEqual(first);
+      expect(lastDay(state, "2027-04-20")).toEqual(second);
+    }
   });
 });
 

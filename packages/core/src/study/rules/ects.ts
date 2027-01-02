@@ -4,7 +4,8 @@ import { addDays, type IsoDate } from "../../time/isoDate";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
-import { nthStudySemester } from "../semester/studySemesters";
+import { semesterOfDate } from "../semester/semesterName";
+import { nthStudySemester, studySemesterNumber } from "../semester/studySemesters";
 import { countedEcts } from "./cap";
 import { assignment, orientationKind, trackRules } from "./track";
 import type { BlockId, OrientationKind, OrientationRule, ProgrammeCatalog } from "./types";
@@ -29,8 +30,14 @@ export interface OrientationStatus {
   required: number;
   passed: readonly ModuleCode[];
   met: boolean;
+  /** End of the study semester the ordinance says it should be passed by, before the last one (`dueStudySemester`). */
+  due?: IsoDate;
   /** End of the deadline's study semester (leave semesters skipped). Semester periods are fixed, so this is never an estimate. */
   deadline: IsoDate;
+  /** A part was failed in a semester the app doesn't know: `deadline` is the outer limit, never the student's certain last day. */
+  assumed?: true;
+  /** With `assumed`, while it lies ahead: the last day if the part was failed in the study semester before the current one. */
+  earlier?: IsoDate;
   /**
    * Repeat exams written in the first four weeks of the next semester still count to the semester before (BRPO § 26 (6)),
    * which matters for a Nachholtermin right after the deadline.
@@ -72,6 +79,8 @@ export interface EctsSummary {
   additionalMax: number | null;
   /** In a degree made of parts: every part's met, the earliest deadline, and its ECTS and modules together (`parts` has each). */
   orientation: OrientationStatus | null;
+  /** Later exams with a deadline of their own (Zwischenprüfung), in the track's order; absent without any. */
+  furtherDeadlines?: readonly OrientationStatus[];
   /** The end of the last study semester for all exams; null where the ordinance sets none. */
   finalDeadline: IsoDate | null;
   /** A degree made of parts: each part's ECTS and own Orientierungsprüfung, in `composition.parts`' order. */
@@ -170,6 +179,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
       : rules.orientation
         ? orientation(data, codes, rules.orientation, today)
         : null,
+    ...(rules.furtherDeadlines
+      ? { furtherDeadlines: rules.furtherDeadlines.map((rule) => orientation(data, codes, rule, today)) }
+      : {}),
     finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
     ...(parts ? { parts } : {}),
   };
@@ -207,20 +219,52 @@ function orientation(
   const ectsOf = (codes: readonly ModuleCode[]) =>
     sum(codes.map((code) => data.catalog.modules.find((m) => m.code === code)?.ects ?? 0));
   // What a group still lacks can't come from another group, so it stays open in the total too.
-  const shortfall = sum(
-    (rule.groups ?? []).map((group) =>
-      Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code)))),
-    ),
-  );
+  const lacking = (group: { modules: readonly ModuleCode[]; requiredEcts: number }) =>
+    Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code))));
+  const shortfall = sum((rule.groups ?? []).map(lacking));
+  const settled = (rule.groups ?? []).filter((group) => lacking(group) === 0).flatMap((group) => group.modules);
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
-  const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
+  const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
+  const met = ects >= rule.requiredEcts;
+  const last: ReturnType<typeof lastSemester> = met
+    ? { n: rule.deadlineStudySemester, assumed: false }
+    : lastSemester(data, { ...rule, modules: rule.modules.filter((code) => !settled.includes(code)) }, today);
+  const deadline = endOf(last.n);
+  const earlier = last.earlier === undefined ? undefined : endOf(last.earlier);
   return {
     kind: orientationKind(rule),
     ects,
     required: rule.requiredEcts,
     passed,
-    met: ects >= rule.requiredEcts,
-    deadline: semester.end,
-    resitGraceUntil: addDays(semester.end, 28),
+    met,
+    ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
+    deadline,
+    ...(last.assumed ? { assumed: true as const } : {}),
+    ...(earlier !== undefined && earlier >= today ? { earlier } : {}),
+    resitGraceUntil: addDays(deadline, 28),
   };
+}
+
+/**
+ * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
+ * (`repeatWithinSemesters`); a part of a group that has enough needs no repeat. The app knows no semester of a failure (a
+ * module's own may be its repeat's), only that it had begun: sure in the first study semester. Later the day is the outer limit,
+ * for a part failed in the current one (`assumed`), and `earlier` the last semester for a part failed in the one before.
+ */
+function lastSemester(
+  { modules, profile }: EctsData,
+  rule: OrientationRule,
+  today: IsoDate,
+): { n: number; assumed: boolean; earlier?: number } {
+  const within = rule.repeatWithinSemesters;
+  const failed = rule.modules.some((code) => {
+    const state = stateOf(modules, code);
+    return state && !isDone(state.status) && (state.status === "failed" || (state.attempt ?? 1) > 1);
+  });
+  if (within === undefined || !failed) return { n: rule.deadlineStudySemester, assumed: false };
+  // A leave semester has the number of the one before, whose exams are the last a part can have been failed in.
+  const begun = Math.max(1, studySemesterNumber(profile, today, semesterOfDate(today)) ?? 1);
+  const n = Math.min(rule.deadlineStudySemester, begun + within);
+  if (begun === 1) return { n, assumed: false };
+  return { n, assumed: true, ...(begun - 1 + within < n ? { earlier: begun - 1 + within } : {}) };
 }

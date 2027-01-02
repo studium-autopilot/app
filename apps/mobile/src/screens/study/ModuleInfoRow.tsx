@@ -1,7 +1,7 @@
-import { catalogModule, literatureOf, type ModuleCode } from "@studium-autopilot/core";
+import { catalogModule, literatureOf, unitOf, type ModuleCode } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { DenseRow, ects, joinParts, RowGroup } from "../../ui";
+import { DenseRow, joinParts, moduleAmount, RowGroup } from "../../ui";
 import { moduleFolderId } from "../documents/ModuleIlias";
 
 /**
@@ -25,7 +25,11 @@ export function ModuleInfoRow({ code }: { code: ModuleCode }) {
         inline
         lightTitle
         title="Modulinfo"
-        meta={joinParts(ects(module.ects), page ? "Kursseite" : null, works ? "Literatur" : null)}
+        meta={joinParts(
+          moduleAmount(module.ects, unitOf(study.catalog)),
+          page ? "Kursseite" : null,
+          works ? "Literatur" : null,
+        )}
         end={{ kind: "chevron" }}
         onPress={() => router.push({ pathname: "/studium/info/[code]", params: { code } })}
       />

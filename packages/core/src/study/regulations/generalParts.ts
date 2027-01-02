@@ -36,7 +36,7 @@ import { AOW_BA_2012 } from "./generalPartsAow";
 import { EKW_BA_2018 } from "./generalPartsEkw";
 import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
-import { JURA_NF_2020 } from "./generalPartsJura";
+import { JURA_NF_2020, JURA_STUDPRO_2019 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
@@ -105,6 +105,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   AOW_BA_2012,
   EKW_BA_2018,
   JURA_NF_2020,
+  JURA_STUDPRO_2019,
   SOZ_BA_2018,
   SPORT_BSC_2018,
   ...MATHNAT_GENERAL_PARTS,
