@@ -23,13 +23,13 @@ private const val APP_SCHEME = "studiumautopilot"
 
 /**
  * When the alarm for a change at [next] is set. Without the permission for exact alarms Android may bring one late by three quarters
- * of the time it was set ahead, up to 10 minutes (read from the alarms of a Galaxy A14 with Android 15, 02.01.2027): a widget would
- * say "morgen" well after midnight. So the alarms come closer in steps, each set for before the change, and only one set at most
- * 90 seconds ahead is for the change itself: it comes at most about a minute late.
+ * of the time it was set ahead (read from the alarms of Android 15 and 17, 02.01.2027): a widget would say "morgen" well after
+ * midnight. So each alarm is set to be due by [next] at the latest, and one that comes sooner sets the one after it; only an alarm set
+ * at most 90 seconds ahead is for the change itself, and comes at most about a minute late.
  */
 internal fun alarmTime(now: Long, next: Long): Long {
   val left = next - now
-  return if (left <= 3 * MINUTE_MS / 2) next else next - minOf(left / 2, 12 * MINUTE_MS)
+  return if (left <= 3 * MINUTE_MS / 2) next else now + left * 4 / 7
 }
 
 /** A drawing in one colour scheme. */
@@ -42,8 +42,10 @@ internal class Shown(val body: Body, val route: String? = null)
 
 /**
  * A home-screen widget that draws the entry that is due and moves on by itself: after each drawing it sets one alarm towards the
- * next entry ([alarmTime]). The alarm starts the app's process when it has ended, but never wakes the phone: due while the screen is off, it
- * comes with the next wake, before anyone looks. Alarms end with a restart; Android then asks every placed widget for a drawing.
+ * next entry ([alarmTime]). The alarm starts the app's process when it has ended, but never wakes the phone: due while the screen is
+ * off, it comes with the next wake, before anyone looks. "While idle", because a phone with a PIN leaves its deep sleep only when it
+ * is unlocked, and Android holds other alarms back until then. Alarms end with a restart; Android then asks every placed widget for
+ * a drawing.
  */
 abstract class HomeWidget internal constructor(private val name: String, private val title: Int, private val none: Int) : AppWidgetProvider() {
   internal abstract fun show(props: JSONObject, colours: JSONObject, title: String): Shown
@@ -73,7 +75,7 @@ abstract class HomeWidget internal constructor(private val name: String, private
     }
     val next = entries?.nextChange(name, now)
     if (next == null) alarms(context).cancel(alarm(context))
-    else alarms(context).setWindow(AlarmManager.RTC, alarmTime(now, next), MINUTE_MS, alarm(context))
+    else alarms(context).setAndAllowWhileIdle(AlarmManager.RTC, alarmTime(now, next), alarm(context))
   }
 
   /** The sizes of the placed widgets in dp, upright and turned. */
