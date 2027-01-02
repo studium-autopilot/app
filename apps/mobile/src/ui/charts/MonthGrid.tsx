@@ -13,6 +13,7 @@ import { lanesIn, LaneRows } from "./LaneRows";
 import { monthWeeks, type MonthEntry } from "./monthLanes";
 import { phaseNameDays, type DayPhase } from "./monthPhases";
 import { PhaseGround, usePhaseInk } from "./PhaseGround";
+import { useCodeReader } from "./useCodeReader";
 
 export interface MonthGridProps {
   year: number;
@@ -63,6 +64,9 @@ export function MonthGrid(props: MonthGridProps) {
   const head = headHeight(fontScale);
   const weekHeight = height === undefined ? phoneCell(fontScale) : Math.floor((height - head) / weeks.length);
   const start = weeks[0] ?? props.today;
+  const cell = width / 7;
+  const read = useCodeReader(props.entries);
+  const codeOf = (entry: MonthEntry) => read(entry, cell - 2 * CODES_PAD);
   return (
     <View>
       <View style={[styles.row, styles.head, { height: head }]}>
@@ -74,7 +78,7 @@ export function MonthGrid(props: MonthGridProps) {
       </View>
       {weeks.map((monday) => (
         <View key={monday} style={[styles.week, { height: weekHeight, borderTopColor: colors.border }]}>
-          <Week {...props} monday={monday} cell={width / 7} weekHeight={weekHeight} />
+          <Week {...props} monday={monday} cell={cell} weekHeight={weekHeight} codeOf={codeOf} />
         </View>
       ))}
     </View>
@@ -95,7 +99,14 @@ function Week({
   phaseOn,
   weekName,
   height,
-}: MonthGridProps & { monday: IsoDate; cell: number; weekHeight: number }) {
+  codeOf,
+}: MonthGridProps & {
+  monday: IsoDate;
+  cell: number;
+  weekHeight: number;
+  /** What a narrow cell says of a date's code. */
+  codeOf: (entry: MonthEntry) => string | null;
+}) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const phaseInk = usePhaseInk();
@@ -153,7 +164,7 @@ function Week({
               {titled ? null : (
                 <View style={[styles.codes, inMonth ? null : styles.outside]}>
                   {codes.slice(0, codes.length > CODES ? CODES - 1 : CODES).map((entry) => (
-                    <CodeChip key={entry.id} entry={entry} width={cell - 2 * CODES_PAD} />
+                    <CodeChip key={entry.id} entry={entry} code={codeOf(entry)} />
                   ))}
                   {codes.length > CODES ? (
                     <Txt variant="mini" tone="muted" center>

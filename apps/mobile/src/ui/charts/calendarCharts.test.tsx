@@ -49,6 +49,12 @@ describe("MonthGrid on a phone", () => {
     expect(cleanText(textOf(cell))).toContain("+3");
   });
 
+  it("tells two long codes apart that begin alike", () => {
+    const text = month([entry("Gesch_BE_AM_H1", "2026-11-18"), entry("Gesch_BE_AM_H2", "2026-11-19")]).text();
+    expect(text).toMatch(/G….*H1/);
+    expect(text).toMatch(/G….*H2/);
+  });
+
   it("keeps its low cells at any width: they have no room for titles", () => {
     expect(month(codes, { width: 640 }).text()).not.toContain("Abgabe");
   });
