@@ -38,6 +38,7 @@ import { openStudentFolder } from "./files/studentFolder";
 import { CHANNELS } from "../channels";
 import { registerIpc } from "./ipc";
 import { createOwnServer, ownServerQuestion } from "./ownServer";
+import { ownServerFetch, windowsAuthorities } from "./ownServerFetch";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
 import { createNotifier, planFile } from "./notifier";
@@ -195,7 +196,7 @@ function start(profileFolder: string | null, query: string, link: string | null)
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
     connector: mainConnectorHttp((url, init) => fetch(url, init)),
     ownServer: createOwnServer({
-      fetch: (url, init) => fetch(url, init),
+      fetch: ownServerFetch(windowsAuthorities),
       vault,
       placeholder,
       ask: async (address) => (await dialog.showMessageBox(window, ownServerQuestion(address))).response === 1,

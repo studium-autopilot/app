@@ -1,4 +1,5 @@
-import { createServer, type Server } from "node:http";
+import { readFileSync } from "node:fs";
+import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import type { IpcMain } from "electron";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -11,15 +12,22 @@ import {
 } from "@studium-autopilot/bridge/mirror";
 import { CHANNELS } from "../channels";
 import { registerIpc, type IpcDeps } from "./ipc";
+import { TEST_CA } from "./mail/testing/fakeMailServer";
 import { createOwnServer } from "./ownServer";
+import { ownServerFetch } from "./ownServerFetch";
 import { MIRROR_PASSWORD_KEY, rendererSecrets, type Vault } from "./store/secrets";
 
-const HOME = "https://dav.example.org/ablage/";
 const OTHER = "https://other.example.org/ablage/";
 const PLACEHOLDER = "sa-stored-password-1";
 const SHA = "a".repeat(64);
 
+const cert = (name: string) => readFileSync(new URL(`./mail/testing/certs/wronghost.${name}`, import.meta.url));
+
 let server: Server;
+/** The server's address; its certificate is for this name, from an authority only the tests know. */
+let HOME: string;
+/** The authorities Windows trusts. */
+let trusted: string[];
 /** What arrived: method and path, the login and the bytes that came before the end or the cut. */
 let hits: { call: string; login: string; bytes: number; whole: boolean }[];
 /** How the server ends the next request instead of answering it. */
@@ -30,10 +38,10 @@ let items: Map<string, string>;
 let secrets: Vault;
 
 beforeEach(async () => {
-  [hits, asked, agrees, cut, items] = [[], [], true, null, new Map()];
-  server = createServer((request, response) => {
+  [hits, asked, agrees, cut, items, trusted] = [[], [], true, null, new Map(), [TEST_CA]];
+  server = createServer({ key: cert("key"), cert: cert("pem") }, (request, response) => {
     const login = Buffer.from((request.headers.authorization ?? "").slice(6), "base64").toString();
-    const hit = { call: `${request.method} ${request.headers["x-host"]}${request.url}`, login, bytes: 0, whole: false };
+    const hit = { call: `${request.method} ${request.url}`, login, bytes: 0, whole: false };
     hits.push(hit);
     request.on("error", () => undefined);
     request.on("data", (chunk: Buffer) => {
@@ -54,6 +62,7 @@ beforeEach(async () => {
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  HOME = `https://mail.example.org:${(server.address() as AddressInfo).port}/ablage/`;
 });
 afterEach(async () => {
   server.closeAllConnections();
@@ -68,14 +77,11 @@ function page(): DesktopMirror {
     delete: async (key) => void items.delete(key),
   };
   secrets = rendererSecrets(vault, PLACEHOLDER, async () => undefined);
-  const local = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const ownServer = createOwnServer({
-    fetch: async (url, init) => {
-      const { protocol, host, pathname } = new URL(url);
-      expect(protocol).toBe("https:");
-      const headers = { ...(init.headers as Record<string, string>), "x-host": host };
-      return Object.defineProperty(await fetch(`${local}${pathname}`, { ...init, headers }), "url", { value: url });
-    },
+    fetch: ownServerFetch(
+      () => trusted,
+      (_host, _options, found) => found(null, [{ address: "127.0.0.1", family: 4 }]),
+    ),
     vault,
     placeholder: PLACEHOLDER,
     ask: async (address) => (asked.push(address), agrees),
@@ -107,19 +113,17 @@ it("sends nothing to an address the student didn't confirm, and asks about each 
   expect(hits).toEqual([]);
 
   agrees = true;
-  expect(await mirror.confirm("HTTPS://dav.example.org/ablage")).toBe(true);
+  expect(await mirror.confirm(HOME.replace("https", "HTTPS").slice(0, -1))).toBe(true);
   expect(await as(mirror, "typed")({ method: "MKCOL", path: "" })).toMatchObject({ status: 200 });
   expect(await as(mirror, "typed", OTHER)({ method: "MKCOL", path: "" })).toBeNull();
-  expect(await as(mirror, "typed", "https://dav.example.org/")({ method: "MKCOL", path: "" })).toBeNull();
+  expect(await as(mirror, "typed", new URL("/", HOME).href)({ method: "MKCOL", path: "" })).toBeNull();
   // The next start remembers it; "Server entfernen" forgets it.
   mirror = page();
   expect(await mirror.confirm(HOME)).toBe(true);
   expect(asked).toEqual([HOME, HOME]);
   await secrets.delete(MIRROR_PASSWORD_KEY);
   expect(await as(mirror, "typed")({ method: "MKCOL", path: "" })).toBeNull();
-  expect(hits.map((hit) => [hit.call, hit.login])).toEqual([
-    ["MKCOL dav.example.org/ablage/studium-autopilot/", "student:typed"],
-  ]);
+  expect(hits.map((hit) => [hit.call, hit.login])).toEqual([["MKCOL /ablage/studium-autopilot/", "student:typed"]]);
   for (const bad of ["http://dav.example.org/", "https://a@dav.example.org/", "https://dav.example.org/../x", "x"])
     expect(await mirror.confirm(bad), bad).toBe(false);
   expect(asked).toHaveLength(2);
@@ -152,7 +156,7 @@ it("sends only the app's own requests, and follows no redirect", async () => {
     `${HOME}studium-autopilot/../private.txt`,
     `${HOME}studium-autopilot/blobs/../../private.txt`,
     `${HOME}studium-autopilot/blobs/${SHA}?x=1`,
-    "https://dav.example.org:444/ablage/studium-autopilot/manifest.json",
+    "https://mail.example.org:444/ablage/studium-autopilot/manifest.json",
     `${OTHER}studium-autopilot/manifest.json`,
   ])
     expect(await send(url), url).toBeNull();
@@ -160,6 +164,20 @@ it("sends only the app's own requests, and follows no redirect", async () => {
   expect(hits).toEqual([]);
   expect(await as(mirror, "typed")({ method: "GET", path: "probe-moved.txt" })).toBeNull();
   expect(hits).toHaveLength(1);
+});
+
+it("takes a home server's own authority once Windows trusts it, for the server's own name only", async () => {
+  trusted = [];
+  let mirror = page();
+  await mirror.confirm(HOME);
+  expect(await as(mirror, "typed")({ method: "MKCOL", path: "" })).toBeNull();
+  trusted = [TEST_CA];
+  mirror = page();
+  const elsewhere = HOME.replace("mail.", "other.");
+  await mirror.confirm(elsewhere);
+  expect(await as(mirror, "typed", elsewhere)({ method: "MKCOL", path: "" })).toBeNull();
+  expect(hits).toEqual([]);
+  expect(await as(mirror, "typed")({ method: "MKCOL", path: "" })).toMatchObject({ status: 200 });
 });
 
 it("calls a request that was cut off no answer, wherever the line broke", async () => {
