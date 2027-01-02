@@ -24,7 +24,7 @@ const pressOf = (chord: string) => {
   const none = { metaKey: false, shiftKey: false, repeat: false };
   return { key, ctrlKey: chord.startsWith("Ctrl+"), altKey: chord.startsWith("Alt+"), ...none };
 };
-const press = (chord: string, place: Partial<typeof PAGE> = {}) => {
+const press = (chord: string, place: Partial<typeof PAGE & { modal: boolean }> = {}) => {
   const { picker: _, ...rest } = { ...PAGE, ...place };
   device.press({ ...pressOf(chord), ...rest });
 };
@@ -52,6 +52,21 @@ describe("the keys of a connected keyboard", () => {
     listen(["Escape"], undefined, true);
     press("Escape");
     expect(page).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
+  });
+
+  it("go to the topmost panel or sheet alone, and to none under an alert", () => {
+    const page = listen(BACK_KEYS);
+    press("Escape", { modal: true });
+    expect(page).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
+    const sheet = listen(["Escape"], undefined, true);
+    press("Escape", { modal: true });
+    expect(sheet).toHaveBeenLastCalledWith(pressOf("Escape"), PAGE);
+    const menu = listen(["Escape"], undefined, true);
+    press("Escape", { modal: true });
+    expect(sheet).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
+    expect(menu).toHaveBeenLastCalledWith(pressOf("Escape"), PAGE);
+    press("Escape", { modal: true, dialog: true });
+    expect(menu).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
   });
 });
 

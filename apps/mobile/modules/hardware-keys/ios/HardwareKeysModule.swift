@@ -60,6 +60,7 @@ public final class HardwareKeysModule: Module {
     let again = input == last.input && now - last.at < 0.15
     last = (input, now)
     let field = Self.window()?.focusedField
+    let onTop = Self.presented
     sendEvent("onKey", [
       "key": Self.inputs.first { $0.value == input }?.key ?? input,
       "ctrlKey": !command.modifierFlags.isDisjoint(with: [.control, .command]),
@@ -69,7 +70,8 @@ public final class HardwareKeysModule: Module {
       "repeat": again,
       "editing": field != nil,
       "typed": field?.hasText ?? false,
-      "dialog": Self.dialog,
+      "dialog": onTop.map { !$0.hasPrefix("RNS") && !$0.contains("ModalHost") } ?? false,
+      "modal": onTop?.contains("ModalHost") ?? false,
     ])
   }
 
@@ -77,12 +79,13 @@ public final class HardwareKeysModule: Module {
     UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
   }
 
-  /// Whether something other than the app's own pages and sheets lies on top: an alert, a menu, a date picker, a file.
-  private static var dialog: Bool {
-    var top = window()?.rootViewController
+  /// The class of what lies over the app's root: a page or sheet of the router's (RNS…), a `Modal` of the app's own, or something
+  /// of the system's, such as an alert, a menu, a date picker or a file.
+  private static var presented: String? {
+    let root = window()?.rootViewController
+    var top = root
     while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
-    guard let top, top !== window()?.rootViewController else { return false }
-    return !NSStringFromClass(type(of: top)).hasPrefix("RNS")
+    return top === root ? nil : top.map { NSStringFromClass(type(of: $0)) }
   }
 }
 

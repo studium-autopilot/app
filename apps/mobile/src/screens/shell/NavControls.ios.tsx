@@ -10,11 +10,20 @@ import {
   shapes,
 } from "@expo/ui/swift-ui/modifiers";
 import type { SFSymbol } from "expo-symbols";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { listenKeys, takesKeys } from "../../runtime/usePageKeys";
-import { ICON, NAV_BUTTON, navBar, RADIUS, useLayout, usePosterUp, useReduceMotion, useTheme } from "../../ui";
+import {
+  ICON,
+  NAV_BUTTON,
+  navBar,
+  RADIUS,
+  useEscape,
+  useLayout,
+  usePosterUp,
+  useReduceMotion,
+  useTheme,
+} from "../../ui";
 import { floatShadow, POSTER_MENU } from "./floatLook";
 import { GLASS, glassTint } from "./glass";
 import { menuOpenIn, type MenuOpen } from "./menuOpen";
@@ -89,12 +98,7 @@ export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
     />
   );
   const panel = regular && open;
-  // Esc on a keyboard closes the panel, as a tap beside it does; the back keys leave it alone while it is open (`usePageKeys`).
-  useEffect(() => {
-    if (!panel || !takesKeys()) return undefined;
-    const close = () => setState({ regular, open: false });
-    return listenKeys((press) => press.key === "Escape" && !press.repeat && (close(), true), ["Escape"], true);
-  }, [panel, regular]);
+  useEscape(() => setState({ regular, open: false }), panel);
   return (
     <View
       style={StyleSheet.absoluteFill}

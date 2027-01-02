@@ -39,15 +39,14 @@ function keyPlace(): KeyPlace {
 /**
  * Listens to the page's key presses before any control sees them (capture), until the returned stop; `take` says whether it
  * took the press, which then goes no further (a focused button doesn't press too). `keys` are those it may take; only the native
- * part needs them said ahead. `panel`: it listens for an open panel that is no dialog of the system's, so the page's keys rest.
+ * part needs them said ahead.
  */
 export function listenKeys(
   take: (press: PageKeyPress, place: KeyPlace) => boolean,
   keys: readonly string[] = [],
-  panel = false,
 ): () => void {
   if (typeof window === "undefined" || typeof window.addEventListener !== "function")
-    return listenHardwareKeys({ keys, take, panel });
+    return listenHardwareKeys({ keys, take, panel: false });
   const press = (event: KeyboardEvent) => {
     if (!take(event, keyPlace())) return;
     event.preventDefault();
