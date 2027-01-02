@@ -25,6 +25,7 @@ const ModuleSchema = v.object({
   areas: v.array(v.string()),
   recommendedSemester: count,
   offered: v.array(v.picklist(["winter", "summer"])),
+  everySecondYear: v.exactOptional(v.object({ semesters: v.array(count), years: v.picklist(["even", "odd"]) })),
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
