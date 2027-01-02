@@ -126,6 +126,7 @@ export interface DocumentRow {
   fileModifiedAt: number | null;
   /** `listing` when the local file was downloaded; a different `listing` means ILIAS has a newer upload. */
   fileListing: string | null;
+  /** Stays while the student has the file deleted: it says which download they deleted. */
   downloadedAt: number | null;
   /** The download stopped at the automatic limit: it waits for a tap. Cleared by a new upload. */
   oversize: boolean;
@@ -134,6 +135,8 @@ export interface DocumentRow {
   retryAt: number;
   /** The student deleted the file (Files app): no automatic download, also not of a new version, until a tap. */
   deletedAt: number | null;
+  /** The ids this document had before (`successor.ts`); absent for one ILIAS always had under this id. */
+  replaces?: readonly string[];
 }
 
 /** 1-based page numbers of the new version, inclusive. */

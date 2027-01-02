@@ -1,10 +1,10 @@
 /**
  * One push of the mirror, planned from what the device has and what the server is known to hold (the app's):
- * the blobs to upload within the budget, the manifest naming what is up, and the blobs to delete once it is. Blobs are
- * named by their content, so a rename in ILIAS changes only the manifest, an interrupted push just runs again, and two files with
- * the same bytes are one upload.
+ * the blobs to upload within the budget. Blobs are named by their content, so a rename in ILIAS changes only the manifest, an
+ * interrupted push just runs again, and two files with the same bytes are one upload. What stays on the server, and what the
+ * manifest then names: `mirrorKeep.ts`.
  */
-import { mirrorManifest, withinMirrorLimit, type MirrorEntry } from "./mirrorManifest";
+import { withinMirrorLimit, type MirrorEntry } from "./mirrorManifest";
 
 /** As the downloads assume (`sync.ts`): a push only starts an upload it can finish in the time left. */
 export const MIRROR_BYTES_PER_SECOND = 1_000_000;
@@ -18,25 +18,17 @@ export interface MirrorPlanInput {
   budgetMs: number;
 }
 
-export interface MirrorPlan {
-  /** One entry per blob to upload, the oldest download first. */
-  uploads: MirrorEntry[];
-  /** Blobs on the server that no entry names any more, for after the manifest. */
-  deletes: string[];
-}
-
 const expectedMs = (size: number) => MIRROR_REQUEST_RESERVE_MS + (size / MIRROR_BYTES_PER_SECOND) * 1000;
 
 const oldestFirst = (a: MirrorEntry, b: MirrorEntry) =>
   a.downloadedAt - b.downloadedAt || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 /**
- * Uploads in the queue's order that fit the budget. One that doesn't fit is skipped, not waited for: a large file left for the
+ * One entry per blob to upload, the oldest download first, as far as they fit the budget. One that doesn't fit is skipped, not waited for: a large file left for the
  * foreground's longer budget never holds back the smaller ones behind it in the background task.
  */
-export function planMirror({ entries: all, known, budgetMs }: MirrorPlanInput): MirrorPlan {
+export function planMirror({ entries: all, known, budgetMs }: MirrorPlanInput): MirrorEntry[] {
   const entries = withinMirrorLimit(all);
-  const wanted = new Set(entries.map((entry) => entry.sha256));
   const uploads: MirrorEntry[] = [];
   const queued = new Set<string>();
   let left = budgetMs;
@@ -48,17 +40,5 @@ export function planMirror({ entries: all, known, budgetMs }: MirrorPlanInput): 
     queued.add(entry.sha256);
     uploads.push(entry);
   }
-  const deletes = [...known].filter((sha) => !wanted.has(sha)).sort();
-  return { uploads, deletes };
-}
-
-/** The manifest for what the server holds now: only entries whose blob is up, and how many still wait. */
-export function manifestFor(
-  all: readonly MirrorEntry[],
-  known: ReadonlySet<string>,
-  writer: string,
-): { text: string; named: number } {
-  const entries = withinMirrorLimit(all);
-  const up = entries.filter((entry) => known.has(entry.sha256));
-  return { text: mirrorManifest(up, { writer, pending: entries.length - up.length }), named: up.length };
+  return uploads;
 }

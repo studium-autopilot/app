@@ -36,7 +36,10 @@ The phone stays the only ILIAS client. The server never talks to the university;
 ```
 
 `manifest.json` has `"format": 1`; this server refuses any other format rather than guess. `pending` counts files
-the app hasn't uploaded yet; the tools mention them. A blob can be missing or incomplete for a moment while an upload
+the app hasn't uploaded yet; the tools mention them. The app takes a file off the server only when the student
+deleted it or a newer version replaced one without their notes. A file the device just can't read stays as it was.
+When another version takes the place of one with notes, the one with notes stays too, with `"kept": true`, and as
+`… (mit Notizen)` if the other has its name. A blob can be missing or incomplete for a moment while an upload
 is in flight: the tools say so instead of failing.
 
 ## 1. WebDAV
