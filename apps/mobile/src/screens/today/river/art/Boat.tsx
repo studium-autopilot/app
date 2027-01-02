@@ -1,7 +1,8 @@
 import { Circle, Ellipse, G, Path } from "react-native-svg";
+import { RIVER } from "../../../../ui/tokens";
 import type { Light } from "../../scene/light";
 import { box, dot, n } from "../../scene/pen";
-import { RIVER } from "../../../../ui/tokens";
+import { CargoShapes, takesSeat, type Cargo } from "./Cargo";
 
 /** The Stocherkahn's length in units; its bow stands on the day shown. */
 export const BOAT = { length: 41, above: 34, below: 12 } as const;
@@ -21,15 +22,28 @@ export function Pole({ s, light }: { s: number; light: Light }) {
   );
 }
 
-/** The boat with its punter and three passengers around 0/0, the bow at the waterline; wrapped up in the cold. */
-export function Boat({ s, light, cold, snowed }: { s: number; light: Light; cold: boolean; snowed: boolean }) {
+/** The boat with its punter, its passengers and today's Lernen around 0/0, the bow at the waterline; wrapped up in the cold. */
+export function Boat({
+  s,
+  light,
+  cold,
+  snowed,
+  cargo,
+}: {
+  s: number;
+  light: Light;
+  cold: boolean;
+  snowed: boolean;
+  cargo: Cargo;
+}) {
   const paint = (colour: string) => light.paint(colour);
   const l = BOAT.length * s;
   const at = (x: number, y: number) => `${n(x * s)} ${n(y * s)}`;
+  const loaded = takesSeat(cargo);
   const passengers = [
-    { x: -25.4, coat: RIVER.coats[0], skin: RIVER.skin[1], hair: RIVER.timber },
-    { x: -19.4, coat: RIVER.coats[1], skin: RIVER.skin[2], hair: RIVER.iron },
-    { x: -13.2, coat: RIVER.coats[2], skin: RIVER.skin[0], hair: RIVER.hull },
+    { x: loaded ? -26.6 : -25.4, coat: RIVER.coats[0], skin: RIVER.skin[1], hair: RIVER.timber },
+    ...(loaded ? [] : [{ x: -19.4, coat: RIVER.coats[1], skin: RIVER.skin[2], hair: RIVER.iron }]),
+    { x: loaded ? -6.8 : -13.2, coat: RIVER.coats[2], skin: RIVER.skin[0], hair: RIVER.hull },
   ];
   return (
     <>
@@ -96,6 +110,7 @@ export function Boat({ s, light, cold, snowed }: { s: number; light: Light; cold
           fill={paint(RIVER.blanket)}
         />
       ) : null}
+      <CargoShapes cargo={cargo} s={s} light={light} />
       <Path
         d={`M0 ${n(-5.6 * s)}L${at(-6, -2.8)}H${n(-l + 4 * s)}L${n(-l)} ${n(-4.8 * s)}Q${n(-l + s)} ${n(2.8 * s)} ${n(-l + 7 * s)} ${n(3 * s)}H${n(-9 * s)}Q${at(-2, 2.6)} 0 ${n(-5.6 * s)}Z`}
         fill={paint(RIVER.hull)}
