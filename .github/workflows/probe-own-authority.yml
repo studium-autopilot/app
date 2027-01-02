@@ -1,0 +1,77 @@
+# A test of its own branch only (never merged): the app in an emulator against servers on the same machine.
+name: Probe, the own authority on Android
+on:
+  push:
+    branches: [probe/android-own-authority]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: key
+        run: echo "key=apk-$(git ls-tree HEAD apps/mobile packages pnpm-lock.yaml | sha256sum | cut -c1-20)" >> "$GITHUB_OUTPUT"
+      - id: apk
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: apk, key: "${{ steps.key.outputs.key }}" }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", cache: pnpm }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        env: { EXPO_PUBLIC_SA_DEBUG: "1" }
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          pnpm install --frozen-lockfile
+          cd apps/mobile && npx expo prebuild --platform android --clean --no-install
+          cat android/app/src/main/res/xml/sa_network_security.xml
+          cd android && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          mkdir -p ../../../apk; built=app/build/outputs/apk/release/app-release.apk
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -q && cp $built ../../../apk/with.apk
+          # Today's app: the same without the config, with what withNoCleartext wrote.
+          sed -i 's#android:networkSecurityConfig="@xml/sa_network_security"#android:usesCleartextTraffic="false"#' app/src/main/AndroidManifest.xml
+          grep -c 'usesCleartextTraffic="false"' app/src/main/AndroidManifest.xml
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -q && cp $built ../../../apk/today.apk
+          tools=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          for a in with today; do echo "$a: $($tools/aapt2 dump xmltree --file AndroidManifest.xml ../../../apk/$a.apk | grep -iE 'networkSecurity|cleartext' | xargs)"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: apk, path: apk, retention-days: 3 }
+  emulator:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { api: [33, 36] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          gh run download ${{ github.run_id }} -n apk -D . -R ${{ github.repository }}
+          ls -l *.apk
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Servers, DNS, emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          sudo apt-get install -y -q dnsmasq-base faketime > /dev/null
+          bash probe/certs.sh certs
+          mkdir -p out/${{ matrix.api }}; touch out/${{ matrix.api }}/server.log
+          sudo python3 probe/server.py "$PWD/certs" "$PWD/out/${{ matrix.api }}/server.log" 443 993 587 > out/${{ matrix.api }}/server-errors.txt 2>&1 &
+          # Every name leads to this machine: nothing reaches a real server.
+          sudo dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=127.0.0.1 --address=/#/10.0.2.2 > /dev/null 2>&1 &
+          export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | sdkmanager emulator platform-tools "$image" > /dev/null 2>&1
+          echo no | avdmanager create avd -n probe -k "$image" --force > /dev/null
+          printf 'hw.keyboard=yes\nhw.ramSize=4096\n' >> ~/.android/avd/probe.avd/config.ini
+          emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -dns-server 127.0.0.1 > emulator.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15
+          timeout 1500 bash probe/proof.sh ${{ matrix.api }}
+          cat out/${{ matrix.api }}/results.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "out-${{ matrix.api }}", path: out, retention-days: 7 }
