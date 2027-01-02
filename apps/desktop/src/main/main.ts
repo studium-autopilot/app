@@ -84,8 +84,9 @@ const nodeFetch: FetchLike = (url, init) =>
     signal: init.signal as AbortSignal,
   });
 
-/** The student starts the app once more: its window comes to the front (`start` says how). */
-let openWindow = () => {};
+/** The student starts the app once more: its window comes to the front (`start` says how), also when that was before it had one. */
+let asked = false;
+let openWindow = () => void (asked = true);
 
 function start(profileFolder: string | null, query: string, background: boolean): void {
   const profile = profileOf(
@@ -244,7 +245,7 @@ function start(profileFolder: string | null, query: string, background: boolean)
   });
   window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
   window.webContents.on("did-finish-load", () => void zoomWindow(null));
-  const visible = hiddenStart(background, {
+  const visible = hiddenStart(background && !asked, {
     show: () => {
       if (window.isMinimized()) window.restore();
       window.show();
@@ -259,7 +260,7 @@ function start(profileFolder: string | null, query: string, background: boolean)
   });
   openWindow = visible.open;
   // Without a window Chromium would let the refresh's timers run once a minute only.
-  if (background) window.webContents.setBackgroundThrottling(false);
+  if (visible.hidden()) window.webContents.setBackgroundThrottling(false);
   window.once("ready-to-show", () => {
     if (!visible.hidden()) window.show();
   });

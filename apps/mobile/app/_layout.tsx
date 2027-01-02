@@ -152,7 +152,7 @@ function AppStack() {
   const [demoAnswered, setDemoAnswered] = useState(false);
   const waiting = !fontsReady || (failed === null && (!ready || (args.demo && !onboarded && !demoAnswered)));
 
-  // The Windows app: nothing to refresh before the first start, nor after "Alle Daten löschen".
+  // The Windows app: nothing to refresh before the first start, nor after "Demo beenden".
   useEffect(() => {
     if (ready) keepRefreshing(onboarded);
   }, [ready, onboarded]);
