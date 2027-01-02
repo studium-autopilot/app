@@ -8,6 +8,6 @@ function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-
 "session: $((Get-Process -Id $PID).SessionId), explorer: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
 $log = 'C:\ProgramData\sa-probe\watch.log'; $end = (Get-Date).AddSeconds(150)
 while ((Get-Date) -lt $end -and -not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'shown \[[^\]]*A')) { Start-Sleep 1 }
-Start-Sleep 2; Shot 'A-shown'; Set-Content C:\share\click x; Start-Sleep 15; Shot 'B-clicked'
+Start-Sleep 2; Shot 'A-shown'; & "$Package\click.ps1"; Start-Sleep 12; Shot 'B-clicked'
 Copy-Item C:\ProgramData\sa-probe\*.log $Out; Get-ChildItem $Out\*.log | % { "--- $($_.Name)"; Get-Content $_ }
 "--- notification settings"; Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -ErrorAction SilentlyContinue | Out-String
