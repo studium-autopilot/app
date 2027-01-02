@@ -1,4 +1,4 @@
-﻿# Round 3: the DLL alone (our program without an open board), then our four widgets pinned, with the made-up words in them, for an hour.
+﻿# Round 4: the DLL alone (our program without an open board), then our four widgets pinned, with the made-up words in them, for an hour.
 param([string]$Out, [string]$Probe)
 'x' | Set-Content C:\net\hold; . "$Probe\boardlib.ps1"; Copy-Item "$Probe\net\*.json" C:\net -Force
 function Note($t) { Add-Content C:\net\marks.txt "$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) $t" }
@@ -14,3 +14,7 @@ Up; Start-Sleep 3; Shot '1-pinned'; Wheel 190 900 -8; Start-Sleep 2; Shot '2-bel
 Add-Type -AssemblyName PresentationCore, WindowsBase
 foreach ($w in 'Methoden', 'Vorlesung', 'Brechtbau', 'inoffiziell', 'Strategy', 'Mikro II', 'abschluss', 'Mathe', 'HS 21', 'Fällt aus') { $line = "  $w"; foreach ($weight in 400, 600, 700) { $t = New-Object Windows.Media.Typeface((New-Object Windows.Media.FontFamily 'Segoe UI Variable Text'), [Windows.FontStyles]::Normal, [Windows.FontWeight]::FromOpenTypeWeight($weight), [Windows.FontStretches]::Normal); $line += ' ' + [Math]::Round((New-Object Windows.Media.FormattedText($w, [Globalization.CultureInfo]::InvariantCulture, 'LeftToRight', $t, 10, [Windows.Media.Brushes]::Black)).WidthIncludingTrailingWhitespace, 1) }; $line }
 '== seen so far'; Get-Content C:\net\drive.log -Tail 5; Get-Content C:\net\marks.txt
+
+'== how the app reads the board version'; (& reg.exe query 'HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages') -match 'WebExperience|WidgetsPlatform'
+'== the runtime package: who offers the inner classes'; $r = Get-AppxPackage *WidgetsPlatformRuntime*; Get-ChildItem $r.InstallLocation -Recurse -File | % { "  $($_.FullName.Substring($r.InstallLocation.Length)) $($_.Length)" } | Select-Object -First 40; Copy-Item "$($r.InstallLocation)\AppxManifest.xml" "$Out\runtime-manifest.xml"
+Copy-Item "$((Get-AppxPackage *WebExperience*).InstallLocation)\AppxManifest.xml" "$Out\board-manifest.xml"
