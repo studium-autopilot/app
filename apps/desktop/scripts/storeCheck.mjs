@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { matchesGlob } from "node:path";
 import { APPLICATION_ID, MIN_VERSION, STORE_DESCRIPTION, storeVersion } from "./store.mjs";
+import { COM_SERVERS, HELPERS, extensionsXml } from "./storeExtensions.mjs";
 
 /** The attributes of the manifest's first `<tag …>`, by name; null when there is none. */
 function attributes(xml, tag) {
@@ -65,11 +66,20 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
     (match) => `${match[1] ?? ""}${/(?:^|\s)Name="([^"]*)"/.exec(match[2])?.[1] ?? ""}`,
   );
   expect("capabilities", capabilities.join(","), "rescap:runFullTrust");
-  // In any namespace (`uap:Extensions`, `desktop:Extensions`) and with attributes too.
-  if (/<(\w+:)?Extensions[\s/>]/.test(xml))
-    problems.push("the manifest has Extensions (a startup task, protocol or file type)");
+  // In any namespace (`uap:Extensions`, `desktop:Extensions`) and with attributes too: `storeExtensions.mjs`'s and no others (a startup
+  // task, a protocol, a file type).
+  const flat = (value) => value.replace(/\s+/g, " ").replace(/> </g, "><").trim();
+  const extensions = [...xml.matchAll(/<(?:\w+:)?Extensions(?:\s[^>]*)?>(.*?)<\/(?:\w+:)?Extensions>/gs)];
+  if (extensions.length !== 1 || flat(extensions[0][1]) !== flat(extensionsXml()))
+    problems.push("the manifest's Extensions aren't exactly storeExtensions.mjs's");
   return problems;
 }
+
+/** The programs and files `storeExtensions.mjs` names that the package's `app` folder (`files`, its own files by name) lacks. */
+export const helperProblems = (files) =>
+  [...new Set([...HELPERS.map(({ to }) => to), ...COM_SERVERS.map(({ executable }) => executable)])]
+    .filter((file) => !files.includes(file))
+    .map((file) => `app\\${file} is missing`);
 
 /** A PNG's size from its header. */
 export const pngSize = (bytes) => ({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
