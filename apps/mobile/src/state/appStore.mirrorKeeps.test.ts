@@ -2,7 +2,7 @@
  * The copy on the student's server when this device loses its files: their notes may be nowhere else by then (`mirrorKeep.ts`).
  */
 import { copyFileSync, existsSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
@@ -75,6 +75,25 @@ describe("the copy on the student's server", () => {
     await pushed(other);
     expectAllKept(onServer(server), before, notes);
     expect(other.getSnapshot().mirror.problem).toBeNull();
+  });
+
+  it("keeps the notes when the other device deleted its own copy of the file before it takes over", async () => {
+    const { state, server, open, documents, annotated, notes, before } = await copied();
+    await closeStores();
+    state.marked = false;
+    const tablet = createTestEnvironment();
+    const other = await open(tablet);
+    await other.actions.account.saveUniLogin("demo", "x");
+    await other.actions.account.refresh();
+    state.now += HOUR;
+    await other.actions.account.refresh();
+    rmSync(join(tablet.root, "Documents", relative(documents, annotated)));
+    state.now += HOUR;
+    await other.actions.account.refresh();
+    expect(await other.actions.mirror.enableMirror(LOGIN)).toBe("other-device");
+    await other.actions.mirror.takeOverMirror();
+    await pushed(other);
+    expectAllKept(onServer(server), before, notes);
   });
 
   it("stays whole while Android can't read the folder", async () => {

@@ -166,6 +166,10 @@ describe("the mirror to the student's own server", () => {
     await store.actions.mirror.checkMirror();
     await pushed(store);
     expect([...server.files.values()].every((bytes) => bytes.length <= MIRROR_MAX_BYTES)).toBe(true);
+    const sent = server.requests.length;
+    await store.actions.account.refresh();
+    await pushed(store);
+    expect(server.requests).toHaveLength(sent);
 
     const demoEnv = createTestEnvironment();
     const demoServer = createWebMirror();

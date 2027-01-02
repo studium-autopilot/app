@@ -5,7 +5,13 @@
  * changed one is downloaded to be hashed. An upload reads the file (`readBytes`, which downloads it first) and names the blob by
  * the hash of the very bytes it sends, and only up to `MIRROR_MAX_BYTES`.
  */
-import { MIRROR_MAX_BYTES, mirrorEntry, mirrorCandidates, type MirrorEntry } from "@studium-autopilot/uni";
+import {
+  MIRROR_MAX_BYTES,
+  mirrorEntry,
+  mirrorCandidates,
+  withinMirrorLimit,
+  type MirrorEntry,
+} from "@studium-autopilot/uni";
 import type { Runtime } from "../runtime";
 import type { FileHash, MirrorValues } from "./values";
 
@@ -15,8 +21,8 @@ export interface DiskEntries {
   entries: MirrorEntry[];
   /** The hash cache for the files of `entries` and for those that can't be read now; the rest is dropped. */
   hashes: Hashes;
-  /** The documents whose file the student deleted. */
-  deleted: ReadonlySet<string>;
+  /** The documents whose file the student deleted, with the download it was. */
+  deleted: ReadonlyMap<string, number>;
   /** Documents ILIAS has under a new id, by the one before. */
   replaced: ReadonlyMap<string, string>;
 }
@@ -59,9 +65,14 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   }
   const rows = await rt.docs.store.documents();
   return {
-    entries,
+    // One the student's notes grew past the limit never goes: counted in, it would ask the server at every push.
+    entries: withinMirrorLimit(entries),
     hashes,
-    deleted: new Set(rows.filter((row) => row.deletedAt !== null).map((row) => row.id)),
+    deleted: new Map(
+      rows.flatMap((row): [string, number][] =>
+        row.deletedAt === null ? [] : [[row.id, row.downloadedAt ?? row.firstSeenAt]],
+      ),
+    ),
     replaced: new Map(rows.flatMap((row) => (row.replaces ?? []).map((before): [string, string] => [before, row.id]))),
   };
 }

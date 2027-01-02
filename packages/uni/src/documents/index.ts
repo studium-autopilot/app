@@ -14,6 +14,7 @@ export {
   mirrorEntry,
   mirrorManifest,
   readManifest,
+  withinMirrorLimit,
   type ManifestFile,
   type MirrorCandidate,
   type MirrorEntry,

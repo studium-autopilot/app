@@ -2,7 +2,7 @@
  * What stays on the student's server (the app's). Its copy may be the last one of what the student wrote into a file: downloads
  * are in no backup, and a folder can be out of reach (iCloud Drive off, another account, an SD card taken out). So a file missing
  * on this device says nothing by itself. Only two things take one off the server:
- * - the student deleted it, or
+ * - the student deleted it: that file, not one of another device or an earlier download, which they may never have seen here, or
  * - another version of it is up in its place and the one there held nothing of the student's, or was this very file before they
  *   wrote more into it (`MirrorMine`).
  * Everything else stays in the manifest as it was. An annotated version this device no longer has stays beside the file under a
@@ -30,8 +30,8 @@ export interface MirrorKeepInput {
   server: readonly ManifestFile[];
   /** What may be up without being named, oldest first. */
   unnamed: readonly MirrorUnnamed[];
-  /** The documents whose file the student deleted. */
-  deleted: ReadonlySet<string>;
+  /** The documents whose file the student deleted, with the download it was. */
+  deleted: ReadonlyMap<string, number>;
   /** Documents ILIAS has under a new id, by the one before (`DocumentRow.replaces`). */
   replaced: ReadonlyMap<string, string>;
   /** Blobs the server holds, as far as this device knows. */
@@ -102,10 +102,14 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
     const id = idOf(there);
     const entry = up.get(id);
     const waiting = last.get(id);
-    const now = entry ?? (waiting && { downloadedAt: waiting.downloadedAt, edited: waiting.file.edited });
+    const deletedFrom = deleted.get(id);
+    // A deleted file takes its own versions along, as one the student wrote more into does.
+    const now =
+      entry ??
+      (waiting && { downloadedAt: waiting.downloadedAt, edited: waiting.file.edited }) ??
+      (deletedFrom === undefined ? undefined : { downloadedAt: deletedFrom, edited: true });
     if (gone.has(there.sha256) || (entry?.sha256 ?? waiting?.file.sha256) === there.sha256) continue;
     if (there.kept) others.push(there);
-    else if (deleted.has(id)) dropped.add(there.sha256);
     else if (!now) others.push(there);
     else if (!there.edited || goesOn(mine, there, now)) dropped.add(there.sha256);
     else others.push({ ...there, kept: true });

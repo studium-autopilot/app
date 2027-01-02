@@ -139,7 +139,7 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const known = new Set(m.known);
   // What this device has, whatever the server holds beyond it: that alone never asks for a push.
   const has = mirrorManifest(disk.entries.map(manifestFile), { writer, pending: 0 });
-  const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted].sort().join()}`));
+  const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted.keys()].sort().join()}`));
   // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
   const settled = [...disk.entries, ...m.named].every((file) => known.has(file.sha256));
   const idle = settled && m.drops.length === 0 && m.unnamed.length === 0;
