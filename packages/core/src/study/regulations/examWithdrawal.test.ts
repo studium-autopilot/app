@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StudyEvent } from "../../events/types";
 import { bundledCatalog } from "../catalog/registry";
-import { examWithdrawal } from "./examDates";
+import { examFormsOf, examWithdrawal, namesExam } from "./examDates";
 import { GENERAL_PARTS } from "./generalParts";
 import { moduleProcedureOf } from "./partRules";
 import type { ExamProcedure } from "./types";
@@ -75,5 +75,60 @@ describe("the last day to withdraw from an exam that may be written or oral", ()
         ),
         moduleCode,
       ).toEqual({ day: "2027-02-02", onlyIf: "oral", later: "2027-02-09" });
+  });
+
+  it("takes the plan's exam for the written one only on the day Alma names too", () => {
+    const catalog = bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2026");
+    const planned = (day: string, form?: string) => {
+      const alma = { entry: "", on: "2027-01-18", day, ...(form === undefined ? {} : { form }) };
+      const event = { source: "central", start: "2027-02-01", startMinute: 480, moduleCode: "B321", alma } as const;
+      return examWithdrawal(moduleProcedureOf(catalog, "B321")!, event, catalog);
+    };
+    expect(planned("2027-02-01")).toEqual({ day: "2027-01-29" });
+    expect(planned("2027-02-03")).toEqual({ day: "2027-01-26", onlyIf: "oral", later: "2027-01-29" });
+    expect(planned("2027-02-03", "Klausur")).toEqual({ day: "2027-01-29" });
+  });
+
+  it("counts an exam that is only oral from the earlier day where the plan and Alma name two", () => {
+    const catalog = bundledCatalog("msc-management-and-economics-po2023");
+    const alma = { entry: "", on: "2027-01-18", day: "2027-02-18" };
+    const event = { source: "central", start: "2027-02-10", startMinute: 480, moduleCode: "S413", alma } as const;
+    expect(examWithdrawal(brpo, event, catalog)).toEqual({ day: "2027-02-02" });
+  });
+
+  it("gives an exam whose form nobody names the earlier last day with its condition", () => {
+    const catalog = bundledCatalog("bsc-medieninformatik-po2021");
+    const own = { source: "own", start: "2027-02-10" } as const;
+    const alma = { entry: "", on: "2027-01-18", day: own.start };
+    const earlier = { day: "2027-02-02", onlyIf: "oral", later: "2027-02-09" };
+    expect(examWithdrawal(brpo, { ...own, moduleCode: "NOT-IN-CATALOG" }, catalog)).toEqual(earlier);
+    expect(examWithdrawal(brpo, { ...own, alma: { ...alma, form: "Modulprüfung" } }, catalog)).toEqual(earlier);
+    expect(examWithdrawal(brpo, { ...own, alma: { ...alma, form: "Klausur" } }, catalog)).toEqual({
+      day: "2027-02-09",
+    });
+  });
+
+  it("reads the short forms of an exam's form like the words", () => {
+    const catalog = bundledCatalog("bsc-medieninformatik-po2021");
+    const forms = (form: string) => {
+      const alma = { entry: "", on: "2027-01-18", day: "2027-02-10", form };
+      return examFormsOf({ source: "alma", start: alma.day, alma }, catalog).join(" or ");
+    };
+    for (const both of [
+      "Klausur oder mündl. Prüfung",
+      "Klausur/mdl.",
+      "schriftl. oder mündl. Prüfung",
+      "mündl./schriftl.",
+      "Klausur oder münd. Prüfung",
+      "written or oral",
+    ])
+      expect(forms(both), both).toBe("written or oral");
+    for (const oral of ["mündl. Prüfung", "Mündl.Prüfung", "mdl. Prüfung", "oral"])
+      expect(forms(oral), oral).toBe("oral");
+    for (const written of ["schriftl. Prüfung", "schriftl.", "schr. Prüfung", "written", "Klausur und mündl. Vortrag"])
+      expect(forms(written), written).toBe("written");
+    for (const other of ["schriftl. Ausarbeitung", "Hausarbeit oder mündl. Prüfung"])
+      expect(forms(other), other).toBe("other");
+    expect(namesExam("Hausarbeit oder mündl. Prüfung")).toBe(true);
   });
 });
