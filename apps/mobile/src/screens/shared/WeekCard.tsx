@@ -1,7 +1,7 @@
 import { weekGrid, withShortCodes, type GridItem, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
   Button,
@@ -12,6 +12,8 @@ import {
   SPACE,
   styleLegend,
   StyleLegend,
+  TAP,
+  textLine,
   Txt,
   useTheme,
   WeekGridView,
@@ -92,6 +94,7 @@ export function WeekCard({
   const [missingOpen, setMissingOpen] = useState(false);
   const [headHeight, setHeadHeight] = useState(HEAD);
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const boxStyles = useMemo(() => styleLegend(grid.items), [grid.items]);
   const oneLine = !compact && gridWidth !== undefined && gridWidth >= ONE_LINE;
   // The hours fill the card where each keeps its usual height at least, else the page scrolls (`weekFill`).
@@ -135,8 +138,7 @@ export function WeekCard({
         missing.length === 1 && missing[0] ? `${missingWords}: ${courseName(missing[0])}` : missingWords
       }
       accessibilityState={missing.length > 1 ? { expanded: missingOpen } : undefined}
-      hitSlop={8}
-      style={styles.missingChip}
+      style={[styles.missingChip, { marginVertical: (textLine("meta", fontScale) - TAP) / 2 }]}
     >
       <Txt variant="meta" tone="accentText" weight="semibold" numberOfLines={1}>
         {missingWords}
@@ -240,6 +242,6 @@ const styles = StyleSheet.create({
   foot: { flexWrap: "wrap", rowGap: SPACE.xs },
   grow: { flex: 1, minWidth: 0 },
   missing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
-  // The whole line is the button, 44 pt high, without making the card taller than its text.
-  missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, marginLeft: "auto" },
+  // 44 pt high for a finger, its margins taking back what its text doesn't need, so the card grows by no more than a line.
+  missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, marginLeft: "auto", minHeight: TAP },
 });
