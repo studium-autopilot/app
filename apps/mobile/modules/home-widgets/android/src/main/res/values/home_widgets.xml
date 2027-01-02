@@ -8,6 +8,12 @@
   <string name="home_widget_learn">Lernen</string>
   <string name="home_widget_learn_description">Deine Lernzeit heute und die fälligen Karten.</string>
   <string name="home_widget_learn_none">Noch nichts geplant</string>
+  <string name="home_widget_today">Heute</string>
+  <string name="home_widget_today_description">Deine Lehrveranstaltungen heute und die nächste Frist.</string>
+  <string name="home_widget_today_none">Noch keine Termine</string>
+  <string name="home_widget_week">Woche</string>
+  <string name="home_widget_week_description">Dein Stundenplan für diese Woche.</string>
+  <string name="home_widget_week_none">Noch keine Termine</string>
 
   <item type="id" name="home_widget_light" />
   <item type="id" name="home_widget_dark" />

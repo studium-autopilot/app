@@ -32,8 +32,13 @@ internal fun alarmTime(now: Long, next: Long): Long {
   return if (left <= 3 * MINUTE_MS / 2) next else now + left * 4 / 7
 }
 
+/** A drawing in one colour scheme. */
+internal interface Body {
+  fun views(context: Context): RemoteViews
+}
+
 /** What a widget shows now, and the page a tap opens; without one the app opens as it was. */
-internal class Shown(val body: SmallBody, val route: String? = null)
+internal class Shown(val body: Body, val route: String? = null)
 
 /**
  * A home-screen widget that draws the entry that is due and moves on by itself: after each drawing it sets one alarm towards the
@@ -106,17 +111,6 @@ abstract class HomeWidget internal constructor(private val name: String, private
     return views
   }
 
-  /** As a tapped notification (plugins/android/notifications/NotificationTap.kt): the page's link, or the app as it was. */
-  private fun tap(context: Context, route: String?): PendingIntent {
-    val intent = if (route != null) {
-      Intent(Intent.ACTION_VIEW, Uri.parse("$APP_SCHEME:/$route")).setPackage(context.packageName)
-    } else {
-      context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent().setPackage(context.packageName)
-    }
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-  }
-
   private fun placed(context: Context, manager: AppWidgetManager): IntArray =
     manager.getAppWidgetIds(ComponentName(context, javaClass))
 
@@ -128,6 +122,17 @@ abstract class HomeWidget internal constructor(private val name: String, private
     Intent(context, javaClass).setAction(REDRAW),
     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
   )
+}
+
+/** As a tapped notification (plugins/android/notifications/NotificationTap.kt): the page's link, or the app as it was. */
+internal fun tap(context: Context, route: String?): PendingIntent {
+  val intent = if (route != null) {
+    Intent(Intent.ACTION_VIEW, Uri.parse("$APP_SCHEME:/$route")).setPackage(context.packageName)
+  } else {
+    context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent().setPackage(context.packageName)
+  }
+  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 }
 
 /** The sizes the launcher gives a widget, upright first. */

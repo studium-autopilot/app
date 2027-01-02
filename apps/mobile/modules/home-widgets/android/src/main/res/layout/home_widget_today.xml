@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Heute", with the medium iOS widget's geometry (widgets/fit.ts): change both together. The tile's views have the small widget's
+     ids, so SmallBody.kt fills both. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+  <ImageView
+    android:id="@+id/home_widget_page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/home_widget_card" />
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:id="@+id/home_widget_content"
+    android:orientation="horizontal"
+    android:padding="16dp">
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:orientation="vertical">
+      <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="15dp"
+        android:orientation="horizontal">
+        <TextView
+          android:id="@+id/home_widget_heading"
+          style="@style/HomeWidgetLine"
+          android:layout_width="0dp"
+          android:layout_height="match_parent"
+          android:layout_weight="1"
+          android:autoSizeMaxTextSize="12dp"
+          android:autoSizeMinTextSize="9dp"
+          android:textFontWeight="600"
+          android:textStyle="bold" />
+        <TextView
+          android:id="@+id/home_widget_more"
+          android:layout_width="wrap_content"
+          android:layout_height="match_parent"
+          android:layout_marginStart="6dp"
+          android:gravity="center_vertical"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textSize="12dp" />
+      </LinearLayout>
+      <LinearLayout
+        android:id="@+id/home_widget_rows"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical" />
+    </LinearLayout>
+    <FrameLayout
+      android:id="@+id/home_widget_tile"
+      android:layout_width="128dp"
+      android:layout_height="match_parent"
+      android:layout_marginStart="12dp">
+      <ImageView
+    android:id="@+id/home_widget_card"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/home_widget_tile" />
+      <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
+        <TextView
+          android:id="@+id/home_widget_label"
+          style="@style/HomeWidgetLine"
+          android:layout_height="15dp"
+          android:autoSizeMaxTextSize="12dp"
+          android:autoSizeMinTextSize="9dp"
+          android:textFontWeight="600"
+          android:textStyle="bold" />
+        <TextView
+          android:id="@+id/home_widget_title"
+          android:layout_width="match_parent"
+          android:layout_height="0dp"
+          android:layout_marginTop="2dp"
+          android:layout_weight="1"
+          android:autoSizeMaxTextSize="15dp"
+          android:autoSizeMinTextSize="10dp"
+          android:autoSizeStepGranularity="0.5dp"
+          android:autoSizeTextType="uniform"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:textFontWeight="600"
+          android:textStyle="bold" />
+        <ImageView
+          android:id="@+id/home_widget_value"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:adjustViewBounds="true"
+          android:maxHeight="25dp" />
+        <TextView
+          android:id="@+id/home_widget_line"
+          style="@style/HomeWidgetLine"
+          android:layout_height="15dp"
+          android:autoSizeMaxTextSize="12dp"
+          android:autoSizeMinTextSize="8dp"
+          android:fontFeatureSettings="tnum" />
+        <TextView
+          android:id="@+id/home_widget_note"
+          style="@style/HomeWidgetLine"
+          android:layout_height="15dp"
+          android:layout_marginTop="2dp"
+          android:autoSizeMaxTextSize="12dp"
+          android:autoSizeMinTextSize="8dp" />
+        <TextView
+          android:id="@+id/home_widget_message"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:maxLines="3"
+          android:textSize="12dp"
+          android:visibility="gone" />
+      </LinearLayout>
+    </FrameLayout>
+  </LinearLayout>
+</FrameLayout>

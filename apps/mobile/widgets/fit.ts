@@ -41,7 +41,7 @@ export const FIT_LAYOUT = {
     height: 15.5 + 1 + 14.3,
     rowGap: 6,
     minRowGap: 3,
-    most: 3,
+    most: 8,
   },
   /**
    * The lock screen's rectangular widget (its size from Apple's table, `widgetSizes`): its head 1–2 lines, then the countdown 15 pt
@@ -158,8 +158,8 @@ export function lockHeadRoom(lock: WidgetSize): Room {
 }
 
 /**
- * How many of Heute's rows the medium widget holds under its heading, and how far apart: three 6 apart where they fit, closer
- * (down to 3) where that keeps the third, else fewer. Three 6 apart ran past the foot of a widget 155 pt high or less (iPhone SE
+ * How many of Heute's rows the medium widget holds under its heading, and how far apart: as many as fit 6 apart, closer (down to
+ * 3) where that keeps one more; three at most on an iPhone or iPad, more on Android, where the student can make it taller. Three 6 apart ran past the foot of a widget 155 pt high or less (iPhone SE
  * 148, iPad mini 141; review 23.11.).
  */
 export function todayRows(medium: WidgetSize): { rows: number; gap: number } {
