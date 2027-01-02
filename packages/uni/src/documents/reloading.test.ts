@@ -189,7 +189,8 @@ describe("a file on the device whose newer version loads while its listing chang
   it("stays in the search, the student's mirror and the versions they have seen", async () => {
     await reload(async ({ h }) => {
       const index = createMemorySearchIndex();
-      await updateSearchIndex({ store: h.store, index, pageTexts: h.pageTexts, clock: h.clock, budgetMs: 60_000 });
+      const { store, pageTexts, clock } = h;
+      await updateSearchIndex({ store, index, pageTexts, clock, budgetMs: 60_000, tried: new Set() });
       expect(await searchDocuments(h.store, index, "Grenzkosten")).toMatchObject({ hits: [{ documentId: "1001" }] });
       expect((await mirrorCandidates(h.store)).map((file) => file.id)).toEqual(["1001"]);
       const sha = h.store.dump().documents.find((row) => row.id === "1001")?.sha256;

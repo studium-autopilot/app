@@ -97,7 +97,12 @@ export interface EnrollmentCheck {
   exams?: readonly AlmaExamEntry[];
   /** With `entries`: the units the app doesn't model, by caption. */
   others?: readonly AlmaOtherEntry[];
+  /** What earlier reads listed and this one couldn't withdraw (`withEarlier`): only for the exams' days (`withAlmaExams`). */
+  earlier?: readonly EnrollmentPage[];
 }
+
+/** The exam registrations of one read. */
+export type EnrollmentPage = Pick<EnrollmentCheck, "on" | "semester" | "exams">;
 
 /** When each feed was last read with success, for this account; null: never. */
 export interface FeedsReadAt {

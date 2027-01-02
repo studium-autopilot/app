@@ -71,6 +71,7 @@ export function indexForSearch(rt: Runtime): Promise<void> {
           pageTexts: pageTextsOf(rt),
           clock: rt.deps.clock,
           budgetMs: INDEX_SLICE_MS,
+          tried: rt.docs.indexTried,
         };
         if ((await updateSearchIndex(deps)).pending === 0) break;
       }
