@@ -59,7 +59,7 @@ night) # A reviewer's night: hibernated, and the PC's clock stands ten hours lat
   at 200 "on again, the clock ten hours later"; boot "$(date -u -d '+10 hours' +%Y-%m-%dT%H:%M:%S)" > /dev/null
   at 300 "awake"; ask "(Get-Date).ToUniversalTime().ToString('s'); $left"; shot night-after-waking; at 400 "unlocks"; unlock night-unlocked; ask "$left"
   for s in 600 900 1200; do at $s "nothing wiped yet"; ask "$left"; done; at 1510 "D is due"; ask "$left"; shot night-D; ask "Wipe"
-  for s in $(seq 1600 200 3400); do at $s "nothing may come back"; done; ask "$left"; shot end;;
+  for s in $(seq 1600 200 2800); do at $s "nothing may come back"; done; ask "$left"; shot end;;
 out) # A stays in the notification centre, C is wiped away alone, B comes due while nobody is signed in and the PC is on. Then a restart.
   plan "A=60 C=90 B=420"; at 130 "A and C were shown"; ask "foreach (\$t in @([Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory(\$id))) { if (\$t.Content.GetXml() -match 'Abgabe C') { [Windows.UI.Notifications.ToastNotificationManager]::History.Remove(\$t.Tag, \$t.Group, \$id); 'C wiped away' } }"
   at 180 "signs out"; ask "shutdown /l" 3 || true; at 240 "signed out"; shot out-signed-out; at 480 "B was due"; shot out-B-due; docker stop win > /dev/null 2>&1 || true; off 5
@@ -77,6 +77,6 @@ sleep) # A real hibernation of a quarter of an hour, the clock left alone. A cam
   for s in 1300 1560 2000 2500 3000; do at $s "nothing wiped"; ask "$left"; done; shot sleep-later
   ask "Open-App"; sleep 60; ask "$left"; shot sleep-app-opened;;
 esac
-ask "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power','Microsoft-Windows-Kernel-General','Microsoft-Windows-Winlogon','Microsoft-Windows-Power-Troubleshooter','Microsoft-Windows-Kernel-Boot'} -MaxEvents 200 | ? { \$_.Id -in 12,13,27,41,42,107,506,507,7001,7002 } | % { \$_.TimeCreated.ToUniversalTime().ToString('HH:mm:ss') + ' ' + \$_.Id }"
+ask "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power','Microsoft-Windows-Kernel-General','Microsoft-Windows-Winlogon','Microsoft-Windows-Power-Troubleshooter','Microsoft-Windows-Kernel-Boot'} -MaxEvents 200 | ? { \$_.Id -in 12,13,27,41,42,107,506,507,7001,7002 } | % { \$_.TimeCreated.ToUniversalTime().ToString('dd. HH:mm:ss') + ' ' + \$_.Id }"
 logs; echo '--- watch.log'; tr -d '\r' < "$out/watch.log"
 sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 && ls "$out/frames"/*.png 2>/dev/null | sed "s/.*/file '&'\nduration 0.7/" > /tmp/list && ffmpeg -y -loglevel error -f concat -safe 0 -i /tmp/list -vf "scale=1280:-2" -pix_fmt yuv420p -r 10 "$out/closed-reminders.mp4" && rm -rf "$out/frames" || true
