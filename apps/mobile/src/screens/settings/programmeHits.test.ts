@@ -8,7 +8,7 @@ const names = (query: string) => programmeHits(query)?.map((row) => row.name);
 describe("programmeHits", () => {
   it("leaves the tabs alone while nothing is typed, and finds none for a programme the app doesn't have", () => {
     expect(programmeHits("  ")).toBeNull();
-    expect(names("Schulpsychologie")).toEqual([]);
+    expect(names("Global South")).toEqual([]);
   });
 
   it("finds every row of the tabs by its own name, a renamed programme under both", () => {

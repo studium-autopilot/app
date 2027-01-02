@@ -13,14 +13,14 @@ const T0 = Date.UTC(2026, 11, 12, 10, 0);
 
 describe("requestableProgramme", () => {
   it("sends only a programme of the university's list that the app doesn't have", () => {
-    expect(requestableProgramme("M.Sc. Schulpsychologie")).toBe("M.Sc. Schulpsychologie");
+    expect(requestableProgramme("M.A. Cultures of the Global South")).toBe("M.A. Cultures of the Global South");
     // The app has it: picking it leads to its setup, never to a request.
     expect(requestableProgramme("B.Sc. Economics and Business Administration")).toBeNull();
   });
 
   it("refuses a typed name, as the first versions sent them (11.12.: a request named a programme Tübingen doesn't have)", () => {
     expect(requestableProgramme("Biotechnologie")).toBeNull();
-    expect(requestableProgramme("m.sc. schulpsychologie")).toBeNull();
+    expect(requestableProgramme("m.a. cultures of the global south")).toBeNull();
     expect(requestableProgramme("")).toBeNull();
   });
 });
@@ -73,22 +73,22 @@ describe("sendProgrammeRequest", () => {
   });
 
   it("sends a waiting programme of the list", async () => {
-    const { rt, posted } = await updatedWith({ programme: "M.Sc. Schulpsychologie", sentAt: null });
+    const { rt, posted } = await updatedWith({ programme: "M.A. Cultures of the Global South", sentAt: null });
     await sendProgrammeRequest(rt);
-    expect(posted.map((json) => JSON.parse(json).studiengang)).toEqual(["M.Sc. Schulpsychologie"]);
-    expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: T0 });
+    expect(posted.map((json) => JSON.parse(json).studiengang)).toEqual(["M.A. Cultures of the Global South"]);
+    expect(rt.device.programmeRequest).toEqual({ programme: "M.A. Cultures of the Global South", sentAt: T0 });
   });
 
   it("preserves the chosen name on terminal 4xx refusals without marking sent or retrying on later refreshes", async () => {
     for (const status of [400, 404, 422]) {
       const { rt, posted, reopen } = await updatedWith(
-        { programme: "M.Sc. Schulpsychologie", sentAt: null },
+        { programme: "M.A. Cultures of the Global South", sentAt: null },
         { status },
       );
       await sendProgrammeRequest(rt);
       expect(posted).toHaveLength(1);
       expect(rt.device.programmeRequest).toEqual({
-        programme: "M.Sc. Schulpsychologie",
+        programme: "M.A. Cultures of the Global South",
         sentAt: null,
         refused: true,
       });
@@ -97,7 +97,7 @@ describe("sendProgrammeRequest", () => {
       expect(posted).toHaveLength(1);
       const restored = await reopen();
       expect(restored.device.programmeRequest).toEqual({
-        programme: "M.Sc. Schulpsychologie",
+        programme: "M.A. Cultures of the Global South",
         sentAt: null,
         refused: true,
       });
@@ -105,7 +105,7 @@ describe("sendProgrammeRequest", () => {
       expect(posted).toHaveLength(1);
       const snap = createSnapshotBuilder(restored.deps.clock, restored.catalog, restored.published).snapshot(restored);
       expect(snap.settings.programmeRequest).toEqual({
-        programme: "M.Sc. Schulpsychologie",
+        programme: "M.A. Cultures of the Global South",
         sent: false,
         refused: true,
       });
@@ -114,10 +114,13 @@ describe("sendProgrammeRequest", () => {
 
   it("keeps retrying on 408 and 5xx responses", async () => {
     for (const status of [408, 500, 503]) {
-      const { rt, posted } = await updatedWith({ programme: "M.Sc. Schulpsychologie", sentAt: null }, { status });
+      const { rt, posted } = await updatedWith(
+        { programme: "M.A. Cultures of the Global South", sentAt: null },
+        { status },
+      );
       await sendProgrammeRequest(rt);
       expect(posted).toHaveLength(1);
-      expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: null });
+      expect(rt.device.programmeRequest).toEqual({ programme: "M.A. Cultures of the Global South", sentAt: null });
       await sendProgrammeRequest(rt);
       expect(posted).toHaveLength(2);
     }
@@ -126,35 +129,35 @@ describe("sendProgrammeRequest", () => {
   it("clears a prior refused marker when the student re-selects via askForProgramme", async () => {
     let status = 400;
     const { rt, posted } = await updatedWith(
-      { programme: "M.Sc. Schulpsychologie", sentAt: null },
+      { programme: "M.A. Cultures of the Global South", sentAt: null },
       { status: () => status },
     );
     await sendProgrammeRequest(rt);
     expect(rt.device.programmeRequest).toEqual({
-      programme: "M.Sc. Schulpsychologie",
+      programme: "M.A. Cultures of the Global South",
       sentAt: null,
       refused: true,
     });
     // Retryable failure after re-selecting clears refused so later refreshes retry.
     status = 503;
-    await askForProgramme(rt, "M.Sc. Schulpsychologie");
+    await askForProgramme(rt, "M.A. Cultures of the Global South");
     expect(posted).toHaveLength(2);
-    expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: null });
+    expect(rt.device.programmeRequest).toEqual({ programme: "M.A. Cultures of the Global South", sentAt: null });
     // Now a 201 succeeds on the next refresh.
     status = 201;
     await sendProgrammeRequest(rt);
     expect(posted).toHaveLength(3);
-    expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: T0 });
+    expect(rt.device.programmeRequest).toEqual({ programme: "M.A. Cultures of the Global South", sentAt: T0 });
   });
 
   it("skips sending when the student switched to a bundled programme while offline", async () => {
     const { rt, posted } = await updatedWith(
-      { programme: "M.Sc. Schulpsychologie", sentAt: null },
+      { programme: "M.A. Cultures of the Global South", sentAt: null },
       { programme: "ecoba-po2023" },
     );
     await sendProgrammeRequest(rt);
     expect(posted).toEqual([]);
-    expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: null });
+    expect(rt.device.programmeRequest).toEqual({ programme: "M.A. Cultures of the Global South", sentAt: null });
   });
 
   it("skips sending without wiping the displayed programme name when the requested programme is now bundled", async () => {
