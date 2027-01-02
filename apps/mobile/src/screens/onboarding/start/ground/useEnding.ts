@@ -176,7 +176,7 @@ export function useEnding(input: Input) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on]);
   return {
-    ...{ said, away, edge, spot, greets, settled, solid },
+    ...{ said, away, edge, spot, greets, settled, solid, upper },
     skip: pace.skip,
     over: useAnimatedStyle(() => ({ opacity: upper.value })),
     under: useAnimatedStyle(() => ({ opacity: lower.value })),

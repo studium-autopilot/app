@@ -128,12 +128,14 @@ export function useScene(input: SceneInput): Scene {
     return () => void (left = true);
   }, [ready, moves, listed, still, world]);
 
+  /** With Reduce Motion the last page fades into Heute as it stands: a cut to the town would show it under that page's words. */
+  const fades = still && step === "week";
   // From page to page, and once more where an iPad was turned round or the text made larger.
   const last = useRef({ place, frame, lane, words });
   useEffect(() => {
     const was = last.current;
     last.current = { place, frame, lane, words };
-    if (!moves || place === null) return;
+    if (!moves || place === null || fades) return;
     const stays = was.place === place && was.frame === frame;
     if (stays && was.lane === lane && (was.words === words || place !== "semester")) return;
     world.ahead.value = withSpring(0, { mass: 1, stiffness: 80, damping: 18 });
@@ -142,7 +144,7 @@ export function useScene(input: SceneInput): Scene {
       const how = was.lane !== lane ? ASIDE : was.place === "reading" ? ANSWERED : undefined;
       fly(world, shot(place), still || was.frame !== frame, how);
     }
-  }, [moves, place, frame, lane, words, shot, still, world]);
+  }, [moves, place, frame, lane, words, shot, still, fades, world]);
   useEffect(() => {
     // At the sign-in the road goes up with the keyboard, and while the university answers a wave runs over it.
     const gives = place === "login" || place === "away";
