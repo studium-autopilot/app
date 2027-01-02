@@ -6,6 +6,8 @@
  * - Group sign-up windows: a group's "(Beginn der Anmeldung)" and "(Ende der Anmeldung)", paired by its ref.
  * - Everything else as written: sessions, course and group start and end (course titles can carry the join password, which
  *   `packages/core` cuts), other objects' dates.
+ * Each keeps its description, without a join password: for a course the feed is the only place the app reads with the full text, as
+ * the memberships page cuts it after about 125 characters.
  */
 import type {
   IliasCalendarEntry,
@@ -16,6 +18,7 @@ import type {
 } from "@studium-autopilot/core";
 import { addDays } from "@studium-autopilot/core";
 import { ILIAS_ORIGIN } from "../config";
+import { passwordFree } from "../ilias/passwords";
 import { expandCalendar } from "./expand";
 import { parseIcs, type IcsWarning } from "./parse";
 
@@ -81,6 +84,8 @@ export function iliasCalendar(text: string, options: IliasCalendarOptions): Ilia
   for (const occurrence of expansion.occurrences) {
     const target = iliasTarget(occurrence.event.url);
     const summary = occurrence.event.summary.trim();
+    const text = passwordFree(occurrence.event.description);
+    const description = text ? { description: text } : {};
     const window = target?.type === "grp" ? WINDOW.exec(summary) : null;
     if (target && window) {
       const pair = windows.get(target.ref) ?? {
@@ -92,6 +97,7 @@ export function iliasCalendar(text: string, options: IliasCalendarOptions): Ilia
       const opens = window[1]?.toLowerCase() === "beginn";
       windows.set(target.ref, {
         ...pair,
+        ...description,
         ...(opens ? { from: occurrence.date, ...(minute !== undefined ? { fromMinute: minute } : {}) } : {}),
         ...(opens ? {} : { until: occurrence.date, ...(minute !== undefined ? { untilMinute: minute } : {}) }),
       });
@@ -107,6 +113,7 @@ export function iliasCalendar(text: string, options: IliasCalendarOptions): Ilia
         endDate: occurrence.endDate,
         endMinute: occurrence.endMinute,
         location: occurrence.event.location.trim(),
+        ...description,
         url: target ? `${ILIAS_ORIGIN}/goto.php/${target.type}/${target.ref}` : null,
         cancelled: occurrence.cancelled,
       });
@@ -127,6 +134,7 @@ export function iliasCalendar(text: string, options: IliasCalendarOptions): Ilia
       date: midnight ? addDays(occurrence.date, -1) : occurrence.date,
       minute: midnight || occurrence.startMinute === null ? 1440 : occurrence.startMinute,
       url: `${ILIAS_ORIGIN}/goto.php/exc/${target.ref}`,
+      ...description,
       cancelled: occurrence.cancelled,
     });
   }

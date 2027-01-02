@@ -29,6 +29,8 @@ export interface IliasGroupWindow {
   until?: IsoDate;
   untilMinute?: number;
   url: string;
+  /** ILIAS's description of the object, in full and without a course password. */
+  description?: string;
 }
 
 /** Any other entry of the feed, as written. */
@@ -45,6 +47,8 @@ export interface IliasCalendarEntry {
   endDate: IsoDate;
   endMinute: number | null;
   location: string;
+  /** ILIAS's description of the object, in full and without a course password. */
+  description?: string;
   url: string | null;
   cancelled: boolean;
 }
@@ -93,6 +97,7 @@ export function iliasDateEvents(
         ...(window.untilMinute !== undefined ? { untilMinute: window.untilMinute } : {}),
         registered: true,
       },
+      ...(window.description ? { info: window.description } : {}),
       sourceUrl: window.url,
       cancelled: false,
     });
@@ -124,6 +129,7 @@ export function iliasDateEvents(
       ...(entry.endDate > entry.date ? { end: entry.endDate } : {}),
       ...(entry.endMinute !== null ? { endMinute: entry.endMinute } : {}),
       ...(entry.location ? { place: entry.location } : {}),
+      ...(entry.description ? { info: entry.description } : {}),
       ...(moduleCode ? { moduleCode } : {}),
       ...(entry.url ? { sourceUrl: entry.url } : {}),
       cancelled: entry.cancelled,

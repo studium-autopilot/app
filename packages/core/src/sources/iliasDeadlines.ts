@@ -30,6 +30,8 @@ export interface IliasDeadline {
   minute: number;
   /** Permalink of the exercise. */
   url: string;
+  /** ILIAS's description of the object, in full and without a course password. */
+  description?: string;
   /** Cancelled in ILIAS: kept, so a stored deadline shows as cancelled instead of vanishing. */
   cancelled: boolean;
 }
@@ -81,6 +83,7 @@ export function iliasDeadlineEvents(
         estimated: false,
         resit: false,
         interimTest: false,
+        ...(deadline.description ? { info: deadline.description } : {}),
         sourceUrl: deadline.url,
         cancelled: deadline.cancelled,
       };
