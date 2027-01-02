@@ -11,7 +11,7 @@ but no Windows-only features.
   and size. A PDF past them counts as one without text.
 - **Reminders, Store package:** Windows holds the phones' plan and shows each one, the app closed or not; `reminders.exe`
   (`src/reminders`, C# 5, compiled by Windows' own compiler) hands it over and keeps a copy (`data\windows-reminders.json`). Windows drops
-  what comes due while the PC is off, asleep or signed out. A task Windows starts every 15 minutes shows that afterwards as missed, for
+  what comes due while the PC is off or signed out, and shows what came due in its sleep on waking. A task Windows starts every 15 minutes shows that afterwards as missed, for
   24 hours; Windows' System log tells it from a reminder the student wiped away.
 - **Reminders, any other build:** Windows takes none for later without a package identity, so the main process keeps the plan
   (`data\reminders.json`) and shows each one while the app runs; what came due in the last 24 hours before a start shows then. Electron writes a
