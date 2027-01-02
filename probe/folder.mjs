@@ -68,7 +68,7 @@ try {
   check("every file is on X: with its bytes", same(list("X:\\Studium Autopilot", false, false), list("X:\\Studium Autopilot", false, false)) && list("X:\\Studium Autopilot", false, false).join() === full.map((l) => l.split(" | ").slice(0, 2).concat("", "").join(" | ")).join()); shot("6-exfat");
   writeFileSync("U:\\fill.bin", ""); spawnSync("fsutil", ["file", "setvaliddata", "U:\\fill.bin", "0"]); const free = Number(ps("-Command", "(Get-PSDrive U).Free")); spawnSync("fsutil", ["file", "createnew", "U:\\fill2.bin", String(free - 300 * 1024 * 1024)]);
   await pick("U:\\Uni"); check("no room: it says so", await shows("Dort ist nicht genug Platz.")); shot("7-no-room");
-  check("no room: every file stays", list("X:\\Studium Autopilot", false, false).length === full.length && readdirSync("U:\\Uni\\Studium Autopilot").length === 0);
+  check("no room: every file stays, no empty folder is left", list("X:\\Studium Autopilot", false, false).length === full.length && !existsSync("U:\\Uni\\Studium Autopilot"));
   await pick(join(profile, "userData")); check("the app's own folder is refused", await shows("Dorthin können die Unterlagen nicht."));
 
   // The stick is pulled out, and comes back.
@@ -89,7 +89,18 @@ try {
   check("the held file is copied and stays in the old place too", list("X:\\Studium Autopilot", false, false).length === 1 && list(home).length === full.length && journal()?.move !== null);
   holder.kill(); await app.close(); await sleep(1000); ({ app, page } = await launch()); await shows("In Dokumente › Studium Autopilot"); for (let i = 0; i < 50 && existsSync("X:\\Studium Autopilot"); i++) await sleep(200);
   check("the next start takes it", !existsSync("X:\\Studium Autopilot") && journal()?.move === null && list(home).length === full.length); shot("9-end");
-  await app.close();
+
+  // The stick goes before the last old file is deleted, and the old folder is picked again: that file must stay.
+  const homeNote = join(home, "Eigene Dateien", "Mitschrift Übung.txt");
+  const second = spawn("powershell", ["-NoProfile", "-Command", `$f=[IO.File]::Open('${homeNote}','Open','ReadWrite','Read'); 'held'; Start-Sleep 600`]); await new Promise((r) => second.stdout.once("data", r));
+  await pick("X:\\"); await shows("In X:\\Studium Autopilot", 120_000); for (let i = 0; i < 600 && list(home, false, false).length > 1; i++) await sleep(200); await sleep(1000);
+  await app.close(); second.kill(); await sleep(1000); detach("detach");
+  const left = list(home); check("the stick is out, one old file is still in Dokumente", left.length === 1 && !existsSync("X:\\") && journal()?.move !== null);
+  ({ app, page } = await launch()); await shows("Die App erreicht X:\\Studium Autopilot nicht mehr.");
+  await pick(join(profile, "Documents")); check("Dokumente picked again", await shows("In Dokumente › Studium Autopilot")); await sleep(2000);
+  check("the old file is still there", left.every((l) => list(home).includes(l)) && journal()?.folder === null && journal()?.move === null); shot("10-picked-again");
+  await app.close(); detach("attach"); for (let i = 0; i < 30 && !existsSync("X:\\"); i++) await sleep(500);
+  check("the files on the stick are all there", list("X:\\Studium Autopilot", false, false).length === full.length);
 } catch (error) { say(`FAILED ${error.stack}`); bad++; shot("failed"); say(`the row: ${await rowSays().catch(() => "")}`); }
 film.stdin.write("q"); await Promise.race([new Promise((r) => film.on("exit", r)), sleep(10_000)]);
 process.exit(bad ? 1 : 0);
