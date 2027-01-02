@@ -630,15 +630,6 @@
       "note": "BT § 3 (2) recommends two-semester modules (FS 1+2, 2+3, 3+4, 4+5, 5+6) without a split of their CP; the model plan splits them roughly in half. The spread of the 21 CP of Schlüsselqualifikationen over FS 1 to 5 is the catalog's own."
     },
     {
-      "id": "orientationRetake",
-      "modules": [
-        "APOL-M1",
-        "POL-M2",
-        "POL-M3"
-      ],
-      "note": "AT § 9 S. 2 (S. 355) allows the exams of the Orientierungsprüfung one retake only, in the following semester, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
-    },
-    {
       "id": "gradeTruncation",
       "modules": [],
       "note": "BT § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT; AT § 29 (2) S. 2 (S. 365) applies § 22 (2) and (3) S. 2 (two decimals, the rest cut) to the Bachelor-Note only and says nothing outright of the Fachnote. Read as cutting the Fachnote after two decimals too. Cutting the Fachnote before it enters the Gesamtnote can move the Gesamtnote's last decimal."

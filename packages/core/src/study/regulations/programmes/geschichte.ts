@@ -5,6 +5,7 @@
  * the general parts, the KRPO 2021 and the module handbooks (read 13.12.2026), each with its paragraph and page.
  */
 import { AT_BED, AT_MED, atBed, atMed } from "../lehramtSources";
+import { orientationRetake } from "../orientationRetake";
 import type { RuleSource, StudyRules } from "../types";
 
 /** The examinations office's page with the faculty's current ordinances and handbooks. */
@@ -25,6 +26,21 @@ const BT_BA_2018 = {
   url: ORDINANCES,
 };
 const AT_BA_2012 = { doc: "AT B.A. Geschichtswissenschaft 2012", kind: "ordinance" as const, url: ORDINANCES };
+/**
+ * The four Grundmodule make up the Zwischenprüfung, some of them the Orientierungsprüfung too, and the exams of both have one retake
+ * only: the Orientierungsprüfung's in the next semester, the others' by the semester after next. Which Grundmodule a student counts
+ * for the Orientierungsprüfung the app doesn't know, so no retake gets a semester.
+ */
+const GRUNDMODULE = ["Gesch_BA_GM_1", "Gesch_BA_GM_2", "Gesch_BA_GM_3", "Gesch_BA_GM_4"];
+const AT_RETAKE = [
+  { ...AT_BA_2012, ref: "§ 9 S. 2, § 13 S. 2", page: "S. 547 f." },
+  { ...AT_BA_2012, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 555" },
+];
+const grundmodule = (orientation: string) => ({
+  maxAttempts: 2,
+  withinSemesters: [],
+  wording: `höchstens 2 Versuche, weil alle vier Grundmodule zur Zwischenprüfung gehören. ${orientation} wiederholst du im Semester nach der Prüfung, die übrigen spätestens im 2. Semester danach`,
+});
 /** The office page still lists the PO 2012's ordinances and handbooks beside the BTs of 2024. */
 const OFFICE: RuleSource = {
   doc: "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
@@ -200,6 +216,11 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "geschichte-ba2012",
+    orientationRetake: orientationRetake(
+      GRUNDMODULE,
+      grundmodule("Grundmodul 1 und das zweite Modul der Orientierungsprüfung"),
+      [...AT_RETAKE, { ...BT_BA_2012, ref: "§ 8 Abs. 3, § 9 Abs. 3", page: "S. 566" }],
+    ),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -241,6 +262,10 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "geschichte-ba2012",
+    orientationRetake: orientationRetake(GRUNDMODULE, grundmodule("Die Module der Orientierungsprüfung (12 CP)"), [
+      ...AT_RETAKE,
+      { ...BT_BA_2012, ref: "§ 8 Abs. 4, § 9 Abs. 4", page: "S. 566" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

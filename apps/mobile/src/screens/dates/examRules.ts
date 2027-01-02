@@ -5,6 +5,7 @@
  */
 import {
   generalPart,
+  orientationRuleOf,
   rulesUnder,
   type ExamProcedure,
   type ModuleCode,
@@ -162,6 +163,12 @@ function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
   return [line(`Ohne Grund abmelden: ${withdrawalText(withdrawal)}`, withdrawal)];
 }
 
+/** The study semester the Orientierungsprüfung made of these modules has to be passed in, the same in every track. */
+const passedBy = (catalog: ProgrammeCatalog, [code]: readonly ModuleCode[]) =>
+  code === undefined
+    ? undefined
+    : Object.values(catalog.rules).flatMap((rules) => orientationRuleOf(rules, code) ?? [])[0]?.deadlineStudySemester;
+
 /** The exams the ordinance sets apart from its general part, by name, for the groups they belong to (`moduleProcedureOf`). */
 function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
   const names = (codes: readonly ModuleCode[]) => codes.map((code) => moduleShort(catalog, code)).join(", ");
@@ -173,11 +180,24 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
     return [line(text, exams, merged(exams, home.withdrawal))];
   });
   const orientation = rules.flatMap(({ orientationRetake: retake }) => {
-    const first = retake?.withinSemesters[0];
-    if (!retake || first === undefined) return [];
+    if (!retake) return [];
+    const exams = `Orientierungsprüfung (${names(retake.modules)})`;
+    const last = passedBy(catalog, retake.modules);
+    const end = last === undefined ? null : `bis zum Ende des ${last}. Fachsemesters`;
+    if (retake.wording !== undefined) {
+      const passed = end === null ? "" : `. Bestanden sein muss die Orientierungsprüfung ${end}`;
+      return [line(`${exams}: ${retake.wording}${passed}`, retake)];
+    }
+    const [first] = retake.withinSemesters;
+    if (first === undefined) return [];
     const attempts = count(retake.maxAttempts, "Versuch", "Versuche");
-    const text = `Orientierungsprüfung (${names(retake.modules)}): höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung`;
-    return [line(text, retake)];
+    const until = end === null ? "" : ` und ${end}`;
+    return [
+      line(
+        `${exams}: höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung${until}`,
+        retake,
+      ),
+    ];
   });
   return { imported, orientation };
 }

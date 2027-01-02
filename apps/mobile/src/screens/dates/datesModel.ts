@@ -3,12 +3,11 @@ import {
   attemptsExhausted,
   doneInEarlierSemester,
   examOverview,
-  moduleProcedureOf,
   partProcedures,
   examSemester,
   examsInChosenSitting,
   isOtherProgramme,
-  retakeDeadline,
+  latestRetake,
   semesterDates,
   semesterOfDate,
   stateOf,
@@ -67,9 +66,7 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
     const state = stateOf(study.modules, code);
     if (!attemptsExhausted(study.catalog, code, state)) retakeOpen = true;
     if ((state?.attempt ?? 1) > 1) continue;
-    // The module's part's rules: in a degree made of parts each part has its own general part.
-    const rules = moduleProcedureOf(study.catalog, code);
-    const latest = rules && retakeDeadline(rules, examSemester(exam, study.calendar));
+    const latest = latestRetake(study, code, examSemester(exam, study.calendar), today);
     if (latest) retakeBy.set(code, latest);
   }
   return {

@@ -4,6 +4,7 @@
  * the B.A. Soziale Arbeit und Weiterbildung under the BRPO 2021. Each rule with its paragraph and the page of the Amtliche
  * Bekanntmachungen (read 12.12.2026); what no source says is null, never another programme's value.
  */
+import { orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const ORDINANCES =
@@ -41,6 +42,20 @@ export const ERZIEHUNGSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "ew-ba2012",
+    orientationRetake: orientationRetake(
+      ["EWSA-1", "EWSA-2"],
+      {
+        maxAttempts: 3,
+        withinSemesters: [2, 2],
+        wording:
+          "Wie oft du sie wiederholen darfst, sagt die Ordnung seit der Änderung von 2018 nicht mehr. Frag dein Prüfungsamt, bevor du mit einem 3. Versuch rechnest",
+      },
+      [
+        { ...EW_2018, ref: "Nr. 1 (AT § 9 S. 2)", page: "S. 690" },
+        { ...AT_EW, ref: "§ 24 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 19" },
+        { ...BT_EW, ref: "§ 8", page: "S. 28" },
+      ],
+    ),
     allExamsBy: { studySemester: 9, sources: [{ ...EW_2018, ref: "Nr. 2 (AT § 13 S. 2)", page: "S. 690" }] },
     trackChoice: {
       studySemester: 2,

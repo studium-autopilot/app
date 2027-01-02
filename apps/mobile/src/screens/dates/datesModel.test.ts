@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { examsModel } from "./datesModel";
 
 describe("the latest semester of a retake on Prüfungen", () => {
-  it("is the following one for the Orientierungsprüfung's exam, the one after for the rest (B.Sc. Sportwissenschaft 2018)", () => {
+  const retakeBy = (studyStart: string) => {
     const failed = ["B110", "B180"];
     const study = {
       catalog: bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2018"),
-      profile: { track: "standard", studyStart: "WS 2025/26", leaveSemesters: [] },
+      profile: { track: "standard", studyStart, leaveSemesters: [] },
       calendar: {
         ...publishedCalendar(),
         examPeriods: [
@@ -33,8 +33,19 @@ describe("the latest semester of a retake on Prüfungen", () => {
       ),
       eventStates: [],
     } as unknown as StudyData;
-    expect([...examsModel(study, "2027-02-20").retakeBy]).toEqual([
+    return [...examsModel(study, "2027-02-20").retakeBy];
+  };
+
+  it("is the following one for the Orientierungsprüfung's exam, the one after for the rest (B.Sc. Sportwissenschaft 2018)", () => {
+    expect(retakeBy("WS 2026/27")).toEqual([
       ["B110", "SS 2027"],
+      ["B180", "WS 2027/28"],
+    ]);
+  });
+
+  it("is this semester's for the Orientierungsprüfung's exam in the 3rd study semester, the last it may be passed in", () => {
+    expect(retakeBy("WS 2025/26")).toEqual([
+      ["B110", "WS 2026/27"],
       ["B180", "WS 2027/28"],
     ]);
   });

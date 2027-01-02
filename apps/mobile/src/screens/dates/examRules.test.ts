@@ -1,4 +1,10 @@
-import { bundledCatalog, examProcedureOf, moduleProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  catalogOf,
+  examProcedureOf,
+  moduleProcedureOf,
+  type ExamProcedure,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { examRuleGroups, illnessLine, inspectionLine, partRuleLines } from "./examRules";
 
@@ -142,8 +148,38 @@ describe("exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => 
     const texts = retakeTexts(medien);
     expect(texts[0]).toBe("Höchstens 3 Versuche; bestandene Prüfungen können nicht wiederholt werden");
     expect(texts.at(-1)).toBe(
-      "Orientierungsprüfung (Grdl. Sport, Einf. MeWi): höchstens 2 Versuche, die Wiederholung spätestens im Semester nach der Prüfung",
+      "Orientierungsprüfung (Grdl. Sport, Einf. MeWi): höchstens 2 Versuche, die Wiederholung spätestens im Semester nach der Prüfung und bis zum Ende des 3. Fachsemesters",
     );
+  });
+
+  it("name the one retake with the semester after next and the last study semester (AT Neuphilologie 2017 § 9)", () => {
+    expect(retakeTexts("nf-anglistik-amerikanistik-po2016").at(-1)).toMatch(
+      /^Orientierungsprüfung \(.+\): höchstens 2 Versuche, die Wiederholung spätestens im 2\. Semester nach der Prüfung und bis zum Ende des 3\. Fachsemesters$/,
+    );
+  });
+
+  it("say in words what the ordinance leaves open or rules by exam, without a number the module doesn't have", () => {
+    for (const [id, wording] of [
+      ["hf-germanistik-po2012", /^Orientierungsprüfung \(.+\): Zwei der drei Module zählen dafür/],
+      ["nf-soziologie-po2018", /^Orientierungsprüfung \(.+\): Nur die Klausur zur Einführung in die Soziologie zählt/],
+      ["ba-erziehungswissenschaft-po2018", /^Orientierungsprüfung \(.+\): Wie oft du sie wiederholen darfst/],
+      ["hf-geschichtswissenschaft-po2012", /^Orientierungsprüfung \(.+\): höchstens 2 Versuche, weil alle vier/],
+    ] as const)
+      expect(retakeTexts(id).at(-1), id).toMatch(wording);
+    expect(retakeTexts("hf-germanistik-po2012").at(-1)).toMatch(
+      /\. Bestanden sein muss die Orientierungsprüfung bis zum Ende des 3\. Fachsemesters$/,
+    );
+  });
+
+  it("name each part's Orientierungsprüfung where both parts share one general part", () => {
+    const parts = ["hf-koreanistik-po2019", "nf-ethnologie-po2020"];
+    const catalog = catalogOf({ programme: parts[0]!, parts });
+    const lines = examRuleGroups(procedureOf(parts[0]!), catalog).find(({ title }) => title === "Wiederholen")!.lines;
+    expect(lines.filter((line) => line.text.startsWith("Orientierungsprüfung"))).toHaveLength(2);
+  });
+
+  it("name no last study semester where the catalog has none (B.Sc. Physik 2013)", () => {
+    expect(retakeTexts("bsc-physik-po2013").at(-1)).toMatch(/spätestens im Semester nach der Prüfung$/);
   });
 
   it("name the modules of another programme with its withdrawal days", () => {

@@ -387,14 +387,6 @@
       "note": "BT 2019 § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT 2012 § 29 (2) S. 2 (S. 1375) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither says so for the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
     },
     {
-      "id": "orientationRetake",
-      "modules": [
-        "ARHT-RHT_BA-12",
-        "ARHT-RHT_BA-13"
-      ],
-      "note": "AT § 9 S. 2 (S. 1364) allows the exams of the Orientierungsprüfung one retake only, in the following semester, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
-    },
-    {
       "id": "prefix",
       "modules": [],
       "note": "Codes carry the prefix ARHT- as in the PO 2023 catalog, whose modules this PO has with the same titles, CP and grading (BT 2019 § 3; MHB 2019 p. 7): the PO 2026 handbooks print RHT_BA-01 to -08 and RHT_BA-11 to -16 for other modules."
