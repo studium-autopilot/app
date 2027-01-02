@@ -196,7 +196,7 @@ describe("IPC Valibot schemas and boundary contract", () => {
       `file:///${"a".repeat(MAX_URI_CHARS)}`,
     ]) {
       await expect(invoke(CHANNELS.fileOpen, badUri), badUri).rejects.toThrow(/bad uri/);
-      await expect(invoke(CHANNELS.fileReveal, [badUri]), badUri).rejects.toThrow(/bad uris|bad uri/);
+      await expect(invoke(CHANNELS.fileShare, [badUri]), badUri).rejects.toThrow(/bad uris|bad uri/);
     }
 
     await expect(invoke(CHANNELS.relayJoin, "CODE", "Windows-PC", false, RELAY_CONSENT_VERSION + 1)).rejects.toThrow(

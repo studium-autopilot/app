@@ -1,5 +1,5 @@
 /**
- * Opening a document as a double click in Explorer would, and showing files selected in Explorer (the desktop's share sheet). The
+ * Opening a document as a double click in Explorer would, and which files may leave through "Teilen" (`share.ts`). The
  * renderer passes the `file://` URIs it made from the student's folder or the Postfach's attachment folder (`profile.ts`, in
  * Windows' temporary folder); one that leads anywhere else, or isn't a plain file, is refused, so this can't open a path elsewhere on the disk. Whoever uploads to ILIAS picks the file's name and content, so only
  * document types that can't run anything are opened (`OPENS`); every other file is shown selected in Explorer, where the student
@@ -122,11 +122,6 @@ export async function openDocument(folders: OpenFolders, opener: Opener, uri: st
   return "opened";
 }
 
-export async function revealDocuments(folders: OpenFolders, shell: Shell, uris: readonly string[]): Promise<number> {
-  const files = (await Promise.all(uris.map((uri) => fileIn(folders, uri)))).filter(
-    (file): file is string => file !== null,
-  );
-  const first = files[0];
-  if (first) shell.showItemInFolder(first);
-  return files.length;
-}
+/** The files of several URIs that are there, each checked as one that opens. */
+export const filesIn = async (folders: OpenFolders, uris: readonly string[]): Promise<string[]> =>
+  (await Promise.all(uris.map((uri) => fileIn(folders, uri)))).filter((file) => file !== null);

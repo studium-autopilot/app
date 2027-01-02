@@ -3,8 +3,8 @@
  * web implementation. The document's name goes to the harness log (`opened document: <name>`, `shared: <names>`) and the call
  * succeeds, so a run proves which file a tap opens and the flow after it.
  *
- * Inside the Windows app (`apps/desktop`) a document opens as a double click in Explorer would, and sharing shows the files in
- * Explorer, both through the main process, which opens nothing outside the student's folder.
+ * Inside the Windows app (`apps/desktop`) a document opens as a double click in Explorer would, and sharing opens Windows'
+ * share window, both through the main process, which opens nothing outside the student's folder.
  */
 import { harnessLog } from "../debug/harnessLog.web";
 import { desktopBridge } from "../native/desktopBridge";
@@ -26,9 +26,12 @@ export async function openDocument(uri: string): Promise<OpenResult> {
   return "opened";
 }
 
+/** Whether several documents go in one sheet: in the Store package, whose share window takes them all. */
+export const sharesTogether = (): boolean => desktopBridge()?.sharesTogether ?? false;
+
 export async function shareDocuments(uris: readonly string[]): Promise<number> {
   const desktop = desktopBridge();
-  if (desktop) return desktop.files.reveal(uris);
+  if (desktop) return desktop.files.share(uris);
   harnessLog(`shared: ${uris.map(nameOf).join(", ")}`);
   return uris.length;
 }

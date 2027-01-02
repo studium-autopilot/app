@@ -31,10 +31,12 @@ import { createCentralGet } from "./central";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
-import { openDocument, revealDocuments } from "./files/shellOpen";
+import { shareDocuments, shareWindow } from "./files/share";
+import { openDocument } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
 import { launchOfRoute } from "./handover";
+import { WINDOWS_HELPER } from "./helper";
 import { hiddenStart } from "./hiddenStart";
 import { registerIpc } from "./ipc";
 import { askNetwork } from "./network";
@@ -188,6 +190,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
       documentsFolder: profile.documents,
       attachmentsFolder: attachments,
       remindersWhenClosed: notifications.whenClosed,
+      sharesTogether: WINDOWS_HELPER !== null,
       get startedInBackground() {
         return visible.hidden();
       },
@@ -200,7 +203,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     files,
     mail,
     openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
-    revealDocuments: (uris) => revealDocuments(openFolders, shell, uris),
+    shareDocuments: (uris) => shareDocuments(openFolders, { show: shareWindow(window), shell }, uris),
     relay,
     reminders,
     toasts,

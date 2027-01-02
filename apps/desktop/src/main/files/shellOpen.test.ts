@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { openDocument, revealDocuments } from "./shellOpen";
+import { filesIn, openDocument } from "./shellOpen";
 
 let documents: string;
 let started: string[];
@@ -55,7 +55,7 @@ describe("shellOpen allowlist and confinement", () => {
     symlinkSync(outside, join(documents, "Link"), "junction");
     const linked = pathToFileURL(join(documents, "Link", "Folien.pdf")).href;
     await expect(openDocument([documents], opener, linked)).rejects.toThrow("path refused");
-    await expect(revealDocuments([documents], opener.shell, [linked])).rejects.toThrow("path refused");
+    await expect(filesIn([documents], [linked])).rejects.toThrow("path refused");
 
     const base = pathToFileURL(documents).href;
     for (const bad of [

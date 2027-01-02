@@ -45,6 +45,7 @@ const bridge: DesktopBridge = {
   documentsFolder: info?.documentsFolder ?? "",
   attachmentsFolder: info?.attachmentsFolder ?? "",
   remindersWhenClosed: info?.remindersWhenClosed ?? false,
+  sharesTogether: info?.sharesTogether ?? false,
   uni: {
     text: call(CHANNELS.uniText),
     download: call(CHANNELS.uniDownload),
@@ -100,7 +101,7 @@ const bridge: DesktopBridge = {
     writeChunk: call(CHANNELS.fileWriteChunk),
     closeWriter: call(CHANNELS.fileCloseWriter),
     open: call(CHANNELS.fileOpen),
-    reveal: (uris) => invoke(CHANNELS.fileReveal, [...uris]),
+    share: (uris) => invoke(CHANNELS.fileShare, [...uris]),
   },
   mail: {
     open: call(CHANNELS.mailOpen),

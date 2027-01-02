@@ -37,7 +37,7 @@ export interface IpcDeps {
   files: MainFiles;
   mail: MailGate;
   openDocument(uri: string): Promise<"opened" | "missing">;
-  revealDocuments(uris: readonly string[]): Promise<number>;
+  shareDocuments(uris: readonly string[]): Promise<number>;
   /** The sync relay (`relay/mainRelay.ts`): S and T stay there; these channels carry plain sync files and the answers about them. */
   relay: MainRelay;
   /** The page's answer to `relay:quitting` (`relay/quitHold.ts`). */
@@ -153,7 +153,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.fileWriteChunk, (w, bytes) => files.writeChunk(w, bytes));
   handle(CHANNELS.fileCloseWriter, (w) => files.closeWriter(w));
   handle(CHANNELS.fileOpen, (uri) => deps.openDocument(uri));
-  handle(CHANNELS.fileReveal, (uris) => deps.revealDocuments(uris));
+  handle(CHANNELS.fileShare, (uris) => deps.shareDocuments(uris));
 
   const mail = deps.mail;
   handle(CHANNELS.mailOpen, (server) => wiredMail(() => mail.open(server)));

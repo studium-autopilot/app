@@ -97,7 +97,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.fileWriteChunk]: args(positiveIdSchema, bytesSchema),
   [CHANNELS.fileCloseWriter]: oneId,
   [CHANNELS.fileOpen]: args(fileUriSchema),
-  [CHANNELS.fileReveal]: args(fileUriListSchema),
+  [CHANNELS.fileShare]: args(fileUriListSchema),
 
   [CHANNELS.mailOpen]: args(mailServerSchema),
   [CHANNELS.mailWrite]: args(positiveIdSchema, bytesSchema),
@@ -179,7 +179,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.fileWriteChunk]: void;
   [CHANNELS.fileCloseWriter]: void;
   [CHANNELS.fileOpen]: Awaited<ReturnType<DesktopFiles["open"]>>;
-  [CHANNELS.fileReveal]: Awaited<ReturnType<DesktopFiles["reveal"]>>;
+  [CHANNELS.fileShare]: Awaited<ReturnType<DesktopFiles["share"]>>;
 
   [CHANNELS.mailOpen]: Wired<number>;
   [CHANNELS.mailWrite]: Wired<null>;

@@ -32,6 +32,7 @@ export function setupHarness() {
       documentsFolder: "C:\\Docs",
       attachmentsFolder: "C:\\Temp",
       remindersWhenClosed: false,
+      sharesTogether: false,
       startedInBackground: false,
     },
     gate: { text: rejectTouch, download: rejectTouch, clearCookies: rejectTouch },
@@ -77,7 +78,7 @@ export function setupHarness() {
       closeAll: rejectTouch,
     },
     openDocument: rejectTouch,
-    revealDocuments: rejectTouch,
+    shareDocuments: rejectTouch,
     relay: {
       availability: rejectTouch,
       list: rejectTouch,

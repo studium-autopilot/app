@@ -50,10 +50,13 @@ async function show(uri: string): Promise<OpenResult> {
   return "unsupported";
 }
 
+/** Whether several documents go in one sheet (`shareSheets`). */
+export const sharesTogether = (): boolean => shareTogether !== null;
+
 /** Shares several documents: in one sheet where the binary can, else one sheet after the other (`shareSheets`). */
 export async function shareDocuments(uris: readonly string[]): Promise<number> {
   let shared = 0;
-  for (const sheet of shareSheets(uris, shareTogether !== null)) {
+  for (const sheet of shareSheets(uris, sharesTogether())) {
     if (sheet.length > 1 && shareTogether) await shareTogether(sheet);
     else if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(sheet[0] ?? "");
     else break;

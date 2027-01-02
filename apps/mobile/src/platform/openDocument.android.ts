@@ -21,6 +21,8 @@ export function openDocument(uri: string): Promise<OpenResult> {
   return result;
 }
 
+export const sharesTogether = (): boolean => shareTogether !== null;
+
 /**
  * Shares the documents in one share sheet (`ACTION_SEND_MULTIPLE` with every URI and its read grant), one document too: Android
  * has no older binary that shares one at a time. Resolves to how many went into the sheet.
