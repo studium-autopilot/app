@@ -63,6 +63,7 @@ describe("exam dates", () => {
       "Praktikumsbericht und Praktikumszeugnis, Anerkennung durch den Prüfungsausschuss, unbenotet",
       "Praktikumsnachweis: alle Versuche protokolliert, unbenotetes Testat",
       "Studienleistungen (Testate, Übungsblätter), unbenotet; 7 CP frei wählbare Veranstaltungen",
+      "zwei kleine Prüfungsleistungen, etwa Präsentation oder Essay (je 50 %)",
     ]);
   });
 
