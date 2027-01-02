@@ -63,6 +63,7 @@ export function createMobileUiConfig({ testing, merge }) {
         "apps/mobile/src/ui/tokens/palette.ts",
         "apps/mobile/src/ui/tokens/obsidianPalette.ts",
         "apps/mobile/src/ui/tokens/riverPalette.ts",
+        "apps/mobile/src/ui/tokens/roadPalette.ts",
         "apps/mobile/src/ui/tokens/colour.ts",
       ],
       rules: { "studium/no-raw-colors": "off" },
