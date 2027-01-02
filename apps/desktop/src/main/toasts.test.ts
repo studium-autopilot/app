@@ -33,6 +33,14 @@ it("shows the page's words as they are, without a sound, and hands the clicked o
   expect(toasts.takeOpened()).toBeNull();
 });
 
+it("opens the page of a reminder Windows showed while the app was closed", () => {
+  const { opened, toasts } = windows();
+  toasts.clicked("/termine/a");
+  expect(opened.mock.calls).toEqual([["/termine/a"]]);
+  expect(toasts.takeOpened()).toBe("/termine/a");
+  expect(toasts.takeOpened()).toBeNull();
+});
+
 it("tells Windows' reason when one couldn't be shown, without its words", () => {
   const { made, onFailed, toasts } = windows();
   toasts.show({ title: "Frist morgen", body: "Abgabe 3 in B110", route: "/termine/a" });

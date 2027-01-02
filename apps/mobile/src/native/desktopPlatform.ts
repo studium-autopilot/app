@@ -4,6 +4,9 @@ export const insideDesktopApp = (): boolean => false;
 /** Whether the screens take the Windows app's words and controls (`desktopPlatform.web.ts`): never in the iOS app. */
 export const desktopScreens = (): boolean => false;
 
+/** Whether reminders ring while the app is closed (`desktopPlatform.web.ts`): on the phones always. */
+export const remindersWhenClosed = (): boolean => true;
+
 /** Darstellung for the Windows app's window (`desktopPlatform.web.ts`): iOS takes `Appearance.setColorScheme` alone. */
 export const setWindowAppearance = (_appearance: "system" | "light" | "dark"): void => undefined;
 

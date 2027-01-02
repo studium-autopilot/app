@@ -1,6 +1,6 @@
 /**
- * The Windows app's reminders (docs/desktop.md › Reminders). Windows takes no notification for later from Electron, so the main
- * process keeps the plan the page hands it (`notificationPlan.ts`, the phones' own, with the phones' texts) and shows each
+ * The Windows app's reminders outside the Store package (docs/desktop.md › Reminders; in it: `windowsReminders.ts`). Windows takes no
+ * notification for later from an app without a package identity, so the main process keeps the plan the page hands it (`notificationPlan.ts`, the phones' own, with the phones' texts) and shows each
  * reminder when it is due, while the app runs. The plan lies in a file, so the next start shows what came due while the app was
  * closed, marked as missed; what is older than a day is left out. Each reminder leaves the file before it shows: a crash between
  * the two loses one rather than ringing it at every start.
@@ -53,8 +53,9 @@ export interface MainNotifier {
   /** Shows what is due. At the start, on waking from standby, and by its own timer. */
   check(): void;
   /** The page's new plan instead of the old one, after what was due in the old one has rung. */
-  replace(plan: readonly DesktopReminder[]): void;
-  stop(): void;
+  replace(plan: readonly DesktopReminder[]): void | Promise<void>;
+  /** The app quits. What it still has to hand to Windows first, if anything. */
+  stop(): void | Promise<void>;
 }
 
 const keyOf = ({ id, at }: DesktopReminder) => `${at} ${id}`;
@@ -109,7 +110,10 @@ export function createNotifier({ plan: file, clock, show, onError }: NotifierDep
 /** A reminder as it shows at `now`: its own words on time, and with the time it was due once it is late. */
 function asShown({ at, title, body, route }: DesktopReminder, now: number): DesktopNotification {
   if (now - at <= LATE_MS) return { title, body, route };
-  const due = toBerlin(at);
-  const day = daysBetween(due.date, toBerlin(now).date) === 0 ? "heute" : "gestern";
-  return { title: `Verpasste Erinnerung von ${day}, ${formatClock(due.minute)}`, body: `${title}\n${body}`, route };
+  const day = daysBetween(toBerlin(at).date, toBerlin(now).date) === 0 ? "heute" : "gestern";
+  return { title: missedTitle(at, day), body: `${title}\n${body}`, route };
 }
+
+/** What stands over a missed reminder that was due at `at`. */
+export const missedTitle = (at: number, day: "heute" | "gestern"): string =>
+  `Verpasste Erinnerung von ${day}, ${formatClock(toBerlin(at).minute)}`;

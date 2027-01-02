@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { APP_ID, releaseEnv } from "./installer.mjs";
+import { CLICK_CLASS_ID } from "./storeExtensions.mjs";
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = join(here, "..", "..");
@@ -27,7 +28,11 @@ const common = {
   external: ["electron"],
   sourcemap: "linked",
   logLevel: "warning",
-  define: { SA_BUILD: JSON.stringify(kind), SA_APP_ID: JSON.stringify(APP_ID) },
+  define: {
+    SA_BUILD: JSON.stringify(kind),
+    SA_APP_ID: JSON.stringify(APP_ID),
+    SA_CLICK_CLASS_ID: JSON.stringify(CLICK_CLASS_ID),
+  },
 };
 await build({ ...common, entryPoints: [join(here, "src/main/main.ts")], outfile: join(here, "dist/main.cjs") });
 await build({

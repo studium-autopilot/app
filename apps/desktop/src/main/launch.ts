@@ -4,8 +4,9 @@
  * `--sa-query=<query>` (the page's query, `?saDemo=1&saRoute=/unterlagen`, as the web harness passes it), and leave the rest to
  * Electron and Chromium. A shipped app takes nothing: no switch of its own, and none of Chromium's, which open the student's page
  * to a debugger (`--remote-debugging-port`), an extension, a proxy or a forged certificate. It takes only what Windows passes, a
- * file path, COM's `-Embedding` or nothing, and refuses to start on anything else, before it opens a window, a port or a profile.
+ * file path, COM's `-Embedding`, the app's own `page:` or nothing, and refuses to start on anything else, before it opens a window, a port or a profile.
  */
+import { routeOfClick } from "./handover";
 
 /**
  * Which build the main process is, set at build time (`scripts/build.mjs`): from source (`npm run build`, the smoke test, the
@@ -21,6 +22,8 @@ export type Launch =
       profileFolder: string | null;
       /** The page's query, `?…`, or "" for none. */
       query: string;
+      /** The page a clicked notification asks for, when the app starts itself again for it; null for none. */
+      route: string | null;
     }
   | { kind: "refused"; argument: string };
 
@@ -82,23 +85,33 @@ export const takesSwitches = (build: BuildKind, packaged: boolean): boolean =>
 const isFilePath = (arg: string): boolean => /^(?:[A-Za-z]:\\|\\\\[^\\])/.test(arg);
 
 /**
- * How Windows starts the installed app for a click on a notification left from before it was closed (COM's own argument; Electron
- * registers the app for it). It names no page: the app opens as from the Start menu.
+ * How Windows starts the app for a click on a notification while it is closed (COM's own argument). It names no page: a reminder's
+ * comes through COM afterwards (`handover.ts`), and for any other notification the app opens as from the Start menu.
  */
 const isNotificationClick = (arg: string): boolean => arg === "-Embedding";
+
+/** The app's own word when it starts itself again for a click that came while it was closing (`main.ts`): one of its pages, checked. */
+const routeIn = (args: readonly string[]): string | null =>
+  args.map(routeOfClick).find((route) => route !== null) ?? null;
 
 /** The launch `argv` (`process.argv`) asks for. */
 export function launchOf(argv: readonly string[], context: LaunchContext): Launch {
   const args = argv.slice(context.firstArg);
+  const route = routeIn(args);
   if (!takesSwitches(context.build, context.packaged)) {
     const stray =
-      args.find((arg) => !isFilePath(arg) && !isNotificationClick(arg)) ??
+      args.find((arg) => !isFilePath(arg) && !isNotificationClick(arg) && routeOfClick(arg) === null) ??
       CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
     return stray === undefined
-      ? { kind: "accepted", profileFolder: null, query: "" }
+      ? { kind: "accepted", profileFolder: null, query: "", route }
       : { kind: "refused", argument: stray };
   }
   const value = (prefix: string) => args.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) ?? "";
   const query = value(QUERY);
-  return { kind: "accepted", profileFolder: value(PROFILE) || null, query: query.startsWith("?") ? query : "" };
+  return {
+    kind: "accepted",
+    profileFolder: value(PROFILE) || null,
+    query: query.startsWith("?") ? query : "",
+    route,
+  };
 }

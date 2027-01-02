@@ -11,7 +11,6 @@ import { join } from "node:path";
 import {
   BrowserWindow,
   Menu,
-  Notification,
   app,
   dialog,
   ipcMain,
@@ -35,10 +34,10 @@ import { createPdfTexts } from "./files/pdfText";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
+import { launchOfRoute } from "./handover";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
-import { createNotifier, planFile } from "./notifier";
 import { profileOf } from "./profile";
 import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
@@ -52,10 +51,10 @@ import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
 import { createSuggestionPost } from "./suggestion";
-import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
 import { MIN_WIDTH, guardContents, windowOptions } from "./window";
+import { windowsNotifications } from "./windowsNotifications";
 import { minimumWidth, zoomKey, zoomStep } from "./zoom";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
@@ -63,6 +62,8 @@ declare const SA_BUILD: BuildKind;
 const build: BuildKind = SA_BUILD;
 /** `APP_ID` of `scripts/installer.mjs`, written in by the build too. */
 declare const SA_APP_ID: string;
+/** `CLICK_CLASS_ID` of `scripts/storeExtensions.mjs`. */
+declare const SA_CLICK_CLASS_ID: string;
 const APP_ID = SA_APP_ID;
 const switches = takesSwitches(build, app.isPackaged);
 const launch = launchOf(process.argv, {
@@ -83,7 +84,10 @@ const nodeFetch: FetchLike = (url, init) =>
     signal: init.signal as AbortSignal,
   });
 
-function start(profileFolder: string | null, query: string): void {
+/** Starts the app once more when this one has ended: the student asked for it, maybe for a page, while it was closing. */
+const startAgain = (route: string | null) => app.relaunch({ args: route === null ? [] : [launchOfRoute(route)] });
+
+function start(profileFolder: string | null, query: string, route: string | null): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -165,26 +169,21 @@ function start(profileFolder: string | null, query: string): void {
         signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
       }),
   });
-  const toasts = createToasts({
-    create: (options) => new Notification(options),
-    opened: () => {
-      if (window.isMinimized()) window.restore();
-      window.show();
-      window.focus();
-      toPage?.(CHANNELS.notificationsOpened);
-    },
-    onFailed: (reason) => console.error("Studium Autopilot: Windows showed no notification:", reason),
-  });
-  const reminders = createNotifier({
-    plan: planFile(join(profile.data, "reminders.json")),
-    clock: systemClock,
-    show: toasts.show,
-    onError: (error) =>
-      console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code),
+  const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, (clicked) => {
+    if (window.isDestroyed()) return startAgain(clicked);
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
+    toPage?.(CHANNELS.notificationsOpened);
   });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
-    info: { appVersion: app.getVersion(), documentsFolder: profile.documents, attachmentsFolder: attachments },
+    info: {
+      appVersion: app.getVersion(),
+      documentsFolder: profile.documents,
+      attachmentsFolder: attachments,
+      remindersWhenClosed: notifications.whenClosed,
+    },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
@@ -201,11 +200,20 @@ function start(profileFolder: string | null, query: string): void {
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
   });
-  app.on("will-quit", () => {
-    reminders.stop();
+  let quitting = false;
+  app.on("will-quit", (event) => {
+    if (quitting) return;
+    quitting = true;
     mail.closeAll();
     pdfTexts.close();
     databases.closeAll();
+    const handingOver = reminders.stop();
+    if (!handingOver) return;
+    event.preventDefault();
+    // Without a window for a moment: a student who starts the app again now gets it right after.
+    app.once("second-instance", () => startAgain(null));
+    setTimeout(() => app.quit(), 5000);
+    void handingOver.then(() => app.quit());
   });
 
   // No menu, and with it none of Electron's default shortcuts: Ctrl+R and F5 reload nothing (the page refreshes the study with
@@ -270,6 +278,8 @@ function start(profileFolder: string | null, query: string): void {
   window.on("focus", () => returns.focus());
   window.on("closed", () => returns.stop());
   reminders.check();
+  notifications.takeClicks();
+  if (route !== null) toasts.clicked(route);
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
@@ -281,9 +291,11 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query } = launch;
+  const { profileFolder, query, route } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
+  // The class the package's manifest names for clicks.
+  if (process.windowsStore) app.setToastActivatorCLSID(SA_CLICK_CLASS_ID);
   // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
   // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
   if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);
@@ -299,7 +311,7 @@ if (launch.kind === "refused") {
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query),
+      () => start(profileFolder, query, route),
       console.error,
     );
   }
