@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# The real app's package on a virtual Windows 11. vm.sh <package folder> <out>. Seconds after t0, when the app handed over its plan and closed:
-# A shown, wiped away · B due in a long sleep · C in a long hibernation · D shown, wiped away, then the power is cut · E due meanwhile ·
-# F shown, wiped away, then a clean shutdown · G due meanwhile · H clicked with the app closed · uninstalled with I and J waiting.
-# No shown one may come back, and none of the others may be missing.
+# The real app's package on a virtual Windows 11. vm.sh <package folder> <out> sleep|cut|click. Times are seconds after the app handed over its plan and closed.
 set -euo pipefail
-pkg=$(realpath "$1"); mkdir -p "$2"; out=$(realpath "$2"); work=/mnt/win; sudo mkdir -p $work/{storage,share,oem,mon}; sudo chown -R "$USER" $work; mkdir -p "$out/frames"
+pkg=$(realpath "$1"); what=$3; mkdir -p "$2"; out=$(realpath "$2"); work=/mnt/win; sudo mkdir -p $work/{storage,share,oem,mon}; sudo chown -R "$USER" $work; mkdir -p "$out/frames"
 cp -r "$pkg"/. $work/oem/
 printf 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\OEM\\setup.ps1 -From C:\\OEM -Share \\\\host.lan\\Data > \\\\host.lan\\Data\\setup.log 2>&1\r\n' > $work/oem/install.bat
 docker run -d --name win --device=/dev/kvm --device=/dev/net/tun --cap-add NET_ADMIN --stop-timeout 150 -e VERSION=11e -e RAM_SIZE=8G -e CPU_CORES=4 -e DISK_SIZE=40G \
@@ -28,25 +25,26 @@ until grep -qs 'ready ' $work/share/setup.log && seen watching; do sleep 10; i=$
   [ $(($(date +%s) - began)) -lt 3000 ] || { echo "Windows never got there"; cat $work/share/setup.log; exit 1; }; done
 echo "$(date -u +%T) ready after $(($(date +%s) - began)) s"; tr -d '\r' < $work/share/setup.log
 ask "Open-App '/einstellungen/mitteilungen'; Drive state; Drive shot '\\\\host.lan\\Data\\settings.png'"; for _ in $(seq 30); do seen 'WAITING [1-9]' && break; sleep 2; done; shot app-open
-ask "Drive plan A=60 B=200 C=1040 D=1820 E=1920 F=2460 G=2640 H=3240"; t0=$(tr -d '\r\000' < $work/share/watch.log | grep -o 't0 [0-9]*' | tail -1 | cut -c4-); echo "$(date -u +%T) t0 $t0"
 at() { local s=$((t0 + $1 - $(date +%s))); [ $s -gt 0 ] && sleep $s; echo "$(date -u +%T) t0+$1 $2"; }
 off() { for _ in $(seq "$1"); do [ "$(docker inspect -f '{{.State.Running}}' win)" = false ] && break; sleep 2; done; echo "$(date -u +%T) running: $(docker inspect -f '{{.State.Running}}' win)"; }
-at 50 "A is due, app closed"; film 16; shot A-app-closed; ask "Wipe"
-at 120 "sleeps (S3)"; ask "powercfg /h off; Start-Process rundll32 'powrprof.dll,SetSuspendState 0,1,0'" 5 || true; sleep 15; qemu "info status"
-at 900 "B was due 700 s ago; wakes"; qemu "info status"; qemu system_wakeup; sleep 5; qemu "info status"; sleep 25; shot B-after-sleep; ask "Wipe; powercfg /h on"
-at 990 "hibernates"; ask "shutdown /h" 3 || true; off 60; docker stop win > /dev/null 2>&1 || true
-at 1700 "C was due 660 s ago; on again"; docker start win > /dev/null; at 1790 "after hibernation"; shot C-after-hibernation; ask "Wipe"
-at 1830 "D was shown"; ask "Wipe"
-at 1880 "power cut, D wiped away before, E due while off"; logs; docker kill win > /dev/null
-at 2040 "on"; docker start win > /dev/null
-for s in $(seq 2100 30 2440); do at $s "the timed task"; seen 'SHOWN.*Verpasste.*Abgabe E' && break; done; sleep 15; shot E-missed
-at 2475 "F was shown"; ask "Wipe"; at 2510 "shut down as a student does"; ask "shutdown /s /t 0" 3 || true; off 75; docker stop win > /dev/null 2>&1 || true
-at 2760 "on, G was due while off"; docker start win > /dev/null
-for s in $(seq 2820 30 3200); do at $s "the timed task"; seen 'SHOWN.*Verpasste.*Abgabe G' && break; done; sleep 15; shot G-missed; ask "Wipe"
-at 3230 "H is due"; film 25; ask "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\probe\\click.ps1"; film 25; shot H-clicked
-ask "Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue | Stop-Process -Force; Wipe; Open-App; Drive plan I=120 J=3600"
-ask "Get-AppxPackage *StudiumAutopilot | Remove-AppxPackage; 'left of its data: ' + (Test-Path \"\$env:LOCALAPPDATA\\Packages\\\$family\")"
-sleep 130; shot uninstalled
+plan() { ask "Drive plan $1"; t0=$(tr -d '\r\000' < $work/share/watch.log | grep -o 't0 [0-9]*' | tail -1 | cut -c4-); echo "$(date -u +%T) t0 $t0"; }
+# Waits for the timed task to show a reminder as missed, from one second to another.
+missed() { for s in $(seq "$2" 30 "$3"); do at $s "waiting for $1"; seen "SHOWN.*Verpasste.*Abgabe $1" && break; done; sleep 15; shot "$1-missed"; }
+case $what in
+sleep) # A due in a long hibernation, B after it. Windows shows A on waking; wiped away, it must not come back with the next two runs of the task.
+  plan "A=240 B=1500"; at 60 "hibernates"; ask "shutdown /h" 3 || true; off 60; docker stop win > /dev/null 2>&1 || true
+  at 960 "A was due 12 min ago; on again"; docker start win > /dev/null; at 1060 "awake"; shot A-after-waking; ask "Wipe"
+  at 1510 "B is due"; shot B; ask "Wipe"; for s in $(seq 1600 120 3000); do at $s "nothing may come back"; done; shot end;;
+cut) # A shown and wiped away, then the power is cut; B due meanwhile. C shown and wiped away, then a clean shutdown; D due meanwhile.
+  plan "A=60 B=320 C=1100 D=1300"; at 50 "A is due"; film 16; shot A-app-closed; ask "Wipe"; at 200 "still on, A long gone"
+  at 230 "power cut"; logs; docker kill win > /dev/null; at 440 "on"; docker start win > /dev/null; missed B 500 1000
+  at 1110 "C was shown"; ask "Wipe"; at 1140 "shut down as a student does"; ask "shutdown /s /t 0" 3 || true; off 75; docker stop win > /dev/null 2>&1 || true
+  at 1420 "on"; docker start win > /dev/null; missed D 1480 2000; ask "Wipe"; for s in $(seq 2100 120 3200); do at $s "nothing may come back"; done; shot end;;
+click) # A clicked with the app closed. Uninstalled with B and C waiting.
+  plan "A=60"; at 50 "A is due"; film 25; ask "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\probe\\click.ps1"; film 25; shot A-clicked
+  ask "Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue | Stop-Process -Force; Wipe; Open-App"; plan "B=150 C=3600"
+  ask "Get-AppxPackage *StudiumAutopilot | Remove-AppxPackage; 'left of its data: ' + (Test-Path \"\$env:LOCALAPPDATA\\Packages\\\$family\")"; sleep 170; shot uninstalled;;
+esac
 ask "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power','Microsoft-Windows-Kernel-General','Microsoft-Windows-Winlogon','Microsoft-Windows-Power-Troubleshooter'} -MaxEvents 200 | ? { \$_.Id -in 12,13,41,42,107,506,507,7001,7002 } | % { \$_.TimeCreated.ToUniversalTime().ToString('HH:mm:ss') + ' ' + \$_.Id }"
 logs; echo '--- watch.log'; tr -d '\r' < "$out/watch.log"
-sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 && ls "$out/frames"/*.png | sed "s/.*/file '&'\nduration 0.7/" > /tmp/list && ffmpeg -y -loglevel error -f concat -safe 0 -i /tmp/list -vf "scale=1280:-2" -pix_fmt yuv420p -r 10 "$out/closed-reminders.mp4" && rm -rf "$out/frames"
+sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 && ls "$out/frames"/*.png 2>/dev/null | sed "s/.*/file '&'\nduration 0.7/" > /tmp/list && ffmpeg -y -loglevel error -f concat -safe 0 -i /tmp/list -vf "scale=1280:-2" -pix_fmt yuv420p -r 10 "$out/closed-reminders.mp4" && rm -rf "$out/frames" || true

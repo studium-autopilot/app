@@ -100,6 +100,9 @@ jobs:
         with: { name: real, path: out, retention-days: 3 }
   realvm:
     needs: real
+    strategy:
+      fail-fast: false
+      matrix: { what: [sleep, cut, click] }
     if: "!cancelled() && contains(github.event.head_commit.message, '[realvm]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -110,10 +113,10 @@ jobs:
         with: { name: real, path: real }
       - run: |
           sudo chmod 666 /dev/kvm; mkdir package; tar -xf real/package.tar -C package; cp probe/real/* probe/click.ps1 package/
-          bash probe/real/vm.sh package out
+          bash probe/real/vm.sh package out ${{ matrix.what }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: realvm, path: out, retention-days: 7 }
+        with: { name: "realvm-${{ matrix.what }}", path: out, retention-days: 7 }
   settings:
     if: contains(github.event.head_commit.message, '[settings]')
     runs-on: windows-11-arm
@@ -156,7 +159,7 @@ jobs:
     needs: refreshbuild
     strategy:
       fail-fast: false
-      matrix: { include: [{ what: act, os: windows-2025 }, { what: timed, os: windows-11-arm }, { what: never, os: windows-11-arm }] }
+      matrix: { include: [{ what: act, os: windows-2025 }, { what: review, os: windows-2025 }, { what: timed, os: windows-11-arm }, { what: never, os: windows-11-arm }] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     steps:
@@ -188,3 +191,19 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "review-${{ matrix.of }}", path: out, retention-days: 7 }
+  realreview:
+    needs: real
+    if: "!cancelled() && contains(github.event.head_commit.message, '[real]')"
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: real, path: real }
+      - run: |
+          New-Item -ItemType Directory package | Out-Null; tar -xf real/package.tar -C package; Copy-Item probe/real/*, probe/click.ps1 package -Force
+          powershell -NoProfile -ExecutionPolicy Bypass -File probe/real/refresh.ps1 -Package "$PWD\package" -Out "$PWD\out" -What review
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: realreview, path: out, retention-days: 7 }
