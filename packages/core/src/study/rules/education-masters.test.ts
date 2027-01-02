@@ -147,6 +147,9 @@ describe("M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit
     // 0,3 · 1,7 + 0,2 · 1,3 + 0,5 · (9 · 2,0 + 6 · 1,3) / 15 = 0,51 + 0,26 + 0,86 = 1,63, cut to 1,6.
     expect(overallGrade(f25, transcript, "recognition").grade).toBe(1.6);
     expect(overallGrade(f25t, transcript, "recognition").grade).toBe(1.6);
+    // PO 2022, whose Methoden have 9 CP: 0,51 + 0,26 + 0,5 · (9 · 2,0 + 9 · 1,3) / 18 = 1,595, cut to 1,5.
+    const po22 = transcript.map((state) => ({ ...state, code: state.code.replace("FESA-", "FESA22-") }));
+    expect(overallGrade(f22, po22, "recognition").grade).toBe(1.5);
   });
 
   it("gives part-time students 20 semesters, full-time ones 10", () => {

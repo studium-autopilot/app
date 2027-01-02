@@ -108,7 +108,7 @@ describe("M.Sc. Empirische Bildungsforschung und Pädagogische Psychologie", () 
 describe("M.A. Schulmanagement und Leadership", () => {
   it("passes the 60 CP with every module, one of 6a and 6b under the PO 2021", () => {
     expect(failing(s25, allPlanned(s25))).toEqual([]);
-    expect(failing(s21, allPlanned(s21, "SML21-6b"))).toEqual([]);
+    for (const other of ["SML21-6a", "SML21-6b"]) expect(failing(s21, allPlanned(s21, other))).toEqual([]);
     expect(failing(s21, allPlanned(s21))).toEqual([["elective", "over"]]);
   });
 
