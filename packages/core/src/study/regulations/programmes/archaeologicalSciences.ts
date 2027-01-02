@@ -29,7 +29,7 @@ const NWA_PAGE = {
   doc: "Website des Instituts für Naturwissenschaftliche Archäologie",
   ref: "Nebenfach Naturwissenschaftliche Archäologie",
   kind: "website" as const,
-  url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/ina/studium/akademische-studiengaenge/bachelors/bachelor-teilstudiengang-nebenfach-nwa/",
+  url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/studium/akademische-studiengaenge/bachelors/bachelor-teilstudiengang-nebenfach-nwa/",
 };
 
 /** The two Nebenfächer's ordinances are one text with other module tables. */
@@ -129,7 +129,7 @@ export const ARCHAEOLOGICAL_SCIENCES_RULES: readonly StudyRules[] = [
     BT_NWA,
     AT_NWA,
     { po: "S. 745", grade: "S. 745", at: "S. 737, 735" },
-    "Fachnote: Schnitt der benoteten Module nach CP; laut Institut zählt ein bestandenes Modul mit 6 CP nicht, ohne zu sagen, welches: die App lässt das fächerübergreifende (BNWA-10) weg",
+    "Fachnote: Schnitt der benoteten Module nach CP; laut Institut zählt ein bestandenes Modul mit 6 CP nicht; welches, sagt es nicht. Die App lässt das fächerübergreifende (BNWA-10) weg",
     [NWA_PAGE],
   ),
   minor(
