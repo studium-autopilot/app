@@ -1,0 +1,855 @@
+{
+  "id": "bed-nwt-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Naturwissenschaft und Technik",
+  "university": "Universität Tübingen",
+  "department": "physik",
+  "faculty": "mathnat",
+  "codePrefix": "NWT15-",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "nwt",
+    "name": "Naturwissenschaft und Technik",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 17",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 17 Naturwissenschaft und Technik (AmtlBek 15/2015, S. 564; geändert 19/2020, S. 350)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Lehramt NwT, B.Ed. ab WS 2015/16 und M.Ed. ab WS 2018/19 (23. Juli 2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/physik/studium/studiengaenge/bed-naturwissenschaft-und-technik-lehramt-gymnasium/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "NWT15-BNWT01",
+      "title": "Biologie",
+      "titleEn": "Biologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT02",
+      "title": "Chemie",
+      "titleEn": "Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT03",
+      "title": "Geographie",
+      "titleEn": "Geographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT04",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT-ERSATZ",
+      "title": "Ersatzleistung für Physik (ALAP oder freie NwT-Module)",
+      "titleEn": "Ersatzleistung für Physik (ALAP oder freie NwT-Module)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je nach gewähltem Modul",
+      "countsTowardDegree": true,
+      "short": "Ersatz Physik"
+    },
+    {
+      "code": "NWT15-BNWT05",
+      "title": "Grundlagen",
+      "titleEn": "Grundlagen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Klausur zur Fachdidaktik",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT06",
+      "title": "Energie, Umwelt, Nachhaltigkeit",
+      "titleEn": "Energie, Umwelt, Nachhaltigkeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT07",
+      "title": "Technische Mechanik u. Produktionstechnik",
+      "titleEn": "Technische Mechanik u. Produktionstechnik",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT08",
+      "title": "Elektronik",
+      "titleEn": "Elektronik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT09",
+      "title": "Fachdidaktik",
+      "titleEn": "Fachdidaktik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur, Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BNWT10",
+      "title": "Einführung in Techniken",
+      "titleEn": "Einführung in Techniken",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NWT15-BA",
+      "title": "Bachelorarbeit NWT",
+      "titleEn": "Bachelorarbeit NWT",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in NwT"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 6,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "sciences",
+              "technology",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "sciences",
+          "name": "Naturwissenschaften: 3 aus 4",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "NWT15-BNWT01",
+              "NWT15-BNWT02",
+              "NWT15-BNWT03",
+              "NWT15-BNWT04"
+            ],
+            "count": 3
+          },
+          "beside": [
+            {
+              "subjects": [
+                "biologie"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "geographie"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "physik"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                },
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ersatzleistung",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "NWT15-BNWT04",
+                      "NWT-ERSATZ"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "technology",
+          "name": "Technik",
+          "ects": {
+            "min": 57,
+            "max": 57
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NWT15-BNWT05",
+              "NWT15-BNWT06",
+              "NWT15-BNWT07",
+              "NWT15-BNWT08",
+              "NWT15-BNWT10"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NWT15-BNWT09"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 15,
+          "blocks": [
+            "sciences"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "sciences"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "NWT15-BNWT05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "NWT15-BNWT06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NWT15-BNWT08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NWT15-BNWT10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "NWT15-BNWT09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "NWT15-BNWT10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "NWT15-BNWT07"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 6,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "sciences",
+              "technology",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "sciences",
+          "name": "Naturwissenschaften: 3 aus 4",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "NWT15-BNWT01",
+              "NWT15-BNWT02",
+              "NWT15-BNWT03",
+              "NWT15-BNWT04"
+            ],
+            "count": 3
+          },
+          "beside": [
+            {
+              "subjects": [
+                "biologie"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "geographie"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT04"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "physik"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT02",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "blocks": [
+                {
+                  "id": "sciences",
+                  "name": "Naturwissenschaften",
+                  "ects": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "NWT15-BNWT01",
+                      "NWT15-BNWT03"
+                    ]
+                  }
+                },
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ersatzleistung",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "NWT15-BNWT04",
+                      "NWT-ERSATZ"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "technology",
+          "name": "Technik",
+          "ects": {
+            "min": 57,
+            "max": 57
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NWT15-BNWT05",
+              "NWT15-BNWT06",
+              "NWT15-BNWT07",
+              "NWT15-BNWT08",
+              "NWT15-BNWT10"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NWT15-BNWT09"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NWT15-BA"
+            ]
+          }
+        }
+      ],
+      "thesis": "NWT15-BA",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 15,
+          "blocks": [
+            "sciences"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "sciences"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "NWT15-BNWT05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "NWT15-BNWT06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NWT15-BNWT08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NWT15-BNWT10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "NWT15-BNWT09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "NWT15-BNWT10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "NWT15-BNWT07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "NWT15-BA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "NWT15-BNWT01",
+        "NWT15-BNWT02",
+        "NWT15-BNWT03",
+        "NWT15-BNWT04",
+        "NWT15-BNWT05",
+        "NWT15-BNWT06",
+        "NWT15-BNWT07",
+        "NWT15-BNWT08",
+        "NWT15-BNWT09",
+        "NWT15-BNWT10"
+      ],
+      "note": "PO 2025 gives BNWT01-BNWT10 to other modules, so this catalog prefixes its codes with NWT15-; the handbook prints them without."
+    },
+    {
+      "id": "planTotals",
+      "modules": [],
+      "note": "Tabelle 1 prints the totals 27/15/15/12/12 for semesters 1+2 to 6, but its columns and Abb. 1 add up to 15/12/15/12/12/15 (81 either way)."
+    },
+    {
+      "id": "didacticsCredits",
+      "modules": [
+        "NWT15-BNWT05"
+      ],
+      "note": "Of the 9 CP Fachdidaktik 3 CP lie in BNWT05."
+    },
+    {
+      "id": "physicsReplacement",
+      "modules": [
+        "NWT-ERSATZ"
+      ],
+      "note": "The handbook (1.2.D, PDF pp. 4-5) describes the replacement with Chemie without a title or code of its own: ALAP of Chemie, or 6 CP of free NwT modules from its chapter 5. The catalog has one entry for both, graded as the science it replaces."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "NwT needs Biologie, Chemie, Geographie or Physik as the other subject (studied at the same time or before).",
+      "source": "BT § 3 Abs. 1 S. 2 (AmtlBek 15/2015, S. 565)"
+    },
+    {
+      "note": "With Chemie, BNWT04 here or PLA in Chemie; the other subject takes a replacement (here ALAP of Chemie or free NwT modules, 6 CP; in Chemie ALAP).",
+      "source": "MHB 1.2.D (PDF pp. 4-5)"
+    },
+    {
+      "note": "The switch to PO 2025 had to be requested by 31.03.2026.",
+      "source": "AmtlBek 9/2025, S. 185"
+    },
+    {
+      "note": "No Orientierungsprüfung and no Zwischenprüfung in the B.Ed.",
+      "source": "AT § 6d"
+    },
+    {
+      "note": "The Studienfachberatung invites students to a talk who haven't reached 18 CP from BNWT01 to BNWT04 by the end of the 5th Fachsemester.",
+      "source": "BT 2015 § 5c"
+    },
+    {
+      "note": "Up to 6 additional CP as Vorleistungen Masterstudium.",
+      "source": "BT § 3 Abs. 3 (AmtlBek 19/2020, S. 350); AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
