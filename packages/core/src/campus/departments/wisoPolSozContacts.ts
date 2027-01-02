@@ -67,6 +67,12 @@ export const WISO_POL_SOZ_CONTACTS: readonly Contact[] = [
         room: "Zi. 009",
         for: ["master"],
       },
+      {
+        name: "CMEPS-Assistenz",
+        role: "Organisatorisches im M.A. CMEPS",
+        email: "cmeps-assistant@ifp.uni-tuebingen.de",
+        for: ["master"],
+      },
     ],
     web: `${IFP}/studium/studienberatung/studienberatung-des-ifp/`,
     source: { url: `${IFP}/studium/studienberatung/studienberatung-des-ifp/`, checked: CHECKED },

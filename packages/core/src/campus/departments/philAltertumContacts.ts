@@ -112,6 +112,19 @@ export const PHIL_ALTERTUM_CONTACTS: readonly Contact[] = [
         email: "harald.floss@uni-tuebingen.de",
         phone: "+49 7071 29-78916",
       },
+      {
+        name: "Doris Schuller, M.A.",
+        role: "M.A. Archäologie des Mittelalters und der Neuzeit, nach Vereinbarung",
+        email: "doris.schuller@uni-tuebingen.de",
+        phone: "+49 7071 29-74363",
+        for: ["master"],
+      },
+      {
+        name: "M.A. Archaeology",
+        role: "Fragen zum Programm",
+        email: "archaeology-master@ifu.uni-tuebingen.de",
+        for: ["master"],
+      },
     ],
     email: "joerg.petrasch@uni-tuebingen.de",
     phone: "+49 7071 29-75456",
@@ -119,7 +132,12 @@ export const PHIL_ALTERTUM_CONTACTS: readonly Contact[] = [
     source: { url: `${UFG}/studium/studienberatung/`, checked: CHECKED },
   },
   philPruefungsamt("ufg", [
-    { name: "Angelika Hutt", role: "Ur- und Frühgeschichte", phone: "+49 7071 29-76859", room: "Raum 1.03" },
+    {
+      name: "Angelika Hutt",
+      role: "Ur- und Frühgeschichte, Archaeology",
+      phone: "+49 7071 29-76859",
+      room: "Raum 1.03",
+    },
   ]),
   {
     id: "ufg-fachschaft",

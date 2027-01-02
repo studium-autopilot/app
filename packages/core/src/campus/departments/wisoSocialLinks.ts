@@ -46,6 +46,22 @@ export const WISO_SOCIAL_LINKS: readonly Portal[] = [
   ),
   deptLink(
     "politikwissenschaft",
+    "cmeps-studium",
+    "M.A. CMEPS",
+    "Seite des Studiengangs mit der American University in Cairo",
+    "https://cmeps.eu/",
+    ["master"],
+  ),
+  deptLink(
+    "politikwissenschaft",
+    "cmeps-faq",
+    "FAQ CMEPS",
+    "Kairo-Semester, Kosten, Visum (auf Englisch)",
+    "https://cmeps.eu/faq-2/",
+    ["master"],
+  ),
+  deptLink(
+    "politikwissenschaft",
     "lehramt",
     "Lehramt Politikwissenschaft",
     "B.Ed. und M.Ed. Ordnungen und Infos",

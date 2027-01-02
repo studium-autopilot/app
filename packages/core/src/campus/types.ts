@@ -71,10 +71,13 @@ export interface Contact {
   id: string;
   /** The department whose students this is for (`wiwi`: the Fachbereich's offices and pages); absent: the university's, for everyone. */
   department?: string;
+  /** The degrees this is for; absent: everyone's. */
+  for?: readonly Degree[];
   name: string;
   /** What a student comes here for, a few words. */
   about: string;
-  address: Address;
+  /** Absent where the office names no building to visit (a state office that answers by phone). */
+  address?: Address;
   /** Building part, floor or room of the office ("3. OG", "Büro 113"). */
   room?: string;
   hours: readonly OfficeHours[];
@@ -104,9 +107,16 @@ export interface Portal {
   department?: string;
   name: string;
   about: string;
+  /** The town the whole degree is taught in, where that isn't Tübingen: its plan is on no portal, only there. */
+  at?: string;
   url: string;
   /** Only for these degrees (the Fachbereich's FAQ for Bachelor or Master); none: for everyone. */
   for?: readonly Degree[];
+  /**
+   * What of a student's plan is only in this portal, which the app doesn't read: their lectures (`timetable`) or the university's
+   * exam dates and registration (`exams`). The app's own lists then say so, since an empty day isn't a free one.
+   */
+  holds?: "timetable" | "exams";
   source: Source;
 }
 

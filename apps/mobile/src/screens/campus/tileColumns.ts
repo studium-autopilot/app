@@ -120,6 +120,7 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-pruefungsamt-lehramt", "calendar"],
   ["-pcb-bib", "book"],
   ["-bb-nawi", "book"],
+  ["-campus", "building.columns"],
   ["-studienbeginn", "flag"],
   ["-faq", "questionmark.circle"],
   ["-downloads", "doc.text"],
