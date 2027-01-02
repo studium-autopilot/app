@@ -55,7 +55,7 @@ export function ExamTimeCard({
       pills: examPills(exam, title, registration, undefined, attempt, procedure?.retake.maxAttempts),
       readiness:
         exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
-      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today, attempt),
+      withdrawBy: withdrawDay(procedure, study, exam, registration.registered, today),
     };
   });
   const shared = cardShared(rows, time.exams);

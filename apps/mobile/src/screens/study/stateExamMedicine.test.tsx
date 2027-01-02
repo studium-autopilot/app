@@ -5,9 +5,11 @@
 import {
   berlinToUtc,
   bundledCatalog,
+  examOverview,
   formsGesamtnote,
   overallGrade,
   profileInCatalog,
+  stateExamApplications,
   stateExamEvents,
   type Exam,
   publishedCalendar,
@@ -32,11 +34,13 @@ import { emptyWeekText } from "../../../widgets/today";
 import { createStudyView, type StudyInput } from "../../services/studyView";
 import { elsewhereText, facultyExamines, planElsewhere } from "../model/planElsewhere";
 import { chipLabel } from "../dates/calendarModel";
+import { applicationAction, applyDay, withStateDates } from "../dates/ExamRow";
 import { examLabel } from "../model/moduleNames";
 import { comesNext } from "../onboarding/ArrivalCover";
 import { weeksText } from "../model/events";
 import { nextExamLabel, oralWeeksFirst } from "../today/examTile";
 import { standingTile } from "../today/gradeTile";
+import { Txt } from "../../ui";
 import { GradeCard } from "./GradeCard";
 import { journeyView, type MilestoneName } from "./journeyModel";
 import { journeySteps } from "./journeySteps";
@@ -288,6 +292,27 @@ it("lists the M1's application and days for a student of medicine, and none for 
   );
   expect(view.study(given)).toBe(study);
   expect(createStudyView().study(input("ecoba-po2023")).events).toEqual([]);
+});
+
+it("Prüfungen names the M1's application first, then the exam it opens, and no later one's day on that", () => {
+  const page = (today: string) => {
+    const study = createStudyView().study({ ...input("stex-humanmedizin-po2016"), today });
+    const overview = examOverview(study, today);
+    const exams = overview.outsidePeriods;
+    const open = stateExamApplications(study, today);
+    const rows = exams.map((exam) => ({ exam, view: <Txt key={exam.event.id}>{exam.event.title}</Txt> }));
+    const views = rows.map(({ view }) => view);
+    return {
+      first: applicationAction(open, exams[0] ?? null, today),
+      text: renderUi(<>{withStateDates(rows, views, study, today)}</>).text(),
+      days: exams.map((exam) => applyDay(exam, overview, open)),
+    };
+  };
+  const { first, text, days } = page("2027-01-04");
+  expect(first).toEqual({ text: "Antrag auf Zulassung: M1 in 6 Tagen", warn: true });
+  expect(text).toMatch(/Antrag auf Zulassung: M1.*in 6 Tagen.*M1 schriftlich, 1. Tag/);
+  expect(days).toEqual(["2027-01-10", null]);
+  expect(page("2027-01-12")).toMatchObject({ first: null, days: [null, null] });
 });
 
 it("ends the first start without promising a timetable the login doesn't bring", () => {

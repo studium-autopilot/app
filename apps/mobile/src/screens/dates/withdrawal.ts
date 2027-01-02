@@ -6,11 +6,12 @@ import {
   catalogModule,
   daysBetween,
   examForm,
+  stateOf,
   withdrawalDeadline,
   type Exam,
   type ExamProcedure,
   type IsoDate,
-  type ProgrammeCatalog,
+  type StudyData,
 } from "@studium-autopilot/core";
 import { shortDate } from "../../ui/text";
 
@@ -20,14 +21,14 @@ import { shortDate } from "../../ui/text";
  */
 export function withdrawDay(
   procedure: ExamProcedure | null,
-  catalog: ProgrammeCatalog,
+  { catalog, modules }: Pick<StudyData, "catalog" | "modules">,
   exam: Exam,
   registered: boolean,
   today: IsoDate,
-  attempt: number | undefined,
 ): IsoDate | null {
   if (!procedure || !registered || !exam.open || exam.interimTest || exam.estimated) return null;
   const form = examForm((exam.moduleCode && catalogModule(catalog, exam.moduleCode)?.assessment) || "");
+  const attempt = exam.moduleCode ? stateOf(modules, exam.moduleCode)?.attempt : undefined;
   const day = withdrawalDeadline(procedure, exam.date, form, attempt);
   return day && day >= today ? day : null;
 }
