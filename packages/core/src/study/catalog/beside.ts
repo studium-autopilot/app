@@ -4,17 +4,29 @@
  * the sums and the model plan too, whose slots name the modules the variant makes compulsory. Without a second subject the block
  * keeps the choice. Modules that no longer apply stay in the catalog, so what a student stored for one is still shown.
  */
+import type { ModuleCode } from "../../moduleCode";
 import type { Block, BlockId, ModelPlanEntry, ProgrammeCatalog, TrackRules } from "../rules/types";
 
+/** What fills a slot of the plan: a compulsory module or a block to choose from, with the ECTS it still needs. */
+interface Filling {
+  fill: { kind: "module"; code: ModuleCode } | { kind: "block"; blocks: readonly BlockId[] };
+  ects: number;
+}
+
 /** The plan with `blocks` in the slots of block `id`, in their order, spread over slots where they must; not what it names already. */
-function planned(plan: TrackRules["modelPlan"], id: BlockId, blocks: readonly Block[], part: ProgrammeCatalog) {
+function planned(
+  plan: TrackRules["modelPlan"],
+  id: BlockId,
+  blocks: readonly Block[],
+  part: ProgrammeCatalog,
+): TrackRules["modelPlan"] {
   const named = new Set(plan.flatMap((entry) => (entry.kind === "module" ? [entry.code] : [])));
-  const left = blocks.flatMap(({ id: own, pool, ects }) =>
+  const left = blocks.flatMap(({ id: own, pool, ects }): Filling[] =>
     pool.kind === "modules"
       ? part.modules
           .filter(({ code }) => pool.codes.includes(code) && !named.has(code))
-          .map(({ code, ects: size }) => ({ fill: { kind: "module" as const, code }, ects: size }))
-      : [{ fill: { kind: "block" as const, blocks: [own] }, ects: ects.max }],
+          .map(({ code, ects: size }) => ({ fill: { kind: "module", code }, ects: size }))
+      : [{ fill: { kind: "block", blocks: [own] }, ects: ects.max }],
   );
   return plan.flatMap((entry): ModelPlanEntry[] => {
     if (entry.kind === "module" || entry.blocks.join() !== id) return [entry];
