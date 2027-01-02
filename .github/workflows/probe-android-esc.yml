@@ -1,0 +1,73 @@
+# A test of its own branch only (never merged): the app in an emulator against servers on the same machine.
+name: Probe, Esc in Android's sheets
+on:
+  push:
+    branches: [probe/android-esc]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - id: key
+        run: echo "key=apk-$(git ls-tree HEAD apps/mobile packages pnpm-lock.yaml | sha256sum | cut -c1-20)" >> "$GITHUB_OUTPUT"
+      - id: apk
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: apk, key: "${{ steps.key.outputs.key }}" }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", cache: pnpm }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        env: { EXPO_PUBLIC_SA_DEBUG: "1" }
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          pnpm install --frozen-lockfile
+          cd apps/mobile && npx expo prebuild --platform android --clean --no-install
+          cd android && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          mkdir -p ../../../apk; built=app/build/outputs/apk/release/app-release.apk
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -q && cp $built ../../../apk/after.apk
+          # The same app with the module as it was.
+          git -C ../../.. checkout -q 9db28c14 -- apps/mobile/modules/hardware-keys
+          rm -f ../modules/hardware-keys/android/src/main/java/io/github/pdotwalt/studiumautopilot/hardwarekeys/SheetEscape.kt
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -q && cp $built ../../../apk/before.apk
+          sha256sum ../../../apk/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: apk, path: apk, retention-days: 3 }
+  emulator:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: |
+          gh run download ${{ github.run_id }} -n apk -D . -R ${{ github.repository }}
+          ls -l *.apk
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: The emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          mkdir -p out
+          export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | sdkmanager emulator platform-tools "$image" > /dev/null 2>&1
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n probe -k "$image" --force > /dev/null
+          printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=420\n' >> $ANDROID_AVD_HOME/probe.avd/config.ini
+          emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15
+          adb root > /dev/null; adb wait-for-device; sleep 3
+          for k in $(adb shell ime list -s | tr -d '\r'); do adb shell pm disable-user --user 0 ${k%%/*}; done
+          for a in before after; do timeout 900 bash probe/esc.sh ${{ matrix.api }} $a; done
+          cat out/*/results.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "out-${{ matrix.api }}", path: out, retention-days: 7 }
