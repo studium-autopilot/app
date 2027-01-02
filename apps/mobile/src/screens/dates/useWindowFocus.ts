@@ -11,7 +11,8 @@ import { rowTop, useLayout } from "../../ui";
 export function useWindowFocus() {
   const { ab } = useLocalSearchParams<{ ab?: string }>();
   const { top: insetTop } = useSafeAreaInsets();
-  const top = rowTop(insetTop, useLayout().regular);
+  const top = useRef(0);
+  top.current = rowTop(insetTop, useLayout().regular);
   const scroll = useRef<ScrollViewInstance | null>(null);
   const group = useRef<HostInstance | null>(null);
   const waiting = useRef(ab === "laeuft");
@@ -20,7 +21,7 @@ export function useWindowFocus() {
     if (!waiting.current || !group.current || !content) return;
     waiting.current = false;
     group.current.measureLayout(content, (_x, y) =>
-      scroll.current?.scrollTo({ y: Math.max(0, y - top), animated: true }),
+      scroll.current?.scrollTo({ y: Math.max(0, y - top.current), animated: true }),
     );
   };
   // A link while the page is open: the group is laid out already.
