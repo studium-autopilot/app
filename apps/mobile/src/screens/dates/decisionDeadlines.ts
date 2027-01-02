@@ -13,11 +13,12 @@ import {
   type ExamProcedure,
   type IsoDate,
   type Registration,
+  type WithdrawalDay,
 } from "@studium-autopilot/core";
 
 export type DecisionDeadline =
   | { kind: "registration"; date: IsoDate; window: Registration; sitting: "main" | "resit" | null; exam: Exam | null }
-  | { kind: "withdrawal"; date: IsoDate; exam: Exam }
+  | { kind: "withdrawal"; date: IsoDate; exam: Exam; by: WithdrawalDay }
   | { kind: "disadvantage"; date: IsoDate; exam: Exam; weeks: number };
 
 export interface DeadlineInput {
@@ -28,7 +29,7 @@ export interface DeadlineInput {
   /** Whether the student said they registered for the exam (module "angemeldet"). */
   registered: (exam: Exam) => boolean;
   /** The last day to withdraw from the exam, null where there is none (`withdrawDay`). */
-  withdrawBy: (exam: Exam) => IsoDate | null;
+  withdrawBy: (exam: Exam) => WithdrawalDay | null;
 }
 
 /** A Staatsprüfung's papers are written at the start of March or September; its oral part follows from June or January (Landesjustizprüfungsamt). */
@@ -65,8 +66,8 @@ export function decisionDeadlines({
     out.push({ kind: "registration", date: day, window, sitting: null, exam });
   }
   for (const exam of exams) {
-    const day = withdrawBy(exam);
-    if (day) out.push({ kind: "withdrawal", date: day, exam });
+    const by = withdrawBy(exam);
+    if (by) out.push({ kind: "withdrawal", date: by.day, exam, by });
   }
   // The next exam whose application day is still ahead: for one closer than that, the "soll" has passed. Each exam by its own
   // general part's weeks, where it dates the application.

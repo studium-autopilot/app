@@ -16,6 +16,7 @@ import {
   type ModuleStatus,
   type StudyData,
   type StudyEvent,
+  type WithdrawalDay,
 } from "@studium-autopilot/core";
 import { withdrawDay } from "./withdrawal";
 
@@ -32,7 +33,7 @@ export interface AlmaRegistration {
   /** The module's status now, which the switch changes. */
   status: ModuleStatus;
   /** While registered and before the exam: the last day to withdraw without a reason, where the rules give one for the date. */
-  withdrawBy: IsoDate | null;
+  withdrawBy: WithdrawalDay | null;
   /** The module has a Haupttermin exam still ahead, which a Nachholtermin as its sitting would hide (`withdrawPatch`). */
   mainExamAhead: boolean;
 }

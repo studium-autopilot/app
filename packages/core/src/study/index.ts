@@ -214,6 +214,7 @@ export {
   retakeDeadline,
   withdrawalDeadline,
   type ExamForm,
+  type WithdrawalDay,
 } from "./regulations/examDates";
 export { examProcedureOf, generalPart, studyRulesOf } from "./regulations/registry";
 export {
