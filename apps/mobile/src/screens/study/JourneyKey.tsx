@@ -20,7 +20,8 @@ export function JourneyKey({ states, extra }: { states: readonly DiamondState[];
   const theme = useTheme();
   const { colors } = theme;
   const shown = KEY.filter((item) => states.includes(item.state));
-  const diamonds = shown.length >= 2 ? shown : [];
+  // One look alone needs no key, except the grey one: only the word says that a result is missing here, not that it was missed.
+  const diamonds = shown.length >= 2 || states.includes("unentered") ? shown : [];
   if (!diamonds.length && !extra) return null;
   const spoken = [
     diamonds.length ? `Rauten: ${diamonds.map((item) => item.label).join(", ")}` : null,

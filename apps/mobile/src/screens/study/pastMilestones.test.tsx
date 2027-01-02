@@ -50,7 +50,7 @@ describe("a past milestone of a student who entered no results", () => {
       ["allExams", "unentered"],
     ]);
     for (const milestone of view.milestones) expect(spokenDetail(milestone)).toContain("nicht eingetragen");
-    expect(key).not.toContain("verpasst");
+    expect(key).toBe("nicht eingetragen");
     expect(markers.map((marker) => marker.state)).not.toContain("missed");
     expect(markers.find((marker) => marker.label === "degree")?.state).toBe("unentered");
   });
