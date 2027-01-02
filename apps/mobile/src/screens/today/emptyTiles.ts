@@ -1,5 +1,4 @@
 /** What Heute's tiles say when they have nothing to show: that there is nothing, or that the app doesn't know yet (`missingData`). */
-import { learningTile, type PlanTotals } from "../learning/todayModel";
 import type { MissingData } from "./dataState";
 
 export const NOT_LOADED = "Noch nicht geladen";
@@ -13,19 +12,4 @@ export function noDeadline(missing: MissingData & { login: boolean }): { value: 
 /** No exam with a date: the exam plan, once it was loaded, doesn't have it yet. */
 export function noExam(missing: Pick<MissingData, "central">): string {
   return missing.central ? NOT_LOADED : "Termin folgt";
-}
-
-/**
- * `learningTile`, which without the chapter lists of the central data can't say that nothing is planned, and before the student
- * said where they stand (`asks`) has nothing to say but that.
- */
-export function learnTile(
-  plan: PlanTotals,
-  cards: number,
-  missing: Pick<MissingData, "central">,
-  asks = false,
-): { value: string; sub?: string } {
-  const idle = !plan.today.length && plan.spent === 0 && cards === 0;
-  if (idle && missing.central) return { value: NOT_LOADED };
-  return idle && asks ? { value: "einrichten", sub: "Wo stehst du?" } : learningTile(plan, cards);
 }

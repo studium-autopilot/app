@@ -20,5 +20,4 @@ export { SemesterColumns } from "./SemesterColumns";
 export { SlotMeter } from "./SlotMeter";
 export { StyleLegend, StyleSample } from "./StyleLegend";
 export { useScrub } from "./useScrub";
-export { WeekBox } from "./WeekBox";
 export { WeekGridView } from "./WeekGridView";

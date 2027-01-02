@@ -19,6 +19,5 @@ export { TAP_SLOP } from "./scrub";
 export { openRegistrationAction, seasonAction } from "./seasonAction";
 export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./SemesterColumns";
 export { parallelEntries, roomStyleFor } from "./weekBoxes";
-export type { WeekLook } from "./WeekBox";
 export { sessionStyle, styleLegend } from "./weekLegend";
 export { hourAtSize } from "./weekPlacement";

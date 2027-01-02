@@ -153,9 +153,6 @@ export const OBSIDIAN_TINT = {
   dark: { lecture: 0.28, outlined: 0.12, exception: 0.12, chip: 0.17, soft: 0.13, row: 0.05 },
 } as const;
 
-/** The deadline tile's fill on the card: 8 % of the amber. */
-export const OBSIDIAN_TILE_TINT = 0.08;
-
 /**
  * A week box's second line (room, kind): `--eba-ev-raum`, the muted text with this share of the text colour, which the template
  * chose so that the line stands 4.5:1 on every lecture's fill.
@@ -164,9 +161,3 @@ export const OBSIDIAN_ROOM_SHARE: Readonly<Record<Scheme, number>> = { light: 0.
 
 /** A calendar chip's label: its kind's colour with 18 % of the text colour (`.eba-kal-ev`). */
 export const OBSIDIAN_CHIP_TEXT_SHARE = 0.82;
-
-/**
- * The semester strip's weeks, each a share of a colour on the card (`.eba-wochen i`): lecture weeks the accent's text tone,
- * exam weeks `bad`, the break `info`, lecture-free weeks the text colour. Weeks behind keep 38 % of that (`opacity: .38`).
- */
-export const OBSIDIAN_STRIP = { lecture: 0.48, exam: 0.3, break: 0.3, free: 0.07, past: 0.38 } as const;
