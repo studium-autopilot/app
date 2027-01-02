@@ -25,7 +25,12 @@ describe("a programme's name on its key", () => {
 });
 
 describe("the list on the ground", () => {
-  const first = layNames(["A", "B", "C"].map((name) => programme(name)), measure, 1, null);
+  const first = layNames(
+    ["A", "B", "C"].map((name) => programme(name)),
+    measure,
+    1,
+    null,
+  );
 
   it("runs from the far end to the student, and the anchor lies where this week does", () => {
     expect(first.rows.map((row) => row.key)).toEqual(["A", "B", "C"]);

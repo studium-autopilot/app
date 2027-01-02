@@ -25,7 +25,7 @@ export function faceOf(
     return {
       side: record(api, (canvas, paint) => {
         for (const box of boxes) {
-          paint.setColor(api.Color(ink.box(box.look, box.colour).side));
+          paint.setColor(api.Color(ink.box(box.look, box.colour, box.past).side));
           canvas.drawRRect(rounded(box, scale, height, 0), paint);
         }
       }),
@@ -82,7 +82,7 @@ function drawTop(
   how: { ink: WorldInk; fonts: WorldFonts; scale: number; height: number; words: boolean; lit: boolean },
 ): void {
   const { ink, fonts, scale, height, words, lit } = how;
-  const own = ink.box(box.look, box.colour);
+  const own = ink.box(box.look, box.colour, box.past);
   const look = lit ? { ...own, top: own.lit, lead: ROAD.light, room: ROAD.lightSoft } : own;
   const whole = rounded(box, scale, height, 0);
   if (look.edge) {
@@ -116,17 +116,14 @@ function drawTop(
     canvas.drawRRect(rounded(box, scale, height, 0.5), line);
   }
   if (!words) return;
-  for (const bar of box.bars) {
-    paint.setColor(api.Color(ink.module(bar.colour)));
-    canvas.drawRRect(
-      rounded({ x: box.x + bar.x, y: box.y + bar.y, width: 3, height: bar.height }, scale, height, 0),
-      paint,
-    );
-  }
   for (const line of box.lines) {
-    const colour = { lead: look.lead, room: look.room, change: ink.change, text: ink.number, muted: ink.name }[
-      line.tone
-    ];
+    const colour = {
+      lead: look.lead,
+      room: look.room,
+      change: ink.change,
+      text: box.past ? ink.name : ink.number,
+      muted: ink.name,
+    }[line.tone];
     paint.setColor(api.Color(lit && line.tone === "text" ? look.lead : colour));
     const face = line.bold ? "bold" : "regular";
     const room = line.room - (line.marked ? MARK + 2 : 0);

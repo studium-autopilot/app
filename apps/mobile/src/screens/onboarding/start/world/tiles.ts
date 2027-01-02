@@ -8,6 +8,7 @@ const WORDS = 2;
 
 const same = (a: RoadBox, b: RoadBox): boolean =>
   a.look === b.look &&
+  a.past === b.past &&
   a.colour === b.colour &&
   Math.abs(a.x - b.x) + Math.abs(a.width - b.width) + Math.abs(a.y - b.y) + Math.abs(a.height - b.height) < 1 &&
   a.lines.map((line) => line.text).join() === b.lines.map((line) => line.text).join();

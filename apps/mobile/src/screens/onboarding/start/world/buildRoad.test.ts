@@ -1,0 +1,89 @@
+import { addDays } from "@studium-autopilot/core";
+import { describe, expect, it } from "vitest";
+import { road, session, timetable, TODAY } from "./fixtures";
+import type { Road, RoadBox } from "./roadModel";
+
+const weekOf = (built: Road, index: number) => built.weeks.find((week) => week.index === index);
+const text = (box: RoadBox | undefined) => box?.lines.map((line) => line.text).join(" ");
+
+describe("the road of a semester", () => {
+  const built = road();
+
+  it("has every week of the semester and today on its day", () => {
+    expect(built.semester).toBeGreaterThan(20);
+    expect(weekOf(built, 0)?.monday).toBe("2026-11-09");
+    expect(weekOf(built, 0)?.days.map((day) => [day.number, day.today])).toEqual([
+      ["9", false],
+      ["10", false],
+      ["11", true],
+      ["12", false],
+      ["13", false],
+    ]);
+    expect(built.weeks.map((week) => week.index)).toEqual(built.weeks.map((_, i) => i + (built.weeks[0]?.index ?? 0)));
+  });
+
+  it("lays each lecture on its day, later ones nearer to the student", () => {
+    const boxes = weekOf(built, 1)?.boxes ?? [];
+    expect(boxes.map(text)).toHaveLength(4);
+    const [early, late] = [boxes.find((box) => box.x < 68), boxes.find((box) => box.x > 4 * 68)];
+    expect(text(early)).toMatch(/Beispiel/);
+    expect(late?.y).toBeGreaterThan((early?.y ?? 0) + (early?.height ?? 0));
+    for (const box of boxes) expect(box.y + box.height).toBeLessThanOrEqual(built.depth * 68);
+  });
+
+  it("draws the days gone by of this week paler, and no other week's", () => {
+    expect(weekOf(built, 0)?.boxes.map((box) => box.past)).toEqual([true, true, false, false]);
+    expect(weekOf(built, 1)?.boxes.some((box) => box.past)).toBe(false);
+  });
+
+  it("says where a time without lectures begins, once", () => {
+    expect(built.weeks.flatMap((week) => week.word ?? [])).toEqual(
+      expect.arrayContaining(["Weihnachtspause", "vorlesungsfrei"]),
+    );
+    const words = built.weeks.slice(0, built.semester).filter((week) => week.word === "Weihnachtspause");
+    expect(words).toHaveLength(1);
+  });
+
+  it("turns a session that is off over from how it was planned", () => {
+    const off = timetable.sessions.map((one) =>
+      one.seriesId === "probe" && one.date === "2026-11-12" ? { ...one, status: "cancelled" as const } : one,
+    );
+    const now = weekOf(road({ timetable: { ...timetable, sessions: off }, asPlanned: timetable }), 0)?.boxes ?? [];
+    expect(now.map((box) => box.planned?.look ?? null)).toEqual([null, null, "lecture", null]);
+    expect(now[2]).toMatchObject({ look: "change", changed: true });
+    expect(text(now[2])).toContain("aus");
+  });
+
+  it("makes a tile of each strip where sessions share a box", () => {
+    const beside = ["beispiel", "probe", "muster"].map((id) => session(id, "2026-11-18", "10:15", "13:45"));
+    const boxes = weekOf(road({ timetable: { ...timetable, sessions: beside }, measure: timetable }), 1)?.boxes ?? [];
+    expect(boxes.length).toBeGreaterThan(1);
+    expect(new Set(boxes.map((box) => box.x)).size).toBe(1);
+    boxes.slice(1).forEach((box, i) => {
+      const over = boxes[i];
+      expect(box.y).toBeCloseTo((over?.y ?? 0) + (over?.height ?? 0) + 1);
+    });
+  });
+
+  it("stands a flag on its day, an earlier hour further up", () => {
+    const flag = (minute: number) => ({ date: addDays(TODAY, 1), kind: "deadline" as const, minute });
+    const [early, late] = weekOf(road({ flags: [flag(600), flag(1000)] }), 0)?.flags ?? [];
+    expect(early?.column).toBe(3);
+    expect(early?.up).toBeGreaterThan(late?.up ?? 1);
+  });
+});
+
+describe("a road before its hours are known", () => {
+  it("says what kinds of things will lie there, and never a course", () => {
+    const words = weekOf(road({ timetable: null, sample: "said" }), 0)?.boxes.map(text) ?? [];
+    expect(words.length).toBeGreaterThan(5);
+    for (const word of words) expect(word).toMatch(/^(Vorlesung|Übung|Seminar|Tutorium|Abgabe)$/);
+  });
+
+  it("lays the semester's modules side by side where no hours are published", () => {
+    const modules = ["Beispielkunde", "Musterlehre"].map((name, i) => ({ name, colour: i + 1 }));
+    const built = road({ timetable: null, modules });
+    expect(built.dated).toBe(false);
+    expect(weekOf(built, 0)?.boxes.map((box) => box.of)).toEqual(["Beispielkunde", "Musterlehre"]);
+  });
+});

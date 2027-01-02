@@ -26,7 +26,6 @@ function box(look: RoadBox["look"], text: string): RoadBox {
     look,
     colour: 2,
     lines: [line],
-    bars: [],
   } as RoadBox;
 }
 
