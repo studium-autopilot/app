@@ -113,7 +113,7 @@ describe("a title", () => {
 
 it.each(["Di/", "Di, ", "Raum 1 ", "[", "-", "20.10., ", "Tutor: A "])("reads a long run of %s at once", (piece) => {
   const long = piece.repeat(200_000 / piece.length);
-  const start = performance.now();
+  const start = Date.now();
   read(`Gruppe 3: Dienstag 10 Uhr ${long}`, `Dienstag 10 - 12 ${long}`);
-  expect(performance.now() - start).toBeLessThan(1000);
+  expect(Date.now() - start).toBeLessThan(1000);
 });
