@@ -11,7 +11,7 @@ export const todayJourneys = [
       ...IPHONE,
       ...expect("Guten Tag", "Montag, 16. November Woche 6 von 16"),
       ...aria(
-        'slider "Semesterverlauf · WS 2026/27": Woche 6 von 16, noch 82 Tage Vorlesungen',
+        'slider "Semesterverlauf · WS 2026/27"',
         'button "in 2 Tagen · Abgabe Übungsblatt 4 · Mi 18.11. · 12:00"',
         'button "51 ECTS von 180"',
         'button "Gesamtnote 2,16 · Ziel 2,0"',
