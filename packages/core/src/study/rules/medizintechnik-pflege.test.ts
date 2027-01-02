@@ -86,8 +86,9 @@ describe("B.Sc. Medizintechnik", () => {
     }
   });
 
-  it("ends the older POs, and admits to the thesis by the CP of the first four semesters", () => {
+  it("starts and ends each PO on its day, and admits to the thesis by the CP of the first four semesters", () => {
     const rules = [2020, 2024, 2025].map((year) => studyRulesOf(`bsc-medizintechnik-po${year}`));
+    expect(rules.map((rule) => rule?.po.from)).toEqual(["WS 2020/21", "WS 2024/25", "WS 2025/26"]);
     expect(rules.map((rule) => rule?.po.until)).toEqual(["2029-09-30", "2030-09-30", null]);
     expect(rules.map((rule) => rule?.thesis?.admission?.ects)).toEqual([126, 120, 120]);
   });
@@ -152,6 +153,13 @@ describe("B.Sc. Pflege", () => {
       // Six working days before a Monday, neither Saturdays nor Sundays counted.
       expect(withdrawalDeadline(procedure, "2027-02-01", "oral")).toBe("2027-01-22");
       expect(procedure.retake).toMatchObject({ withinSemesters: [], maxAttempts: 3 });
+      expect(procedure.passing).toMatchObject({ averageDecimals: 2, averageCut: true });
+      expect(procedure.inspection.withinWeeks).toBe(4);
     }
+    const validity = [po2020, po2025].map((catalog) => studyRulesOf(catalog.id)?.po);
+    expect(validity).toMatchObject([
+      { from: "WS 2020/21", until: "2031-09-30" },
+      { from: "WS 2025/26", until: null },
+    ]);
   });
 });
