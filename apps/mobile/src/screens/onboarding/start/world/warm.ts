@@ -11,6 +11,7 @@ import type { WorldView } from "./view";
 import type { NameList } from "./names";
 import type { WorldPaints } from "./paints";
 import type { Look } from "../ground/useLook";
+import { ownPaints } from "./ownPaints";
 import { closeShot, namesShot, shotOf, type Frame } from "./shots";
 
 /** A picture that will be on the screen: a road, and how it is looked at then. */
@@ -23,14 +24,6 @@ interface Coming {
 const LONGEST = 2500;
 let runtime: WorkletRuntime | null = null;
 
-/** Paints are set anew while a picture is drawn: another thread needs its own. */
-function own<T>(of: T): T {
-  if (typeof of !== "object" || of === null) return of;
-  if ("setAlphaf" in of && "copy" in of) return (of as unknown as { copy: () => T }).copy();
-  if (Object.getPrototypeOf(of) !== Object.prototype) return of;
-  return Object.fromEntries(Object.entries(of).map(([key, value]) => [key, own(value)])) as T;
-}
-
 /**
  * Draws pictures that come later, on a thread of their own and where nobody sees them. The first drawing that needs a shader has to
  * wait until the system has compiled it, and the screen with it: at the very first start the mark stood still for up to three
@@ -42,7 +35,7 @@ function warm(pictures: readonly Coming[], paints: WorldPaints): Promise<void> {
   runtime ??= createWorkletRuntime({ name: "ground" });
   const on = runtime;
   const density = PixelRatio.get();
-  const mine = own(paints);
+  const mine = ownPaints(paints, Skia);
   return new Promise((resolve) => {
     // A picture that can't be drawn there is drawn for the first time on the screen, as before.
     setTimeout(resolve, LONGEST);
@@ -83,9 +76,11 @@ export function firstPicture(
   canvas.clear(paints.sky.getColor());
   canvas.scale(density, density);
   const view = atRest(frame, cam, still ? {} : { open: 0, boxes: 0 });
-  drawRoad(canvas, art, paints, view, 0);
-  drawHaze(canvas, paints, view);
-  if (still) drawTall(canvas, art, paints, view, 0);
+  // The ground may be drawing on its own thread at this moment.
+  const mine = ownPaints(paints, Skia);
+  drawRoad(canvas, art, mine, view, 0);
+  drawHaze(canvas, mine, view);
+  if (still) drawTall(canvas, art, mine, view, 0);
   surface.flush();
   const image = surface.makeImageSnapshot();
   return `data:image/jpeg;base64,${image.encodeToBase64(ImageFormat.JPEG, 93)}`;
