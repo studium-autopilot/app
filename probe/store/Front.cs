@@ -112,11 +112,14 @@ public sealed class Provider : IWidgetProvider {
 }
 
 static class Front {
-  [StructLayout(LayoutKind.Sequential, Size = 40)] struct Input { public int Type; }
+  [StructLayout(LayoutKind.Explicit, Size = 40)] struct Input { [FieldOffset(0)] public int Type; [FieldOffset(8)] public short Key; [FieldOffset(12)] public int Flags; }
   [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
   [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int process);
   public static uint sent;
-  public static bool Allow() { sent = SendInput(1, new Input[1], Marshal.SizeOf(typeof(Input))); return AllowSetForegroundWindow(-1); }
+  public static bool Allow() {
+    sent = SendInput(2, new[] { new Input { Type = 1, Key = 0x1B }, new Input { Type = 1, Key = 0x1B, Flags = 2 } }, Marshal.SizeOf(typeof(Input)));
+    return AllowSetForegroundWindow(-1);
+  }
 }
 
 static class Program {
