@@ -125,8 +125,18 @@ describe("searchProgrammes", () => {
       expect(names(query)).toContain("B.Sc. Economics and Business Administration");
       expect(names(query).at(-1)).toMatch(/Lehramt .* Wirtschaftswissenschaft$/);
     }
+    expect(names("nursing")).toEqual(["B.Sc. Pflege"]);
+    expect(names("medtech")).toEqual(["B.Sc. Medizintechnik"]);
     // The subject as a whole word only: Schulpsychologie is none.
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
+  });
+
+  it("finds the two ways to the Protestant ministry by what a student calls them", () => {
+    const both = ["Diplom Evangelische Theologie", "Kirchlicher Abschluss Evangelische Theologie"];
+    expect(names("Pfarramt")).toEqual(expect.arrayContaining(both));
+    expect(names("ev. Theologie").slice(0, 2)).toEqual(both);
+    expect(names("Kirchliches Examen")[0]).toBe(both[1]);
+    expect(names("Diplom")).toEqual([both[0]]);
   });
 
   it("says how many matches it left out", () => {

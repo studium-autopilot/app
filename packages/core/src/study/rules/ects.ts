@@ -36,6 +36,8 @@ export interface OrientationStatus {
   deadline: IsoDate;
   /** `deadline` counts from a failed part whose semester the app doesn't know: failed earlier than assumed, it is an earlier day. */
   assumed?: true;
+  /** `deadline` is up to this many semesters later for a student who learns an ancient language during the study. */
+  languageSemesters?: number;
   /**
    * Repeat exams written in the first four weeks of the next semester still count to the semester before (BRPO § 26 (6)),
    * which matters for a Nachholtermin right after the deadline.
@@ -236,6 +238,7 @@ function orientation(
     ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
     deadline,
     ...(last.assumed ? { assumed: true as const } : {}),
+    ...(rule.languageSemesters === undefined ? {} : { languageSemesters: rule.languageSemesters }),
     resitGraceUntil: addDays(deadline, 28),
   };
 }

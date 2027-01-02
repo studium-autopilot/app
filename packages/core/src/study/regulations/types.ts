@@ -40,7 +40,11 @@ export interface WithdrawalRule extends Sourced {
   /** The same for an oral exam (BRPO 2021: 6), null where the ordinance has no own rule. */
   oralWorkingDays: number | null;
   saturdayCounts: boolean;
-  /** The rule in words where it holds for some exams only, so no exam gets a date from it. */
+  /** The same for written and oral exams where the ordinance counts calendar days (Medizintechnik: 7); the working days are null then. */
+  calendarDays?: number;
+  /** A retake can't be withdrawn from without a reason, so it gets no day. */
+  retakesBinding?: true;
+  /** The rule in words: where it holds for some exams only (no exam gets a date then), or says more than the numbers. */
   wording?: string;
 }
 
@@ -74,8 +78,8 @@ export interface RetakeRule extends Sourced {
    */
   fromPrevious?: true;
   /**
-   * The deadlines in the ordinance's words where semester counts can't hold them (a time in months, or two cases the app can't
-   * tell apart); `withinSemesters` is then empty, so no retake gets a date.
+   * The deadlines in the ordinance's words where semester counts can't hold them all (a time in months, or two cases the app can't
+   * tell apart); `withinSemesters` then has only the retakes they do hold, so no other gets a date.
    */
   wording?: string;
   /** A retake in the first weeks of the next semester counts for the one before, for the Orientierungsprüfung and the final deadline (BRPO § 26 Abs. 6: 4). */

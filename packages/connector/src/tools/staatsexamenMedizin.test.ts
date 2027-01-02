@@ -5,7 +5,7 @@ import { profileInCatalog } from "../../../core/src/study/catalog/lookup";
 import { bundledCatalog } from "../../../core/src/study/catalog/registry";
 import { studyData } from "../../../core/src/study/testFixtures";
 import { NOTES } from "../notes";
-import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
+import { callTool, demoSnapshotAt, recordOf, testHandler, withAppParts } from "../testing";
 
 const TODAY = "2027-01-02";
 
@@ -14,7 +14,7 @@ async function answer(programme: string, tool: string) {
   const profile = profileInCatalog(catalog, { programme, studyStart: "WS 2026/27", track: "open", leaveSemesters: [] });
   const data = studyData({ catalog, profile, modules: [] });
   const snapshot = {
-    ...(await demoSnapshotAt()),
+    ...withAppParts(await demoSnapshotAt()),
     profile: agentProfile(data, TODAY),
     modules: agentModules(data),
     progress: agentProgress(data, TODAY),
@@ -49,4 +49,24 @@ describe("a student of medicine or dentistry", () => {
     expect(milestones).toContainEqual(expect.objectContaining({ kind: "firstProof", date: "2027-09-30" }));
     expect(milestones).toContainEqual(expect.objectContaining({ kind: "stateExamLatest", part: "Z1" }));
   });
+});
+
+describe("a student of a degree two universities run together", () => {
+  it.each(["overview", "timetable", "dates", "documents"])("is told by %s what may be missing", async (tool) => {
+    expect((await answer("bsc-medizintechnik-po2025", tool)).note).toMatch(
+      /Universität Stuttgart.*C@MPUS.*registered in Alma.*Never call a day without entries free.*without documents/,
+    );
+    const nursing = (await answer("bsc-pflege-po2025", tool)).note;
+    expect(nursing).toMatch(/Hochschule Esslingen.*Praxiseinsätze and files may be missing here/);
+    expect(nursing).not.toMatch(/are in Hochschule|registered in Alma/);
+    expect((await answer("bsc-informatik-po2021", tool)).note ?? "").not.toContain("free");
+  });
+});
+
+it("tells a student of theology what moves the Zwischenprüfung, and never what a missed one means", async () => {
+  const { milestones, orientation, note } = await answer("evtheol-diplom-po2019", "study_progress");
+  expect(orientation).toBeUndefined();
+  expect(milestones).toContainEqual(expect.objectContaining({ kind: "intermediateExam", date: "2029-09-30" }));
+  expect(note).toContain(NOTES.languageSemesters);
+  expect(note).not.toContain(NOTES.intermediateExam);
 });

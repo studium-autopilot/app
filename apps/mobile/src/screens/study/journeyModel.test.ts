@@ -1,5 +1,8 @@
 import {
   bundledCatalog,
+  profileInCatalog,
+  publishedCalendar,
+  studyProgress,
   type Milestone,
   type OrientationKind,
   type OrientationStatus,
@@ -7,6 +10,7 @@ import {
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
+import { milestoneLabel } from "../../ui/text";
 import { journeyView, milestoneLine, milestoneMeta, milestoneOrientation } from "./journeyModel";
 import { onePerDay } from "./milestoneDays";
 
@@ -140,5 +144,34 @@ describe("milestoneLine", () => {
     const view = journeyView(study, prog, "2028-01-01", (kind) => kind);
     expect(view.milestones).toHaveLength(1);
     expect(view.milestones[0]?.state).toBe("option");
+  });
+});
+
+describe("Evangelische Theologie's Zwischenprüfung on the path (invented students)", () => {
+  const catalog = bundledCatalog("evtheol-kirchlicher-abschluss-po2010");
+  const shown = (studyStart: string, today: string) => {
+    const profile = profileInCatalog(catalog, { programme: catalog.id, studyStart, track: "open", leaveSemesters: [] });
+    const study = { catalog, modules: [], courses: [], calendar: publishedCalendar(), profile } as unknown as StudyData;
+    const view = journeyView(study, studyProgress(study, today), today, (kind, _part, index) =>
+      milestoneLabel(catalog, profile.track, kind, index),
+    );
+    return { exam: view.milestones.find((m) => m.kind === "furtherDeadline"), next: view.next };
+  };
+
+  it("says when it is meant for, when it is due and how far the languages move that, in semesters 1 and 6", () => {
+    expect(shown("WS 2026/27", "2027-01-18")).toMatchObject({
+      exam: {
+        title: "Zwischenprüfung",
+        state: "open",
+        detail:
+          "vorgesehen bis 30.09.2028 · spätestens bis 30.09.2029, mit nachgeholten Sprachen bis zu 2 Semester später · 0 / 12 ECTS",
+      },
+      next: "Zwischenprüfung: vorgesehen in 621 Tagen",
+    });
+    expect(shown("SS 2024", "2027-01-18").exam?.detail).toMatch(/^spätestens bis 31\.03\.2027, mit nachgeholten/);
+  });
+
+  it("calls it over, never missed, in semester 9", () => {
+    expect(shown("WS 2022/23", "2027-01-18").exam).toMatchObject({ state: "passed", behind: true });
   });
 });

@@ -32,13 +32,37 @@ export const NOTES = {
     "student that semester too where it ends before the date; after a failed part it can be the same day. The app doesn't know in " +
     "which semester a part was failed and counts from the Studienplan or today: after a failed part never call the date the last " +
     "possible day, say that it can be earlier and that the Prüfungsamt knows it.",
+  languageSemesters:
+    "The date of intermediateExam is the last day for the Zwischenprüfung without languages to catch up on: each of Latinum, Graecum " +
+    "and Hebraicum learnt during the study moves it a semester, two at most. It is meant for the end of study semester 4, needs all " +
+    "three languages, and is registered at the Geschäftsstelle Examen, not in Alma. Never say what happens after the date: the " +
+    "Prüfungsausschuss decides, and the Studiendekanat helps.",
   noOverall:
     "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
     "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",
 } as const;
 
-/** Where lessons or the faculty's exams are kept in a portal the app doesn't read (medicine): an empty day isn't a free one. */
+/** What of a joint degree the app can't have: the partner university's courses and files (Medizintechnik, Pflege). */
+export function partnerNote(programme: string): string | undefined {
+  const shared = campusDirectory(programme).portals.find((portal) => portal.partner && portal.holds === "timetable");
+  if (!shared?.partner) return undefined;
+  const { name, also, unsure } = shared.partner;
+  return (
+    `This degree is run with the ${name}. Its courses${also ? ` and the ${also}` : ""} ` +
+    (unsure
+      ? "and files may be missing here: no public source says whether Alma and the Tübingen ILIAS have them. "
+      : `are in ${shared.name} and its files in its own ILIAS, which the app doesn't read. All exams are registered in Alma. `) +
+    "Never call a day without entries free or a module without documents one without any; say what may be missing."
+  );
+}
+
+/**
+ * Where lessons or the faculty's exams are kept in a portal the app doesn't read (medicine), or a partner university's share of a
+ * joint degree is (`partnerNote`): an empty day isn't a free one.
+ */
 export function elsewhereNote(programme: string): string | undefined {
+  const partner = partnerNote(programme);
+  if (partner !== undefined) return partner;
   const { portals } = campusDirectory(programme);
   const timetable = portals.find((portal) => portal.holds === "timetable")?.name;
   if (timetable === undefined) return undefined;

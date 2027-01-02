@@ -128,6 +128,8 @@ export interface ModuleFacts {
   assessment: string;
   /** False for courses outside the regulations (a preparatory course): never in a plan, ECTS or grade. */
   countsTowardDegree: boolean;
+  /** Taught by the partner university of a joint programme (B.Sc. Medizintechnik: Stuttgart), whose timetable and documents the app doesn't read. */
+  taughtAt?: "partner";
 }
 
 export interface Area {
@@ -204,7 +206,9 @@ export type OrientationKind = (typeof ORIENTATION_KINDS)[number];
  * too, so the total alone never reads as met. `kind`: `orientationExam` where absent. `dueStudySemester`: the earlier semester by
  * whose end the ordinance says it should be passed ("soll bis zum Ende des zweiten Semesters"), before the last one.
  * `repeatWithinSemesters`: a failed part counts only when repeated that many study semesters later ("einmal im darauffolgenden
- * Fachsemester"), which can bring the last day forward.
+ * Fachsemester"), which can bring the last day forward. `languageSemesters`: the last semester moves back by up to this many for a
+ * student who learns Latin, Greek or Hebrew during the study (a theology's Zwischenprüfung). The app doesn't know who does, so the
+ * date stays the earlier one and the words beside it say so.
  */
 export interface OrientationRule {
   kind?: OrientationKind;
@@ -213,6 +217,7 @@ export interface OrientationRule {
   deadlineStudySemester: number;
   dueStudySemester?: number;
   repeatWithinSemesters?: number;
+  languageSemesters?: number;
   groups?: readonly { modules: readonly ModuleCode[]; requiredEcts: number }[];
 }
 

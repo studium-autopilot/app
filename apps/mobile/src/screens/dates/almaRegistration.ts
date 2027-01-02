@@ -56,7 +56,7 @@ export function almaRegistration(event: StudyEvent, study: StudyData, today: Iso
   const attempts = procedure ? procedure.retake.maxAttempts : ATTEMPTS;
   if (status === "failed" && attempts !== null && (state?.attempt ?? 1) >= attempts) return null;
   const on = isRegisteredFor(state, exam.sitting);
-  const withdrawBy = withdrawDay(procedure, study.catalog, exam, on, today);
+  const withdrawBy = withdrawDay(procedure, study, exam, on, today);
   return { code, sitting: exam.sitting, on, status, withdrawBy, mainExamAhead: mainExamAhead(study, code, today) };
 }
 

@@ -1,5 +1,6 @@
 /** `documents`: what is new or changed on ILIAS, titles and links only; the files themselves stay on the phone. */
 import { addDays, berlinToday } from "@studium-autopilot/core";
+import { partnerNote } from "../notes";
 import { ERRORS, FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList, toolError } from "./result";
@@ -17,10 +18,10 @@ export const documents: ToolDefinition = {
     module: { kind: "module", description: FIELD_TEXT.module },
     days: { kind: "integer", min: 1, max: 180, fallback: 14, description: FIELD_TEXT.documentDays },
   },
-  outputSchema: output({ as_of: O, since: S, files: A, items: A, course_pages: A, clamped: B, truncated: B, next: S }, [
-    "as_of",
-    "since",
-  ]),
+  outputSchema: output(
+    { as_of: O, since: S, files: A, items: A, course_pages: A, note: S, clamped: B, truncated: B, next: S },
+    ["as_of", "since"],
+  ),
   run(args, { record, clock }) {
     const snapshot = record.snapshot;
     const found = snapshot.documents;
@@ -66,6 +67,7 @@ export const documents: ToolDefinition = {
           link: page.link,
         }),
       ),
+      note: partnerNote(snapshot.profile.programme.id),
       clamped: args.clamped,
     });
     const value = fitList(personal(record, clock.now(), body), "files", () => NEXT.narrow("documents"));

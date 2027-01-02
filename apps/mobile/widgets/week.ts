@@ -17,7 +17,7 @@ import {
 import { COURSE_KIND_LABEL, dayOfMonth, unofficialLabel, weekdayShort } from "../src/ui/text";
 import type { WeekCell, WeekDay, WeekProps, WidgetColours } from "./props";
 import { SMALLEST_LARGE, type WidgetSize } from "./size";
-import { emptyWeekText, sessionSwatch } from "./today";
+import { ALMA_ONLY, emptyWeekText, sessionSwatch } from "./today";
 import { boxSpace, boxText, textSpace } from "./weekBox";
 import { sharedText } from "./weekShared";
 
@@ -111,7 +111,7 @@ export function weekProps(
   const dates = [0, 1, 2, 3, 4].map((offset) => addDays(plan.monday, offset));
   const base = {
     colours,
-    heading: plan.shifted ? "Nächste Woche" : "Woche",
+    heading: `${plan.shifted ? "Nächste Woche" : "Woche"}${snapshot.onlyAlma ? ALMA_ONLY : ""}`,
     weekLabel: `KW ${week?.isoWeek ?? isoWeek(plan.monday).week}`,
   };
   const labelled = (date: string): Omit<WeekDay, "blocks"> => ({
@@ -121,7 +121,9 @@ export function weekProps(
   });
 
   if (sessions.length === 0) {
-    const empty = week ? emptyWeekText(week.empty, at.date) : "Keine Lehrveranstaltungen";
+    const empty = week
+      ? emptyWeekText(week.empty, at.date, snapshot.onlyAlma)
+      : emptyWeekText(null, at.date, snapshot.onlyAlma);
     return { ...base, hours: [], days: dates.map((date) => ({ ...labelled(date), blocks: [] })), legend: [], empty };
   }
 

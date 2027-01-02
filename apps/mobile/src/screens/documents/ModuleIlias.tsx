@@ -3,13 +3,15 @@
  * dates) and its Unterlagen (`ModuleFiles`: the module's folder as ILIAS's tree, `ModuleTree`, with the Kursseite on top). The
  * module's folder has no screen of its own: this is it.
  */
-import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
+import { catalogModule, type IsoDate, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
 import { EmptyState, LockCard, RowGroup, Section, SPACE, Txt } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
 import { documentsLanding, storageProblem } from "../settings/storageText";
+import { planElsewhere } from "../model/planElsewhere";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { VpnNotice } from "../shared/VpnNotice";
 import type { FileSelection } from "./FolderByKind";
 import { NOT_ALL_READ } from "./folderText";
@@ -37,6 +39,14 @@ export function ModuleWeekPlan({ code }: { code: ModuleCode }) {
   );
 }
 
+/** Whether the module's files are at the partner university: all of them (`only`, it teaches the module), perhaps some, or none. */
+function partnerFiles(catalog: ProgrammeCatalog, code: ModuleCode): "only" | "perhaps" | null {
+  const { partner } = planElsewhere(catalog);
+  if (!partner) return null;
+  if (partner.unsure) return "perhaps";
+  return catalogModule(catalog, code)?.taughtAt ? "only" : null;
+}
+
 /**
  * The module's Unterlagen (module page redesign, 30.11.: the area a student comes to the page for), with nothing on it that
  * isn't needed week by week (Philip, 30.11.: "too much info on page and screen gets absurdly long"). Beside Überblick a head
@@ -45,7 +55,7 @@ export function ModuleWeekPlan({ code }: { code: ModuleCode }) {
  * rows; in one column the switch above names them. A line only while there is something to act on: a refresh running, its
  * problem, or outside the university without eduVPN the short eduVPN notice. Then the module's folder as ILIAS's tree
  * (`ModuleTree`) with the student's own files as one row that opens their page. Without a login the lock card; a running module
- * without a course in ILIAS says so. A module that neither runs nor has a course shows only its own files: every module has its
+ * without a course in ILIAS says so, and one of the partner university's where its files are (`partnerFiles`). A module that neither runs nor has a course shows only its own files: every module has its
  * folder. While files are selected for Teilen, the own files step aside: the selection is of ILIAS's files.
  * `ownRound`: counts the files added from the page's menu, so the row counts them at once. `tree`: what the tree has open and
  * the search, held by the page.
@@ -83,6 +93,7 @@ export function ModuleFiles({
     }),
     shallowEqual,
   );
+  const partner = useSnapshotSelector((s) => partnerFiles(s.study.catalog, code));
   const lock = loginLock(uniLogin);
   const contents = documents.folder(moduleFolderId(code));
   const tally = contents ? [contents.folder.fileCount, contents.folder.newCount, contents.folder.newVersionCount] : [];
@@ -119,7 +130,8 @@ export function ModuleFiles({
           {note}
         </Txt>
       ) : null}
-      {ilias && lock ? (
+      {partner && !contents ? <ElsewhereNote place="documents" /> : null}
+      {ilias && lock && (contents || partner !== "only") ? (
         <LockCard
           lock={lock}
           title="Unterlagen aus ILIAS"
@@ -141,7 +153,7 @@ export function ModuleFiles({
         <ModuleTree contents={contents} today={today} selection={selection} own={ownRow} memory={tree} />
       ) : (
         <>
-          <EmptyState text="Für dieses Modul gibt es noch keinen ILIAS-Kurs." />
+          {partner === "only" ? null : <EmptyState text="Für dieses Modul gibt es noch keinen ILIAS-Kurs." />}
           {ownRow ? <RowGroup>{[ownRow]}</RowGroup> : null}
         </>
       )}

@@ -134,7 +134,7 @@ export function ExamsScreen() {
       ),
       inResitGroup: period?.sitting === "resit",
       applyBy: applyDay(exam, overview, applications),
-      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
+      withdrawBy: withdrawDay(procedure, study, exam, registration.registered, today),
       retakeBy:
         (!exam.interimTest &&
           exam.moduleCode &&
@@ -268,7 +268,7 @@ export function ExamsScreen() {
     procedureOf,
     today,
     registered: registeredNow,
-    withdrawBy: (exam) => withdrawDay(procedureOf(exam), study.catalog, exam, registeredNow(exam), today),
+    withdrawBy: (exam) => withdrawDay(procedureOf(exam), study, exam, registeredNow(exam), today),
   });
   // The checklist is the season card's own part (one card for what the season asks: never a second one saying the same).
   const timeline = season ? (

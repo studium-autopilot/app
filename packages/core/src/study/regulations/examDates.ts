@@ -32,11 +32,19 @@ export function examForm(assessment: string): ExamForm {
 
 /**
  * The last day to withdraw without a reason ("bis einschließlich einen Werktag vor dem ersten Tag des Prüfungstermins"); null
- * where the rule has no number for the form, the form is `"other"`, or the rule isn't confirmed for the student's exams.
+ * where the rule has no number for the form, the form is `"other"`, the rule isn't confirmed for the student's exams, or `attempt`
+ * (1-indexed) is a retake the rule binds the student to.
  */
-export function withdrawalDeadline(procedure: ExamProcedure, date: IsoDate, form: ExamForm): IsoDate | null {
-  if (procedure.withdrawal.unconfirmed || form === "other") return null;
-  const { writtenWorkingDays, oralWorkingDays, saturdayCounts } = procedure.withdrawal;
+export function withdrawalDeadline(
+  procedure: ExamProcedure,
+  date: IsoDate,
+  form: ExamForm,
+  attempt = 1,
+): IsoDate | null {
+  const { unconfirmed, writtenWorkingDays, oralWorkingDays, saturdayCounts, calendarDays, retakesBinding } =
+    procedure.withdrawal;
+  if (unconfirmed || form === "other" || (retakesBinding && attempt > 1)) return null;
+  if (calendarDays !== undefined) return addDays(date, -calendarDays);
   const days = form === "oral" ? oralWorkingDays : writtenWorkingDays;
   return days === null ? null : workingDaysFrom(date, days, saturdayCounts);
 }

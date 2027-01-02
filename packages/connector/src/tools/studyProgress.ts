@@ -183,7 +183,12 @@ function resultNote(
     milestones.some(({ kind }) => kind === "stateExamApplication" || kind === "stateExamLatest")
       ? NOTES.stateExams
       : "",
-    milestones.some(({ kind }) => kind === "intermediateExam") ? NOTES.intermediateExam : "",
+    // Law counts proofs, theology ECTS; each has its own rules on the Zwischenprüfung's last day.
+    milestones.some(({ kind }) => kind === "intermediateExam")
+      ? key === "proofs"
+        ? NOTES.intermediateExam
+        : NOTES.languageSemesters
+      : "",
   ].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;
 }

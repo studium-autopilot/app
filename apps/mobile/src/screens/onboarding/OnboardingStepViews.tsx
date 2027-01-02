@@ -3,7 +3,7 @@ import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { RADIUS, Row, RowGroup, SPACE, TextField, ToggleChips, Txt, useLayout } from "../../ui";
-import { planElsewhere } from "../model/planElsewhere";
+import { partnerLoginText, planElsewhere } from "../model/planElsewhere";
 import { trackChoices } from "../settings/profileChoices";
 import { GROUP_KIND_LABEL, groupsByKind } from "../settings/sourceText";
 import { onboardingGroups } from "./onboardingSteps";
@@ -122,14 +122,20 @@ export function InterestsStep() {
  */
 export function LoginStep({ fields, remedy, storage }: { fields: ReactNode; remedy: ReactNode; storage: ReactNode }) {
   const shown = useStageRoom();
-  const elsewhere = useSnapshotSelector((s) => planElsewhere(s.study.catalog).timetable !== undefined);
+  const catalog = useSnapshotSelector((s) => s.study.catalog);
+  const { timetable, partner } = planElsewhere(catalog);
   return (
     <View style={styles.stack}>
       {shown ? null : (
         <Txt variant="body" tone="muted">
-          {elsewhere ? "Für Unterlagen und Postfach" : "Für Unterlagen, Stundenplan und Postfach"}
+          {timetable ? "Für Unterlagen und Postfach" : "Für Unterlagen, Stundenplan und Postfach"}
         </Txt>
       )}
+      {partner ? (
+        <Txt variant="meta" tone="muted">
+          {partnerLoginText(partner)}
+        </Txt>
+      ) : null}
       {fields}
       {remedy}
       {storage}

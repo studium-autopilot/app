@@ -1,0 +1,900 @@
+{
+  "id": "bsc-pflege-po2025",
+  "programme": "B.Sc. Pflege",
+  "university": "Universität Tübingen",
+  "department": "pflege",
+  "faculty": "med",
+  "codePrefix": "PFL-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Pflege, Besonderer Teil (AmtlBek 14/2025, S. 267)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Sc. Pflege, Allgemeiner Teil (AmtlBek 14/2025, S. 240)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Pflege (Dezember 2024)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/pflege-bachelor-mono/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PFL-1.01",
+      "title": "Gesundheit und Lebenslauf",
+      "titleEn": "Gesundheit und Lebenslauf",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.02",
+      "title": "Selbstverständnis von Pflege",
+      "titleEn": "Selbstverständnis von Pflege",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.03",
+      "title": "Organsysteme von gesunden Menschen",
+      "titleEn": "Organsysteme von gesunden Menschen",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-2.1",
+      "title": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-1",
+      "titleEn": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-1",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.1",
+      "title": "Handlungskompetenzen in der Pflegepraxis-1",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-1",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE (praktische Prüfung), abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis, Praxisbesuch",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.04",
+      "title": "Rechtliche und politische Rahmenbedingungen im Gesundheits- und Pflegewesen",
+      "titleEn": "Rechtliche und politische Rahmenbedingungen im Gesundheits- und Pflegewesen",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.05",
+      "title": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-1",
+      "titleEn": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-1",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-2.2",
+      "title": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-2",
+      "titleEn": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-2",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "formative Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.2",
+      "title": "Handlungskompetenzen in der Pflegepraxis-2",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-2",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "praktische Prüfung, abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.06",
+      "title": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-2",
+      "titleEn": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.07",
+      "title": "Pflege und Kommunikation in sozialen Kontexten",
+      "titleEn": "Pflege und Kommunikation in sozialen Kontexten",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-2.3",
+      "title": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-3",
+      "titleEn": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-3",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.3",
+      "title": "Handlungskompetenzen in der Pflegepraxis-3",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-3",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "OSCE (praktische Prüfung), abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.08",
+      "title": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-3",
+      "titleEn": "Medizinische Diagnostik und Therapie in ausgewählten Feldern der Medizin und Pflege-3",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.09",
+      "title": "Kommunikations- und Steuerungsprozesse in der Versorgungspraxis",
+      "titleEn": "Kommunikations- und Steuerungsprozesse in der Versorgungspraxis",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.10",
+      "title": "Reflexion von pflegeberuflichen Situationen aus ethischer Perspektive",
+      "titleEn": "Reflexion von pflegeberuflichen Situationen aus ethischer Perspektive",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-2.4",
+      "title": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-4",
+      "titleEn": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-4",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "formative Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.4",
+      "title": "Handlungskompetenzen in der Pflegepraxis-4",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-4",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "praktische Prüfung, abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.11",
+      "title": "Gesundheitsförderliche Handlungsfelder und Settings in der Pflege",
+      "titleEn": "Gesundheitsförderliche Handlungsfelder und Settings in der Pflege",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-2.5",
+      "title": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-5",
+      "titleEn": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-5",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Essay (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.5",
+      "title": "Handlungskompetenzen in der Pflegepraxis-5",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-5",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "praktische Prüfung, abmelden bis zum 6. Werktag vorher; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-4.1",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (12 Wochen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.12",
+      "title": "Steuerung (hoch-)komplexer Pflegesituationen und Beratungsprozesse in der Pflegepraxis",
+      "titleEn": "Steuerung (hoch-)komplexer Pflegesituationen und Beratungsprozesse in der Pflegepraxis",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: zwei schriftliche Teile (je mindestens 120 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.13",
+      "title": "Steuerung von Versorgungsprozessen im intra- und interprofessionellen Team",
+      "titleEn": "Steuerung von Versorgungsprozessen im intra- und interprofessionellen Team",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: schriftlicher Teil (mindestens 120 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.14",
+      "title": "Evidenzbasierte Pflegepraxis in (hoch-)komplexen Pflegesituationen",
+      "titleEn": "Evidenzbasierte Pflegepraxis in (hoch-)komplexen Pflegesituationen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: mündlicher Teil (30 bis 45 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.6",
+      "title": "Handlungskompetenzen in der Pflegepraxis-6",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-6",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Teilnahmebescheinigung Praxis, Praxisbesuch; unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-1.15",
+      "title": "Erweiterte heilkundliche Verantwortung",
+      "titleEn": "Erweiterte heilkundliche Verantwortung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: schriftlicher Teil (mindestens 120 Min.) und mündlicher Teil (15 bis 30 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-2.6",
+      "title": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-6",
+      "titleEn": "Evidenzbasierte Pflege in allen Lebensphasen und Settings-6",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.7",
+      "title": "Handlungskompetenzen in der Pflegepraxis-7",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-7",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: praktischer Teil mit Pflegeplan und Reflexionsgespräch (bis 240 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PFL-3.8",
+      "title": "Handlungskompetenzen in der Pflegepraxis-8",
+      "titleEn": "Handlungskompetenzen in der Pflegepraxis-8",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag: praktischer Teil mit Fallvorstellung und Prüfungsgespräch (bis 180 Min.); nur einmal wiederholbar, keine Abmeldung ohne wichtigen Grund; Teilnahmebescheinigung Praxis",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Pflege"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 210,
+      "regularStudySemesters": 7,
+      "maxStudySemesters": 14,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 164,
+            "max": 164
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PFL-1.01",
+              "PFL-1.02",
+              "PFL-1.03",
+              "PFL-2.1",
+              "PFL-3.1",
+              "PFL-1.04",
+              "PFL-1.05",
+              "PFL-2.2",
+              "PFL-3.2",
+              "PFL-1.06",
+              "PFL-1.07",
+              "PFL-2.3",
+              "PFL-3.3",
+              "PFL-1.08",
+              "PFL-1.09",
+              "PFL-1.10",
+              "PFL-2.4",
+              "PFL-3.4",
+              "PFL-1.11",
+              "PFL-2.5",
+              "PFL-3.5",
+              "PFL-3.6",
+              "PFL-2.6"
+            ]
+          }
+        },
+        {
+          "id": "staatspruefung",
+          "name": "Module der staatlichen Prüfung",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PFL-1.12",
+              "PFL-1.13",
+              "PFL-1.14",
+              "PFL-1.15",
+              "PFL-3.7",
+              "PFL-3.8"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 10,
+            "max": 10
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PFL-4.1"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "staatspruefung"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "PFL-1.02",
+          "PFL-1.03",
+          "PFL-3.2"
+        ],
+        "requiredEcts": 22,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "PFL-4.1",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "PFL-1.01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "PFL-1.02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "PFL-1.03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "PFL-2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 13,
+          "code": "PFL-3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "PFL-1.04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "PFL-1.05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "PFL-2.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 13,
+          "code": "PFL-3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PFL-1.06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "PFL-1.07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "PFL-2.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "PFL-3.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "PFL-1.08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "PFL-1.09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "PFL-1.10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "PFL-2.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 11,
+          "code": "PFL-3.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "PFL-1.11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PFL-2.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 11,
+          "code": "PFL-3.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 10,
+          "code": "PFL-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 8,
+          "code": "PFL-1.12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "PFL-1.13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "PFL-1.14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "PFL-3.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 6,
+          "code": "PFL-1.15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 12,
+          "code": "PFL-2.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 9,
+          "code": "PFL-3.7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "PFL-3.8"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English titles, so titleEn repeats the German one."
+    },
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Both ordinances print bare numbers (1.01 to 5.1) for different modules, so each has its prefix: PFL- and PFL20-."
+    },
+    {
+      "id": "place",
+      "modules": [],
+      "note": "No public page says which modules are taught in Esslingen or which platform they use."
+    },
+    {
+      "id": "stateExamGrades",
+      "modules": [],
+      "note": "The state exam is marked 1 to 6 in whole grades (BT § 14); the catalog's scale ends at 5, so a 6 is entered as 5: both are failed. Its own Gesamtnote, the mean of its three parts, is not the Bachelor's grade and the app doesn't form it."
+    },
+    {
+      "id": "thesisEcts",
+      "modules": [
+        "PFL-4.1"
+      ],
+      "note": "§ 9 says 9 CP for the thesis; the table in § 4, § 18 ('mit 20 ECTS-Punkten gewichtet') and the handbook say 10. Used: 10."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "PFL-1.10",
+        "PFL-1.14",
+        "PFL-3.8"
+      ],
+      "note": "The ordinance of July 2025 names these three differently from the handbook of December 2024; its titles are used."
+    },
+    {
+      "id": "formative",
+      "modules": [
+        "PFL-2.2",
+        "PFL-2.4"
+      ],
+      "note": "The table lists the formative Prüfungsleistung as an exam; no sentence says whether it is graded. Kept as graded."
+    }
+  ],
+  "unchecked": []
+}

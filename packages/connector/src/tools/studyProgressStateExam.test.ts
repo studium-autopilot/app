@@ -52,6 +52,7 @@ describe("study_progress of a Staatsexamen", () => {
       expect.objectContaining({ kind: "intermediateExam", date: "2028-09-30", state: "open" }),
     );
     expect(body.note).toContain("Zwischenprüfung by the end of study semester 4");
+    expect(body.note).not.toContain("Hebraicum");
   });
 
   it("keeps it so for a module asked for by name", async () => {

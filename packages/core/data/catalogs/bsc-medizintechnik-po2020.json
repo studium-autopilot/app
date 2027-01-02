@@ -1,0 +1,2246 @@
+{
+  "id": "bsc-medizintechnik-po2020",
+  "programme": "B.Sc. Medizintechnik",
+  "university": "Universität Tübingen",
+  "department": "medizintechnik",
+  "faculty": "med",
+  "codePrefix": "MT20-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Medizintechnik, Besonderer Teil (AmtlBek 11/2020, S. 191)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Medizintechnik PO 2020 (26.09.2024)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/medizintechnik-bachelor-mono/"
+    },
+    {
+      "id": "brpo",
+      "title": "Rahmenprüfungsordnung für Bachelorstudiengänge (BRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MT20-1.1",
+      "title": "Experimentalphysik I",
+      "titleEn": "Experimentalphysik I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-1.2.1",
+      "title": "Humanbiologie 1 (Zellbiologie, Genetik, Physiologie, Pathologie)",
+      "titleEn": "Humanbiologie 1 (Zellbiologie, Genetik, Physiologie, Pathologie)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-1.2.2",
+      "title": "Humanbiologie 2 (Anatomie)",
+      "titleEn": "Humanbiologie 2 (Anatomie)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-1.3",
+      "title": "Höhere Mathematik 1 und 2",
+      "titleEn": "Höhere Mathematik 1 und 2",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-1.4",
+      "title": "Technische Mechanik 1",
+      "titleEn": "Technische Mechanik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-1.5",
+      "title": "Konstruktion in der Medizingerätetechnik 1 und 2 mit Einführung in die Festigkeitslehre",
+      "titleEn": "Konstruktion in der Medizingerätetechnik 1 und 2 mit Einführung in die Festigkeitslehre",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Abschlussprüfung aus zwei Prüfungsleistungen",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-2.1",
+      "title": "Experimentalphysik 2",
+      "titleEn": "Experimentalphysik 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-2.3",
+      "title": "Einführung in die Elektrotechnik 1 und 2",
+      "titleEn": "Einführung in die Elektrotechnik 1 und 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-2.5",
+      "title": "Einführung in die Chemie",
+      "titleEn": "Einführung in die Chemie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-3.1",
+      "title": "Höhere Mathematik 3",
+      "titleEn": "Höhere Mathematik 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-3.2",
+      "title": "Praktische Informatik 1: Deklarative Programmierung",
+      "titleEn": "Praktische Informatik 1: Deklarative Programmierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Teilnahme an Übungen und Präsenzübungen, Testate",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-3.3",
+      "title": "Materialien für Implantate",
+      "titleEn": "Materialien für Implantate",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-3.4",
+      "title": "Humanbiologie 3",
+      "titleEn": "Humanbiologie 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Multiple Choice)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-3.6",
+      "title": "Biomechanik",
+      "titleEn": "Biomechanik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-4.1",
+      "title": "Einführung in die Biochemie",
+      "titleEn": "Einführung in die Biochemie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-4.2",
+      "title": "Humanbiologie 4",
+      "titleEn": "Humanbiologie 4",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Multiple Choice)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-4.3",
+      "title": "Grundlagen der Optik",
+      "titleEn": "Grundlagen der Optik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-4.4",
+      "title": "Systemdynamische Grundlagen der Regelungstechnik",
+      "titleEn": "Systemdynamische Grundlagen der Regelungstechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-4.5",
+      "title": "Grundlagen zur Bio- und Chemosensorik",
+      "titleEn": "Grundlagen zur Bio- und Chemosensorik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (70 %); Praktikum (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-4.6",
+      "title": "Aktuelle Aspekte der Biomedizinischen Technik",
+      "titleEn": "Aktuelle Aspekte der Biomedizinischen Technik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Multiple Choice)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K1",
+      "title": "Vitale Implantate",
+      "titleEn": "Vitale Implantate",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k1"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Multiple Choice)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K2",
+      "title": "Avitale Implantate",
+      "titleEn": "Avitale Implantate",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k2"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektarbeit, Seminarvortrag, schriftliche oder mündliche Prüfung; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K3",
+      "title": "Nichtinvasive bildgebende Verfahren",
+      "titleEn": "Nichtinvasive bildgebende Verfahren",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k3"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung (75 %); Praktikumsbericht (25 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K4",
+      "title": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "titleEn": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k4"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K5",
+      "title": "Nanoanalytik in der Biomedizin",
+      "titleEn": "Nanoanalytik in der Biomedizin",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "k5"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche oder schriftliche Prüfung, Seminarvortrag; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K6.1",
+      "title": "Angewandte Biomechanik und Motorik",
+      "titleEn": "Angewandte Biomechanik und Motorik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k6"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K6.2",
+      "title": "Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "titleEn": "Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k6"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Vorlesung (50 %); Praktikum (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-K7.1",
+      "title": "Automatisierungstechnik I",
+      "titleEn": "Automatisierungstechnik I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k7"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K7.2",
+      "title": "Technologien und Methoden der Softwaresysteme I",
+      "titleEn": "Technologien und Methoden der Softwaresysteme I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k7"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K8.1",
+      "title": "Interface-Design",
+      "titleEn": "Interface-Design",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k8"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K8.2",
+      "title": "Praktische Entwicklung von Medizinprodukten",
+      "titleEn": "Praktische Entwicklung von Medizinprodukten",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k8"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung (75 %); Projektarbeit (25 %)",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K9.1",
+      "title": "Signale und Systeme",
+      "titleEn": "Signale und Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k9"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K9.2",
+      "title": "Schaltungstechnik (Grundlagen)",
+      "titleEn": "Schaltungstechnik (Grundlagen)",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k9"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K10.1",
+      "title": "Grundlagen der Sensor- und Messtechnik",
+      "titleEn": "Grundlagen der Sensor- und Messtechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k10"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K10.2",
+      "title": "Elektromagnetische Verträglichkeit",
+      "titleEn": "Elektromagnetische Verträglichkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k10"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K11.1",
+      "title": "Werkstofftechnik und -simulation",
+      "titleEn": "Werkstofftechnik und -simulation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k11"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K11.2",
+      "title": "Fertigungsverfahren Faser- und Schichtverbundwerkstoffe",
+      "titleEn": "Fertigungsverfahren Faser- und Schichtverbundwerkstoffe",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k11"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K12.1",
+      "title": "Nanotechnologie II - Technische Prozesse und Anwendungen",
+      "titleEn": "Nanotechnologie II - Technische Prozesse und Anwendungen",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K12.2",
+      "title": "Grundlagen der Grenzflächenverfahrenstechnik",
+      "titleEn": "Grundlagen der Grenzflächenverfahrenstechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K12.3",
+      "title": "Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Praktische Übungen)",
+      "titleEn": "Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Praktische Übungen)",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht (schriftlich) und mündliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K12.4",
+      "title": "Aktuelle Themen der Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Seminar)",
+      "titleEn": "Aktuelle Themen der Nanotechnologie und Grenzflächenverfahrenstechnik in der Medizintechnik (Seminar)",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k12"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminarvortrag",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K13.1",
+      "title": "Systemdynamische Grundlagen der Medizintechnik",
+      "titleEn": "Systemdynamische Grundlagen der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k13"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K13.2",
+      "title": "Elektrische Signalverarbeitung",
+      "titleEn": "Elektrische Signalverarbeitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k13"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K14.1",
+      "title": "Optische Systeme in der Medizintechnik",
+      "titleEn": "Optische Systeme in der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k14"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K14.2",
+      "title": "Einführung in das Optik-Design",
+      "titleEn": "Einführung in das Optik-Design",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k14"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K14.3",
+      "title": "Aktuelle Themen und Geräte der biomedizinischen Optik",
+      "titleEn": "Aktuelle Themen und Geräte der biomedizinischen Optik",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k14"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminarvortrag",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K15.1",
+      "title": "Grundlagen der med. Strahlentechnik",
+      "titleEn": "Grundlagen der med. Strahlentechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k15"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K15.2",
+      "title": "Radioaktivität und Strahlenschutz",
+      "titleEn": "Radioaktivität und Strahlenschutz",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k15"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K15.3",
+      "title": "Dosimetrie, Technik und Bestrahlungsplanung bei strahlentherapeutischen Verfahren",
+      "titleEn": "Dosimetrie, Technik und Bestrahlungsplanung bei strahlentherapeutischen Verfahren",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k15"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K16.1",
+      "title": "Einführung in die Regelungstechnik",
+      "titleEn": "Einführung in die Regelungstechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "k16"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K16.2",
+      "title": "Mehrgrößenregelung",
+      "titleEn": "Mehrgrößenregelung",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "k16"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-K16.3",
+      "title": "Projektarbeit Technische Kybernetik",
+      "titleEn": "Projektarbeit Technische Kybernetik",
+      "ects": 3,
+      "graded": false,
+      "areas": [
+        "k16"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektarbeit, unbenotet",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E1",
+      "title": "Geschichte, Theorie und Ethik der Medizin – Neuroethik und Forschungsethik in der Medizintechnik",
+      "titleEn": "Geschichte, Theorie und Ethik der Medizin – Neuroethik und Forschungsethik in der Medizintechnik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Vorlesung (50 %); Seminar (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E2",
+      "title": "Grundlagen der Strahlentherapie",
+      "titleEn": "Grundlagen der Strahlentherapie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E3",
+      "title": "Immunologie",
+      "titleEn": "Immunologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Vorlesung (50 %); Seminar (50 %); die Vorlesung allein mit Klausur zählt 3 CP",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E4",
+      "title": "Anästhesiologie",
+      "titleEn": "Anästhesiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E6",
+      "title": "Zulassung von Medizinprodukten",
+      "titleEn": "Zulassung von Medizinprodukten",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E7",
+      "title": "Arbeitswissenschaft 1 und 2",
+      "titleEn": "Arbeitswissenschaft 1 und 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E8",
+      "title": "Grundlagen der Laserstrahlquellen",
+      "titleEn": "Grundlagen der Laserstrahlquellen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E9",
+      "title": "Luftreinhaltung am Arbeitsplatz",
+      "titleEn": "Luftreinhaltung am Arbeitsplatz",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Abschlussprüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E10",
+      "title": "Simulationstechnik",
+      "titleEn": "Simulationstechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E11.1",
+      "title": "Total Quality Management (TQM) und unternehmerisches Handeln",
+      "titleEn": "Total Quality Management (TQM) und unternehmerisches Handeln",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E12",
+      "title": "Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "titleEn": "Klinische und orthopädische Biomechanik/Bewegungswissenschaft",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E14",
+      "title": "Kontinuumsbiomechanik",
+      "titleEn": "Kontinuumsbiomechanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Abschlussprüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E15",
+      "title": "Grundlagen der Softwaresysteme und deren Zuverlässigkeit",
+      "titleEn": "Grundlagen der Softwaresysteme und deren Zuverlässigkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 60 Min., je 50 %): Grundlagen der Softwaresysteme, Zuverlässigkeit und Sicherheit von Automatisierungssystemen",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E16",
+      "title": "Praktische Übungen im Labor Softwaretechnik",
+      "titleEn": "Praktische Übungen im Labor Softwaretechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Aufgaben und implementierte Software",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E17",
+      "title": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "titleEn": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E18",
+      "title": "Informatik der Systeme",
+      "titleEn": "Informatik der Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E19.1",
+      "title": "Neuromodulation und Neuroplastizität",
+      "titleEn": "Neuromodulation und Neuroplastizität",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E19.2",
+      "title": "Neuroprothetik und Intelligente Implantate",
+      "titleEn": "Neuroprothetik und Intelligente Implantate",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E20",
+      "title": "Mechatronische Systeme in der Medizin: Anwendungen aus Orthopädie und Reha",
+      "titleEn": "Mechatronische Systeme in der Medizin: Anwendungen aus Orthopädie und Reha",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E22",
+      "title": "Systemdynamische Grundlagen der Medizintechnik",
+      "titleEn": "Systemdynamische Grundlagen der Medizintechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E24",
+      "title": "Avitale Implantate",
+      "titleEn": "Avitale Implantate",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektarbeit, Klausur oder beides; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E25",
+      "title": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "titleEn": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E26",
+      "title": "Biomechanik und Bewegungswissenschaft: Angewandte Biomechanik und Motorik",
+      "titleEn": "Biomechanik und Bewegungswissenschaft: Angewandte Biomechanik und Motorik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E27",
+      "title": "Radioaktivität und Strahlenschutz",
+      "titleEn": "Radioaktivität und Strahlenschutz",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E28",
+      "title": "Elektronik II",
+      "titleEn": "Elektronik II",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung oder Klausur; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E29",
+      "title": "Physik der molekularen und biologischen Nanostrukturen",
+      "titleEn": "Physik der molekularen und biologischen Nanostrukturen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung oder Klausur; die oder der Modulverantwortliche legt die Form fest",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E30",
+      "title": "Nanotechnologie II - Technische Prozesse und Anwendungen von Nanomaterialien",
+      "titleEn": "Nanotechnologie II - Technische Prozesse und Anwendungen von Nanomaterialien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E31",
+      "title": "Grundlagen der Bionik",
+      "titleEn": "Grundlagen der Bionik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E32",
+      "title": "Arbeitsmedizin und Arbeitssicherheit",
+      "titleEn": "Arbeitsmedizin und Arbeitssicherheit",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E35",
+      "title": "Nanotechnologie I – Chemie, Physik und Biologie der Nanomaterialien",
+      "titleEn": "Nanotechnologie I – Chemie, Physik und Biologie der Nanomaterialien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E39",
+      "title": "Technische Mechanik 2",
+      "titleEn": "Technische Mechanik 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E40",
+      "title": "Bioinformatics for Life Scientists",
+      "titleEn": "Bioinformatics for Life Scientists",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 %); Präsenzübungen (40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E41",
+      "title": "Flat Systems",
+      "titleEn": "Flat Systems",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true,
+      "taughtAt": "partner"
+    },
+    {
+      "code": "MT20-E42",
+      "title": "Industrie-Seminar",
+      "titleEn": "Industrie-Seminar",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E44",
+      "title": "Grundlagen maschinellen Lernens",
+      "titleEn": "Grundlagen maschinellen Lernens",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E45",
+      "title": "Medizinische Visualisierung",
+      "titleEn": "Medizinische Visualisierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-E46",
+      "title": "Introduction to Artificial Intelligence",
+      "titleEn": "Introduction to Artificial Intelligence",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur, mit Bonus für gelöste Übungsblätter; Teilnahme an Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-SQ1",
+      "title": "Methodik wissenschaftlichen Arbeitens",
+      "titleEn": "Methodik wissenschaftlichen Arbeitens",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-SQ2",
+      "title": "Weitere Themengebiete beider Universitäten als fächerübergreifende Schlüsselqualifikationen",
+      "titleEn": "Weitere Themengebiete beider Universitäten als fächerübergreifende Schlüsselqualifikationen",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MT20-B",
+      "title": "Bachelorarbeit (Abschlussmodul)",
+      "titleEn": "Bachelorarbeit (Abschlussmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (5 Monate, 85 %) und Seminarvortrag (15 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "k1",
+      "name": "Vitale Implantate",
+      "tags": []
+    },
+    {
+      "id": "k2",
+      "name": "Avitale Implantate",
+      "tags": []
+    },
+    {
+      "id": "k3",
+      "name": "Nichtinvasive bildgebende Verfahren",
+      "tags": []
+    },
+    {
+      "id": "k4",
+      "name": "Minimalinvasive chirurgische Techniken in Diagnostik und Therapie",
+      "tags": []
+    },
+    {
+      "id": "k5",
+      "name": "Nanoanalytik in der Biomedizin",
+      "tags": []
+    },
+    {
+      "id": "k6",
+      "name": "Biomechanik und Bewegungswissenschaft",
+      "tags": []
+    },
+    {
+      "id": "k7",
+      "name": "Software- und Automatisierungstechnik",
+      "tags": []
+    },
+    {
+      "id": "k8",
+      "name": "Gerätekonstruktion und Design",
+      "tags": []
+    },
+    {
+      "id": "k9",
+      "name": "Sensorsignalverarbeitung",
+      "tags": []
+    },
+    {
+      "id": "k10",
+      "name": "Elektrische Sensor- und Messtechnik",
+      "tags": []
+    },
+    {
+      "id": "k11",
+      "name": "Werkstoffe für medizinische Anwendungen",
+      "tags": []
+    },
+    {
+      "id": "k12",
+      "name": "Nanotechnologie / Grenzflächenverfahrenstechnik",
+      "tags": []
+    },
+    {
+      "id": "k13",
+      "name": "Systemdynamik",
+      "tags": []
+    },
+    {
+      "id": "k14",
+      "name": "Optik in der Medizintechnik",
+      "tags": []
+    },
+    {
+      "id": "k15",
+      "name": "Strahlentechnik",
+      "tags": []
+    },
+    {
+      "id": "k16",
+      "name": "Regelungstechnik",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Medizintechnik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule des Grundstudiums",
+          "ects": {
+            "min": 114,
+            "max": 114
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MT20-1.1",
+              "MT20-1.2.1",
+              "MT20-1.2.2",
+              "MT20-1.3",
+              "MT20-1.4",
+              "MT20-1.5",
+              "MT20-2.1",
+              "MT20-2.3",
+              "MT20-3.1",
+              "MT20-3.3",
+              "MT20-3.4",
+              "MT20-3.6",
+              "MT20-4.1",
+              "MT20-4.2",
+              "MT20-4.3",
+              "MT20-4.4",
+              "MT20-4.5",
+              "MT20-4.6"
+            ]
+          }
+        },
+        {
+          "id": "kompetenzfelder",
+          "name": "Kompetenzfeldbereiche 1 und 2",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 2,
+              "max": 2
+            },
+            "perArea": {
+              "min": 12,
+              "max": 12
+            }
+          }
+        },
+        {
+          "id": "ergaenzung",
+          "name": "Ergänzungsbereich",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MT20-E1",
+              "MT20-E2",
+              "MT20-E3",
+              "MT20-E4",
+              "MT20-E6",
+              "MT20-E7",
+              "MT20-E8",
+              "MT20-E9",
+              "MT20-E10",
+              "MT20-E11.1",
+              "MT20-E12",
+              "MT20-E14",
+              "MT20-E15",
+              "MT20-E16",
+              "MT20-E17",
+              "MT20-E18",
+              "MT20-E19.1",
+              "MT20-E19.2",
+              "MT20-E20",
+              "MT20-E22",
+              "MT20-E24",
+              "MT20-E25",
+              "MT20-E26",
+              "MT20-E27",
+              "MT20-E28",
+              "MT20-E29",
+              "MT20-E30",
+              "MT20-E31",
+              "MT20-E32",
+              "MT20-E35",
+              "MT20-E39",
+              "MT20-E40",
+              "MT20-E41",
+              "MT20-E42",
+              "MT20-E44",
+              "MT20-E45",
+              "MT20-E46"
+            ]
+          }
+        },
+        {
+          "id": "uebkPflicht",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen (integriert)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MT20-2.5",
+              "MT20-3.2",
+              "MT20-SQ1"
+            ]
+          }
+        },
+        {
+          "id": "uebkFrei",
+          "name": "Fachübergreifende Schlüsselqualifikationen",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MT20-SQ2"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MT20-B"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "kompetenzfelder",
+              "ergaenzung",
+              "uebkPflicht"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "thesis": "MT20-B",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MT20-1.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MT20-1.2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MT20-1.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MT20-1.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MT20-1.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MT20-1.2.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MT20-1.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MT20-1.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MT20-2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MT20-2.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MT20-2.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT20-2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT20-2.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MT20-3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT20-3.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MT20-3.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MT20-3.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MT20-3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT20-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MT20-4.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MT20-4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT20-4.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MT20-4.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT20-4.6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MT20-SQ1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "kompetenzfelder"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "MT20-SQ2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 12,
+          "blocks": [
+            "kompetenzfelder"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "MT20-B"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English titles, so titleEn repeats the German one."
+    },
+    {
+      "id": "place",
+      "modules": [],
+      "note": "taughtAt follows the handbook's 'Veranstaltungsort': 'partner' is Stuttgart. MT20-SQ2 and the thesis are at either university, so they carry none."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "MT20-1.3",
+        "MT20-1.5",
+        "MT20-2.1",
+        "MT20-2.3"
+      ],
+      "note": "The ordinance prints bare numbers, so they have the prefix MT20-. Modules over two slots are printed 1.3/2.4, 1.5/2.5, 2.1/3.7 and 2.3/3.5; the catalog writes the first. Chemie is 2.5 in the ordinance and 2.6 in the handbook's overview."
+    },
+    {
+      "id": "orientation",
+      "modules": [
+        "MT20-1.2.1",
+        "MT20-1.5"
+      ],
+      "note": "§ 15 wants Humanbiologie 1 and the Teilprüfung Einführung in die Festigkeitslehre by the end of FS 3. The second is only a part of MT20-1.5, which an OrientationRule can't say. Everybody under this PO is past FS 3, so the catalog has no deadline."
+    },
+    {
+      "id": "ungradedProject",
+      "modules": [
+        "MT20-K16.3"
+      ],
+      "note": "Ungraded as in the later handbooks ('Unbenotete Studienleistung'); this one only says Projektarbeit."
+    },
+    {
+      "id": "planSplit",
+      "modules": [],
+      "note": "The handbook puts the electives in semesters '5+6'; the plan splits them so both semesters have about 30 CP."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Improving a grade: whoever has 96 CP by the start of the fifth semester's lectures may repeat up to two modules once.",
+      "source": "BT § 14"
+    },
+    {
+      "note": "The second retake is an oral exam within six months of the result.",
+      "source": "BT § 13"
+    }
+  ]
+}

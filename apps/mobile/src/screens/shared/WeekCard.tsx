@@ -101,7 +101,10 @@ export function WeekCard({
   );
   const [missingOpen, setMissingOpen] = useState(false);
   const [missingHeight, setMissingHeight] = useState(MISSING_LINE);
-  const elsewhere = useMemo(() => planElsewhere(study.catalog).timetable !== undefined, [study.catalog]);
+  const elsewhere = useMemo(() => {
+    const { timetable: portal, partner } = planElsewhere(study.catalog);
+    return (portal ?? partner) !== undefined;
+  }, [study.catalog]);
   const [noteHeight, setNoteHeight] = useState(0);
   const { colors } = useTheme();
   const boxStyles = useMemo(() => styleLegend(grid.items), [grid.items]);

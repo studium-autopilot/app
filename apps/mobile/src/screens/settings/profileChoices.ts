@@ -67,6 +67,7 @@ const DEGREE_LABEL: Readonly<Record<Degree, string>> = {
   master: "Master",
   teaching: "Lehramt",
   stateExam: "Staatsexamen",
+  theology: "Theologie",
   minor: "Nebenfach",
 };
 
