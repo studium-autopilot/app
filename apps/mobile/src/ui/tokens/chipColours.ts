@@ -59,6 +59,16 @@ function examChip(look: Look, mark: string): ChipColours {
   };
 }
 
+/**
+ * An exam nobody has published yet: its red as a frame on the card, dashed by whoever draws it, as an estimate is everywhere
+ * else. Solid, a fellow student's word stood in the month as firmly as the examination office's.
+ */
+export function unsureExamChip(look: Look): ChipColours {
+  const { card } = PALETTES[look];
+  const { mark } = chipColours(look, "exam");
+  return { shape: "frame", fill: card, mark, text: ink(look, EVENT_KIND_COLOURS[look].exam, card) };
+}
+
 export function chipColours(look: Look, kind: ChipKind): ChipColours {
   if (colourSetOf(look) === "obsidian") return obsidianChip(look, kind);
   const palette = PALETTES[look];

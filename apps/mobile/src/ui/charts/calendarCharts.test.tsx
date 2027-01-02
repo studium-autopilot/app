@@ -8,6 +8,8 @@ vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks
 import { lanesIn } from "./LaneRows";
 import { MonthGrid, monthGridHeight } from "./MonthGrid";
 import type { MonthEntry } from "./monthLanes";
+import type { DayPhase } from "./monthPhases";
+import { PhaseGround } from "./PhaseGround";
 
 const entry = (id: string, day: string, patch: Partial<MonthEntry> = {}): MonthEntry => ({
   id,
@@ -53,6 +55,26 @@ describe("MonthGrid on a phone", () => {
     const text = month([entry("Gesch_BE_AM_H1", "2026-11-18"), entry("Gesch_BE_AM_H2", "2026-11-19")]).text();
     expect(text).toMatch(/G….*H1/);
     expect(text).toMatch(/G….*H2/);
+  });
+
+  it("draws an exam nobody has published yet in a dashed frame, not solid", () => {
+    const chip = (patch: Partial<MonthEntry>) =>
+      month([entry("S100", "2026-11-18", { kind: "exam", ...patch })])
+        .all()
+        .filter((node) => node.style.borderStyle === "dashed").length;
+    expect(chip({})).toBe(0);
+    expect(chip({ unsure: true })).toBe(1);
+  });
+
+  it("gives an estimated phase another ground than a published one", () => {
+    const ground = (kind: DayPhase["kind"], estimated: boolean) =>
+      JSON.stringify(
+        renderUi(<PhaseGround phase={{ kind, label: "", estimated }} />)
+          .all()
+          .map((node) => node.style),
+      );
+    expect(ground("examPeriod", true)).not.toBe(ground("examPeriod", false));
+    expect(ground("lectureFree", true)).not.toBe(ground("lectureFree", false));
   });
 
   it("keeps its low cells at any width: they have no room for titles", () => {

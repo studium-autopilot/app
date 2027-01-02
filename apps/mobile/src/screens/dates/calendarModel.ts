@@ -19,6 +19,7 @@ import {
   dayOfMonth,
   EVENT_KIND_LABEL,
   eventKindOf,
+  guessState,
   isPhaseKind,
   sharedRegistration,
   shortDate,
@@ -52,7 +53,7 @@ export function daysOf(event: StudyEvent): IsoDate[] {
  * a chip on its closing day, and one on its opening day while that lies ahead: a window of six weeks as a bar covered the events
  * (Obsidian took the windows out of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
  * either, `doneWithTwin`) and registrations the student is in, and so are the phases, an exam period and a lecture-free entry,
- * which lie under the days as bands (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
+ * which are the ground of their days (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
  */
 export function monthEntries(events: readonly CalendarDate[], study: StudyData, today: IsoDate): MonthEntry[] {
   const entries: MonthEntry[] = [];
@@ -61,7 +62,13 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
     const kind = eventKindOf(event);
     if (isPhaseKind(kind) || done(event) || event.window?.registered) continue;
     const code = event.moduleCode && (moduleShortCode(study.catalog, event.moduleCode) ?? event.moduleCode);
-    const named = { kind, label: chipLabel(event), short: chipLabel(event, true), ...(code ? { code } : {}) };
+    const named = {
+      kind,
+      label: chipLabel(event),
+      short: chipLabel(event, true),
+      ...(code ? { code } : {}),
+      ...(guessState(event) ? { unsure: true } : {}),
+    };
     const end = lastDay(event);
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });
     else
@@ -184,7 +191,7 @@ export function eventsOn<T extends StudyEvent>(events: readonly T[], day: IsoDat
 /**
  * VoiceOver's name for a day of the month ("Mi 28., 1 Termin"): what the day's list under the month names (`eventsOn`), which
  * includes a short window's middle days and a ticked deadline the month doesn't draw; the drawn count said 0 for a day that
- * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
+ * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its ground shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
  */
 export function dayLabel(
   events: readonly StudyEvent[],

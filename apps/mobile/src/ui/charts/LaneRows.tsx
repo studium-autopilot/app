@@ -43,7 +43,11 @@ export function lanesIn(
   const fitting = (lines: number) => {
     const sizes = {
       chip: (piece: EntryPiece) =>
-        chipHeight(piece.entry.kind, chipLabel(piece, cell, lines, scale).lines * textLine("small", fontScale)),
+        chipHeight(
+          piece.entry.kind,
+          chipLabel(piece, cell, lines, scale).lines * textLine("small", fontScale),
+          piece.entry.unsure,
+        ),
       least: laneHeight(fontScale) - GAP,
       gap: GAP,
     };
@@ -88,6 +92,7 @@ export function LaneRows({ rows, cell, lines = 1 }: { rows: readonly LanePiece[]
                   label={chipLabel(piece, cell, lines, scale).label}
                   lines={lines}
                   bar={piece.entry.last > piece.entry.first}
+                  unsure={piece.entry.unsure}
                   continuesLeft={piece.continuesLeft}
                   continuesRight={piece.continuesRight}
                 />

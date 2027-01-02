@@ -17,6 +17,8 @@ export interface MonthEntry {
   code?: string;
   /** The day a window opens, not the one it closes. */
   opens?: boolean;
+  /** Estimated or unofficial: its frame is dashed, and an exam has one instead of its solid red. */
+  unsure?: boolean;
   first: IsoDate;
   /** The last day; a period when after `first`. */
   last: IsoDate;

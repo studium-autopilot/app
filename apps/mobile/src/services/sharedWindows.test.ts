@@ -103,7 +103,7 @@ describe("the exam registration of two subjects on the same days", () => {
 
     /** What the month's cell says, from the narrowest to one with room for everything. */
     const chips = (data: StudyData) => {
-      const [entry] = monthEntries(calendarDates(data, TODAY), data);
+      const [entry] = monthEntries(calendarDates(data, TODAY), data, TODAY);
       if (!entry) throw new Error("expected a chip");
       const widths = Array.from({ length: 69 }, (_, i) => 60 + 5 * i);
       const texts = widths.map((width) => chipText(entry, null, (text) => linesHold(text, { width, size: 12 }, 2)));
