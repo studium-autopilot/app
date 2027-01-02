@@ -39,7 +39,7 @@ export interface AndroidWidgets {
 const MAX_SIZES = 4;
 
 /** The smallest a widget can be made (`minResizeWidth` and `minResizeHeight` in `res/xml`), and the smallest iPhone's. */
-const ALWAYS = { next: [{ width: 110, height: 110 }, SMALLEST_SIZES.small] };
+const ALWAYS = { next: [{ width: 130, height: 130 }, SMALLEST_SIZES.small] };
 
 /** In whole dp, each size once. */
 function sizesToSet(placed: readonly WidgetSize[], always: readonly WidgetSize[]): WidgetSize[] {
@@ -77,7 +77,7 @@ export function androidWidgets(
   const timelines = (small: WidgetSize) => widgetTimelines(snapshot, learning, colourSet, { ...SMALLEST_SIZES, small });
   return {
     colours: { light, dark },
-    outdated: "Öffne die App, damit hier wieder aktuelle Termine stehen.",
+    outdated: "Öffne die App, damit hier wieder der aktuelle Stand steht.",
     next: sizesToSet(placed.next, ALWAYS.next).map((size) => set(size, timelines(size).next, weekEnd)),
     // Its texts don't depend on its size.
     learn: [set(SMALLEST_SIZES.small, timelines(SMALLEST_SIZES.small).learn, weekEnd)],

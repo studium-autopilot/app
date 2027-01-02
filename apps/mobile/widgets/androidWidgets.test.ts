@@ -40,7 +40,7 @@ describe("Android's widget entries", () => {
     const large = { width: 180.6, height: 210.2 };
     const { next } = written([large, large, { width: 0, height: 0 }]);
     expect(next.map(({ width, height }) => [width, height])).toEqual([
-      [110, 110],
+      [130, 130],
       [SMALLEST_SIZES.small.width, SMALLEST_SIZES.small.height],
       [180, 210],
     ]);

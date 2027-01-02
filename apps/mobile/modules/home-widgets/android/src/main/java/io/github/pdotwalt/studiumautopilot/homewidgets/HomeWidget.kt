@@ -16,6 +16,9 @@ import org.json.JSONObject
 
 private const val REDRAW = "io.github.pdotwalt.studiumautopilot.homewidgets.REDRAW"
 private const val MINUTE_MS = 60_000L
+/** A widget lower than the smallest iPhone's keeps narrower margins than the layouts' 16 dp, or its title finds no room. */
+private const val LOW_DP = 148f
+private const val LOW_MARGIN_DP = 12f
 private const val APP_SCHEME = "studiumautopilot"
 
 /**
@@ -90,7 +93,12 @@ abstract class HomeWidget internal constructor(private val name: String, private
       }
       // Android draws over the widget it has: without this, each drawing would lie on the one before.
       views.removeAllViews(slot)
-      views.addView(slot, body.views(context))
+      val drawn = body.views(context)
+      if (size.height < LOW_DP) {
+        val margin = Math.round(LOW_MARGIN_DP * context.resources.displayMetrics.density)
+        drawn.setViewPadding(R.id.home_widget_content, margin, margin, margin, margin)
+      }
+      views.addView(slot, drawn)
     }
     views.setOnClickPendingIntent(android.R.id.background, tap(context, route))
     return views
