@@ -84,7 +84,7 @@ export function ModuleDetail({
   const exam = examinable ? examOf(study, today, code) : null;
   // As Prüfungen decides who stands under "Termin folgt" (`ExamOverview.dateToFollow`).
   const examExpected = examinable && mayHaveExamDate(module.assessment);
-  const alma = (exam && carriedState(exam.event)) ?? almaModuleState(code, enrollments, study.catalog, today);
+  const alma = exam ? carriedState(exam.event) : almaModuleState(code, enrollments, study.catalog, today);
   const headline = moduleHeadline(state, exam, examExpected, running);
   const week = documents.coursePages.some(
     (page) => page.folderId === moduleFolderId(code) && weekDigest(page, today).length > 0,

@@ -109,7 +109,7 @@ export interface StudyEvent {
   cancelled: boolean;
   /**
    * The student is registered for this exam on Alma's page "Belegungen": which entry says so (`entryKey`), the day of the read,
-   * Alma's day of the exam, the semester Alma books it for ("Semester der Leistung") and the form it names ("Mündliche Prüfung").
+   * Alma's (first) day of the exam, the semester Alma books it for ("Semester der Leistung") and the form it names ("Mündliche Prüfung").
    * On an Alma exam, and on the date of another source that stands for the same exam.
    */
   alma?: { entry: string; on: IsoDate; day: IsoDate; semester?: string; form?: string };

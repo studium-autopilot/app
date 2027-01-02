@@ -21,7 +21,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, examTarget, registeredBy, type AlmaExamState } from "./almaEnrollments";
+import { almaExamState, almaModuleState, examTarget, registeredBy, type AlmaExamState } from "./almaEnrollments";
 import { almaRegistration, isRegisteredFor, mainExamAhead } from "./almaRegistration";
 
 export interface ChecklistItem {
@@ -104,25 +104,27 @@ export function registrationChecklist(
     if (!window) continue;
     const items = checklistItems(study, overview, entry, window, today)
       .filter((item) => !closed(entry) || (item.ownWindow !== null && item.ownWindow.phase !== "closed"))
-      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog));
+      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog, today));
     if (items.length) return { entry, window, items };
   }
   return null;
 }
 
-/** An exam is matched as its row on Prüfungen is (`examTarget`), a module without a date by its period. */
+/** An exam is matched as its row on Prüfungen is (`examTarget`), one without a date as "Termin folgt" (a Nachholtermin by its period). */
 function withAlma(
   item: ChecklistItem,
   overview: ExamOverview,
   entry: OverviewPeriod,
   enrollments: EnrollmentCheck | null,
   catalog: ProgrammeCatalog,
+  today: IsoDate,
 ): ChecklistItem {
   const { code, exam } = item;
   const target = exam
     ? examTarget(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)
     : { code, semester: entry.period.semester, period: entry.period };
-  const alma = target && almaExamState(target, enrollments, catalog);
+  const undated = !exam && entry.period.sitting === "main" ? almaModuleState(code, enrollments, catalog, today) : null;
+  const alma = undated ?? (target && almaExamState(target, enrollments, catalog));
   return { ...item, alma, on: registeredBy(alma, item.on) };
 }
 

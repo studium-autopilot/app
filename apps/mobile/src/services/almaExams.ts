@@ -47,15 +47,15 @@ export function entryModule(entry: AlmaExamEntry, catalog: ProgrammeCatalog): Mo
 /** An entry of Alma's page with the page it stands on. */
 interface Listed {
   entry: AlmaExamEntry;
-  page: Pick<EnrollmentPage, "on" | "semester">;
+  on: IsoDate;
+  semester: EnrollmentPage["semester"];
   key: string;
   code: ModuleCode | null;
 }
 
-/** Names an entry of the page, for the exam that carries it (`StudyEvent.alma`). `page`: the semester of its page. */
-export function entryKey(entry: AlmaExamEntry, page: EnrollmentPage["semester"]): string {
-  return JSON.stringify([entry.semester ?? page, entry.title, entry.statusText, entry.form, entry.dates]);
-}
+/** Names an entry of the page, for the exam that carries it (`StudyEvent.alma`). */
+export const entryKey = ({ title, statusText, form, dates }: AlmaExamEntry): string =>
+  JSON.stringify([title, statusText, form, dates]);
 
 /** `dates`, the student's from every other source, with Alma's exams. */
 export function withAlmaExams(
@@ -67,8 +67,12 @@ export function withAlmaExams(
   const listed = new Map<string, Listed>();
   for (const page of enrollments ? [enrollments, ...(enrollments.earlier ?? [])] : []) {
     for (const entry of page.exams ?? []) {
-      const key = entryKey(entry, page.semester);
-      if (!listed.has(key)) listed.set(key, { entry, page, key, code: entryModule(entry, catalog) });
+      const key = entryKey(entry);
+      const semester = entry.semester ?? page.semester;
+      // The same row read twice is one, by the reading that names its semester.
+      const seen = listed.get(key);
+      if (seen && (seen.semester !== null || semester === null)) continue;
+      listed.set(key, { entry, on: page.on, semester, key, code: entryModule(entry, catalog) });
     }
   }
   if (!listed.size) return dates;
@@ -125,9 +129,12 @@ function claimed(
   return claims;
 }
 
+/** A word of an exam's title that names no subject. */
+const EXAM_WORD = /^(?:mündliche|schriftliche|\p{L}*(?:klausur|prüfung)|in|im|zu|zur|zum|der|die|das|des|und|für|am)$/u;
+
 /**
  * Whether a date can be the exam of an entry: one of its module in the same sitting. The student's own date without a module is the
- * only exam Alma lists that day, unless its title names something else ("Klausur Spanisch").
+ * exam of the only module Alma lists that day, unless its title names something else ("Klausur Spanisch").
  */
 function standsFor(
   date: StudyEvent,
@@ -141,11 +148,11 @@ function standsFor(
   if (date.moduleCode !== undefined) return date.moduleCode === code && sameSitting(date.start, day, periods);
   const module = code === null ? undefined : catalogModule(catalog, code);
   if (date.source !== "own" || day !== date.start || !module) return false;
-  const names = `${entry.title} ${module.title} ${module.titleEn}`.toLowerCase();
+  const names = `${entry.title}${module.title}${module.titleEn}`.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const words = date.title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   return (
-    entries.filter((other) => other.entry.dates.includes(day)).length === 1 &&
-    words.every((word) => names.includes(word) || /^(?:mündliche|schriftliche|\p{L}*(?:klausur|prüfung))$/u.test(word))
+    entries.every((other) => other.code === code || !other.entry.dates.includes(day)) &&
+    words.every((word) => EXAM_WORD.test(word) || names.includes(word))
   );
 }
 
@@ -156,21 +163,18 @@ function refusedWithoutDay(
   calendar: SemesterCalendar,
 ): Listed | undefined {
   const semester = examDateSemester(date.start, date.resit ? "resit" : "main", calendar);
-  const its = entries.filter(
-    ({ entry, page, code }) => code === date.moduleCode && (entry.semester ?? page.semester) === semester,
-  );
+  const its = entries.filter((one) => one.code === date.moduleCode && one.semester === semester);
   return its.every(({ entry }) => entry.status === "other") ? its.find(({ entry }) => !entry.dates.length) : undefined;
 }
 
-/** What an exam on `start` carries of its entry. */
-function says({ entry, page, key }: Listed, start: IsoDate): Pick<StudyEvent, "alma" | "almaStatus"> {
-  if (entry.status === "other") return { almaStatus: { entry: key, on: page.on, text: entry.statusText } };
-  const semester = entry.semester ?? page.semester;
+/** What an exam on `start` carries of its entry; of several days the first, which the last day to withdraw counts from. */
+function says({ entry, on, semester, key }: Listed, start: IsoDate): Pick<StudyEvent, "alma" | "almaStatus"> {
+  if (entry.status === "other") return { almaStatus: { entry: key, on, text: entry.statusText } };
   return {
     alma: {
       entry: key,
-      on: page.on,
-      day: nearestDay(entry, start) ?? start,
+      on,
+      day: [...entry.dates].sort()[0] ?? start,
       ...(semester === null ? {} : { semester }),
       ...(entry.form === undefined ? {} : { form: entry.form }),
     },
@@ -178,9 +182,8 @@ function says({ entry, page, key }: Listed, start: IsoDate): Pick<StudyEvent, "a
 }
 
 function datedExam(its: Listed, catalog: ProgrammeCatalog, periods: readonly ExamPeriod[]): StudyEvent | null {
-  const { entry, page, code } = its;
+  const { entry, on, semester, code } = its;
   const [day, second] = new Set(entry.dates);
-  const semester = entry.semester ?? page.semester;
   if (entry.status === "other" || day === undefined || second !== undefined || semester === null) return null;
   const module = code === null ? undefined : catalogModule(catalog, code);
   if (!module) return null;
@@ -202,7 +205,7 @@ function datedExam(its: Listed, catalog: ProgrammeCatalog, periods: readonly Exa
     interimTest: false,
     cancelled: false,
     sourceUrl: ALMA_ORIGIN + ALMA_PATHS.enrollments,
-    checkedOn: page.on,
+    checkedOn: on,
   };
 }
 

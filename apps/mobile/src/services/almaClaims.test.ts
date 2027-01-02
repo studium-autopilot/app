@@ -15,6 +15,7 @@ import { withdrawDay } from "../screens/dates/withdrawal";
 import type { EnrollmentCheck } from "../state/connections";
 import { seasonMarkState } from "../ui/charts/examSeason";
 import { entryKey } from "./almaExams";
+import { withEarlier } from "./enrollments";
 import { remindedDates } from "./notificationPlan";
 import { DAY, entry, exam, geographie, page, study, TODAY } from "./testing/almaStudy";
 
@@ -49,7 +50,13 @@ const titles = (data: StudyData, check: EnrollmentCheck) => pruefungen(data, che
 describe("the registrations of Alma's page over every combination", () => {
   const near = "2027-02-12";
   const pages: AlmaExamEntry[][] = [];
-  for (const first of [entry(), entry(oral), entry(refused), entry({ dates: [DAY, "2027-02-17"] })])
+  for (const first of [
+    entry(),
+    entry(oral),
+    entry(refused),
+    entry({ dates: [DAY, "2027-02-17"] }),
+    entry({ dates: ["2027-02-05", DAY] }),
+  ])
     for (const day of [null, DAY, near, "2027-04-06"])
       for (const patch of day ? [{}, oral, refused] : [{}])
         pages.push(day ? [first, second({ dates: [day], ...patch })] : [first]);
@@ -89,7 +96,7 @@ describe("the registrations of Alma's page over every combination", () => {
 
             const reminded = new Map(remindedDates(data, TODAY).map((item) => [item.event.id, item.withdrawBy]));
             for (const one of exams) {
-              const key = entryKey(one, semester);
+              const key = entryKey(one);
               const carriers = rows.filter(({ event }) => (event.alma ?? event.almaStatus)?.entry === key);
               const whole = carriers.filter(({ event }) => one.dates.every((day) => day === event.start));
               const item = left.find((other) => other.title === one.title);
@@ -102,7 +109,7 @@ describe("the registrations of Alma's page over every combination", () => {
                 // Never a day too late, by Alma's day and by the row's; none once refused. The reminder says the same.
                 if (one.status === "other") expect(row.withdrawBy, name).toBeNull();
                 else
-                  for (const day of [row.event.start, row.event.alma!.day])
+                  for (const day of [row.event.start, ...one.dates])
                     expect(row.withdrawBy! <= latest(one, day), `${row.says} ${name}`).toBe(true);
                 expect(reminded.get(row.event.id) ?? null, name).toBe(row.withdrawBy);
               }
@@ -135,7 +142,7 @@ describe("the cases by name", () => {
   it("an own exam without a module takes over module, registration and deadline, but not another subject's", () => {
     const check = page([entry(oral)]);
     const own = (title: string) => [exam("own", DAY, { moduleCode: undefined, title })];
-    for (const title of ["Klausur", "Mündliche Prüfung GEO 14", "Wissenschaftstheorie"]) {
+    for (const title of ["Klausur", "Mündliche Prüfung GEO14", "Klausur in Wissenschaftstheorie"]) {
       const data = study({ enrollments: check, own: own(title) });
       expect(data.events, title).toMatchObject([{ source: "own", title, moduleCode: "GEO 14", start: DAY }]);
       const exams = remindedDates(data, TODAY).filter((item) => item.kind === "exam");
@@ -174,11 +181,24 @@ describe("the cases by name", () => {
     expect(says(both, check)).toEqual([`central ${DAY} angemeldet`, "central 2027-02-17 nicht zugelassen"]);
   });
 
-  it("an entry with two days stays left over when one of them is an exam's", () => {
+  it("an entry with two days stays left over when one of them is an exam's, whose last day to withdraw is by the first", () => {
     const check = page([entry({ dates: [DAY, "2027-02-17"] })]);
-    const data = study({ enrollments: check, central: [exam("central", DAY)] });
-    expect(says(data, check)).toEqual([`central ${DAY} angemeldet`]);
-    expect(pruefungen(data, check).left[0]?.dates).toEqual([DAY, "2027-02-17"]);
+    for (const day of [DAY, "2027-02-17"]) {
+      const data = study({ enrollments: check, central: [exam("central", day)] });
+      const { rows, left } = pruefungen(data, check);
+      expect(rows).toMatchObject([{ says: `central ${day} angemeldet`, withdrawBy: "2027-02-09" }]);
+      expect(left[0]?.dates).toEqual([DAY, "2027-02-17"]);
+    }
+  });
+
+  it("the same row read again without any semester is one exam", () => {
+    const again = page([entry({ semester: null })], { on: "2026-11-10", semester: null });
+    const check = withEarlier(again, page([entry()]));
+    for (const central of [[], [exam("central", DAY)]]) {
+      const data = study({ enrollments: check, central });
+      expect(says(data, check)).toEqual([`${central.length ? "central" : "alma"} ${DAY} angemeldet`]);
+      expect(titles(data, check)).toEqual([]);
+    }
   });
 
   it("a written exam Alma registered is no missed one on the season's timeline, a refused one is", () => {

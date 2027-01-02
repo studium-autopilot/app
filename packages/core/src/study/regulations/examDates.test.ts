@@ -102,7 +102,8 @@ describe("exam dates", () => {
     };
     expect(as("Mündliche Prüfung")).toBe("oral");
     expect(as("Hausarbeit")).toBe("other");
-    expect(as("mdl. Prüfung")).toBe("oral");
+    for (const oral of ["mdl. Prüfung", "Mündliche Prüfung, Termin wird noch bekannt gegeben"])
+      expect(as(oral), oral).toBe("oral");
     const open = [
       "Prüfungsform unbekannt",
       "TBD",

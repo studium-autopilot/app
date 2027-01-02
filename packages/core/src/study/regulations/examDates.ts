@@ -49,9 +49,12 @@ export function mayHaveExamDate(assessment: string): boolean {
 const NO_FORM =
   /unbekannt|bekannt\s?gegeben|festgelegt|^(?:tbd|n\.\s?n\.|k\.\s?a\.|offen|(?:elektronische\s+)?(?:modul|abschluss|teil)?prüfung(?:sleistung)?)$/i;
 
+/** A form the app knows counts whatever else is said beside it ("Mündliche Prüfung, Termin wird noch bekannt gegeben"). */
+const namesNoForm = (form: string) => examForm(form) === "other" && NO_FORM.test(form.trim());
+
 /** Whether the form Alma names for one exam is an exam; null for a word the app doesn't know, where the module's catalog decides. */
 export function namesExam(form: string): boolean | null {
-  if (NO_FORM.test(form.trim())) return null;
+  if (namesNoForm(form)) return null;
   return mayHaveExamDate(form) || (NON_ORAL.test(form) ? false : null);
 }
 
@@ -63,7 +66,7 @@ export function namesExam(form: string): boolean | null {
 export function examFormOf(event: Pick<StudyEvent, "alma" | "moduleCode">, catalog: ProgrammeCatalog): ExamForm {
   const module = event.moduleCode === undefined ? undefined : catalogModule(catalog, event.moduleCode);
   const named = event.alma?.form;
-  return examForm(named === undefined || NO_FORM.test(named.trim()) ? (module?.assessment ?? "") : named);
+  return examForm(named === undefined || namesNoForm(named) ? (module?.assessment ?? "") : named);
 }
 
 /** The last day to withdraw from an exam (`withdrawalDeadline`), by Alma's form and by the earlier day where Alma names another. */

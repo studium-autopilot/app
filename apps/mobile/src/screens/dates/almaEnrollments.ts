@@ -138,7 +138,7 @@ export function almaBookmarked(
 export function almaLeftOver(shown: readonly Exam[], enrollments: EnrollmentCheck | null): AlmaLeftOver[] {
   if (enrollments?.state !== "entries") return [];
   const carries = ({ event }: Exam, entry: AlmaExamEntry) =>
-    (event.alma ?? event.almaStatus)?.entry === entryKey(entry, enrollments.semester) &&
+    (event.alma ?? event.almaStatus)?.entry === entryKey(entry) &&
     entry.dates.length > 0 &&
     entry.dates.every((day) => day === event.start);
   const exams = (enrollments.exams ?? []).filter((entry) => !shown.some((exam) => carries(exam, entry)));

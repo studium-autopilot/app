@@ -108,6 +108,20 @@ describe("an exam with a registration window of its own", () => {
     expect(checklist(withPage(study, alma), "2027-01-19", alma)?.items.map((item) => item.on)).toEqual([true, false]);
   });
 
+  it('says of a module without a date what "Termin folgt" says, also where Alma names no day', () => {
+    const study = registrationStudy([registered("B180"), running("B290")], [GENERAL, RESIT], PERIODS);
+    const row = (code: string, status: "other" | "admitted", statusText: string) => ({
+      ...{ title: code, moduleCode: code, semester: null, dates: [], status, statusText },
+    });
+    const exams = [row("B180", "other", "nicht zugelassen"), row("B290", "admitted", "zugelassen")];
+    const alma: EnrollmentCheck = { semester: "WS 2026/27", on: "2027-01-14", state: "entries", exams, others: [] };
+    const items = checklist(withPage(study, alma), "2027-01-14", alma)?.items;
+    expect(items?.map((item) => [item.code, item.on]).sort()).toEqual([
+      ["B180", false],
+      ["B290", true],
+    ]);
+  });
+
   it("isn't silenced on Heute by another window ticked off that closes the same day, nor counted with it", () => {
     const events = [
       GENERAL,
