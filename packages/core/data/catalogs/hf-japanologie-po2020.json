@@ -757,6 +757,11 @@
       "note": "The AT cuts the Bachelor-Note after two decimals (§ 29 Abs. 2 S. 2); no sentence says so for the Fachnote. Read as cutting the Fachnote too, as the app cuts every average; cut before the degree weighs it, it can move the Gesamtnote's last decimal."
     },
     {
+      "id": "minorLastSemester",
+      "modules": [],
+      "note": "Some Nebenfächer set a last semester that moves two semesters later beside an eight-semester Hauptfach (BWL and VWL 9 to 11, Erziehungswissenschaft 2026 10 to 12, Englisch and Geschichte 12 to 14, Philosophie 15 to 17). The rules say so in words, but the day shown is the Nebenfach's own, so it lies two semesters early: a rule for it has yet to be built."
+    },
+    {
       "id": "orientationRetake",
       "modules": [
         "JP-BA-01",
