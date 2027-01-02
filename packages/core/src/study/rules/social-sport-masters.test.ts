@@ -64,11 +64,11 @@ describe("M.A. Soziologie", () => {
         [`${prefix}-${prefix === "SD" ? "M4.2" : "M5.1"}`, 1.0],
         [`${prefix}-${last}`, 1.3],
         [`${prefix}-M6`],
-        [`${prefix}-M7`, 1.7],
+        [`${prefix}-M7`, 1.3],
       );
-    // 0,25 · 1,7 + 0,75 · (9 · 1,3 + 18 · 2,0 + 24 · 1,7 + 12 · 2,3 + 6 · 1,0 + 12 · 1,3) / 81 = 0,425 + 0,75 · 1,7 = 1,7 exactly.
-    expect(grade(div, marks("SD", "M5"))).toBe(1.7);
-    expect(grade(sesf, marks("So", "M5.2"))).toBe(1.7);
+    // 0,25 · 1,3 + 0,75 · (9 · 1,3 + 18 · 2,0 + 24 · 1,7 + 12 · 2,3 + 6 · 1,0 + 12 · 1,3) / 81 = 0,325 + 0,75 · 1,7 = 1,6 exactly.
+    expect(grade(div, marks("SD", "M5"))).toBe(1.6);
+    expect(grade(sesf, marks("So", "M5.2"))).toBe(1.6);
   });
 });
 

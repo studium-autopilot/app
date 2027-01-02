@@ -113,7 +113,14 @@ export const KLASSISCHE_ARCHAEOLOGIE_RULES: readonly StudyRules[] = [
     po: { name: "PO 2021", from: "SS 2021", until: null, sources: [{ ...BT_MA, ref: "§ 15 S. 2", page: "S. 222" }] },
     procedure: "mrpo2021-uni",
     allExamsBy: null,
-    trackChoice: null,
+    trackChoice: {
+      studySemester: 1,
+      wording: "eine Profillinie ist freiwillig; ihre Module beginnen im 1. Fachsemester",
+      sources: [
+        { ...BT_MA, ref: "§ 3 Abs. 1 S. 4", page: "S. 217" },
+        { ...BT_MA, ref: "§ 5, Tabellen A bis C", page: "S. 217 ff." },
+      ],
+    },
     thesis: {
       admission: {
         wording:

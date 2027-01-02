@@ -54,14 +54,14 @@ export const PHIL_ARCH_MUSIC_CONTACTS: readonly Contact[] = [
     id: "musikwissenschaft-studienfachberatung",
     department: "musikwissenschaft",
     name: "Studienfachberatung Musikwissenschaft",
-    about: "Studienplanung, Anrechnung und Anerkennung, Erasmus+",
+    about: "Studienplanung, Anrechnung und Anerkennung",
     address: PFLEGHOF,
     room: "Pfleghof, Raum 1.01",
     hours: [{ kind: "appointment", slots: slots([4], "14:00", "16:00") }],
     people: [
       {
         name: "Niels Pfeffer M.A.",
-        role: "Studienfachberatung und Erasmuskoordination",
+        role: "Studienfachberatung",
         email: "studienberatung@mwi.uni-tuebingen.de",
         phone: "+49 7071 29-74021",
         room: "Raum 1.01",
@@ -97,6 +97,28 @@ export const PHIL_ARCH_MUSIC_CONTACTS: readonly Contact[] = [
     email: "fachschaft@mwi.uni-tuebingen.de",
     web: `${MWI}/institut/fachschaft/`,
     source: { url: `${MWI}/institut/fachschaft/`, checked: CHECKED },
+  },
+  {
+    id: "musikwissenschaft-auslandsbuero",
+    department: "musikwissenschaft",
+    name: "Erasmus+ Musikwissenschaft",
+    about: "Auslandssemester: 9 bis 12 Monate vorher melden",
+    address: PFLEGHOF,
+    room: "Pfleghof, Raum 1.01",
+    hours: [{ kind: "appointment", slots: slots([4], "14:00", "16:00") }],
+    people: [
+      {
+        name: "Niels Pfeffer M.A.",
+        role: "Erasmuskoordination",
+        email: "niels.pfeffer@uni-tuebingen.de",
+        phone: "+49 7071 29-74021",
+        room: "Raum 1.01",
+      },
+    ],
+    email: "niels.pfeffer@uni-tuebingen.de",
+    phone: "+49 7071 29-74021",
+    web: `${MWI}/studium/erasmus/`,
+    source: { url: `${MWI}/studium/erasmus/`, checked: CHECKED },
   },
 ];
 

@@ -18,6 +18,13 @@ const AT_PAL = ordinance("AT Nebenfach Paläoanthropologie 2015", 2015);
 const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
 const CP_MEAN = "Schnitt aller benoteten Module nach CP, auf eine Nachkommastelle abgeschnitten";
 
+const INA_EXAM_OFFICE = {
+  doc: "Website des Prüfungsamts für Naturwissenschaftliche Archäologie",
+  ref: "Abschlussarbeiten",
+  kind: "website" as const,
+  url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/arbeitsgruppen/urgeschichte-naturwissenschaftliche-archaeologie/ina/pruefungsamt/",
+};
+
 /** The two Nebenfächer's ordinances are one text with other module tables. */
 const minor = (
   catalogId: string,
@@ -57,8 +64,20 @@ export const ARCHAEOLOGICAL_SCIENCES_RULES: readonly StudyRules[] = [
     },
     procedure: "mrpo2021-uni",
     allExamsBy: { studySemester: 7, wording: NO_FAULT, sources: [{ ...BT_ASHE, ref: "§ 11", page: "S. 388" }] },
-    trackChoice: null,
-    thesis: { admission: null, allocation: null },
+    trackChoice: {
+      studySemester: 2,
+      wording: "eine von sieben Spezialisierungen; im 1. Fachsemester belegst du ihre Einführung und zwei weitere",
+      sources: [{ ...BT_ASHE, ref: "§ 5 Abs. 1, Tabellen a bis g", page: "S. 379 ff." }],
+    },
+    thesis: {
+      admission: {
+        wording:
+          "laut Prüfungsamt nach allen anderen Modulen anmelden, zu Beginn des letzten Semesters; Abgabe bis 31. März oder 30. September",
+        ects: null,
+        sources: [INA_EXAM_OFFICE],
+      },
+      allocation: null,
+    },
     abroadApplication: null,
     grade: {
       wording: CP_MEAN,

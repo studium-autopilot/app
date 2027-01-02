@@ -93,7 +93,15 @@ export const MUSIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
     },
     procedure: "aku-ma2013",
     allExamsBy: null,
-    trackChoice: null,
+    trackChoice: {
+      studySemester: 1,
+      wording:
+        "eine Profillinie ist freiwillig; ihre Module beginnen im 1. Fachsemester, ins Zeugnis kommt sie auf schriftlichen Antrag beim Prüfungsamt",
+      sources: [
+        { ...BT_MA, ref: "§ 2 Abs. 1 S. 11", page: "S. 406" },
+        { ...BT_MA, ref: "§ 3 Abs. 2 S. 2 bis 4", page: "S. 407 f." },
+      ],
+    },
     thesis: {
       admission: {
         wording:
