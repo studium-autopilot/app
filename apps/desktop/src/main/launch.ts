@@ -4,8 +4,10 @@
  * `--sa-query=<query>` (the page's query, `?saDemo=1&saRoute=/unterlagen`, as the web harness passes it), and leave the rest to
  * Electron and Chromium. A shipped app takes nothing: no switch of its own, and none of Chromium's, which open the student's page
  * to a debugger (`--remote-debugging-port`), an extension, a proxy or a forged certificate. It takes only what Windows passes, a
- * file path, COM's `-Embedding` or nothing, and refuses to start on anything else, before it opens a window, a port or a profile.
+ * file path, COM's `-Embedding`, one link to a page of the app or nothing, and refuses to start on anything else, before it opens a
+ * window, a port or a profile.
  */
+import { linkedPage } from "@studium-autopilot/bridge";
 
 /**
  * Which build the main process is, set at build time (`scripts/build.mjs`): from source (`npm run build`, the smoke test, the
@@ -21,6 +23,8 @@ export type Launch =
       profileFolder: string | null;
       /** The page's query, `?…`, or "" for none. */
       query: string;
+      /** The link that started it, one `linkedPage` takes, or null. */
+      link: string | null;
     }
   | { kind: "refused"; argument: string };
 
@@ -87,18 +91,21 @@ const isFilePath = (arg: string): boolean => /^(?:[A-Za-z]:\\|\\\\[^\\])/.test(a
  */
 const isNotificationClick = (arg: string): boolean => arg === "-Embedding";
 
-/** The launch `argv` (`process.argv`) asks for. */
+/**
+ * The launch `argv` (`process.argv`) asks for. A link stands alone: text a website put into it that Windows split into more
+ * arguments is no link any more.
+ */
 export function launchOf(argv: readonly string[], context: LaunchContext): Launch {
   const args = argv.slice(context.firstArg);
+  const link = args.slice(-1).find((arg) => linkedPage(arg) !== null) ?? null;
   if (!takesSwitches(context.build, context.packaged)) {
-    const stray =
-      args.find((arg) => !isFilePath(arg) && !isNotificationClick(arg)) ??
-      CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
+    const taken = (arg: string) => isFilePath(arg) || isNotificationClick(arg) || (arg === link && args.length === 1);
+    const stray = args.find((arg) => !taken(arg)) ?? CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
     return stray === undefined
-      ? { kind: "accepted", profileFolder: null, query: "" }
+      ? { kind: "accepted", profileFolder: null, query: "", link }
       : { kind: "refused", argument: stray };
   }
   const value = (prefix: string) => args.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) ?? "";
   const query = value(QUERY);
-  return { kind: "accepted", profileFolder: value(PROFILE) || null, query: query.startsWith("?") ? query : "" };
+  return { kind: "accepted", profileFolder: value(PROFILE) || null, query: query.startsWith("?") ? query : "", link };
 }

@@ -4,7 +4,7 @@
  */
 import { createHash } from "node:crypto";
 import { matchesGlob } from "node:path";
-import { APPLICATION_ID, MIN_VERSION, STORE_DESCRIPTION, storeVersion } from "./store.mjs";
+import { APPLICATION_ID, LINK_SCHEME, MIN_VERSION, STORE_DESCRIPTION, storeVersion } from "./store.mjs";
 
 /** The attributes of the manifest's first `<tag …>`, by name; null when there is none. */
 function attributes(xml, tag) {
@@ -65,9 +65,12 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
     (match) => `${match[1] ?? ""}${/(?:^|\s)Name="([^"]*)"/.exec(match[2])?.[1] ?? ""}`,
   );
   expect("capabilities", capabilities.join(","), "rescap:runFullTrust");
-  // In any namespace (`uap:Extensions`, `desktop:Extensions`) and with attributes too.
-  if (/<(\w+:)?Extensions[\s/>]/.test(xml))
-    problems.push("the manifest has Extensions (a startup task, protocol or file type)");
+  // In any namespace (`uap:Extension`, `desktop:Extension`): the link type and nothing else (a startup task, a file type).
+  const extensions = [...xml.matchAll(/<(?:\w+:)?Extension\b([^>]*)>/g)].map(
+    (match) => /(?:^|\s)Category="([^"]*)"/.exec(match[1])?.[1],
+  );
+  expect("Extensions", extensions.join(","), "windows.protocol");
+  expect("link type", attributes(xml, "uap:Protocol")?.Name, LINK_SCHEME);
   return problems;
 }
 

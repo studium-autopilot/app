@@ -47,7 +47,7 @@ export interface IpcDeps {
   /** Darstellung for the window (`nativeTheme.themeSource`). */
   setAppearance(appearance: DesktopAppearance): void;
   reminders: Pick<MainNotifier, "replace">;
-  toasts: Toasts;
+  toasts: Pick<Toasts, "show" | "takeOpened">;
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
 }
