@@ -16,7 +16,10 @@ import {
   type Rig,
 } from "./testing/fakeUniversity";
 
-const DAY = 24 * 60 * 60 * 1000;
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+const CONSENT_PAGE =
+  '<html><body><form id="attributeRelease"><input name="_shib_idp_consentOptions"></form></body></html>';
 const logIn = (r: Rig, password = PLACEHOLDER) =>
   shibbolethPasswordLogin({ username: "abc12345", readPassword: async () => password }).logIn(
     r.renderer.session("ilias"),
@@ -71,11 +74,7 @@ describe("uni stored password and login safety (rule 10)", () => {
     await logIn(unclear);
     expect(withSecret(unclear)).toHaveLength(2);
 
-    const consent = rig(
-      shibbolethRoutes(
-        html('<html><body><form id="attributeRelease"><input name="_shib_idp_consentOptions"></form></body></html>'),
-      ),
-    );
+    const consent = rig(shibbolethRoutes(html(CONSENT_PAGE)));
     expect(await logIn(consent)).toEqual({ kind: "interactive", reason: "consent" });
     expect(await consent.watch.mayUseStored("ilias")).toBe(false);
     expect(consent.hops.filter((h) => h.method === "POST" && h.url.startsWith(IDP))).toHaveLength(1);
@@ -85,5 +84,84 @@ describe("uni stored password and login safety (rule 10)", () => {
     const kinds = await Promise.all([kindOf(race.gate.text(login(), null)), kindOf(race.gate.text(login(), null))]);
     expect(withSecret(race)).toHaveLength(1);
     expect(kinds.sort()).toEqual(["blocked-host", null].sort());
+  });
+
+  it("lets exactly one login through after a real press once the university wanted a consent or answered unclearly", async () => {
+    let answer = html(CONSENT_PAGE);
+    const r = rig(shibbolethRoutes(() => answer));
+    const sent = () => withSecret(r).length;
+    r.watch.pressed();
+    await logIn(r);
+    // The press before the consent page is spent: its login was this one.
+    await logIn(r);
+    expect(sent()).toBe(1);
+
+    r.watch.pressed();
+    await logIn(r);
+    expect(sent()).toBe(2);
+    await logIn(r);
+    await logIn(r);
+    expect(sent()).toBe(2);
+
+    // Many presses are still one login, and one pressed long ago is none.
+    for (let i = 0; i < 5; i++) r.watch.pressed();
+    await logIn(r);
+    await logIn(r);
+    expect(sent()).toBe(3);
+    r.watch.pressed();
+    r.clock.advance(2 * MINUTE + 1);
+    await logIn(r);
+    expect(sent()).toBe(3);
+
+    answer = html(UNKNOWN_PAGE);
+    r.watch.pressed();
+    await logIn(r);
+    await logIn(r);
+    expect(sent()).toBe(4);
+    expect(r.saved().services.ilias.pausedUntil).not.toBeNull();
+
+    answer = html(SAML_FORM);
+    r.watch.pressed();
+    expect(await logIn(r)).toEqual({ kind: "ok", passwordSent: true });
+    expect(r.saved().services.ilias).toEqual({ pausedUntil: null, interactive: null });
+  });
+
+  it("never lets a press past a rejected password or a login that is still unanswered", async () => {
+    const rejected = rig(shibbolethRoutes(html(IDP_REJECTED)));
+    await logIn(rejected);
+    for (let i = 0; i < 5; i++) {
+      rejected.watch.pressed();
+      await logIn(rejected);
+    }
+    expect(withSecret(rejected)).toHaveLength(1);
+
+    const held = rig(shibbolethRoutes(html(CONSENT_PAGE)));
+    await logIn(held);
+    held.watch.pressed();
+    const login = () => held.gate.text(post(SSO, `j_username=abc12345&j_password=${PLACEHOLDER}`), null);
+    await Promise.all([kindOf(login()), kindOf(login()), kindOf(login())]);
+    expect(withSecret(held)).toHaveLength(2);
+
+    expect(await held.watch.claim("ilias")).toBeNull();
+    held.watch.pressed();
+    const out = await held.watch.claim("ilias");
+    for (let i = 0; i < 3; i++) {
+      held.watch.pressed();
+      expect(await held.watch.claim("ilias")).toBeNull();
+    }
+    out?.release();
+    expect(await held.watch.claim("ilias")).not.toBeNull();
+  });
+
+  it("gives one press to one service, whichever asks first, and another service's own login doesn't spend it", async () => {
+    const r = rig({});
+    const consent = { kind: "interactive", reason: "consent" } as const;
+    await (await r.watch.mailClaim())?.answered(consent);
+    await r.watch.claim("ilias");
+    await r.watch.answered("ilias", SSO, { url: SSO, status: 200, headers: {}, body: CONSENT_PAGE } as never, true);
+    r.watch.pressed();
+    (await r.watch.claim("alma"))?.release();
+    expect(await r.watch.mailClaim()).not.toBeNull();
+    expect(await r.watch.claim("ilias")).toBeNull();
   });
 });

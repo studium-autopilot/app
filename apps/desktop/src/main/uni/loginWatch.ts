@@ -8,10 +8,10 @@
  * at once can't both pass the rules. A POST the server answered but whose answer the main process couldn't read (too large, the
  * renderer gave up on it) counts as unclear, so no page of the renderer's choosing can hide a rejection.
  *
- * Stricter than the phone on purpose: the main process can't tell a tap from a background refresh, so every use of the stored
- * password counts as background. After an unclear answer or a consent page the student gets going again at once by entering the
- * password again (that check sends the typed one, not the stored one, and saving it starts the rules over); the Windows app's
- * texts say so (`runtime/refreshLabels.ts`).
+ * What the page says about a tap counts for nothing here. Every use of the stored password is background, except that one real
+ * click or key press in the window (`pressed`, from `press.ts`) allows exactly one login after an unclear answer or a consent
+ * page, as a tap does on the phone (Philip, 02.01.2027). The next one needs a new press, also when this one failed; a press isn't
+ * good for a service that already tried since, and none gets past a rejection or a login still unanswered.
  *
  * The Postfach's logins (service "mail") follow the same rules: the mail gate claims the login before it writes the stored
  * password into a PLAIN login, so a second one while it is unanswered is refused and pauses mail, and reports the server's answer
@@ -27,6 +27,7 @@ import {
   type LoginState,
   type LoginStateStore,
   type Page,
+  type Trigger,
 } from "@studium-autopilot/uni";
 import { UNANSWERED, passwordAnswer } from "./answer";
 import type { DesktopService } from "./services";
@@ -42,7 +43,9 @@ type LoginService = "ilias" | "alma" | "mail";
 export type Failure = "no-answer" | "unread";
 
 export interface LoginWatch {
-  /** Whether the stored password may go to the service now. */
+  /** The student clicked or pressed a key in the window. */
+  pressed(): void;
+  /** Whether the stored password may go to the service now; asking uses up the press that allows it. */
   mayUseStored(service: DesktopService | "mail"): Promise<boolean>;
   /**
    * The login POST with the stored password, claimed before the vault is read: null when it may not go now. When it may, it is out
@@ -73,35 +76,59 @@ export interface MailClaim {
   released(): void;
 }
 
+/** How long a press may wait for its login: a tapped refresh reads the login's pages first, each up to a minute (`LIMITS`). */
+const PRESS_LASTS_MS = 2 * 60 * 1000;
+
 const isLoginService = (service: DesktopService | "mail"): service is LoginService =>
   service === "ilias" || service === "alma" || service === "mail";
 
 export function createLoginWatch(deps: { store: LoginStateStore; clock: Clock }): LoginWatch {
   let state: LoginState | null = null;
   let claims = 0;
-  /** Per service, the URL whose answer decides (the POST's redirect target), or the claim's `post#<n>` while the POST is out. */
+  /** The last press no held-back login has used up, and the services that tried to log in since. */
+  let press: { at: number; tried: Set<LoginService> } | null = null;
+  /** Per service, the URL whose answer decides (the POST's redirect target), or the claim's `post#<n>` or `mail#<n>` while the login is out. */
   const awaiting = new Map<LoginService, string>();
 
   const current = async (): Promise<LoginState> => (state ??= await deps.store.load());
   const record = async (service: LoginService, outcome: LoginOutcome): Promise<void> => {
     awaiting.delete(service);
+    await save(service, outcome);
+  };
+  const save = async (service: LoginService, outcome: LoginOutcome): Promise<void> => {
     state = recordOutcome(await current(), service, outcome, deps.clock.now());
     await deps.store.save(state);
   };
 
+  /** Another login while one is unanswered: that one counts as unclear, and while it is still out nothing else goes, press or not. */
+  const overlapped = (service: LoginService): Promise<void> =>
+    /^(?:post|mail)#/.test(awaiting.get(service) ?? "") ? save(service, UNANSWERED) : record(service, UNANSWERED);
+
   const mayUseStored = async (service: DesktopService | "mail"): Promise<boolean> => {
     if (!isLoginService(service)) return false;
-    if (awaiting.has(service)) await record(service, UNANSWERED);
-    return decideAttempt(await current(), service, "background", deps.clock.now()).allowed;
+    const unanswered = awaiting.has(service);
+    if (unanswered) await overlapped(service);
+    const known = await current();
+    const now = deps.clock.now();
+    const allowed = (trigger: Trigger) => decideAttempt(known, service, trigger, now).allowed;
+    if (allowed("background")) {
+      press?.tried.add(service);
+      return true;
+    }
+    if (unanswered || press === null || press.tried.has(service) || !allowed("user")) return false;
+    const age = now - press.at;
+    press = null;
+    return age >= 0 && age <= PRESS_LASTS_MS;
   };
 
   return {
+    pressed: () => void (press = { at: deps.clock.now(), tried: new Set() }),
     mayUseStored,
     async mailClaim() {
       if (!(await mayUseStored("mail"))) return null;
       // Another connection claimed it while the state was read: the same as a second login while one is unanswered.
       if (awaiting.has("mail")) {
-        await record("mail", UNANSWERED);
+        await overlapped("mail");
         return null;
       }
       // Each claim has its own key, so a late answer or release of an older one never ends a newer one's.
@@ -123,7 +150,7 @@ export function createLoginWatch(deps: { store: LoginStateStore; clock: Clock })
       if (!isLoginService(service) || !(await mayUseStored(service))) return null;
       // Another POST claimed it while the state was read: as a second login while one is unanswered.
       if (awaiting.has(service)) {
-        await record(service, UNANSWERED);
+        await overlapped(service);
         return null;
       }
       const key = `post#${++claims}`;
