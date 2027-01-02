@@ -56,7 +56,7 @@ export function useScene(input: SceneInput): Scene {
       // As a property: in the browser Animated drops it from a style, and the layer then takes every click meant for what is under it.
       <Animated.View style={[StyleSheet.absoluteFill, ending.page]} pointerEvents="box-none">
         <ProgrammeList list={list} frame={frame} still={still} />
-        <OwnWeek own={own} frame={frame} still={still} foot={foot} />
+        <OwnWeek own={own} finished={ending.week} frame={frame} still={still} foot={foot} />
       </Animated.View>
     ),
     travelled: null,
