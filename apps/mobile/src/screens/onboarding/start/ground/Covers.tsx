@@ -36,7 +36,7 @@ export function Greeting({ ending, frame, name }: { ending: Ending; frame: Frame
   const { ink } = useSky(ms).light;
   const lead = leadWidth({ width, margin, gap: SPACE.m, landscape: sideBySide(width) });
   const head = usePanoramaHead(lead, now.minute, name.trim() || undefined, 1);
-  const { greets, settled, solid, spot } = ending;
+  const { greets, settled, solid, upper, spot } = ending;
   const x = spot?.x ?? margin + head.inset;
   const y = spot?.y ?? frame.top + head.top;
   const begins = headTop(frame);
@@ -51,9 +51,9 @@ export function Greeting({ ending, frame, name }: { ending: Ending; frame: Frame
       ],
     };
   });
-  // From the page's ink to the sky's, which is another one at dusk.
-  const page = useAnimatedStyle(() => ({ opacity: 1 - settled.value }));
-  const sky = useAnimatedStyle(() => ({ opacity: settled.value }));
+  // From the page's ink to the sky's as the sky comes: a day's dark ink couldn't be read on the dark page before it.
+  const page = useAnimatedStyle(() => ({ opacity: upper.value }));
+  const sky = useAnimatedStyle(() => ({ opacity: 1 - upper.value }));
   const type = { fontSize: head.size, lineHeight: displayLineHeight(head.size) };
   const words = head.lines.join("\n");
   return (

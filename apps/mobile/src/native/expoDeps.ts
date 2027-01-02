@@ -10,6 +10,7 @@
 import { nativeBackgroundTime } from "./backgroundTime";
 import { nativeDataUse } from "./dataUse";
 import { clockOn, systemClock } from "@studium-autopilot/core";
+import { createDemoTransport } from "@studium-autopilot/demo";
 import Constants from "expo-constants";
 import { fetch } from "expo/fetch";
 import { AppState, Platform } from "react-native";
@@ -35,13 +36,17 @@ import { openPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { writeWidgetSnapshot } from "./widgets";
 
 export function createExpoDeps(): AppStoreDeps {
-  // `-saDate` (screenshot builds only) moves the whole app to another day; `-saNetwork` takes the demo off campus.
+  // `-saDate` (screenshot builds only) moves the whole app to another day; `-saNetwork` takes the demo off campus,
+  // and with it the university a first start meets is the demo's too, as in the web harness: such a build never asks the real one.
   const { date: day, network, connector: connectorStart } = readLaunchArgs();
   const clock = day ? clockOn(day) : systemClock;
   // Without the document-files module documents can't live where other apps reach them, and never only inside the app: the
   // files live in memory, and only the demo signs in (`UniLoginForm`). Android's `createExpoFiles` is `expoFiles.android.ts`.
   const files = studentFolder ? createExpoFiles({ folder: studentFolder, excludeFromBackup }) : createWebFiles(sha256);
-  const transport = createExpoTransport(files, clock);
+  const live = createExpoTransport(files, clock);
+  const transport = network
+    ? createDemoTransport({ clock, network: () => network, writeFile: (path, bytes) => files.writeBytes(path, bytes) })
+    : live;
   const utf8 = new TextDecoder();
   const linkProof = nativeLinkProof();
   const secrets = createKeychainStore();
@@ -51,7 +56,7 @@ export function createExpoDeps(): AppStoreDeps {
     openSearchDb: () => openSearchDb(excludeFromBackup),
     secrets,
     transport,
-    centralGet: (url) => transport.get(url, CENTRAL_MAX_BYTES),
+    centralGet: (url) => live.get(url, CENTRAL_MAX_BYTES),
     postJson,
     sha256,
     utf8: (bytes) => utf8.decode(bytes),

@@ -5,7 +5,7 @@ import type { Own } from "../model/useOwn";
 import { buildRoad, type RoadInput } from "../world/buildRoad";
 import type { Road } from "../world/roadModel";
 
-type Measures = Pick<RoadInput, "calendar" | "today" | "minute" | "column" | "hour" | "pixel">;
+type Measures = Pick<RoadInput, "calendar" | "today" | "minute" | "column" | "hour" | "pixel" | "codes">;
 
 /**
  * The student's semester as published, worked out here and now: the answer is stored behind it. `own` is Heute's own timetable,
@@ -23,20 +23,29 @@ export function ownRoad(
   const week = { ...source, catalog, today };
   const common = { ...measures, catalog, modules };
   const known = heute ? { measure: heute, colours: moduleColours(heute, semesterOfDate(today)) } : {};
-  if (!own.open) return buildRoad({ ...common, ...known, timetable: startWeek(week, profile) });
-  const { timetable, maybe, colours } = openWeek(week, profile);
+  // Once they say that the Variante is open, what only some have goes from the road as it will from Heute.
+  const { timetable, ...possible } =
+    own.open && own.unsaid ? openWeek(week, profile) : { timetable: startWeek(week, profile) };
   // Nothing is published, and what the semester holds hangs on the Variante: its places stay empty until that is said.
-  if (timetable.series.length === 0 && modules.length === 0) return emptyRoad(own, measures);
-  return buildRoad({ ...common, colours, ...known, timetable, maybe });
+  if (own.open && timetable.series.length === 0 && modules.length === 0) return emptyRoad(own, measures);
+  return buildRoad({ ...common, ...possible, ...known, timetable });
 }
 
-/** The road as Heute will have it: what is off this week turns over from what was planned, and the next dates have their flags. */
-export const heuteRoad = (own: Own | null, { study, timetable, flags }: Heute, measures: Measures): Road =>
-  buildRoad({
-    ...{ ...measures, catalog: study.catalog, timetable, modules: own?.modules ?? [] },
-    ...{ asPlanned: asPlanned(timetable), flags },
-  });
+/**
+ * The road as Heute will have it: what is off this week turns over from what was planned, and the next dates have their flags. Of
+ * a semester the app knows nothing of yet the places stay: that is what the words over it speak of.
+ */
+export function heuteRoad(
+  own: Pick<Own, "modules"> | null,
+  { study, timetable, flags }: Pick<Heute, "timetable" | "flags"> & { study: Pick<Heute["study"], "catalog"> },
+  measures: Measures,
+): Road {
+  const common = { ...measures, catalog: study.catalog, flags };
+  const modules = own?.modules ?? [];
+  if (timetable.series.length === 0 && modules.length === 0) return emptyRoad(common, common);
+  return buildRoad({ ...common, timetable, modules, asPlanned: asPlanned(timetable) });
+}
 
 /** The same weeks with only the places of what will lie there. */
-export const emptyRoad = ({ catalog }: Pick<Own, "catalog">, measures: Measures): Road =>
+export const emptyRoad = ({ catalog }: Pick<Own, "catalog">, measures: Measures & Pick<RoadInput, "flags">): Road =>
   buildRoad({ ...measures, catalog, timetable: null, modules: [], sample: "empty" });

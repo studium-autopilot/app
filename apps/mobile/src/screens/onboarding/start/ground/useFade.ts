@@ -28,8 +28,7 @@ export function useFade(input: { on: boolean; still: boolean; signed: boolean; o
     let live = true;
     const play = async () => {
       const { signed, still } = latest.current;
-      const { timetable } = latest.current.heute;
-      setSaid(weekSaid(latest.current.heute, signed, timetable.sessions.length > 0));
+      setSaid(weekSaid(latest.current.heute, signed, latest.current.heute.facts.counted !== null));
       const until = Date.now() + (still ? 0 : STANDS);
       // The words come first: Heute is made in one go, which holds the page up.
       await pace.wait(still ? 0 : 400);
@@ -45,5 +44,7 @@ export function useFade(input: { on: boolean; still: boolean; signed: boolean; o
     // Once: it plays from its first moment to its end, whatever Heute's data does under it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on]);
-  return { said, skip: pace.skip, page: useAnimatedStyle(() => ({ opacity: page.value })) };
+  /** The week the words count: the student's own, with what the sign-in brought. */
+  const week = said ? heute.timetable : null;
+  return { said, week, skip: pace.skip, page: useAnimatedStyle(() => ({ opacity: page.value })) };
 }

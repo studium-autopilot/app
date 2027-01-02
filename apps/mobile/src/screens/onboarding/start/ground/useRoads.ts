@@ -73,7 +73,7 @@ export function useRoads(input: {
   const measures = useMemo(
     () => ({
       ...{ calendar, today, minute: 0 },
-      ...{ column: look.column, hour: look.hour, pixel: 1 / PixelRatio.get() },
+      ...{ column: look.column, hour: look.hour, codes: look.codes, pixel: 1 / PixelRatio.get() },
     }),
     [calendar, today, look],
   );

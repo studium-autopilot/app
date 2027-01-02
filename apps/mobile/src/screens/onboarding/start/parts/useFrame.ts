@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { Frame } from "../world/shots";
+import { pageFoot, type Frame } from "../world/shots";
 import { namesTop } from "./place";
 
 /** Text larger than this needs the page's room for itself. */
@@ -17,6 +17,6 @@ export function useFrame(): Frame {
   return useMemo(() => {
     const top = Math.max(insets.top, 12);
     const wide = width >= WIDE && height >= WIDE;
-    return { width, height, top, bottom: insets.bottom, large, wide, names: namesTop({ top, wide, width }) };
+    return { width, height, top, bottom: pageFoot(insets.bottom), large, wide, names: namesTop({ top, wide, width }) };
   }, [width, height, insets.top, insets.bottom, large]);
 }

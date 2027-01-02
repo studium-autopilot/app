@@ -1,10 +1,11 @@
-import { semesterOfDate, semesterWeeks, type IsoDate, type SemesterCalendar } from "@studium-autopilot/core";
+import { planWeek, type IsoDate, type SemesterCalendar } from "@studium-autopilot/core";
 import { longDay, monthName } from "../../../../ui/text";
 import type { RoadWeek } from "../world/roadModel";
+import { weeksOf } from "../world/weeks";
 
 /** What the line under the title says about the week before the student's feet. */
 function wordsOf(week: RoadWeek, lectureWeek: number | null, today: IsoDate): string {
-  if (week.index === 0) return longDay(today);
+  if (week.monday === planWeek(today).monday) return longDay(today);
   const [, month = "1", day = "1"] = week.monday.split("-");
   const date = `ab ${Number(day)}. ${monthName(Number(month))}`;
   if (week.kind === "exam") return `Prüfungen, ${date}`;
@@ -19,7 +20,6 @@ export function weekWords(
   calendar: SemesterCalendar,
   today: IsoDate,
 ): ReadonlyMap<number, string> {
-  const { weeks: numbered } = semesterWeeks(calendar, semesterOfDate(today));
-  const numbers = new Map(numbered.map((one) => [one.monday, one.lectureWeek]));
+  const numbers = new Map(weeksOf(calendar, today).weeks.map((one) => [one.monday, one.lectureWeek]));
   return new Map(weeks.map((one) => [one.index, wordsOf(one, numbers.get(one.monday) ?? null, today)]));
 }

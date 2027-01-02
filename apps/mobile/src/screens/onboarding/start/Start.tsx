@@ -1,11 +1,15 @@
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import { useCallback, useEffect, useReducer, useState } from "react";
 import { Keyboard, Linking, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { desktopScreens } from "../../../native/desktopPlatform";
 import { eduVpnLink } from "../../../runtime/eduVpn";
+import { useSnapshotSelector } from "../../../state/store";
 import { useNow } from "../../model/useNow";
+import { useFolderPick } from "../FolderStep";
+import { welcomeOffersJoin } from "../joinText";
 import type { Start as Started } from "../../../runtime/arrival";
 import { useReduceMotion } from "../../../ui";
 import type { From } from "./ground/scene";
@@ -16,6 +20,8 @@ import { useReach, type Enrolled } from "./model/reading";
 import { startOf, type FirstStart } from "./model/useFirstStart";
 import { useLists } from "./model/useLists";
 import { useOwn } from "./model/useOwn";
+import { FolderPage } from "./pages/FolderPage";
+import { asideOf, keyOf } from "./pages/keys";
 import { KnownPage } from "./pages/KnownPage";
 import { Opening } from "./pages/Opening";
 import { SearchHead } from "./pages/SearchHead";
@@ -23,7 +29,7 @@ import { SignIn } from "./pages/SignIn";
 import { Waiting, type Words } from "./pages/Waiting";
 import { Which } from "./pages/Which";
 import { DegreeBar } from "./parts/DegreeBar";
-import { Key, type KeyProps } from "./parts/Key";
+import { Key } from "./parts/Key";
 import { barPlace, headTop, overBar } from "./parts/place";
 import { Linger, Show } from "./parts/Show";
 import { TopBar } from "./parts/TopBar";
@@ -58,11 +64,19 @@ export function Start({ start, arrival, onLanded }: StartProps) {
   const step = stepOf(page);
   const { login, said } = start;
   const { today } = useNow();
-  const { reach, again, leavesForVpn } = useReach(step === "login");
+  const signing = page === "login";
+  const folder = useFolderPick();
+  const placed = folder === null || folder.state?.kind === "ready";
+  useEffect(() => {
+    if (page === "folder" && placed) tell({ kind: "go", to: "login" });
+  }, [page, placed]);
+  const { reach, again, leavesForVpn } = useReach(signing);
   const [anyway, setAnyway] = useState(false);
-  const away = !anyway && (reach === "outside" || reach === "offline");
+  const away = signing && !anyway && (reach === "outside" || reach === "offline");
   /** From "Verbinden" until the university has said what the student studies. */
-  const reading = step === "login" && (login.connect.busy || said.kind !== "nothing");
+  const reading = signing && (login.connect.busy || said.kind !== "nothing");
+  const relay = useSnapshotSelector((st) => st.settings.relay);
+  const joins = welcomeOffersJoin(desktopScreens(), relay);
   const lift = useKeyboardLift();
   const spoken = useSharedValue(headTop(frame) + WORDS);
   const onFoot = useCallback((y: number) => void (spoken.value = withTiming(y, { duration: 500 })), [spoken]);
@@ -93,7 +107,7 @@ export function Start({ start, arrival, onLanded }: StartProps) {
     ...{ on: step === "programme", page: lists.key, onChoose: choose },
     ...{ items: lists.listing.items, note: lists.listing.note },
   };
-  const track = start.track ?? "open";
+  const track = start.track ?? start.settled;
   const own = useOwn({ semester: step === "semester" || step === "week" ? semester : null, first: flow.first, track });
   const say = (n: number) => {
     if (n < 1 || n === semester) return;
@@ -114,10 +128,10 @@ export function Start({ start, arrival, onLanded }: StartProps) {
     tell({ kind: "told", title: one.name, semester: one.semester });
   };
   /** Alma has more than one programme, and only the student knows which of them the app is for. */
-  const between = page === "login" && said.kind === "read" && said.certain && said.enrolled.length > 1;
+  const between = signing && said.kind === "read" && said.certain && said.enrolled.length > 1;
   // The university's answer, once: what it is sure of is the student's programme, and everything else is theirs to say.
   useEffect(() => {
-    if (said.kind !== "read" || step !== "login") return;
+    if (said.kind !== "read" || !signing) return;
     const [one, two] = said.enrolled;
     if (!said.certain || !one) tell({ kind: "unsure" });
     else if (!two) confirm(one);
@@ -125,32 +139,17 @@ export function Start({ start, arrival, onLanded }: StartProps) {
   }, [said, page]);
 
   const { questions, open } = questionsOf(start, own, named);
-  const button: KeyProps | null =
-    step === "start"
-      ? { label: "Mit der Uni verbinden", onPress: () => go("login") }
-      : step === "semester"
-        ? {
-            label: told ? "Stimmt" : "Weiter",
-            disabled: semester === null || open,
-            onPress: () => {
-              if (semester === null) return;
-              Keyboard.dismiss();
-              tell({ kind: "finished" });
-              start.finish(semester);
-            },
-          }
-        : step !== "login"
-          ? null
-          : away
-            ? { label: "Studiengang selbst wählen", onPress: () => go("programme") }
-            : {
-                label: "Verbinden",
-                disabled: login.connect.disabled,
-                onPress: () => {
-                  Keyboard.dismiss();
-                  login.connect.onPress();
-                },
-              };
+  const confirmed = () => {
+    if (semester === null) return;
+    Keyboard.dismiss();
+    tell({ kind: "finished" });
+    start.finish(semester);
+  };
+  const button = keyOf({
+    ...{ page, away, told, login, folder, onGo: go, onConfirmed: confirmed },
+    answered: semester !== null && !open,
+    signIn: placed ? "login" : "folder",
+  });
   const waiting: Words | null =
     !reading || between
       ? null
@@ -171,8 +170,9 @@ export function Start({ start, arrival, onLanded }: StartProps) {
         </View>
         {scene.hand}
         <Opening on={step === "start"} still={still} frame={frame} travelled={scene.travelled} onFoot={onFoot} />
+        <FolderPage on={page === "folder"} still={still} frame={frame} folder={folder} onFoot={onFoot} />
         <SignIn
-          on={step === "login" && !reading}
+          on={signing && !reading}
           sent={login.connect.busy || said.kind !== "nothing"}
           still={still}
           frame={frame}
@@ -253,11 +253,9 @@ export function Start({ start, arrival, onLanded }: StartProps) {
                 }
           }
           other={
-            step !== "login" || reading
+            reading
               ? null
-              : away
-                ? { label: "Nochmal prüfen", onPress: again }
-                : { label: "Später", hint: "Du wählst deinen Studiengang selbst.", onPress: () => go("programme") }
+              : asideOf({ page, away, joins, onGo: go, onAgain: again, onJoin: () => router.push("/verbinden") })
           }
         />
       </Linger.Provider>

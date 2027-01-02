@@ -1,15 +1,16 @@
-import { weekday } from "@studium-autopilot/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSnapshotSelector } from "../../../../state/store";
 import { useNow } from "../../../model/useNow";
+import { useScreenReader } from "../../useScreenReader";
 import type { Own } from "../model/useOwn";
 import { weekWords } from "../model/weekWords";
 import { Bird } from "../parts/Bird";
 import { ProgrammeList } from "../pages/ProgrammeList";
 import { barPlace, headTop, titleLine } from "../parts/place";
+import { Show } from "../parts/Show";
 import { fly, flyIn, wait } from "../world/flights";
 import { Ground } from "../world/Ground";
 import { FIRST } from "../world/rehearsed";
@@ -17,6 +18,7 @@ import { before, shotOf, type Place, type Step } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
 import { warmRest } from "../world/warm";
+import { standsBefore } from "../world/weeks";
 import { calm } from "./calm";
 import { Covers, Greeting } from "./Covers";
 import { NamesPage } from "./NamesPage";
@@ -65,8 +67,7 @@ export function useScene(input: SceneInput): Scene {
   } = input;
   const calendar = useSnapshotSelector((s) => s.study.calendar);
   const { today } = useNow();
-  // On a weekend the coming week lies before the student, from its Monday on.
-  const column = weekday(today) > 5 ? 0 : weekday(today) - 1;
+  const column = standsBefore(calendar, today);
   const lane = own ? (own.semester - own.first) * LANE : 0;
   const words = foot + UNDER;
   const shot = useCallback(
@@ -89,13 +90,17 @@ export function useScene(input: SceneInput): Scene {
 
   const place = placeOf({ step, reading, away });
   const listed = place === null;
+  // The ground's rows have one size, and only those in sight can be read out: for these students the list is an ordinary page.
+  const reads = useScreenReader();
+  const plain = frame.large || reads === true;
   const dawn = useDawn({
     ...{ art: roads.first, look, frame, cam: begins, today: column, still },
     hidden: listed,
   });
   const names = useNames({
-    ...{ list, moves, world, look, frame, still, lane },
-    early: moves && !still && place === "start",
+    ...{ list, world, look, frame, still, lane },
+    moves: moves && !plain,
+    early: moves && !plain && !still && place === "start",
     onLaid: (first, far) => (roads.first ? warmRest(roads.first, look, frame, column, first, far) : Promise.resolve()),
   });
   const now = useRef({ place, shot, lift: dawn.lift, leave: names.leave });
@@ -127,12 +132,14 @@ export function useScene(input: SceneInput): Scene {
     return () => void (left = true);
   }, [ready, moves, listed, still, world]);
 
+  /** With Reduce Motion the last page fades into Heute as it stands: a cut to the town would show it under that page's words. */
+  const fades = still && step === "week";
   // From page to page, and once more where an iPad was turned round or the text made larger.
   const last = useRef({ place, frame, lane, words });
   useEffect(() => {
     const was = last.current;
     last.current = { place, frame, lane, words };
-    if (!moves || place === null) return;
+    if (!moves || place === null || fades) return;
     const stays = was.place === place && was.frame === frame;
     if (stays && was.lane === lane && (was.words === words || place !== "semester")) return;
     world.ahead.value = withSpring(0, { mass: 1, stiffness: 80, damping: 18 });
@@ -141,7 +148,7 @@ export function useScene(input: SceneInput): Scene {
       const how = was.lane !== lane ? ASIDE : was.place === "reading" ? ANSWERED : undefined;
       fly(world, shot(place), still || was.frame !== frame, how);
     }
-  }, [moves, place, frame, lane, words, shot, still, world]);
+  }, [moves, place, frame, lane, words, shot, still, fades, world]);
   useEffect(() => {
     // At the sign-in the road goes up with the keyboard, and while the university answers a wave runs over it.
     const gives = place === "login" || place === "away";
@@ -179,16 +186,18 @@ export function useScene(input: SceneInput): Scene {
     view: (
       <Covers ending={ending}>
         {dawn.ready ? (
-          <Ground
-            world={world}
-            look={look}
-            width={frame.width}
-            height={frame.height}
-            under={frame.names - 14}
-            foot={barPlace(frame).bottom + 128}
-            lift={lift}
-            words={headTop(frame) + titleLine(frame) + 8}
-          />
+          <Show on={!(listed && plain)} atOnce early still style={StyleSheet.absoluteFill}>
+            <Ground
+              world={world}
+              look={look}
+              width={frame.width}
+              height={frame.height}
+              under={frame.names - 14}
+              foot={barPlace(frame).bottom + 128}
+              lift={lift}
+              words={headTop(frame) + titleLine(frame) + 8}
+            />
+          </Show>
         ) : null}
         {dawn.picture}
         <Bird
@@ -227,7 +236,7 @@ export function useScene(input: SceneInput): Scene {
     rows: (
       <>
         <NamesPage still={still} frame={frame} world={world} names={names} list={list} />
-        {moves ? null : <ProgrammeList list={list} frame={frame} still={still} />}
+        {moves && !plain ? null : <ProgrammeList list={list} frame={frame} still={still} />}
         {arriving && moves && !still ? <Greeting ending={ending} frame={frame} name={name} /> : null}
       </>
     ),

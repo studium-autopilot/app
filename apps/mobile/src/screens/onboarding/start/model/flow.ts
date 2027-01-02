@@ -1,10 +1,14 @@
 import type { Step } from "../world/shots";
 
-/** A page of the first start. Three of them are lists, which are one place on the ground: the programmes, the second subject, and every programme of the university. */
-export type Page = Step | "part" | "missing";
+/**
+ * A page of the first start. Three of them are lists, which are one place on the ground: the programmes, the second subject, and
+ * every programme of the university. Android's folder for the documents is asked for before the sign-in, at the same place.
+ */
+export type Page = Step | "part" | "missing" | "folder";
 
 /** The place on the ground a page stands over. */
-export const stepOf = (page: Page): Step => (page === "part" || page === "missing" ? "programme" : page);
+export const stepOf = (page: Page): Step =>
+  page === "part" || page === "missing" ? "programme" : page === "folder" ? "login" : page;
 
 /** Where the student is in the first start, and what was said on the way. */
 export interface Flow {
@@ -43,7 +47,11 @@ export const BEGIN: Flow = {
   ...{ semester: null, first: 1 },
 };
 
-const onTo = (flow: Flow, page: Page): Pick<Flow, "page" | "trail"> => ({ page, trail: [...flow.trail, flow.page] });
+/** A folder once chosen isn't asked for again on the way back. */
+const onTo = (flow: Flow, page: Page): Pick<Flow, "page" | "trail"> => ({
+  page,
+  trail: flow.page === "folder" && page === "login" ? flow.trail : [...flow.trail, flow.page],
+});
 
 export function flowAfter(flow: Flow, event: FlowEvent): Flow {
   switch (event.kind) {
