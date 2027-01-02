@@ -13,14 +13,17 @@ import {
   type ProgrammeFamily,
   type ProgrammeId,
   type SemesterName,
+  type TrackChoice,
 } from "@studium-autopilot/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { noteStart } from "../../../../runtime/arrival";
 import { holdArrival } from "../../../../runtime/startGate";
-import { shallowEqual, useActions, useSnapshotSelector } from "../../../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector, type AnsweredTrack } from "../../../../state/store";
 import { useNow } from "../../../model/useNow";
 import { defaultStudyStart, partInSlot } from "../../../settings/profileChoices";
 import { useUniLogin } from "../../../settings/UniLoginForm";
+import { heldTrack } from "../../heldTrack";
+import { buildPoPicks } from "../../OnboardingProgrammeSteps";
 import { useSaid, type Enrolled } from "./reading";
 
 /** The semester the student began in, who is in their `n`th today; as most begin while that isn't said. */
@@ -31,9 +34,9 @@ export const startOf = (today: IsoDate, n: number | null): SemesterName =>
 export function useFirstStart() {
   const actions = useActions();
   const { today } = useNow();
-  const { ready, onboarded, profile, userName } = useSnapshotSelector(
+  const { ready, onboarded, profile, catalog, userName } = useSnapshotSelector(
     (s) => ({
-      ...{ ready: s.ready, onboarded: s.onboarded, profile: s.study.profile },
+      ...{ ready: s.ready, onboarded: s.onboarded, profile: s.study.profile, catalog: s.study.catalog },
       userName: s.connections.uniLogin.userName,
     }),
     shallowEqual,
@@ -59,9 +62,30 @@ export function useFirstStart() {
   }, [actions, ready, onboarded]);
   const store = (programme: ProgrammeId, parts: readonly ProgrammeId[] | undefined) =>
     void actions.study.answerFirstStart({ programme, parts });
-  const degree = headedDegree(profile);
+  const other = isOtherProgramme(profile);
+  const degree = other ? null : headedDegree(profile);
+  // A Variante belongs to its catalog: one said for another programme is no answer here.
+  const [picked, setPicked] = useState<AnsweredTrack | null>(null);
+  const track = heldTrack(catalog.id, picked);
+  const finishing = useRef(false);
   return {
-    ...{ login, said, degree, missing: isOtherProgramme(profile) ? missing : null },
+    ...{ login, said, degree, other, catalog, track },
+    /** The year of the regulations. */
+    po: other ? null : Number(/-po(\d{4})$/.exec(programmeOf(profile))?.[1]) || null,
+    pickTrack: (id: TrackChoice) => setPicked({ id, of: catalog.id }),
+    /** The regulations, where the study start leaves more than one way: the one most have under it is set already. */
+    poPicks: (semester: number | null) =>
+      semester === null
+        ? []
+        : buildPoPicks({
+            ...{ programmeId: programmeOf(profile), partnerId: degree ? partInSlot(degree) : undefined, other, today },
+            studyStart: startOf(today, semester),
+            onHead: (po) => store(po, partsOfPick(profile, po)),
+            onPartner: (po) => degree && store(programmeOf(profile), withPart(degree, po)),
+          }),
+    /** The regulations follow the study start, unless the university or the student named them. */
+    followSemester: (from: number | null, to: number) =>
+      void actions.study.followFirstStart(startOf(today, from), startOf(today, to)),
     /** What the university says, regulations included. */
     enrol: ({ programme, parts }: Enrolled) => store(programme, parts),
     /** True where it is one of a degree's two subjects, and the other is to be asked. */
@@ -82,6 +106,23 @@ export function useFirstStart() {
     nameMissing: (name: string) => {
       setMissing(name);
       store(OTHER_PROGRAMME, undefined);
+    },
+    /** The last answer is given: the student is set up. */
+    finish: (semester: number) => {
+      if (finishing.current) return;
+      finishing.current = true;
+      // The demo's sign-in has set it up already: its start is over, and only the question stood before the arrival.
+      if (!onboarded) noteStart(profile.firstName ?? "");
+      const only = catalog.tracks.length === 1 ? catalog.tracks[0]?.id : undefined;
+      const id = track ?? only ?? "open";
+      const answer = id === "open" ? "open" : { id, of: catalog.id };
+      void actions.study
+        .completeOnboarding({ studyStart: startOf(today, semester), track: answer })
+        .then(() => (other && missing ? actions.study.askForProgramme(missing) : undefined))
+        .finally(() => {
+          finishing.current = false;
+          holdArrival(false);
+        });
     },
   };
 }

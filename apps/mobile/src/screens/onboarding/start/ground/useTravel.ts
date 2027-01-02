@@ -4,6 +4,7 @@ import { Gesture } from "react-native-gesture-handler";
 import { withDecay, withDelay, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { World } from "../world/useWorld";
+import { LANE } from "./useRoads";
 
 /** How far one can look ahead, in weeks, and back. */
 const FAR = 15;
@@ -14,11 +15,16 @@ const THROW = 14;
 /** How long a push rests where it ended before the road rolls back to today, in ms. */
 const RESTS = 650;
 const HOME = { mass: 1, stiffness: 42, damping: 13 };
+/** To the side the ground goes with the finger, and a throw as far as this many points a second carry it. */
+const ACROSS = 80;
+const THROWN = 420;
+/** This much of the way to the next road is enough to go there. */
+const ENOUGH = LANE * 0.28;
 
 const tick = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
 /** The finger on the road, along it through the weeks. `week`: from one of them to the next, on the ground. */
-export function useTravel({ ahead }: Pick<World, "ahead">, week: number, still: boolean) {
+export function useAlong({ ahead }: Pick<World, "ahead">, week: number, still: boolean) {
   return useMemo(() => {
     const [back, far] = [-PAST * week, FAR * week];
     return Gesture.Pan()
@@ -35,4 +41,22 @@ export function useTravel({ ahead }: Pick<World, "ahead">, week: number, still: 
         );
       });
   }, [ahead, week, still]);
+}
+
+/** Across it, from one semester's road to the next. */
+export function useAcross({ aside }: Pick<World, "aside">, onStep: (by: 1 | -1) => void) {
+  return useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-12, 12])
+        .onUpdate((event) => {
+          aside.value = -event.translationX / ACROSS;
+        })
+        .onEnd((event) => {
+          const thrown = -event.translationX / ACROSS - event.velocityX / THROWN;
+          aside.value = withSpring(0, HOME);
+          if (Math.abs(thrown) >= ENOUGH) scheduleOnRN(onStep, thrown > 0 ? 1 : -1);
+        }),
+    [aside, onStep],
+  );
 }

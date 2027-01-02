@@ -59,6 +59,8 @@ export interface AppSnapshot {
   study: StudyData;
   /** Merged timetable (Alma before central, of parallel groups only the student's) with the student's hidden series. */
   timetable: Timetable;
+  /** The published lectures of every programme: the first start shows a semester from them before any answer is stored. */
+  published: Timetable;
   /** What changed in that timetable since the student last opened Änderungen (`services/changes.ts`). */
   timetableChanges: readonly SessionChange[];
   /** The courses with parallel groups and the student's group in each, for the group picker on Heute's week. */

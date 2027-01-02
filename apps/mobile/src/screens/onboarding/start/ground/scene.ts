@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SharedValue } from "react-native-reanimated";
 import type { Travelled } from "../pages/Opening";
+import type { Own } from "../model/useOwn";
 import type { NameItem } from "../world/names";
 import type { Frame, Place, Step } from "../world/shots";
 
@@ -39,6 +40,14 @@ export interface SceneInput {
   /** Where the page's words in the sky end. */
   spoken: SharedValue<number>;
   list: ListInput;
+  /** The student's semester, as soon as they have said it. */
+  own: Own | null;
+  /** The student is signed in: what the app has of them is theirs. */
+  signed: boolean;
+  /** Where the words over the week end: it lies under them. */
+  foot: number;
+  /** The student pushed the ground to the semester before theirs or after it. */
+  onStep: (by: 1 | -1) => void;
 }
 
 /**

@@ -8,8 +8,8 @@ import { Show } from "../parts/Show";
 import type { Frame } from "../world/shots";
 import type { NameItem } from "../world/names";
 
-/** As wide as the keys on the ground get. */
-const WIDEST = 620;
+/** As wide as the field over it. */
+const WIDEST = 760;
 
 /**
  * The list as keys on an ordinary page: in the Windows app, where nothing is drawn live, and on a phone for whoever is here before
@@ -55,7 +55,7 @@ export function ProgrammeList({ list, frame, still }: { list: ListInput; frame: 
   );
 }
 
-function ListKey({ item, onPress }: { item: Exclude<NameItem, { kind: "label" }> | NameItem; onPress: () => void }) {
+function ListKey({ item, onPress }: { item: NameItem; onPress: () => void }) {
   const { degree, meta } = item.kind === "name" ? item : { degree: null, meta: null };
   return (
     <Pressable
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   page: { position: "absolute", left: 0, right: 0, bottom: 0 },
   rows: {
     ...{ gap: SPACE.s, paddingTop: SPACE.m, paddingHorizontal: SIDE - SPACE.s },
-    ...{ width: "100%", maxWidth: WIDEST + 2 * SIDE, alignSelf: "flex-start" },
+    ...{ width: "100%", maxWidth: WIDEST + 2 * (SIDE - SPACE.s), alignSelf: "flex-start" },
   },
   label: { marginTop: SPACE.m, marginLeft: SPACE.s },
   note: { marginTop: SPACE.s, marginHorizontal: SPACE.s },
