@@ -40,7 +40,7 @@ export const CHANNELS = {
   fileWriteChunk: "file:write-chunk",
   fileCloseWriter: "file:close-writer",
   fileOpen: "file:open",
-  fileReveal: "file:reveal",
+  fileShare: "file:share",
   mailOpen: "mail:open",
   mailWrite: "mail:write",
   mailRead: "mail:read",
@@ -93,6 +93,7 @@ export interface DesktopInfo {
   documentsFolder: string;
   attachmentsFolder: string;
   remindersWhenClosed: boolean;
+  sharesTogether: boolean;
   startedInBackground: boolean;
 }
 

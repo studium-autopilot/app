@@ -160,8 +160,11 @@ export interface DesktopFiles {
    * for it, as a double click in Explorer does: "opened", or "missing" when no file is there. A URI outside both is refused.
    */
   open(uri: string): Promise<"opened" | "missing">;
-  /** Shows the files (their `file://` URIs) selected in Explorer: the desktop's share sheet. Outside the folder: refused. */
-  reveal(uris: readonly string[]): Promise<number>;
+  /**
+   * Opens Windows' share window with the files (their `file://` URIs), or shows the first in Explorer where there is none; resolves once it
+   * is there, to how many files were. Outside the folder: refused.
+   */
+  share(uris: readonly string[]): Promise<number>;
 }
 
 /**
@@ -296,6 +299,8 @@ export interface DesktopBridge {
   readonly attachmentsFolder: string;
   /** Windows itself holds the reminders and shows them while the app is closed: the Store package only. */
   readonly remindersWhenClosed: boolean;
+  /** Several files go in one share window: the Store package only. */
+  readonly sharesTogether: boolean;
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
   readonly suggestions: DesktopSuggestions;

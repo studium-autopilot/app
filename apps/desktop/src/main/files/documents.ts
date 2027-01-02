@@ -30,7 +30,7 @@ import { PathRefused, belowRoot, confine, escapes, insideReal, rootOf, type Root
 import { isFromInternet, markFromInternet } from "./internetMark";
 import { setHidden, stagingName } from "./staging";
 
-export type MainFiles = Omit<DesktopFiles, "open" | "reveal">;
+export type MainFiles = Omit<DesktopFiles, "open" | "share">;
 
 const missing = (error: unknown) => (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
 

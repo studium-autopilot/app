@@ -7,7 +7,7 @@ import { Button, EmptyState, joinParts, keepParts, RowGroup, Screen, SPACE, Swat
 import { moduleLabel, useModuleColour } from "../model/modules";
 import { ModuleLine } from "../shared/ModuleLine";
 import { useNow } from "../model/useNow";
-import { shareTogether } from "../../native/documentFiles";
+import { sharesTogether } from "../../platform/openDocument";
 import { sharesGroup } from "../../platform/shareSheets";
 import { SelectionBar } from "./SelectionBar";
 import { FolderEntryRow } from "./EntryRows";
@@ -156,7 +156,7 @@ export function NewFiles({
             label={joinParts(groupName(group.topFolderId), newFilesLine(group.files))}
             lead={code ? <Swatch color={colourOf(code)} /> : undefined}
             accessory={
-              !selecting && sharesGroup(group.files, shareTogether !== null) ? (
+              !selecting && sharesGroup(group.files, sharesTogether()) ? (
                 <Button
                   label="Alle teilen"
                   icon="square.and.arrow.up"

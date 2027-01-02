@@ -22,6 +22,8 @@ but no Windows-only features.
   Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
 - **"Fehlt etwas?":** the page hands the main process the request's JSON, never an address; it goes to `SUGGESTION_URL` alone. A
   missing programme a version without it kept on the PC isn't sent until the student names it again.
+- **"Teilen", Store package:** Windows opens its share window only for a window of the process that asks, so `reminders.exe share` lays an
+  unseen one over the app's (`src/reminders/Share.cs`). Any other build, and a Windows without it, shows the first file in Explorer.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands

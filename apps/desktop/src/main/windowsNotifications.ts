@@ -1,9 +1,9 @@
 /** Who shows the app's notifications and holds its reminders (docs/desktop.md › Reminders), and how a click reaches the page. */
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { Notification } from "electron";
 import { systemClock } from "@studium-autopilot/core";
 import { routeOfClick } from "./handover";
-import { runHelper } from "./helper";
+import { WINDOWS_HELPER, runHelper } from "./helper";
 import { createNotifier, planFile, type MainNotifier } from "./notifier";
 import { createToasts, type Toasts } from "./toasts";
 import { createWindowsReminders } from "./windowsReminders";
@@ -21,7 +21,7 @@ export interface WindowsNotifications {
 /** `data`: the app's data folder. `opened`: a notification was clicked (`ToastDeps.opened`). */
 export function windowsNotifications(data: string, opened: (route: string) => void): WindowsNotifications {
   // Only a Store package has the identity Windows takes reminders from (`scripts/storeExtensions.mjs`).
-  const whenClosed = process.windowsStore === true;
+  const whenClosed = WINDOWS_HELPER !== null;
   const toasts = createToasts({
     outlives: whenClosed,
     create: (options) => new Notification(options),
@@ -30,9 +30,7 @@ export function windowsNotifications(data: string, opened: (route: string) => vo
   });
   const onError = (error: unknown) =>
     console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code);
-  const windows = whenClosed
-    ? createWindowsReminders({ run: runHelper(join(dirname(process.execPath), "reminders.exe")), onError })
-    : null;
+  const windows = WINDOWS_HELPER ? createWindowsReminders({ run: runHelper(WINDOWS_HELPER), onError }) : null;
   return {
     whenClosed,
     toasts,
