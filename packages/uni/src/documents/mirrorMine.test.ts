@@ -61,6 +61,16 @@ describe("the versions this device put on the student's server", () => {
     });
   });
 
+  it("keeps the last notes when the student took them out again and no manifest named either", () => {
+    const [first, second] = [entry("1", sha("b"), { ilias: sha("a") }), entry("1", sha("c"), { ilias: sha("a") })];
+    const unnamed = [second, entry("1", sha("a"))].map((one) => ({ file: there(one), downloadedAt: 1 }));
+    const known = new Set([sha("a"), sha("b"), sha("c")]);
+    expect(keep({ server: [there(first)], unnamed, known, mine: mineBefore({}, [first, second]) })).toMatchObject({
+      files: [["S100/1.pdf", "c", false]],
+      drops: [sha("a"), sha("b")],
+    });
+  });
+
   it("keeps the order of a file's versions when ILIAS gives it a new id between them", () => {
     const replaced = new Map([["1", "2"]]);
     const first = entry("1", sha("b"), { ilias: sha("a") });

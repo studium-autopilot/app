@@ -119,7 +119,8 @@ export interface MirrorDocuments {
 /** All of it from one look at the rows: a refresh may give a file its new id while the files of an earlier look are hashed. */
 export async function mirrorDocuments(store: DocumentStore): Promise<MirrorDocuments> {
   const [tree, states] = await Promise.all([loadTree(store), store.states()]);
-  const rows = [...tree.documents.values()];
+  // Oldest first: of two documents that came after one, the later has its file.
+  const rows = [...tree.documents.values()].sort((a, b) => a.firstSeenAt - b.firstSeenAt);
   return {
     candidates: mirrorCandidatesOf({ tree, states }),
     deleted: new Map(rows.filter((row) => row.deletedAt !== null).map((row) => [row.id, row.downloadedAt])),

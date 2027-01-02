@@ -111,16 +111,21 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
   // While this device can't show a file, the last version it put up stands for it: an upload no manifest names yet, or the one the
   // manifest names when that is the later of the two (its answer got lost, or the time ran out while the blobs were asked for).
   const age = (file: ManifestFile) => mine[idOf(file)]?.versions.indexOf(file.sha256) ?? -1;
+  // The order is that of one download, its file without notes first, also when the student took them out again: an upload of
+  // another download has no place in it.
+  const older = (one: MirrorUnnamed, than: MirrorUnnamed) =>
+    one.downloadedAt === than.downloadedAt &&
+    one.downloadedAt === mine[idOf(one.file)]?.downloadedAt &&
+    age(one.file) < age(than.file);
   const last = new Map<string, MirrorUnnamed>();
   for (const one of unnamed) {
     const id = idOf(one.file);
-    if (!up.has(id) && !deleted.has(id)) last.set(id, one);
+    const before = last.get(id);
+    if (!up.has(id) && !deleted.has(id) && !(before && older(one, before))) last.set(id, one);
   }
   for (const file of server) {
     const one = last.get(idOf(file));
-    // The order is that of one download, its file without notes first; an upload of another one has no place in it.
-    const same = one?.downloadedAt === mine[idOf(file)]?.downloadedAt;
-    if (one && same && !file.kept && !gone.has(file.sha256) && age(file) > age(one.file))
+    if (one && !file.kept && !gone.has(file.sha256) && older(one, { ...one, file }))
       last.set(idOf(file), { ...one, file });
   }
   const others: ManifestFile[] = [...last.values()].map((one) => one.file);

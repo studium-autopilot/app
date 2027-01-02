@@ -10,6 +10,7 @@ import {
   mirrorEntry,
   mirrorDocuments,
   withinMirrorLimit,
+  type MirrorCandidate,
   type MirrorDocuments,
   type MirrorEntry,
 } from "@studium-autopilot/uni";
@@ -22,6 +23,16 @@ export interface DiskEntries extends Pick<MirrorDocuments, "deleted" | "replaced
   entries: MirrorEntry[];
   /** The hash cache for the files of `entries` and for those that can't be read now; the rest is dropped. */
   hashes: Hashes;
+}
+
+/**
+ * False once a refresh changed the file's row after it was listed: what was read there may be ILIAS's next version, which taken
+ * for the student's notes would push out the ones the server holds. Left out, it goes with the next push.
+ */
+async function asListed({ docs }: Runtime, { id, synced, downloadedAt }: MirrorCandidate): Promise<boolean> {
+  // In the queue of what changes files and rows: a file goes into place before its row says so.
+  const row = await docs.placing.local(() => docs.store.document(id));
+  return row?.sha256 === synced.sha256 && (row.downloadedAt ?? row.firstSeenAt) === downloadedAt;
 }
 
 export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
@@ -58,6 +69,7 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
       if (cached) hashes[candidate.id] = cached;
       continue;
     }
+    if (sha256 !== synced.sha256 && !known && !(await asListed(rt, candidate))) continue;
     if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256, downloadedAt };
     entries.push(mirrorEntry(candidate, { sha256, size }));
   }
@@ -72,7 +84,8 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
 
 /**
  * The bytes to upload for `entry`, and the entry as those bytes are: a file changed since it was hashed goes under its new hash,
- * never a wrong one, and the cache learns it. Null when the file can't be read (gone, iCloud didn't hand it over).
+ * never a wrong one, and the cache learns it. Null when the file can't be read (gone, iCloud didn't hand it over) or is another
+ * download by now.
  */
 export async function blobOf(
   rt: Runtime,
@@ -84,6 +97,7 @@ export async function blobOf(
   if (bytes === null || bytes.length > MIRROR_MAX_BYTES) return null;
   const sha256 = await rt.deps.sha256(bytes);
   if (sha256 === entry.sha256) return { bytes, entry };
+  if (sha256 !== entry.synced.sha256 && !(await asListed(rt, entry))) return null;
   const info = await rt.deps.files.stat(entry.path).catch(() => null);
   if (sha256 !== entry.synced.sha256 && info?.modifiedAt != null)
     hashes[entry.id] = {

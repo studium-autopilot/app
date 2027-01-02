@@ -8,6 +8,7 @@ import {
   readManifest,
   type MirrorCandidate,
 } from "./mirrorManifest";
+import type { DocumentRow } from "./types";
 import { B110_FOLDER, createHarness, oneCourse, pdf, type PageItem } from "./testing";
 
 const file = (ref: string, title: string, props = ["pdf", "1.2 MB", "12. Okt 2026, 09:31"]): PageItem => ({
@@ -56,6 +57,12 @@ describe("mirror manifest", () => {
     expect(await listed("1001")).toEqual({ ids: ["1001"], replaced: [] });
     expect(await listed("1005")).toEqual({ ids: ["1005"], replaced: [["1001", "1005"]] });
     expect(await listed("1001", "1005")).toEqual({ ids: ["1001", "1005"], replaced: [] });
+    // Uploaded anew once more: the later one has the file, in whatever order the rows come.
+    expect(await listed("1005", "1009")).toEqual({ ids: ["1005", "1009"], replaced: [["1001", "1009"]] });
+    const first = (await h.store.document("1005")) as DocumentRow;
+    await h.store.deleteDocument("1005");
+    await h.store.putDocument(first);
+    expect([...(await mirrorDocuments(h.store)).replaced]).toEqual([["1001", "1009"]]);
   });
 
   it("writes deterministic sorted manifests, marks edited hashes and validates readManifest", () => {
