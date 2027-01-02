@@ -6,7 +6,13 @@
 import type { IpcMain, IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import type { HttpBytes } from "@studium-autopilot/core";
 import { isUniError } from "@studium-autopilot/uni";
-import type { DesktopAppearance, DesktopZoom, DesktopZoomChange, Wired } from "@studium-autopilot/bridge";
+import type {
+  DesktopAppearance,
+  DesktopConnector,
+  DesktopZoom,
+  DesktopZoomChange,
+  Wired,
+} from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { MainFiles } from "./files/documents";
 import { parseIpcArgs, type IpcArgs, type IpcResult } from "./ipcSchemas";
@@ -26,6 +32,8 @@ export interface IpcDeps {
   central(url: string): Promise<HttpBytes>;
   /** "Fehlt etwas?" (`suggestion.ts`): to the receiver's one address. */
   suggest(json: string): Promise<number | null>;
+  /** The AI connector (`connectorHttp.ts`): to its one address. */
+  connector: DesktopConnector["send"];
   databases: Databases;
   secrets: Vault;
   files: MainFiles;
@@ -39,7 +47,7 @@ export interface IpcDeps {
   /** Darstellung for the window (`nativeTheme.themeSource`). */
   setAppearance(appearance: DesktopAppearance): void;
   reminders: Pick<MainNotifier, "replace">;
-  toasts: Toasts;
+  toasts: Pick<Toasts, "show" | "takeOpened">;
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
 }
@@ -111,6 +119,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.uniClearCookies, (hosts) => deps.gate.clearCookies(hosts));
   handle(CHANNELS.centralGet, (url) => wired(url, () => deps.central(url)));
   handle(CHANNELS.suggestionSend, (json) => deps.suggest(json));
+  handle(CHANNELS.connectorSend, (request) => deps.connector(request));
 
   const db = deps.databases;
   handle(CHANNELS.dbOpen, (name) => db.open(name));
