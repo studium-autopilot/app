@@ -2,8 +2,8 @@ import type { SkCanvas } from "@shopify/react-native-skia";
 import type { RoadArt, WeekArt } from "./art";
 import { PER_UNIT, planeMatrix, project } from "./camera";
 import type { WorldPaints } from "./paints";
-import { DAY_DEPTH, drawDate, drawKey, drawWide, kindOfDay } from "./slabs";
-import { DAY_HEIGHT, layersOf, NEAREST, plane, ramp, waveAt, type WorldView } from "./view";
+import { DAY_DEPTH, drawDate, drawKey, drawKeys, drawKeyShadow, drawWideShadow, kindOfDay } from "./slabs";
+import { DAY_HEIGHT, NEAREST, plane, ramp, waveAt, type WorldView } from "./view";
 
 /** The light of today's key on the ground, under everything else. */
 export function drawGlow(canvas: SkCanvas, road: RoadArt, paints: WorldPaints, view: WorldView, x: number): void {
@@ -46,35 +46,28 @@ export function drawLoose(
   const { press, down } = view;
   const held = press && press.on === "day" && press.at === week.index ? press.column : -1;
   plane(canvas, view, 0, x, y);
-  if (join > 0.5) drawWide(canvas, paints, "plain", "shadow", deep);
-  else for (const day of week.days) drawKey(canvas, paints, "plain", "shadow", day.x / PER_UNIT, deep, join);
+  if (join > 0.5) drawWideShadow(canvas, paints, deep);
+  else for (const day of week.days) drawKeyShadow(canvas, paints, day.x / PER_UNIT, deep, join);
   canvas.restore();
   // A programme's key is five days wide, also where a week has only two: the others come up beside them.
   if (at.full > 0.02)
     for (let column = 0; column < 5; column++) {
       if (week.days.some((day) => day.x === column * PER_UNIT)) continue;
       fade(at.full * there);
-      plane(canvas, view, 0, x, y);
-      drawKey(canvas, paints, "plain", "side", column, deep, join);
-      canvas.restore();
-      plane(canvas, view, lift * at.full, x, y);
-      drawKey(canvas, paints, "plain", "top", column, deep, join);
-      canvas.restore();
+      drawKey(canvas, paints, "plain", view, { column, deep, join, x, y, from: 0, to: lift * at.full });
       fade(there);
     }
-  for (const day of week.days) {
+  const keys = week.days.map((day) => {
     const column = day.x / PER_UNIT;
-    const mine = column === held ? lift * (1 - 0.72 * down) : lift;
-    const kind = kindOfDay(week, day.today, bare && join < 0.5);
-    const layers = layersOf(view.cam, y, mine);
-    for (let layer = 0; layer < layers; layer++) {
-      plane(canvas, view, (mine * layer) / layers, x, y);
-      drawKey(canvas, paints, kind, "side", column, deep, join);
-      canvas.restore();
-    }
-    plane(canvas, view, mine, x, y);
-    drawKey(canvas, paints, kind, "top", column, deep, join);
-    if (bare) drawDate(canvas, week, day, paints, alpha * there);
+    const to = column === held ? lift * (1 - 0.72 * down) : lift;
+    return { day, kind: kindOfDay(week, day.today, bare && join < 0.5), at: { column, deep, join, x, y, to } };
+  });
+  for (const { kind, at: key } of keys) drawKey(canvas, paints, kind, view, { ...key, from: 0, open: true });
+  for (const { day, kind, at: key } of keys) {
+    drawKey(canvas, paints, kind, view, { ...key, from: null });
+    if (!bare) continue;
+    plane(canvas, view, key.to, x, y);
+    drawDate(canvas, week, day, paints, alpha * there);
     canvas.restore();
   }
   if (there < 1) fade(1);
@@ -122,12 +115,15 @@ export function drawDays(
     drawLoose(canvas, week, paints, view, { x, y, deep, lift, join: 0, alpha: quiet, full: 0, there: 1 });
     return;
   }
-  const layers = layersOf(cam, y, lift);
-  for (let layer = -1; layer <= layers; layer++) {
-    plane(canvas, view, layer < 0 ? 0 : (lift * layer) / layers, x, y);
-    canvas.drawPicture(ready[layer < 0 ? "shadow" : layer === layers ? "top" : "side"]);
-    canvas.restore();
-  }
+  plane(canvas, view, 0, x, y);
+  canvas.drawPicture(ready.shadow);
+  canvas.restore();
+  const kinds = week.days.map((day) => kindOfDay(week, day.today, open < 0.5));
+  drawKeys(canvas, ready.keys, kinds, paints, view, { x, y, to: lift });
+  if (!ready.dates) return;
+  plane(canvas, view, lift, x, y);
+  canvas.drawPicture(ready.dates);
+  canvas.restore();
 }
 
 /** The week we stand on: its near end lies behind the camera, so its keys are drawn only as far as they are seen. */

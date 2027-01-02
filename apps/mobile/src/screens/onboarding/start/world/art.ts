@@ -1,15 +1,32 @@
-import type { SkPicture } from "@shopify/react-native-skia";
-import type { Road, RoadBox, RoadKind, RoadWeek } from "./roadModel";
-import type { SlabPart } from "./slabs";
+import type { SkPaint, SkPicture } from "@shopify/react-native-skia";
+import type { Road, RoadKind, RoadWeek } from "./roadModel";
+import type { Shape } from "./sides";
+import type { KeyShape } from "./slabs";
+
+/** A flat shape and its colour. */
+export interface Plate {
+  shape: Shape;
+  paint: SkPaint;
+}
+
+/** A tile's top by day, or as it shines at night on the road. */
+export interface Skin {
+  /** From the lowest to the highest. */
+  plates: readonly Plate[];
+  /** So far off that its edge can't be told from it: one shape a box. */
+  plain: readonly Plate[];
+  /** What is written on it; null without words. */
+  words: SkPicture | null;
+  /** The words of a week that lies too far off to be read until a push brings it near. */
+  near: SkPicture | null;
+}
 
 /** One side of a tile. */
 export interface Face {
-  side: SkPicture;
-  top: SkPicture;
-  /** The top as it shines at night on the road; null by day. */
-  lit: SkPicture | null;
-  /** Both with their words, for a week that lies too far off to be read until a push brings it near. */
-  near: { top: SkPicture; lit: SkPicture | null } | null;
+  sides: readonly Plate[];
+  day: Skin;
+  /** Null by day. */
+  night: Skin | null;
   /** Its middle on the week's page, which it turns about. */
   x: number;
   y: number;
@@ -32,16 +49,21 @@ export interface Block {
 
 /** What happens to a tile between two roads at the same place. */
 export type Change = "come" | "turn" | "go" | "news";
-/** When it happens, in seconds after the new road is there. */
-export type When = (box: RoadBox, week: number, change: Change) => number;
+
+export interface Slabs {
+  shadow: SkPicture;
+  keys: readonly KeyShape[];
+  /** The bare calendar's numbers. */
+  dates: SkPicture | null;
+}
 
 export interface WeekArt {
   index: number;
   kind: RoadKind;
   days: readonly { x: number; today: boolean; number: string; name: string }[];
   word: string | null;
-  /** The days' tiles as recordings: of the bare calendar, and of the weeks as deep as their hours. */
-  slabs: Readonly<Record<"closed" | "open", Readonly<Record<SlabPart, SkPicture>>>>;
+  /** The days' keys at rest: of the bare calendar, and of the weeks as deep as their hours. */
+  slabs: Readonly<Record<"closed" | "open", Slabs>>;
   blocks: readonly Block[];
   flags: RoadWeek["flags"];
 }

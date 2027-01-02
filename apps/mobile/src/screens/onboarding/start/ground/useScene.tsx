@@ -10,7 +10,7 @@ import { Bird } from "../parts/Bird";
 import { barPlace, headTop, titleLine } from "../parts/place";
 import { fly, flyIn, wait } from "../world/flights";
 import { Ground } from "../world/Ground";
-import { FIRST } from "../world/rehearsal";
+import { FIRST } from "../world/rehearsed";
 import { before, shotOf, type Place } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
@@ -50,7 +50,7 @@ export function useScene(input: SceneInput): Scene {
   const [begun, setBegun] = useState(false);
   if (!begun && drawn && look.ready) setBegun(true);
   const roads = useRoads({ begun, look, world, still, laying: step === "start" ? "said" : "empty" });
-  const dawn = useDawn({ art: roads.first, paints: look.paints, frame, cam: begins, today: column, still });
+  const dawn = useDawn({ art: roads.first, look, frame, cam: begins, today: column, still });
   /** The road lies there and moves. */
   const [moves, setMoves] = useState(false);
   const past = useSharedValue(0);
@@ -126,7 +126,7 @@ export function useScene(input: SceneInput): Scene {
         {dawn.ready ? (
           <Ground
             world={world}
-            paints={look.paints()}
+            look={look}
             width={frame.width}
             height={frame.height}
             under={frame.names - 14}

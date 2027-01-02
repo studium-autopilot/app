@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { anchored, layNames, placeOf, reach, type Measure, type NameItem } from "./names";
 
 const wide = (each: number) => (text: string) => text.length * each;
-const measure: Measure = { name: wide(16), small: wide(13), fine: wide(10), degree: wide(9), meta: wide(9) };
+const measure: Measure = { large: wide(16), small: wide(13), fine: wide(10), degree: wide(9), meta: wide(9) };
 const programme = (name: string, more: Partial<Extract<NameItem, { kind: "name" }>> = {}): NameItem => ({
   ...{ key: name, kind: "name", name, degree: null, meta: null },
   ...more,
@@ -11,7 +11,7 @@ const lines = (item: NameItem) => layNames([item], measure, 0, null).rows[0]?.li
 
 describe("a programme's name on its key", () => {
   it("is as large as it fits, and breaks between words where it doesn't", () => {
-    expect(lines(programme("Biologie"))).toMatchObject([{ text: "Biologie", font: "name" }]);
+    expect(lines(programme("Biologie"))).toMatchObject([{ text: "Biologie", font: "large" }]);
     const long = lines(programme("Geschichte der Naturwissenschaften und der Technik"));
     expect(long.length).toBeGreaterThan(1);
     expect(long.map((line) => line.text).join(" ")).toBe("Geschichte der Naturwissenschaften und der Technik");
@@ -20,7 +20,7 @@ describe("a programme's name on its key", () => {
   it("leaves the degree its room at the right edge", () => {
     const [name, degree] = lines(programme("Biologie", { degree: "B.Sc." }));
     expect(degree?.x).toBe(500 - 20 - measure.degree("B.Sc."));
-    expect((name?.x ?? 0) + measure.name("Biologie")).toBeLessThan(degree?.x ?? 0);
+    expect((name?.x ?? 0) + measure.large("Biologie")).toBeLessThan(degree?.x ?? 0);
   });
 });
 

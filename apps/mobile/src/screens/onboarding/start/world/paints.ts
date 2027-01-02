@@ -1,12 +1,14 @@
-import type { SkFont, SkImage, SkPaint, SkRect, Skia as SkiaApi } from "@shopify/react-native-skia";
+import type { SkFont, SkImage, SkPaint, SkPathBuilder, SkRect, Skia as SkiaApi } from "@shopify/react-native-skia";
 import { withAlpha } from "../../../../ui/tokens";
-import type { WorldFonts } from "./fonts";
+import { ROW_TYPE, type WorldFonts } from "./fonts";
 import type { WorldInk } from "./ink";
 import { sceneryOf, type Scenery, type SceneryAt } from "./scenery";
 import type { SlabKind } from "./slabs";
 
 /** The paints of a frame, made once and handed to every frame. */
 export interface WorldPaints extends Scenery {
+  /** Draws the shapes that are others in every frame. */
+  pen: SkPathBuilder;
   key: Readonly<Record<SlabKind, Readonly<Record<"top" | "side" | "rim", SkPaint>>>>;
   onToday: SkPaint;
   number: SkPaint;
@@ -30,7 +32,7 @@ export interface WorldPaints extends Scenery {
   wordFont: SkFont;
   dayFont: SkFont;
   /** The programmes' names, by what a line of theirs is. */
-  row: Readonly<Record<"name" | "small" | "fine" | "degree" | "meta" | "label", SkFont>>;
+  row: Readonly<Record<keyof typeof ROW_TYPE, SkFont>>;
 }
 
 const SHADE = { edge: 14, round: 10, blur: 5 };
@@ -90,8 +92,10 @@ export function worldPaints(api: typeof SkiaApi, ink: WorldInk, fonts: WorldFont
       0,
     ),
   );
+  const row = (line: keyof typeof ROW_TYPE) => fonts(ROW_TYPE[line].face, ROW_TYPE[line].size);
   return {
     ...sceneryOf(api, { night: ink.night, page: ink.sky }, at),
+    pen: api.PathBuilder.Make(),
     key: { plain: key(ink.key.plain), exam: key(ink.key.exam), today: key(ink.key.today) },
     onToday: fill(ink.onToday),
     number: fill(ink.number),
@@ -110,12 +114,8 @@ export function worldPaints(api: typeof SkiaApi, ink: WorldInk, fonts: WorldFont
     wordFont: fonts("display", 58),
     dayFont: fonts("bold", 19),
     row: {
-      name: fonts("display", 32),
-      small: fonts("display", 27),
-      fine: fonts("display", 22),
-      degree: fonts("bold", 18),
-      meta: fonts("regular", 18),
-      label: fonts("bold", 18),
+      ...{ large: row("large"), small: row("small"), fine: row("fine") },
+      ...{ degree: row("degree"), meta: row("meta"), label: row("label") },
     },
   };
 }
