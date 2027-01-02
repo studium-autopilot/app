@@ -5,6 +5,7 @@ import type { Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import type { Transport } from "@studium-autopilot/uni";
 import type { AppFileSystem } from "../native/files";
+import type { AppStoreDeps } from "../services/runtime";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
@@ -72,5 +73,21 @@ describe("another university account on the same device", () => {
     expect(filesUnder(documents)).toEqual([]);
     expect(store.getSnapshot().connections.refresh).toMatchObject({ lastSuccessAt: null, problem: null, closed: null });
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: null });
+  });
+});
+
+describe("the widgets without a student", () => {
+  it("get no default programme's timetable and dates before the setup", async () => {
+    const env = createTestEnvironment();
+    const widgets = vi.fn<NonNullable<AppStoreDeps["widgets"]>>();
+    const store = createAppStore({ ...env.deps(MONDAY), widgets, autoRefresh: false });
+    stores.push(store);
+    await store.ready;
+    await store.actions.settings.setColourSet("obsidian");
+    expect(widgets).toHaveBeenCalledOnce();
+    expect(widgets.mock.calls[0]?.slice(0, 2)).toEqual([
+      { generatedAt: MONDAY.now(), today: "2026-11-09", weeks: [], due: [] },
+      { plan: [], cards: [] },
+    ]);
   });
 });

@@ -92,14 +92,12 @@
           android:includeFontPadding="false"
           android:textFontWeight="600"
           android:textStyle="bold" />
-        <TextView
+        <ImageView
           android:id="@+id/home_widget_value"
-          style="@style/HomeWidgetLine"
-          android:layout_height="25dp"
-          android:autoSizeMaxTextSize="20dp"
-          android:autoSizeMinTextSize="12dp"
-          android:fontFamily="@font/home_widget_display"
-          android:textSize="18dp" />
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:adjustViewBounds="true"
+          android:maxHeight="25dp" />
         <TextView
           android:id="@+id/home_widget_line"
           style="@style/HomeWidgetLine"
