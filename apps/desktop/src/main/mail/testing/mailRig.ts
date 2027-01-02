@@ -121,7 +121,7 @@ export async function mailRig(options: RigOptions = {}): Promise<MailRig> {
   };
   registerIpc(
     ipc as unknown as IpcMain,
-    { info: { documentsFolder: "", attachmentsFolder: "" }, mail: gate } as unknown as IpcDeps,
+    { info: { appVersion: "", documentsFolder: "", attachmentsFolder: "" }, mail: gate } as unknown as IpcDeps,
   );
   const invoke = <T>(channel: string, ...args: unknown[]) =>
     Promise.resolve(handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...args)) as Promise<T>;

@@ -37,6 +37,7 @@ function listenLive(run: (state: LiveState) => void): () => void {
 
 const bridge: DesktopBridge = {
   version: 1,
+  appVersion: info?.appVersion ?? "",
   documentsFolder: info?.documentsFolder ?? "",
   attachmentsFolder: info?.attachmentsFolder ?? "",
   uni: {
@@ -54,6 +55,12 @@ const bridge: DesktopBridge = {
   },
   central: {
     get: call(CHANNELS.centralGet),
+  },
+  suggestions: {
+    send: call(CHANNELS.suggestionSend),
+  },
+  connector: {
+    send: call(CHANNELS.connectorSend),
   },
   db: {
     open: call(CHANNELS.dbOpen),

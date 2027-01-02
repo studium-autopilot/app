@@ -29,6 +29,7 @@ import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
 import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
+import { mainConnectorHttp } from "./connectorHttp";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
@@ -51,6 +52,7 @@ import { startWhenSetUp } from "./sessions";
 import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
+import { createSuggestionPost } from "./suggestion";
 import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
@@ -183,9 +185,11 @@ function start(profileFolder: string | null, query: string): void {
   });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
-    info: { documentsFolder: profile.documents, attachmentsFolder: attachments },
+    info: { appVersion: app.getVersion(), documentsFolder: profile.documents, attachmentsFolder: attachments },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
+    suggest: createSuggestionPost((url, init) => fetch(url, init)),
+    connector: mainConnectorHttp((url, init) => fetch(url, init)),
     databases,
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,

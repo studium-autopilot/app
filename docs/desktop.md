@@ -12,6 +12,10 @@ but no Windows-only features.
 - **Reminders:** Windows takes none for later, so the main process keeps the phones' plan (`data\reminders.json`) and shows each one
   while the app runs; what came due in the last 24 hours before a start shows then, marked as missed. Outside the Store package,
   Electron writes a Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
+- **"Fehlt etwas?":** the page hands the main process the request's JSON, never an address; it goes to `SUGGESTION_URL` alone. A
+  missing programme a version without it kept on the PC isn't sent until the student names it again.
+- **AI connector:** the page hands the main process a path below `/v1/`, never an address; it goes to `CONNECTOR_ORIGIN` alone, and
+  never below `/v1/sync/`. The link's secrets lie in the vault, and the page reads them for the request that needs them.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands
