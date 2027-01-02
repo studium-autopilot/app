@@ -173,7 +173,7 @@ export const navigationJourneys = [
     "nav-exam-back",
     ["nav-links"],
     [
-      ...tap("Nächste Prüfung"),
+      ...tap("Klausur Global Strategy"),
       ...aria('heading "Prüfungen"', 'button "Zurück"'),
       ...MENU,
       ...row("Prüfungen"),
@@ -181,7 +181,7 @@ export const navigationJourneys = [
       ...gone('button "Zurück"'),
       "--back",
       ...aria(HEUTE),
-      ...tap("Nächste Prüfung"),
+      ...tap("Klausur Global Strategy"),
       ...row("Zurück"),
       ...aria(HEUTE),
     ],

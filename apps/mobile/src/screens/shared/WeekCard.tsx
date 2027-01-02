@@ -16,6 +16,7 @@ import {
   useTheme,
   WeekGridView,
 } from "../../ui";
+import { landingRef } from "../../runtime/landing";
 import { useMissingGroups } from "../dates/useMissingGroups";
 import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -160,7 +161,12 @@ export function WeekCard({
     <Card
       style={[cardHeight !== undefined && !grid.empty ? { minHeight: cardHeight } : null, fill ? styles.fill : null]}
     >
-      <View style={styles.block} onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
+      <View
+        ref={landingRef("week")}
+        collapsable={false}
+        style={styles.block}
+        onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}
+      >
         <View style={styles.line}>
           <Txt variant="metric" style={styles.title}>
             {label}
@@ -176,6 +182,7 @@ export function WeekCard({
         <>
           <WeekGridView
             grid={grid}
+            bodyRef={landingRef("grid")}
             today={today}
             minute={now.minute}
             nameOf={nameOf}

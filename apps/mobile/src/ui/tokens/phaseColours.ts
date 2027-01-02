@@ -4,7 +4,7 @@
  *   in a 1 pt edge in the exam colour, solid while published and dashed while estimated, so only the dash tells an estimate. Its
  *   label in the exam colour on that fill. A single exam stays the solid red chip or dot, so the period is the ground and the
  *   exam the thing on it;
- * - a time without lectures hatched, as the semester strip and the plan's chart draw a break: on an iPad's band in `border` under
+ * - a time without lectures hatched, as the plan's chart draws a break: on an iPad's band in `border` under
  *   its label in `muted`, framed in `faint`; on a phone's thin rail, which has no label, in `faint` (an estimated rail as the band).
  * Each edge stands 3:1 on the card and on today's cell, which a band crosses as well (review 22.11.: the exam's mark and the
  * neutral mark, the middle step, stood 2.7–2.9:1 on today's cell in the app's colours, and in light the published period's mark

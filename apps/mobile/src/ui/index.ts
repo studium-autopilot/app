@@ -43,7 +43,6 @@ export { StatusMark, type StatusMarkProps } from "./primitives/StatusMark";
 export { StepButton } from "./primitives/StepButton";
 export { Txt, textLine, textScale, type TextVariant, type TextWeight, type TxtProps } from "./primitives/Text";
 export { BareField, TextField, type FieldRef, type TextFieldProps } from "./primitives/TextField";
-export { CategoryEdge, Tile, type TileProps } from "./primitives/Tile";
 export { TileGrid, tileColumns } from "./primitives/TileGrid";
 export { ToastProvider, useToast } from "./primitives/Toast";
 export { ToggleChips } from "./primitives/ToggleChips";

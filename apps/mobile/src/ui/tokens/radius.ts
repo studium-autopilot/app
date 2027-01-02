@@ -9,7 +9,7 @@ export const RADIUS = {
   hair: 1,
   /** Legend swatches and the small marks of charts. */
   mark: 2,
-  /** The semester strip's weeks, bars and swatches of timelines. */
+  /** Bars and swatches of timelines. */
   cell: 3,
   /** Event chips, the days of a strip, today's column in the week. */
   chip: 4,

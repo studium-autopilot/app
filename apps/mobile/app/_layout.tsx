@@ -126,10 +126,10 @@ function AppStack() {
   const { colors } = theme;
   const fontsReady = useAppFonts();
   const { regular } = useLayout();
-  // The arrival's cover, or a page that is a poster: the system's bar is light on both.
-  const arrival = useArrival() !== null;
-  const poster = usePosterUp();
   const newStart = useNewStart();
+  // The arrival's cover, or a page that is a poster: the system's bar is light on both.
+  const arrival = useArrival() !== null && !newStart;
+  const poster = usePosterUp();
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
@@ -271,8 +271,7 @@ function AppStack() {
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
       <StartLinkOpener storeReady={ready} onboarded={onboarded} />
-      <ArrivalCover />
-      {newStart ? <StartStage /> : null}
+      {newStart ? <StartStage /> : <ArrivalCover />}
       {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>

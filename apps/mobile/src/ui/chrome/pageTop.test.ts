@@ -57,7 +57,7 @@ vi.mock("react", () => ({
 const page = vi.hoisted(() => ({ focused: true, navigation: { isFocused: (): boolean => true } }));
 vi.mock("expo-router", () => ({ useNavigation: () => page.navigation }));
 
-import { usePageTop } from "./pageTop";
+import { pageStart, usePageTop } from "./pageTop";
 
 /** iOS's top of a page under the status bar. */
 const TOP = -59;
@@ -126,5 +126,15 @@ describe("usePageTop", () => {
     page.focused = true;
     wait(1000);
     expect(scrolls).toEqual([]);
+  });
+});
+
+describe("pageStart", () => {
+  it("lifts a page's own head by the inset, never by a margin iOS counts twice", () => {
+    expect(pageStart(62, -6, true)).toEqual({ inset: 56, top: 0 });
+    expect(pageStart(24, 8, true)).toEqual({ inset: 24, top: 8 });
+  });
+  it("leaves every other page as it is", () => {
+    expect(pageStart(62, -6, false)).toEqual({ inset: 62, top: -6 });
   });
 });

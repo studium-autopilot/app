@@ -31,3 +31,13 @@ it("is over only once the cover has lifted, from the press that ends the first s
   raiseArrival();
   expect(await done(arrivalOver())).toBe(true);
 });
+
+it("gives the student a moment with Heute before the system asks them anything", async () => {
+  noteStart("Lena");
+  expect(raiseArrival()).toBe(true);
+  endArrival(20);
+  const over = arrivalOver();
+  expect(await done(over)).toBe(false);
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  expect(await done(over)).toBe(true);
+});

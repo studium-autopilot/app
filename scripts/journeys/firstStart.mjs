@@ -42,7 +42,7 @@ export const firstStartJourneys = [
       ),
       ...tap("Später"),
       ...expect("Willkommen.", "Den Uni-Login kannst du jederzeit nachholen."),
-      ...expect("1. FS · WS 2026/27", "Stundenplan noch nicht geladen"),
+      ...expect("Woche 6 von 16", "Stundenplan noch nicht geladen"),
     ],
   },
   {

@@ -33,8 +33,7 @@ export const todayDataJourneys = [
       ...tap("Später"),
       ...expect(
         "Mit der Uni verbinden",
-        "NÄCHSTE FRIST Noch nicht geladen",
-        "NÄCHSTE PRÜFUNG Noch nicht geladen",
+        "Noch nicht geladen Nächste Frist Noch nicht geladen Nächste Prüfung",
         "Stundenplan noch nicht geladen",
         "Fristen sind noch nicht geladen.",
       ),

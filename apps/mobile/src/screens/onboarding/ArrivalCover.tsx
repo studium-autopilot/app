@@ -58,7 +58,11 @@ export function ArrivalCover() {
   }, [setUp, waiting]);
   if (start === null) return null;
   return (
-    <Cover title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."} connected={connected} onEnd={endArrival} />
+    <Cover
+      title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."}
+      connected={connected}
+      onEnd={() => endArrival()}
+    />
   );
 }
 

@@ -1,8 +1,8 @@
 import { weekday } from "@studium-autopilot/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import { useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSnapshotSelector } from "../../../../state/store";
 import { useNow } from "../../../model/useNow";
 import type { Own } from "../model/useOwn";
@@ -18,9 +18,11 @@ import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
 import { warmRest } from "../world/warm";
 import { calm } from "./calm";
+import { Covers, Greeting } from "./Covers";
 import { NamesPage } from "./NamesPage";
 import { placeOf, type Scene, type SceneInput } from "./scene";
 import { useDawn } from "./useDawn";
+import { useEnding } from "./useEnding";
 import { useLook } from "./useLook";
 import { useNames } from "./useNames";
 import { LANE, useRoads } from "./useRoads";
@@ -43,7 +45,24 @@ const ANSWERED = { mass: 1, stiffness: 44, damping: 13 } as const;
  * the last, never a cut. The page is there long before it, so wherever the student has got to, the road comes to them.
  */
 export function useScene(input: SceneInput): Scene {
-  const { frame, still, asking, step, reading, away, lift, spoken, list, own, signed, foot, onStep } = input;
+  const {
+    frame,
+    still,
+    asking,
+    step,
+    reading,
+    away,
+    lift,
+    spoken,
+    list,
+    own,
+    signed,
+    foot,
+    onStep,
+    arriving,
+    name,
+    onLanded,
+  } = input;
   const calendar = useSnapshotSelector((s) => s.study.calendar);
   const { today } = useNow();
   // On a weekend the coming week lies before the student, from its Monday on.
@@ -67,7 +86,6 @@ export function useScene(input: SceneInput): Scene {
   });
   /** The road lies there and moves. */
   const [moves, setMoves] = useState(false);
-  const past = useSharedValue(0);
 
   const place = placeOf({ step, reading, away });
   const listed = place === null;
@@ -131,6 +149,10 @@ export function useScene(input: SceneInput): Scene {
     if (!still) wait(world, place === "reading");
   }, [place, still, world]);
 
+  const ending = useEnding({
+    ...{ on: arriving, still, moves, frame, world, look, roads, own, lane, column, signed, onLanded },
+  });
+
   const touched = useRef(false);
   const opening = moves && asking && step === "start";
   useEffect(() => {
@@ -155,7 +177,7 @@ export function useScene(input: SceneInput): Scene {
   );
   return {
     view: (
-      <>
+      <Covers ending={ending}>
         {dawn.ready ? (
           <Ground
             world={world}
@@ -172,7 +194,7 @@ export function useScene(input: SceneInput): Scene {
         <Bird
           frame={frame}
           world={world}
-          away={past}
+          away={ending.away}
           lift={lift}
           errand={place === "reading" ? "town" : listed || place === "semester" ? "past" : "ahead"}
           words={spoken}
@@ -182,7 +204,7 @@ export function useScene(input: SceneInput): Scene {
           flies={dawn.stands || moves}
           onDrawn={() => setDrawn(true)}
         />
-      </>
+      </Covers>
     ),
     hand:
       opening && weeks ? (
@@ -199,14 +221,18 @@ export function useScene(input: SceneInput): Scene {
         <GestureDetector gesture={across}>
           <View style={[styles.reach, { top: words }]} />
         </GestureDetector>
+      ) : arriving ? (
+        <Pressable accessible={false} onPress={ending.skip} style={StyleSheet.absoluteFill} />
       ) : null,
     rows: (
       <>
         <NamesPage still={still} frame={frame} world={world} names={names} list={list} />
         {moves ? null : <ProgrammeList list={list} frame={frame} still={still} />}
+        {arriving && moves && !still ? <Greeting ending={ending} frame={frame} name={name} /> : null}
       </>
     ),
     travelled: weeks && { ahead: world.ahead, week: roads.week, weeks },
+    said: ending.said,
   };
 }
 

@@ -1,5 +1,5 @@
 import type { GridItem, IsoDate, Session, WeekGrid } from "@studium-autopilot/core";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentRef, type Ref } from "react";
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { GridBox } from "./GridBox";
 import { ParallelBox } from "./ParallelBox";
@@ -54,6 +54,8 @@ export interface WeekGridViewProps {
    * and hours without a session (the iPad shot under ≡, review o2).
    */
   initialWidth?: number;
+  /** The hours under the days' names, for who must know where they stand. */
+  bodyRef?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -75,6 +77,7 @@ export function WeekGridView({
   onPressItem,
   onPressGroup,
   initialWidth = 0,
+  bodyRef,
 }: WeekGridViewProps) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -116,7 +119,7 @@ export function WeekGridView({
     <View onLayout={onLayout}>
       <TodayBand days={grid.days} today={today} axis={axis} columnWidth={columnWidth} />
       <DayNames days={grid.days} today={today} axis={axis} />
-      <View style={{ height: bodyHeight + 8 }}>
+      <View ref={bodyRef} collapsable={false} style={{ height: bodyHeight + 8 }}>
         {hours.map((m) => (
           <View
             key={m}

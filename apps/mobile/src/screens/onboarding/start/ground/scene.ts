@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SharedValue } from "react-native-reanimated";
 import type { Travelled } from "../pages/Opening";
+import type { Words } from "../pages/Waiting";
 import type { Own } from "../model/useOwn";
 import type { NameItem } from "../world/names";
 import type { Frame, Place, Step } from "../world/shots";
@@ -46,6 +47,11 @@ export interface SceneInput {
   signed: boolean;
   /** Where the words over the week end: it lies under them. */
   foot: number;
+  /** The app is set up, and Heute may come from under the first start; its greeting names the student. */
+  arriving: boolean;
+  name: string;
+  /** Heute stands there, and nothing of the first start is left over it. */
+  onLanded: () => void;
   /** The student pushed the ground to the semester before theirs or after it. */
   onStep: (by: 1 | -1) => void;
 }
@@ -55,12 +61,15 @@ export interface SceneInput {
  * which, and none waits for it.
  */
 export interface Scene {
+  /** With the page's own ground under it: that goes as well when Heute comes. */
   view: ReactNode;
   /** The finger's reach over the road, between the picture and the words; null where nothing can be pushed. */
   hand: ReactNode;
   /** The list to choose from, over the picture. */
   rows: ReactNode;
   travelled: Travelled | null;
+  /** What stands over the finished week. */
+  said: Words | null;
 }
 
 /** Where the camera stands for a page; null over a list, which has a place of its own. */

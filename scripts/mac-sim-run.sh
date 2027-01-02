@@ -5,7 +5,7 @@
 #                          [--devices "iPhone 18 Pro,iPad Air 11-inch (M4)"] [--appearance light,dark] [--landscape]
 #                          [--text-size <size>] [--tap <label>] [--type <text>] [--turn portrait|landscape] [--scroll] [--drag]
 #                          [--first-name <name>] [--set <device_value key>=<JSON>]... [--name <run> | --out <dir>]
-#                          [--connector <state>] [--app <id>] [--clean] [--fresh] [--wait <s>]
+#                          [--connector <state>] [--date <yyyy-mm-dd>] [--app <id>] [--clean] [--fresh] [--wait <s>]
 #
 # Every shot is identified by what it shows: the app (native fingerprint and JS sources, scripts/mac-build-sim.sh), the day (Heute
 # and the dates depend on it), device, orientation, text size, appearance, demo mode, first name, settings, route and gestures. A shot taken before, by any run of any
@@ -24,7 +24,7 @@
 # iPhones and iPads to landscape (else iPads are turned to portrait). --text-size sets Dynamic Type (simctl's names, e.g.
 # extra-extra-extra-large; default large). --first-name sets the demo profile's Vorname, --set writes a device setting, e.g.
 # --set 'darkVariant="grau"'. --connector makes the AI connector the web harness's stand-in in that state (-saConnector, e.g.
-# text-off: links without App Attest, which a simulator lacks, and pairs nothing by itself). --app shoots a build made before (its id from mac-build-sim.sh) instead of this tree's.
+# text-off: links without App Attest, which a simulator lacks, and pairs nothing by itself). --date runs the app on another day (-saDate). --app shoots a build made before (its id from mac-build-sim.sh) instead of this tree's.
 #
 # The Mac lock (scripts/mac-lock.sh) is taken once for all of the run's devices, not per device, and only when shots are missing.
 # After 10 minutes with others waiting, a run gives it up and queues again for the rest: before its next device, or within a
@@ -34,7 +34,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 . scripts/mac-lock.sh
 demo=0 routes="/" devices="iPhone 18 Pro,iPad Air 11-inch (M4)" appearance="light,dark" wait=5 name="" out="" landscape=0
-tap="" type_text="" text_size=large turn="" scroll=0 drag=0 first_name="" app="" clean="" fresh=0 connector=""
+tap="" type_text="" text_size=large turn="" scroll=0 drag=0 first_name="" app="" clean="" fresh=0 connector="" date=""
 settings=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -55,6 +55,7 @@ while [ $# -gt 0 ]; do
     --first-name) first_name=$2; shift ;;
     --set) settings+=("$2"); shift ;;
     --connector) connector=$2; shift ;;
+    --date) date=$2; shift ;;
     --app) app=$2; shift ;;
     --clean) clean=--clean ;;
     --fresh) fresh=1 ;;
@@ -81,7 +82,7 @@ find "$runs" -mindepth 1 -maxdepth 1 -mtime +1 -exec rm -rf {} + 2> /dev/null ||
 [ -n "$app" ] || { echo "no app to shoot" >&2; exit 1; }
 
 slug() { local s; s=$(printf '%s' "${1#/}" | tr -cs 'A-Za-z0-9' '-' | sed 's/^-//; s/-$//'); printf '%s' "${s:-home}"; }
-day=$(TZ=Europe/Berlin date +%F)
+day=${date:-$(TZ=Europe/Berlin date +%F)}
 key() { printf '%s' "shot1|$app|$day|$*" | sha256sum | cut -c1-24; }
 
 # The plan: per device a unit (one boot, one install), per appearance and route a launch with up to two shots.
@@ -132,7 +133,7 @@ for device in "${device_list[@]}"; do
   done
   {
     printf '%s=%q\n' DEVICE "$device" ORIENTATION "$orientation" TEXT_SIZE "$text_size" DEMO "$demo" FIRST_NAME "$first_name" \
-      WAIT "$wait" APP_ID "$app" CONNECTOR "$connector"
+      WAIT "$wait" APP_ID "$app" CONNECTOR "$connector" DATE "$date"
   } > "$work/unit-$u.env"
 done
 units=$u

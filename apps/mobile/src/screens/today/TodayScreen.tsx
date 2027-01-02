@@ -5,7 +5,6 @@ import {
   dashboardTiles,
   daysBetween,
   examsInChosenSitting,
-  isOtherProgramme,
   isoWeek,
   lectureFreeDays,
   planWeek,
@@ -16,6 +15,7 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeldBack } from "../../runtime/startGate";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
   dateRange,
@@ -43,16 +43,12 @@ import { DataAgeLine } from "./DataAgeLine";
 import { ExamTimeCard } from "./ExamTimeCard";
 import { LoginCard } from "./LoginCard";
 import { RegistrationDueRows } from "./RegistrationDueRows";
-import { SemesterStripCard } from "./SemesterStripCard";
+import { PanoramaCard } from "./panorama/PanoramaCard";
 import { StoreUpdateCard } from "./StoreUpdateCard";
 import { TodayAgenda } from "./TodayAgenda";
-import { TodayGreeting } from "./TodayGreeting";
 import { TodayNotices } from "./TodayNotices";
-import { TodayPhone } from "./TodayPhone";
-import { TodayTiles } from "./TodayTiles";
 import { noticeRows } from "./notices";
-import { landscapeEnds, listsFoot, sideBySide, tileWeights, weekGridWidth } from "./todayLayout";
-import { semesterForms } from "./todayHead";
+import { landscapeEnds, leadWidth, listsFoot, sideBySide, weekGridWidth } from "./todayLayout";
 import { useMissingData } from "./useDataState";
 
 /** Heute (`TodayLandscape` says what stands where, on which device, and why). */
@@ -67,14 +63,14 @@ export function TodayScreen() {
     }),
     shallowEqual,
   );
+  const held = useHeldBack("lists");
   const pull = useRefresh();
-  const { today, now } = useNow();
-  const { width, wide, regular, margin, pad } = useLayout();
+  const { today } = useNow();
+  const { width, regular, margin, pad } = useLayout();
   const { fontScale } = useWindowDimensions();
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
   const boxText = textScale("small", fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
-  const wideTiles = tileWeights(isOtherProgramme(study.profile), width, fontScale);
   const semester = useMemo(
     () => semesterWeeks(study.calendar, tiles.week.semester.name),
     [study.calendar, tiles.week.semester.name],
@@ -84,6 +80,7 @@ export function TodayScreen() {
   const [away, setAway] = useState(0);
   // The lists under the week hold their height across tabs; they let go once the extra lies below the screen.
   const release = useRef<((below: number) => void) | null>(null);
+  const scrolled = useRef<((offset: number) => void) | null>(null);
   const monday = addDays(week.monday, away * 7);
   // The exam season, from the plan week's emptiness: a day's "now" is enough, so it is worked out once a day.
   const planEmpty = useMemo(
@@ -130,13 +127,16 @@ export function TodayScreen() {
   // While the lists beside the week are closed they keep ≡'s room themselves, and the page is one screen without scrolling;
   // opened, they run down the page and its end keeps the room again.
   const [listOpen, setListOpen] = useState(false);
-  const weekHeight = cardHeight.value !== null ? cardHeight.value - ends.week : null;
+  // The picture and what stands under it take the top of the week's column.
+  const [leadHeight, setLeadHeight] = useState<number | null>(null);
+  const weekHeight =
+    cardHeight.value !== null && leadHeight !== null ? cardHeight.value - ends.week - leadHeight - SPACE.m : null;
   const fullWeek = weekHeight !== null && weekHeight >= MIN_WEEK_CARD ? weekHeight : null;
   // Beside the week the notices stand in a strip at the column's foot, above ≡, and the tabbed card above them keeps one height.
   const [stripHeight, setStripHeight] = useState(0);
   // In the exam season the exams' card stands where the week begins (above it while lectures run), in a week without sessions
   // the week's own card; Lernplan › Heute gets what it leaves of the column.
-  const [leadHeight, setLeadHeight] = useState<number | null>(null);
+  const [weekTop, setWeekTop] = useState<number | null>(null);
   // Above a lecture week the exams' card takes the top of the column, and the week reaches the bottom under it.
   const [aboveHeight, setAboveHeight] = useState(0);
   const weekCardHeight = fullWeek !== null && above ? fullWeek - aboveHeight - SPACE.m : fullWeek;
@@ -170,6 +170,32 @@ export function TodayScreen() {
       }
     />
   ) : null;
+  const gap = regular ? SPACE.m : SPACE.s;
+  // The picture with the greeting opens the page; what the app has to say for itself stands under it, over the week.
+  const lead = (
+    <>
+      <PanoramaCard
+        semester={semester}
+        tiles={tiles}
+        today={today}
+        width={leadWidth({ width, margin, gap: SPACE.m, landscape })}
+        listed={landscape}
+        scrolled={scrolled}
+      />
+      <RegistrationDueRows today={today} />
+      <DataAgeLine />
+      <StoreUpdateCard />
+      <LoginCard />
+      <VpnNotice />
+      <AssistantChangesLine />
+      <AssistantReminder />
+      {notice ? (
+        <Txt variant="meta" tone="muted">
+          {notice}
+        </Txt>
+      ) : null}
+    </>
+  );
   const notices = {
     groups: changes,
     ilias: iliasChanges,
@@ -188,35 +214,17 @@ export function TodayScreen() {
         ownHead
         keyboard
         {...pull}
-        gap={regular ? SPACE.m : SPACE.s}
+        gap={gap}
         onScrollBeginDrag={cardHeight.freeze}
-        onScroll={(below) => release.current?.(below)}
+        onScroll={(below, offset) => {
+          release.current?.(below);
+          scrolled.current?.(offset);
+        }}
         endInside={landscape && !listOpen ? ends.page : 0}
       >
-        {/* An iPad's semester strip names the semester; an iPhone's has no room for it, so it goes beside the date. */}
-        <TodayGreeting
-          today={today}
-          minute={now.minute}
-          name={study.profile.firstName}
-          second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
-        />
-        <RegistrationDueRows today={today} />
-        <DataAgeLine />
-        <StoreUpdateCard />
-        <LoginCard />
-        <VpnNotice />
-        <AssistantChangesLine />
-        <AssistantReminder />
-        {notice ? (
-          <Txt variant="meta" tone="muted">
-            {notice}
-          </Txt>
-        ) : null}
         {landscape ? (
           <TodayLandscape
-            tiles={tiles}
-            wideTiles={wideTiles}
-            semester={semester}
+            lead={lead}
             today={today}
             monday={monday}
             weekLabel={weekLabel}
@@ -224,7 +232,7 @@ export function TodayScreen() {
             boxText={boxText}
             weekCardHeight={weekCardHeight}
             fullWeek={fullWeek}
-            leadHeight={leadHeight}
+            weekTop={weekTop}
             gridWidth={gridWidth}
             examCard={examCard}
             above={above}
@@ -234,75 +242,37 @@ export function TodayScreen() {
             listOpen={listOpen}
             footer={footer}
             foot={foot}
-            onMeasureMain={cardHeight.measure}
+            onMeasure={cardHeight.measure}
             onLeadHeight={setLeadHeight}
+            onWeekTop={setWeekTop}
             onAboveHeight={setAboveHeight}
             onStripHeight={setStripHeight}
             onExpanded={setListOpen}
             onShowWeek={showWeek}
           />
-        ) : regular ? (
-          <Section sections>
-            <Section>
-              {wide ? (
-                <>
-                  <TodayTiles
-                    tiles={tiles}
-                    today={today}
-                    columns={wideTiles.length}
-                    weights={wideTiles}
-                    semester={false}
-                  />
-                  <SemesterStripCard
-                    weeks={semester}
-                    position={tiles.week}
-                    studySemester={tiles.studySemester}
-                    today={today}
-                  />
-                </>
-              ) : (
-                <TodayTiles tiles={tiles} today={today} columns={3} />
-              )}
-              {above ? examCard : null}
-              {replaced ? (
-                <>
-                  {examCard}
-                  <LearningToday />
-                </>
-              ) : (
-                <WeekCard
-                  monday={monday}
-                  label={weekLabel}
-                  accessory={weekRange}
-                  hourHeight={hourAtSize(44, boxText)}
-                  gridWidth={gridWidth}
-                  onShowWeek={showWeek}
-                />
-              )}
-            </Section>
-            <TodayAgenda today={today} footer={footer} release={release} />
-          </Section>
         ) : (
-          <TodayPhone
-            tiles={tiles}
-            semester={semester}
-            today={today}
-            examCard={examCard}
-            replaced={replaced}
-            footer={footer}
-            release={release}
-            week={
-              <WeekCard
-                monday={monday}
-                label={weekLabel}
-                accessory={weekRange}
-                hourHeight={hourAtSize(38, boxText)}
-                compact
-                gridWidth={gridWidth}
-                onShowWeek={showWeek}
-              />
-            }
-          />
+          <>
+            {lead}
+            <Section sections>
+              <Section gap={gap}>
+                {above || replaced ? examCard : null}
+                {replaced ? (
+                  <LearningToday />
+                ) : (
+                  <WeekCard
+                    monday={monday}
+                    label={weekLabel}
+                    accessory={weekRange}
+                    hourHeight={hourAtSize(regular ? 44 : 38, boxText)}
+                    compact={!regular}
+                    gridWidth={gridWidth}
+                    onShowWeek={showWeek}
+                  />
+                )}
+              </Section>
+              {held && !regular ? null : <TodayAgenda today={today} footer={footer} release={release} />}
+            </Section>
+          </>
         )}
       </Screen>
     </>

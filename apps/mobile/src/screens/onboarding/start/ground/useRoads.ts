@@ -7,7 +7,7 @@ import type { RoadArt } from "../world/art";
 import type { When } from "../world/moments";
 import { buildRoad } from "../world/buildRoad";
 import { lay } from "../world/laying";
-import type { Road } from "../world/roadModel";
+import { STANDS, unturned, type Road } from "../world/roadModel";
 import type { Lane, World } from "../world/useWorld";
 import { weekStart } from "../world/view";
 import { emptyRoad, ownRoad } from "./ownRoad";
@@ -23,6 +23,8 @@ export type Laying = "said" | "empty";
 
 /** When the first flags are set up, in seconds after the first tile. */
 const FLAGS = 0.55;
+/** And on the finished week, once its tiles have come down. */
+const FLAGGED = 1.5;
 /** A turn of the tiles waits this long, in ms: the page has begun to go by then. */
 const TURNS = 60;
 
@@ -34,6 +36,8 @@ interface How {
   lettered?: number;
   when?: When;
   beside?: readonly Lane[];
+  /** What it turns over from, where that isn't the road before it. */
+  from?: Road;
 }
 
 /** The roads, made from what the app knows, and laid on the ground one after the other. */
@@ -64,6 +68,8 @@ export function useRoads(input: {
   const shown = useRef("");
   const visited = useRef({ of: "", roads: new Map<number, RoadArt>() });
   const at = useRef(0);
+  /** The week is complete, as Heute has it: it stays the last one, whatever still comes in under it. */
+  const finished = useRef(false);
   const measures = useMemo(
     () => ({
       ...{ calendar, today, minute: 0 },
@@ -79,12 +85,12 @@ export function useRoads(input: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [begun, measures]);
   const put = useCallback(
-    (road: Road, key: string, { x, after, flags, lettered, when, beside }: How) => {
+    (road: Road, key: string, { x, after, flags, lettered, when, beside, from }: How) => {
       if (key === shown.current) return null;
       shown.current = key;
       const before = last.current;
       const art = look.art(road, {
-        from: before?.road ?? null,
+        from: from ?? before?.road ?? null,
         ...(lettered ? { lettered } : {}),
         ...(when ? { when } : {}),
       });
@@ -118,7 +124,7 @@ export function useRoads(input: {
   }, [choice]);
   const heute = signed && timetable.series.length > 0 ? timetable : null;
   useEffect(() => {
-    if (!own || !sample) return;
+    if (!own || !sample || finished.current) return;
     const road = ownRoad(own, { published, calendar }, measures, heute);
     const key = JSON.stringify([choice, road.key, road.depth, look.key]);
     if (key === shown.current) return;
@@ -144,5 +150,22 @@ export function useRoads(input: {
     /** From one week of the opening to the next, on the ground. */
     week: weekStart(1, 1, sample?.said.depth ?? 0),
     road: sample?.said ?? null,
+    measures,
+    /**
+     * The week as Heute has it, in the place of what is published; false where nothing changes by it. `news` is the tile that
+     * turns before the camera. `gone`: it lies there for so many seconds already, none of that has turned yet, and now the app
+     * knows more; infinite once everything has turned.
+     */
+    complete: (road: Road, news: string | null, gone = 0): boolean => {
+      const before = last.current?.road;
+      const late = !Number.isFinite(gone);
+      finished.current = true;
+      put(road, `heute ${road.key}`, {
+        ...{ x: at.current, after: 0, flags: gone > 0 ? STANDS : FLAGGED },
+        ...(before && gone > 0 && !late ? { from: unturned(before) } : {}),
+        when: late ? { kind: "late" } : { kind: "completing", news, gone },
+      });
+      return before?.key !== road.key;
+    },
   };
 }

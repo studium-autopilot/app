@@ -6,7 +6,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-na
 import { desktopScreens } from "../../../native/desktopPlatform";
 import { eduVpnLink } from "../../../runtime/eduVpn";
 import { useNow } from "../../model/useNow";
-import { useReduceMotion, useTheme } from "../../../ui";
+import type { Start as Started } from "../../../runtime/arrival";
+import { useReduceMotion } from "../../../ui";
 import type { From } from "./ground/scene";
 import { useScene } from "./ground/useScene";
 import { BEGIN, flowAfter, stepOf, type Page } from "./model/flow";
@@ -24,7 +25,7 @@ import { Which } from "./pages/Which";
 import { DegreeBar } from "./parts/DegreeBar";
 import { Key, type KeyProps } from "./parts/Key";
 import { barPlace, headTop, overBar } from "./parts/place";
-import { Show } from "./parts/Show";
+import { Linger, Show } from "./parts/Show";
 import { TopBar } from "./parts/TopBar";
 import { useFrame } from "./parts/useFrame";
 import { useKeyboardLift } from "./parts/useKeyboardLift";
@@ -37,12 +38,19 @@ const KNOWN = 190;
 const TABS = 420;
 const NOT_IN_ALMA = "Angemeldet. In Alma stand dein Studiengang nicht eindeutig.";
 
+interface StartProps {
+  start: FirstStart;
+  /** The student is set up: Heute comes, and greets them by this name. */
+  arrival: Started | null;
+  /** Heute stands there, and nothing of this is left over it. */
+  onLanded: () => void;
+}
+
 /**
  * The first start: the semester lies before the student, they sign in, and the university's answer makes it their own. The words
  * and the button are there with the page; what lies behind them comes when it can (`useScene`).
  */
-export function Start({ start }: { start: FirstStart }) {
-  const { colors } = useTheme();
+export function Start({ start, arrival, onLanded }: StartProps) {
   const still = useReduceMotion();
   const frame = useFrame();
   const [flow, tell] = useReducer(flowAfter, BEGIN);
@@ -93,7 +101,8 @@ export function Start({ start }: { start: FirstStart }) {
     tell({ kind: "semester", semester: n });
   };
   const scene = useScene({
-    ...{ frame, still, asking: true, step, reading, away, lift, spoken, list, own, foot },
+    ...{ arriving: arrival !== null, name: arrival?.name ?? "", onLanded },
+    ...{ frame, still, asking: step !== "week", step, reading, away, lift, spoken, list, own, foot },
     signed: said.kind !== "nothing",
     onStep: (by) => semester !== null && say(semester + by),
   });
@@ -154,102 +163,104 @@ export function Start({ start }: { start: FirstStart }) {
   }));
   const vpn = eduVpnLink(desktopScreens(), Platform.OS);
   return (
-    <GestureHandlerRootView style={[styles.fill, { backgroundColor: colors.bg }]}>
-      {/* What flies out of the picture makes no page to scroll. */}
-      <View style={styles.picture} pointerEvents="none">
-        {scene.view}
-      </View>
-      {scene.hand}
-      <Opening on={step === "start"} still={still} frame={frame} travelled={scene.travelled} onFoot={onFoot} />
-      <SignIn
-        on={step === "login" && !reading}
-        sent={login.connect.busy || said.kind !== "nothing"}
-        still={still}
-        frame={frame}
-        lift={lift}
-        login={login}
-        reach={anyway ? "open" : reach}
-        onAnyway={() => setAnyway(true)}
-        onVpn={() => {
-          leavesForVpn();
-          void Linking.openURL(vpn.url);
-        }}
-        onFoot={onFoot}
-      />
-      {scene.rows}
-      <SearchHead
-        {...lists.head}
-        on={step === "programme"}
-        early={step === "login"}
-        still={still}
-        frame={frame}
-        note={page === "programme" && said.kind === "read" && !told ? NOT_IN_ALMA : null}
-        query={lists.query}
-        onQuery={lists.setQuery}
-      />
-      <Show
-        on={step === "programme" && lists.tabbed}
-        early={step === "login"}
-        still={still}
-        after={still ? 0 : TABS}
-        style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }]}
-      >
-        <DegreeBar
-          labels={lists.tabs}
-          at={lists.tab}
-          onChange={(next) => {
-            Keyboard.dismiss();
-            void Haptics.selectionAsync();
-            lists.setTab(next);
+    <GestureHandlerRootView style={styles.fill}>
+      <Linger.Provider value={arrival !== null}>
+        {/* What flies out of the picture makes no page to scroll. */}
+        <View style={styles.picture} pointerEvents="none">
+          {scene.view}
+        </View>
+        {scene.hand}
+        <Opening on={step === "start"} still={still} frame={frame} travelled={scene.travelled} onFoot={onFoot} />
+        <SignIn
+          on={step === "login" && !reading}
+          sent={login.connect.busy || said.kind !== "nothing"}
+          still={still}
+          frame={frame}
+          lift={lift}
+          login={login}
+          reach={anyway ? "open" : reach}
+          onAnyway={() => setAnyway(true)}
+          onVpn={() => {
+            leavesForVpn();
+            void Linking.openURL(vpn.url);
           }}
+          onFoot={onFoot}
         />
-      </Show>
-      <Which on={between} still={still} frame={frame} between={between ? said.enrolled : []} onPick={confirm} />
-      <KnownPage
-        on={step === "semester"}
-        early={step === "programme" || reading}
-        still={still}
-        frame={frame}
-        title={flow.title}
-        from={from}
-        told={told}
-        semester={semester}
-        since={semester === null ? null : startOf(today, semester)}
-        po={named ? start.po : null}
-        questions={questions}
-        onSemester={say}
-        onTitle={() => go("programme")}
-        onFoot={setFoot}
-      />
-      <Waiting said={waiting} still={still} frame={frame} onFoot={onFoot} />
-      <Animated.View
-        style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }, riding]}
-        pointerEvents="box-none"
-      >
-        <Show on={button !== null && !reading} atOnce={step === "start"} still={still}>
-          {button ? <Key {...button} /> : <View style={{ height: overBar(frame) - bar.bottom }} />}
+        {scene.rows}
+        <SearchHead
+          {...lists.head}
+          on={step === "programme"}
+          early={step === "login"}
+          still={still}
+          frame={frame}
+          note={page === "programme" && said.kind === "read" && !told ? NOT_IN_ALMA : null}
+          query={lists.query}
+          onQuery={lists.setQuery}
+        />
+        <Show
+          on={step === "programme" && lists.tabbed}
+          early={step === "login"}
+          still={still}
+          after={still ? 0 : TABS}
+          style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }]}
+        >
+          <DegreeBar
+            labels={lists.tabs}
+            at={lists.tab}
+            onChange={(next) => {
+              Keyboard.dismiss();
+              void Haptics.selectionAsync();
+              lists.setTab(next);
+            }}
+          />
         </Show>
-      </Animated.View>
-      <TopBar
-        frame={frame}
-        still={still}
-        onBack={
-          trail.length === 0 || reading
-            ? null
-            : () => {
-                Keyboard.dismiss();
-                void Haptics.selectionAsync();
-                tell({ kind: "back" });
-              }
-        }
-        other={
-          step !== "login" || reading
-            ? null
-            : away
-              ? { label: "Nochmal prüfen", onPress: again }
-              : { label: "Später", hint: "Du wählst deinen Studiengang selbst.", onPress: () => go("programme") }
-        }
-      />
+        <Which on={between} still={still} frame={frame} between={between ? said.enrolled : []} onPick={confirm} />
+        <KnownPage
+          on={step === "semester"}
+          early={step === "programme" || reading}
+          still={still}
+          frame={frame}
+          title={flow.title}
+          from={from}
+          told={told}
+          semester={semester}
+          since={semester === null ? null : startOf(today, semester)}
+          po={named ? start.po : null}
+          questions={questions}
+          onSemester={say}
+          onTitle={() => go("programme")}
+          onFoot={setFoot}
+        />
+        <Waiting said={waiting ?? scene.said} still={still} frame={frame} onFoot={onFoot} />
+        <Animated.View
+          style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }, riding]}
+          pointerEvents="box-none"
+        >
+          <Show on={button !== null && !reading} atOnce={step === "start"} still={still}>
+            {button ? <Key {...button} /> : <View style={{ height: overBar(frame) - bar.bottom }} />}
+          </Show>
+        </Animated.View>
+        <TopBar
+          frame={frame}
+          still={still}
+          onBack={
+            trail.length === 0 || reading
+              ? null
+              : () => {
+                  Keyboard.dismiss();
+                  void Haptics.selectionAsync();
+                  tell({ kind: "back" });
+                }
+          }
+          other={
+            step !== "login" || reading
+              ? null
+              : away
+                ? { label: "Nochmal prüfen", onPress: again }
+                : { label: "Später", hint: "Du wählst deinen Studiengang selbst.", onPress: () => go("programme") }
+          }
+        />
+      </Linger.Provider>
     </GestureHandlerRootView>
   );
 }

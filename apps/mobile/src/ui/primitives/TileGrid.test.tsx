@@ -9,7 +9,7 @@ vi.mock("react-native-safe-area-context", async () => (await import("../testing/
 describe("TileGrid", () => {
   it("makes the tiles of a row equally tall, whatever each says", () => {
     const tree = renderUi(
-      <TileGrid columns={3} weights={[1.6, 1, 1]}>
+      <TileGrid columns={3}>
         <Txt>Eins</Txt>
         <Txt>{"Zwei\nZeilen"}</Txt>
         <Txt>Drei</Txt>

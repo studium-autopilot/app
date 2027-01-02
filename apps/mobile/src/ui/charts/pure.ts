@@ -20,6 +20,5 @@ export { TAP_SLOP } from "./scrub";
 export { openRegistrationAction, seasonAction } from "./seasonAction";
 export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./SemesterColumns";
 export { boxFrame, boxNeed, frameText, gridBoxContent, parallelEntries, roomStyleFor, twinsOf } from "./weekBoxes";
-export type { WeekLook } from "./WeekBox";
 export { sessionStyle, styleLegend } from "./weekLegend";
 export { crowdedScale, drawnBox, hourAtSize, hourAxis, place, scaleHeight, type Drawn } from "./weekPlacement";
