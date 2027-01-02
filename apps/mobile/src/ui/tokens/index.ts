@@ -28,6 +28,7 @@ export { maturityColours, type MaturityKind } from "./maturityColours";
 export { OBSIDIAN_STRIP } from "./obsidianPalette";
 export { RADIUS, SYSTEM_RADIUS, appIconRadius, concentric, enclosing } from "./radius";
 export { EVENING_SKY, MORNING_SKY, RIVER, TREE_YEAR, type SkyFrame, type TreePaint } from "./riverPalette";
+export { ROAD } from "./roadPalette";
 export {
   CATEGORY_COLOURS,
   CATEGORY_EDGE,
