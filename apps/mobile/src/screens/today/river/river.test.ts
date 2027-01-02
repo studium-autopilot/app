@@ -9,6 +9,7 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { flagsOf, rises } from "./flags";
+import { NOT_LOADED } from "../emptyTiles";
 import { frameFor } from "./frame";
 import { datesOfWeek, riverOf } from "./riverModel";
 import { allWritten, headOfWeek, headToday, portsAhead, portsOfWeek } from "./riverWords";
@@ -22,6 +23,7 @@ const calendar = {
 } as StudyData["calendar"];
 const semester = semesterWeeks(calendar, "WS 2026/27");
 const LOADED = { dates: false, central: false, timetable: false, ilias: false, login: true };
+const TO_FOLLOW = { value: "Termin folgt" };
 
 const event = (start: IsoDate, title: string, more: Partial<StudyEvent>): StudyEvent => ({
   id: title,
@@ -62,7 +64,7 @@ function day(today: IsoDate, events: readonly StudyEvent[] = EVENTS) {
   const river = riverOf(study, semester, today);
   const position = weekPosition(calendar, today, "WS 2026/27");
   const ports = (more = {}) =>
-    portsAhead({ river, semester, position, calendar, today, missing: LOADED, noExams: false, ...more });
+    portsAhead({ river, semester, position, calendar, today, missing: LOADED, noExam: TO_FOLLOW, ...more });
   return { river, position, ports };
 }
 
@@ -155,13 +157,19 @@ describe("the river's words", () => {
 
   it("says what isn't loaded, never that there is nothing", () => {
     const { ports } = day("2026-12-15", []);
-    const missing = { ...LOADED, dates: true, central: true };
-    expect(ports({ missing }).map(({ when, what }) => [when, what])).toEqual([
+    const missing = { ...LOADED, dates: true };
+    expect(ports({ missing, noExam: { value: NOT_LOADED } }).map(({ when, what }) => [when, what])).toEqual([
       ["Noch nicht geladen", "Nächste Frist"],
       ["Noch nicht geladen", "Nächste Prüfung"],
     ]);
     expect(ports().map(({ when }) => when)).toEqual(["keine", "Termin folgt"]);
-    expect(ports({ noExams: true })).toHaveLength(1);
+    expect(ports({ noExam: null })).toHaveLength(1);
+    const unplanned = { value: "keine", sub: "Module unter Studium wählen" };
+    expect(ports({ noExam: unplanned })[1]).toMatchObject({
+      when: "keine",
+      what: "Nächste Prüfung",
+      date: unplanned.sub,
+    });
   });
 
   it("points to the next semester after the last exam", () => {
