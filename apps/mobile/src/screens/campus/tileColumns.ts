@@ -143,6 +143,14 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-beratung", "person.3"],
   ["-ausland", "person.3"],
   ["-fachschaft", "person.3"],
+  ["-landespruefungsamt", "building.columns"],
+  ["-medizin-online", "doc.text"],
+  ["-moses", "calendar"],
+  ["-simed", "calendar"],
+  ["-zamed", "calendar"],
+  ["-pj", "briefcase"],
+  ["-pj-portal", "briefcase"],
+  ["-betriebsarzt", "doc.text"],
 ];
 
 export function linkSymbol(id: string): SFSymbol {

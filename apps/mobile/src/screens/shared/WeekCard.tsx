@@ -27,7 +27,9 @@ import {
 } from "../../ui";
 import { missingGroups } from "../dates/groups";
 import { moduleShort, weekModuleName } from "../model/modules";
+import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
+import { ElsewhereNote } from "./ElsewhereNote";
 import { QuietWeek } from "./QuietWeek";
 import { MISSING_LINE, weekFill } from "./weekFill";
 import { groupsInHead } from "./weekHead";
@@ -99,6 +101,8 @@ export function WeekCard({
   );
   const [missingOpen, setMissingOpen] = useState(false);
   const [missingHeight, setMissingHeight] = useState(MISSING_LINE);
+  const elsewhere = useMemo(() => planElsewhere(study.catalog).timetable !== undefined, [study.catalog]);
+  const [noteHeight, setNoteHeight] = useState(0);
   const { colors } = useTheme();
   const boxStyles = useMemo(() => styleLegend(grid.items), [grid.items]);
   // The hours fill the card where each keeps its usual height at least, else the page scrolls (`weekFill`).
@@ -106,7 +110,7 @@ export function WeekCard({
     cardHeight,
     hours: (grid.endMinute - grid.startMinute) / 60,
     hourHeight,
-    missing: missing.length > 0 ? missingHeight : 0,
+    missing: (missing.length > 0 ? missingHeight : 0) + noteHeight,
   });
   const nameOf = (item: GridItem) => (item.moduleCode ? moduleShort(study.catalog, item.moduleCode) : item.title);
   // A course as the week's boxes name its module: "Jahresabschluss Tutorium" on an iPhone, "B180 Jahresabschluss Tutorium"
@@ -242,6 +246,11 @@ export function WeekCard({
           />
         </>
       )}
+      {elsewhere ? (
+        <View onLayout={(e) => setNoteHeight(e.nativeEvent.layout.height)}>
+          <ElsewhereNote place="week" />
+        </View>
+      ) : null}
     </Card>
   );
 }

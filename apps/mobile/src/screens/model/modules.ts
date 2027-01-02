@@ -4,7 +4,15 @@ import { useSnapshotSelector } from "../../state/store";
 import { useTheme } from "../../ui";
 import { useNow } from "./useNow";
 
-export { deckTitle, moduleDetailTitle, moduleLabel, moduleShort, moduleTitle, weekModuleName } from "./moduleNames";
+export {
+  deckTitle,
+  examLabel,
+  moduleDetailTitle,
+  moduleLabel,
+  moduleShort,
+  moduleTitle,
+  weekModuleName,
+} from "./moduleNames";
 
 /** Colour indices of the semester's modules (stable all semester), with a fallback order for modules without sessions. */
 export function colourIndices(timetable: Timetable, today: IsoDate): ReadonlyMap<ModuleCode, number> {

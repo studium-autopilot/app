@@ -1,4 +1,5 @@
 import {
+  formsGesamtnote,
   isGradeCompatible,
   isPoints,
   parseDecimalGrade,
@@ -14,14 +15,12 @@ export { isGradeCompatible };
 import { averageOn, count, targetHint, typedGrade } from "../../ui/text";
 import { PART_SLOT_LABEL } from "../settings/profileChoices";
 
-/** Where the degree has no Gesamtnote (`OverallGrade.mixedScales`), the Zielnote has nothing to measure. */
+/** Where the degree has no Gesamtnote (`formsGesamtnote`), the Zielnote has nothing to measure. */
 export const NO_OUTLOOK = "Ohne Gesamtnote kein nötiger Schnitt";
 
-/** The Zielnote row's line in Einstellungen, as Studium answers it: none in a degree with a Fachnote in Punkten. */
-export function targetRowDetail(catalog: Pick<ProgrammeCatalog, "composition">): string {
-  return catalog.composition?.parts.some((part) => part.scale)
-    ? NO_OUTLOOK
-    : "Studium zeigt, welcher Schnitt dafür nötig ist";
+/** The Zielnote row's line in Einstellungen, as Studium answers it. */
+export function targetRowDetail(catalog: Pick<ProgrammeCatalog, "composition" | "rules">): string {
+  return formsGesamtnote(catalog) ? "Studium zeigt, welcher Schnitt dafür nötig ist" : NO_OUTLOOK;
 }
 
 function sentence(outlook: TargetOutlook, scale: GradeScale): string {

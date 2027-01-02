@@ -38,11 +38,14 @@ import {
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/text";
 import { milestoneSemester } from "./journeyModel";
+import { runsUntil } from "./runningModules";
 
 export interface ModuleItem {
   module: ModuleFacts;
   state: ModuleState | undefined;
   semester: SemesterName | null;
+  /** In a semester's list: the last study semester of a Leistung that runs on past it, and counts only there. */
+  until?: number;
 }
 
 export interface ModuleGroup {
@@ -184,7 +187,13 @@ export function semesterGroups(
       key: name,
       semester,
       items: [
-        ...items.filter((i) => here.has(i.module.code)),
+        ...items
+          .filter((i) => here.has(i.module.code))
+          .map((i) => {
+            const placed = semester.modules.find((m) => m.code === i.module.code);
+            const until = placed && runsUntil(study, placed);
+            return until === undefined ? i : { ...i, until };
+          }),
         ...study.catalog.modules
           .filter((m) => lectures.includes(m.code) && !listed.has(m.code))
           .map((module) => itemOf(study, progress.timeline, module)),
@@ -221,10 +230,14 @@ const DEFAULT_ATTEMPTS = 3;
 
 /**
  * The attempts the module page's "Versuch" offers: up to the module's own part's limit (two under the AT B.A. Computerlinguistik),
- * and one stored beyond it as well, so the row still shows it.
+ * and one stored beyond it as well, so the row still shows it. Where the limit isn't one number, the most any exam allows
+ * (`attemptsAtMost`), except for a state exam, which the Landesprüfungsamt lets nobody take more than three times.
  */
 export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
-  const max = Math.max(moduleProcedureOf(catalog, code)?.retake.maxAttempts ?? DEFAULT_ATTEMPTS, stored ?? 1);
+  const retake = moduleProcedureOf(catalog, code)?.retake;
+  const ofState = Object.values(catalog.rules).some((rules) => rules.stateExams?.some((exam) => exam.module === code));
+  const limit = retake?.maxAttempts ?? (ofState ? undefined : retake?.attemptsAtMost) ?? DEFAULT_ATTEMPTS;
+  const max = Math.max(limit, stored ?? 1);
   return Array.from({ length: max }, (_, index) => String(index + 1));
 }
 

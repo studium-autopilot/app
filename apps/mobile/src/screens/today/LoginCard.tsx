@@ -1,6 +1,7 @@
 import { loginLock } from "../../runtime/loginLock";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { LockCard, useToast } from "../../ui";
+import { planElsewhere } from "../model/planElsewhere";
 
 /**
  * Heute without a working Uni-Login: the way to it (UI review 22.12.: Heute never asked for it). "Später" puts the card away for
@@ -12,6 +13,7 @@ export function LoginCard() {
     (s) => ({ uniLogin: s.connections.uniLogin, putAway: s.settings.loginCardPutAway }),
     shallowEqual,
   );
+  const elsewhere = useSnapshotSelector((s) => planElsewhere(s.study.catalog).timetable !== undefined);
   const actions = useActions();
   const toast = useToast();
   const lock = loginLock(uniLogin);
@@ -23,7 +25,7 @@ export function LoginCard() {
   return (
     <LockCard
       title="Mit der Uni verbinden"
-      text="Mit deinem Uni-Login kommen Abgaben und Unterlagen aus ILIAS und dein Stundenplan aus Alma dazu."
+      text={`Mit deinem Uni-Login kommen Abgaben und Unterlagen aus ILIAS${elsewhere ? "" : " und dein Stundenplan aus Alma"} dazu.`}
       lock={lock}
       onLater={lock === "none" ? later : undefined}
     />

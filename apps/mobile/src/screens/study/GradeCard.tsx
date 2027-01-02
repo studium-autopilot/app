@@ -131,7 +131,11 @@ export function GradeCard({ study }: { study: StudyData }) {
   const target = targetOn(scale, profile.targetGrade);
   const parts = gradeParts(study);
   const apart = overall.mixedScales === true;
-  if (apart ? !parts.some((part) => part.mean !== null) : overall.grade === null && target === undefined) return null;
+  if (
+    overall.none ||
+    (apart ? !parts.some((part) => part.mean !== null) : overall.grade === null && target === undefined)
+  )
+    return null;
   const missing = catalog.composition?.missing ?? [];
   // Each Fachnote at its part's own decimals, on its own scale where it has one (`GradePart.scale`): as its ordinance writes it.
   const partValue = (part: GradePart) =>

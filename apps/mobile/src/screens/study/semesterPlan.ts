@@ -33,6 +33,7 @@ import {
   ORIENTATION_LABEL,
 } from "../../ui/text";
 import { milestoneSemester, type MilestoneName } from "./journeyModel";
+import { runningText, untilText } from "./runningModules";
 
 export interface PlanCell {
   key: string;
@@ -95,12 +96,12 @@ function moduleCell(study: StudyData, module: ProgressModule, index: number): Pl
     code: module.code,
     label: module.code,
     detail: facts?.short ?? facts?.title,
-    value: graded,
+    value: graded ?? untilText(study, module),
     ects: module.ects,
     look,
     accessibilityLabel: [
       `${module.code} ${facts?.title ?? ""}`.trim(),
-      moduleAmount(module.ects, unitOf(study.catalog)),
+      untilText(study, module) ?? moduleAmount(module.ects, unitOf(study.catalog)),
       what,
       graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null,
     ]
@@ -114,8 +115,10 @@ function markerState(milestone: Milestone): MarkerState {
   return milestone.done === false && milestone.past ? "missed" : "open";
 }
 
-function columnMeta(semester: ProgressSemester, unit: AmountUnit): string {
+function columnMeta(study: StudyData, semester: ProgressSemester, unit: AmountUnit): string {
   if (semester.entry.leave) return "beurlaubt";
+  const running = runningText(study, semester);
+  if (running) return running;
   if (semester.when === "future") return amount(semester.plannedEcts, unit);
   return doneOfPlanned(semester, unit);
 }
@@ -165,7 +168,7 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       key: name,
       title,
       sub: entry.studySemester || entry.leave ? name : "",
-      meta: columnMeta(semester, unit),
+      meta: columnMeta(study, semester, unit),
       metaShort: columnMetaShort(semester),
       now: semester.when === "current",
       markers: milestones.map((m, index) => ({
@@ -177,7 +180,7 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       accessibilityLabel: [
         title,
         entry.studySemester || entry.leave ? name : null,
-        columnMeta(semester, unit),
+        columnMeta(study, semester, unit),
         ...milestones.map((m) => milestoneName(m.kind, m.part, m.index)),
       ]
         .filter(Boolean)
@@ -230,12 +233,12 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
         label: cell.code,
         detail: facts?.short ?? facts?.title,
         name: facts?.title,
-        value: graded ?? (cell.orientation ? ORIENTATION_LABEL[cell.orientation].short : undefined),
+        value: graded ?? (cell.orientation ? ORIENTATION_LABEL[cell.orientation].short : untilText(study, cell)),
         ects: cell.ects,
         look: LOOK[cell.status],
         accessibilityLabel: [
           `${cell.code} ${facts?.title ?? ""}`.trim(),
-          moduleAmount(cell.ects, unit),
+          untilText(study, cell) ?? moduleAmount(cell.ects, unit),
           MODULE_STATUS_LABEL[cell.status],
           cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null,
           graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null,
@@ -244,16 +247,18 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
           .join(", "),
       };
     });
+    const modules = column.cells.filter((cell) => cell.kind === "module");
+    const meta = runningText(study, { plannedEcts: column.ects, modules }) ?? amount(column.ects, unit);
     return {
       key: title,
       title,
       sub: semester?.semester.name ?? "",
-      meta: amount(column.ects, unit),
+      meta,
       metaShort: decimal(column.ects),
       now: timeline.current.studySemester === column.studySemester && !timeline.beforeStart,
       markers: [],
       cells,
-      accessibilityLabel: [title, semester?.semester.name, amount(column.ects, unit)].filter(Boolean).join(", "),
+      accessibilityLabel: [title, semester?.semester.name, meta].filter(Boolean).join(", "),
     };
   });
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
 import { Icon, ICON, longDay, RADIUS, SPACE, Txt, typedGrade, useTheme } from "../../ui";
+import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { onboardingGroups } from "./onboardingSteps";
@@ -227,20 +228,23 @@ const THREE_NAMES = 290;
 
 /** What the Uni-Login brings, by name and source, over the outline of the week it fills. */
 export function LoginCard({ fill = false }: PieceProps) {
+  // Medicine's timetable isn't Alma's: the login wouldn't bring it.
+  const elsewhere = useSnapshotSelector((s) => planElsewhere(s.study.catalog).timetable !== undefined);
+  const brings = elsewhere ? BRINGS.slice(1) : BRINGS;
   const { colors } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const slots = [[0, 1], [1], [0], [0, 1], []];
   if (width / fontScale < THREE_NAMES)
     return (
       <StageCard label="Kommt mit deinem Uni-Login" style={fill ? styles.fill : null}>
-        {BRINGS.map(({ symbol, what, from }) => (
+        {brings.map(({ symbol, what, from }) => (
           <Line key={what} symbol={symbol} title={what} meta={from} />
         ))}
       </StageCard>
     );
   return (
     <StageCard label="Kommt mit deinem Uni-Login" style={fill ? styles.fill : null}>
-      <Marks marks={BRINGS} />
+      <Marks marks={brings} />
       <View style={styles.week} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {["Mo", "Di", "Mi", "Do", "Fr"].map((day, i) => (
           <View key={day} style={styles.day}>

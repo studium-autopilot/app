@@ -85,7 +85,9 @@ export function moduleRowParts(
   const states = [...rowPills(item, choosable), ...graded, ...examStates];
   // The name once: a catalog whose short name is the name says it only in the title.
   const named = short && short !== title ? title : null;
-  const credits = moduleAmount(item.module.ects, unit);
+  const { until } = item;
+  const credits =
+    until === undefined ? moduleAmount(item.module.ects, unit) : isDone(status) ? null : `bis ${until}. FS`;
   const meta = joinParts(
     largeText ? credits : null,
     orientation ? ORIENTATION_LABEL[orientation].short : null,
@@ -100,7 +102,7 @@ export function moduleRowParts(
       `${code} ${title}`,
       ...states.map((state) => state.label),
       orientation ? ORIENTATION_LABEL[orientation].name : null,
-      credits,
+      until !== undefined && credits !== null ? `läuft bis zum ${until}. Fachsemester` : credits,
     ]
       .filter((part) => part !== null)
       .join(", "),

@@ -72,7 +72,7 @@ describe("targetRowDetail", () => {
     const parts = bed.composition!.parts.map((part, index) =>
       index === 0 ? { ...part, scale: { grades: POINTS, modules: ["L100"] } } : part,
     );
-    expect(targetRowDetail({ composition: { ...bed.composition!, parts } })).toBe(NO_OUTLOOK);
+    expect(targetRowDetail({ ...bed, composition: { ...bed.composition!, parts } })).toBe(NO_OUTLOOK);
   });
 });
 

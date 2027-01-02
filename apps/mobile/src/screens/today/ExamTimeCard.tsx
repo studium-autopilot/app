@@ -7,7 +7,7 @@ import { ExamRow, examTitle } from "../dates/ExamRow";
 import { examPills, examReadiness, examRegistration } from "../dates/examState";
 import { withdrawDay } from "../dates/withdrawal";
 import { useOpenExam } from "../dates/useOpenExam";
-import { moduleLabel, useModuleColour } from "../model/modules";
+import { examLabel, useModuleColour } from "../model/modules";
 import { cardShared, examPin, soonExams, type ExamTime } from "./examTime";
 
 /**
@@ -60,12 +60,7 @@ export function ExamTimeCard({
   const shared = cardShared(rows, time.exams);
 
   const pinText = ({ exam }: StripPin) =>
-    examPin(
-      exam,
-      exam.interimTest || !exam.moduleCode ? exam.event.title : moduleLabel(study.catalog, exam.moduleCode),
-      today,
-      compact,
-    );
+    examPin(exam, exam.interimTest ? exam.event.title : examLabel(study.catalog, exam), today, compact);
 
   const sharedWord = shared ? (
     <Txt variant="meta" tone={TONE_TEXT[shared.tone]} weight="semibold" numberOfLines={1}>

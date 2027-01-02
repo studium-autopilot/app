@@ -5,6 +5,7 @@
 import {
   daysBetween,
   doneWithTwin,
+  isStateExamDate,
   lastDay,
   type IsoDate,
   type StudyData,
@@ -95,7 +96,9 @@ export function chipLabel(event: StudyEvent, short = false): string {
   if (short && event.moduleCode && event.title.startsWith(`${REGISTRATION}: `))
     return `${REGISTRATION} ${event.moduleCode}`;
   const title = short ? shortTitle(eventTitle(event)) : eventTitle(event);
-  return event.moduleCode && !title.includes(event.moduleCode) ? `${event.moduleCode} ${title}` : title;
+  // A state exam's dates name it themselves ("Antrag auf Zulassung: M1").
+  const named = event.moduleCode === undefined || title.includes(event.moduleCode) || isStateExamDate(event);
+  return named ? title : `${event.moduleCode} ${title}`;
 }
 
 /** Where an aside in brackets opens: after a space ("(englisch)", "(ILIAS)", "(Reihe Studieren mit Plan …)"); not "leicht(er)". */

@@ -15,6 +15,7 @@ import {
   shortDate,
   useLayout,
 } from "../../ui";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { EventRow } from "../shared/EventRow";
 import { dateKey, type CalendarDate } from "./calendarDates";
 import { closesToday, eventsAfter, eventsBefore, eventsOn, minuteOn, newDay, openWindows } from "./calendarModel";
@@ -142,6 +143,7 @@ export function DateLists({
           </View>
         )}
       </RowGroup>
+      <ElsewhereNote place="day" inset />
     </View>
   );
 

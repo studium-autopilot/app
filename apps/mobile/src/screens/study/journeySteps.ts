@@ -30,7 +30,7 @@ export function journeySteps(view: JourneyView, today: IsoDate): JourneyStep[] {
     ...view.milestones.map((milestone) => ({
       at: milestone.behind ? min(milestone.at, today) : max(milestone.at, today),
       order: milestone.behind ? 1 : 3,
-      step: { kind: "milestone" as const, key: milestone.kind, milestone },
+      step: { kind: "milestone" as const, key: milestone.key, milestone },
     })),
     ...(view.goal.reached ? [] : [{ at: today, order: 2, step: { kind: "here" as const, key: "here" } }]),
   ].sort((a, b) => (a.at === b.at ? a.order - b.order : a.at < b.at ? -1 : 1));

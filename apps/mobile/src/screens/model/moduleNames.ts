@@ -1,5 +1,12 @@
 /** How a module is named in rows and titles; plain functions, so they test without React Native. */
-import { catalogModule, moduleShortName, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
+import {
+  catalogModule,
+  isStateExamDate,
+  moduleShortName,
+  type Exam,
+  type ModuleCode,
+  type ProgrammeCatalog,
+} from "@studium-autopilot/core";
 
 export function moduleTitle(catalog: ProgrammeCatalog, code: ModuleCode): string {
   return catalogModule(catalog, code)?.title ?? code;
@@ -14,6 +21,14 @@ export function moduleShort(catalog: ProgrammeCatalog, code: ModuleCode): string
 export function moduleLabel(catalog: ProgrammeCatalog, code: ModuleCode): string {
   const short = moduleShort(catalog, code);
   return short === code ? code : `${code} ${short}`;
+}
+
+/** An exam by its module; a state exam's days by their own title ("M1 schriftlich, 1. Tag"), since one exam has several. */
+export function examLabel(
+  catalog: ProgrammeCatalog,
+  { moduleCode, event }: Pick<Exam, "moduleCode" | "event">,
+): string {
+  return moduleCode && !isStateExamDate(event) ? moduleLabel(catalog, moduleCode) : event.title;
 }
 
 /**

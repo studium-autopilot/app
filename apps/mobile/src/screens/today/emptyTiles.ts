@@ -10,8 +10,9 @@ export function noDeadline(missing: MissingData & { login: boolean }): { value: 
   return { value: "keine", sub: missing.login ? "in den nächsten Wochen" : "ohne Abgaben aus ILIAS" };
 }
 
-/** No exam with a date: the exam plan, once it was loaded, doesn't have it yet. */
-export function noExam(missing: Pick<MissingData, "central">): string {
+/** No exam with a date: the exam plan, once it was loaded, doesn't have it yet, or the faculty's own portal has it (`portal`). */
+export function noExam(missing: Pick<MissingData, "central">, portal?: string): string {
+  if (portal !== undefined) return `siehe ${portal}`;
   return missing.central ? NOT_LOADED : "Termin folgt";
 }
 

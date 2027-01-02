@@ -16,6 +16,7 @@ import type { FileSelection } from "../documents/FolderByKind";
 import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/ModuleIlias";
 import { newCount } from "../documents/treeModel";
 import { useTreeMemory } from "../documents/useTreeOpen";
+import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { ModuleColumns, useSideBySide } from "./ModuleColumns";
 import { moduleHeadline } from "./moduleHeadline";
@@ -118,6 +119,9 @@ export function ModuleDetail({
     />
   );
 
+  const isStateExam = trackRules(study.catalog, study.profile.track).stateExams?.some((exam) => exam.module === code);
+  const examsIn = isStateExam ? undefined : planElsewhere(study.catalog).exams?.name;
+
   return (
     <View style={{ gap }}>
       <ModuleStanding
@@ -126,6 +130,7 @@ export function ModuleDetail({
         headline={headline}
         exam={exam}
         examExpected={examExpected}
+        examsIn={examsIn}
         today={today}
         scale={moduleScale(study.catalog, code)}
         gradeLacks={state?.status === "passed" && module.graded && state.grade === undefined}

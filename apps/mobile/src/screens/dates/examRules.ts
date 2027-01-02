@@ -153,7 +153,8 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       title: "Bestehen",
       lines: [
         line(
-          `${"passedFrom" in passing ? `Bestanden ab ${count(passing.passedFrom, "Punkt", "Punkten")}` : `Bestanden bis ${grade(passing.passedUpTo)}`}; Schnitte mit ${count(passing.averageDecimals, "Nachkommastelle", "Nachkommastellen")}, ${passing.averageCut ? "abgeschnitten" : "gerundet"}`,
+          passing.wording ??
+            `${"passedFrom" in passing ? `Bestanden ab ${count(passing.passedFrom, "Punkt", "Punkten")}` : `Bestanden bis ${grade(passing.passedUpTo)}`}; Schnitte mit ${count(passing.averageDecimals, "Nachkommastelle", "Nachkommastellen")}, ${passing.averageCut ? "abgeschnitten" : "gerundet"}`,
           passing,
         ),
       ],
@@ -165,7 +166,9 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       title: "Einsicht und Überdenkung",
       lines: [
         ...(inspect ? [inspect] : []),
-        ...(reconsideration ? [line("Die Überdenkung der Bewertung kann beantragt werden", reconsideration)] : []),
+        ...(reconsideration
+          ? [line(reconsideration.wording ?? "Die Überdenkung der Bewertung kann beantragt werden", reconsideration)]
+          : []),
       ],
     });
   }
