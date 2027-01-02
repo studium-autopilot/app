@@ -8,7 +8,7 @@ const g = globalThis as any;
 // The Postfach dials the real mail server by itself: no connection leaves this process, each attempt is only noted.
 const net = process.getBuiltinModule("node:net") as any;
 g.saDialled = [] as string[];
-const OWN = /^(?:dav|other)\.example\.org$/;
+const OWN = /^(?:dav|other|fremd)\.example\.org$/;
 const realConnect = net.Socket.prototype.connect, realFetch = g.fetch;
 net.Socket.prototype.connect = function (this: any, ...args: any[]) {
   const to = Array.isArray(args[0]) ? args[0][0] : args[0];
