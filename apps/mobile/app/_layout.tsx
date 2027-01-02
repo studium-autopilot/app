@@ -14,6 +14,7 @@ import { Appearance, AppState, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import { desktopScreens, onWindowClosing, setWindowAppearance } from "../src/native/desktopPlatform";
+import { listenEscape } from "../src/native/hardwareKeys";
 import { useConnectionAlerts } from "../src/screens/settings/useConnectionAlerts";
 import { ArrivalCover } from "../src/screens/onboarding/ArrivalCover";
 import { SheetSyncNote } from "../src/screens/shell/SyncNote";
@@ -35,6 +36,7 @@ import {
   ColourSetProvider,
   CopyProvider,
   DialogHost,
+  EscapeKeyProvider,
   SheetFloatProvider,
   ToastProvider,
   useAppFonts,
@@ -80,21 +82,23 @@ export default function RootLayout() {
       <StoreProvider value={store}>
         <ColourSetScope>
           <CopyProvider value={copyText}>
-            <ToastProvider>
-              {/* The Windows app refreshes by key in a sheet too, so its sheets show the sync note; iOS's show nothing more. */}
-              <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
-                {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
-                <RenderGuard>
-                  <WayBackProvider value={goToWhereItBelongs}>
-                    <AppStack />
-                  </WayBackProvider>
-                </RenderGuard>
-              </SheetFloatProvider>
-              {/* Android's action sheets and prompts (`ui/actionSheet`, `ui/prompt`), and the Windows app's alerts too; iOS shows the system's. */}
-              <DialogHost />
-              {/* The scroll bars and the focus ring in the app's colours, on the web and in the Windows app only. */}
-              <WebChrome />
-            </ToastProvider>
+            <EscapeKeyProvider value={listenEscape}>
+              <ToastProvider>
+                {/* The Windows app refreshes by key in a sheet too, so its sheets show the sync note; iOS's show nothing more. */}
+                <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
+                  {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
+                  <RenderGuard>
+                    <WayBackProvider value={goToWhereItBelongs}>
+                      <AppStack />
+                    </WayBackProvider>
+                  </RenderGuard>
+                </SheetFloatProvider>
+                {/* Android's action sheets and prompts (`ui/actionSheet`, `ui/prompt`), and the Windows app's alerts too; iOS shows the system's. */}
+                <DialogHost />
+                {/* The scroll bars and the focus ring in the app's colours, on the web and in the Windows app only. */}
+                <WebChrome />
+              </ToastProvider>
+            </EscapeKeyProvider>
           </CopyProvider>
         </ColourSetScope>
       </StoreProvider>
@@ -129,8 +133,8 @@ function AppStack() {
   const poster = usePosterUp();
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
-  // The Windows app: Esc and Alt + Left go back, as the back swipe does.
-  useBackKeys(desktopScreens());
+  // Esc and Alt + Left on a keyboard go back, as the back swipe does.
+  useBackKeys();
   // Read once: the launch arguments don't change while the app runs.
   const [args] = useState(readLaunchArgs);
   const demoStarted = useRef(false);

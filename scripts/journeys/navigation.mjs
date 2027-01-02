@@ -274,6 +274,11 @@ export const navigationJourneys = [
       ...aria('heading "Kontakte & Orte"'),
       ...key("Control+k"),
       ...aria('heading "Suche"'),
+      // Esc empties the field and leaves the focus there, so typing goes on; from the empty field it closes the page.
+      ...key("s", "t", "Escape", "m"),
+      ...aria('textbox "Module und Unterlagen suchen": m'),
+      ...key("Escape"),
+      ...aria('heading "Suche"'),
       ...key("Escape"),
       ...aria('heading "Kontakte & Orte"'),
       ...MENU,

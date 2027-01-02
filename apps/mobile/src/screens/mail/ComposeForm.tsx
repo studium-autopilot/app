@@ -3,15 +3,14 @@ import type { Mailbox, MailMessage } from "@studium-autopilot/uni";
 import { useNavigation, usePreventRemove } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { desktopScreens } from "../../native/desktopPlatform";
 import { pickFiles } from "../../platform/pickFiles";
 import { goBack } from "../../runtime/navigation";
-import { listenKeys } from "../../runtime/usePageKeys";
+import { listenKeys, takesKeys } from "../../runtime/usePageKeys";
 import { useSnapshotSelector } from "../../state/store";
 import { Button, Row, RowGroup, SheetScreen, showActionSheet, SPACE, TextField, Txt, useToast } from "../../ui";
 import { forgotten, forgottenText, type ComposeFields, type ComposeFile, type ComposeMode } from "./composeFields";
 import { knownPeople } from "./mailContacts";
-import { isSendKey } from "./mailKeys";
+import { isSendKey, SEND_KEYS } from "./mailKeys";
 import { mailStore } from "./mailStore";
 import { attachmentMeta } from "./mailText";
 import { RecipientField } from "./RecipientField";
@@ -115,12 +114,12 @@ export function ComposeForm({
   const latestSend = useRef(send);
   latestSend.current = send;
   useEffect(() => {
-    if (!desktopScreens()) return;
+    if (!takesKeys()) return;
     return listenKeys((press, place) => {
       if (place.dialog || !isSendKey(press)) return false;
       latestSend.current();
       return true;
-    });
+    }, SEND_KEYS);
   }, []);
 
   // A reply starts above what it quotes: a field focused by the app has its cursor at the end of the text.

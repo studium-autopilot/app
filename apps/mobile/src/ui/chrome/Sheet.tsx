@@ -6,6 +6,7 @@ import { SheetBar } from "./SheetBar";
 import { dismissedByHand } from "./sheetDismiss";
 import { useSheetCover } from "./sheetCover";
 import { useSheetFloat } from "./sheetFloat";
+import { useEscape } from "./useEscape";
 import { PaneWidthProvider } from "../tokens/paneWidth";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
@@ -42,6 +43,8 @@ function WindowSheet({ visible, title, onClose, closeLabel = "Fertig", onDismiss
   const top = Platform.OS === "android" ? insets.top : 0;
   useSheetCover(visible);
   const Float = useSheetFloat();
+  // iOS alone: an Android Modal and the Windows app's hear Esc themselves.
+  useEscape(onClose, visible && Platform.OS === "ios");
   // `Modal.onDismiss` is iOS's alone: elsewhere the sheet says it has gone once it closes.
   const wasVisible = useRef(visible);
   const dismissed = useRef(onDismissed);
