@@ -7,7 +7,7 @@ import { basename, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
-import { closeStores, copied, cutShort, held, named, refreshed, shaOf } from "./testing/mirrorCopied";
+import { closeStores, copied, cutShort, held, named, pdfs, refreshed, shaOf } from "./testing/mirrorCopied";
 import { onServer, pushed } from "./testing/mirrorStore";
 import { until } from "./testing/until";
 
@@ -111,6 +111,39 @@ describe("an upload that broke off, on a server that keeps what arrived", () => 
       await refreshed(store, state);
       await refreshed(store, state);
       expect(held(server, notes)).toBe("the student's notes");
+    },
+  );
+
+  it.each([true, false])(
+    "keeps the notes before an upload the server confirmed and lost, when the push ended before its list (file in reach: %s)",
+    async (inReach) => {
+      const { env, store, state, server, documents, annotated } = await copied();
+      const other = pdfs(documents).sort()[1] ?? "";
+      writeFileSync(other, "other notes");
+      await refreshed(store, state);
+      const files = [
+        { file: annotated, before: "the student's notes", after: MORE },
+        { file: other, before: "other notes", after: "other notes, and more of them" },
+      ];
+      for (const { file, after } of files) writeFileSync(file, after);
+      let uploads = 0;
+      state.onUpload = () => {
+        if (++uploads === 2) server.state = "full";
+      };
+      await refreshed(store, state);
+      const up = files.filter(({ after }) => held(server, shaOf(after)) !== undefined);
+      expect(up).toHaveLength(1);
+      server.files.delete(`studium-autopilot/blobs/${shaOf(up[0]?.after ?? "")}`);
+      state.onUpload = null;
+      server.state = "up";
+      if (!inReach) {
+        await until(() => renameSync(documents, join(env.root, "Documents-out")));
+        state.folder = null;
+      }
+      await refreshed(store, state);
+      await refreshed(store, state);
+      for (const { before, after } of files)
+        expect(held(server, shaOf(inReach ? after : before))).toBe(inReach ? after : before);
     },
   );
 

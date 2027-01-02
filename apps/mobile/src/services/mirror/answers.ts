@@ -23,6 +23,8 @@ interface BlobQuestion {
   deleted: ReadonlyMap<string, unknown>;
   /** Blobs that are there and whole; what is asked for and is joins them. */
   known: Set<string>;
+  /** Blobs no manifest names yet whose upload the server confirmed. */
+  confirmed: ReadonlySet<string>;
   head(sha: string): Promise<MirrorAnswer | null>;
   /** The push's time is over: the rest stays unasked. */
   over(): boolean;
@@ -35,6 +37,7 @@ export async function askForBlobs({
   unnamed,
   deleted,
   known,
+  confirmed,
   head,
   over,
 }: BlobQuestion): Promise<{ gone: Set<string>; problem: AnswerProblem | null }> {
@@ -52,8 +55,8 @@ export async function askForBlobs({
     const problem = problemOf(answer, [200, 404]);
     if (problem) return { gone, problem };
     // Some servers keep what arrived of an upload that was cut off (rclone). One that names no size is taken at its word only for
-    // what a manifest names, which was confirmed before.
-    const whole = answer?.size === undefined ? listed.has(sha) : answer.size === size;
+    // what it confirmed before: what a manifest names, or an upload of a push that ended before its manifest.
+    const whole = answer?.size === undefined ? listed.has(sha) || confirmed.has(sha) : answer.size === size;
     if (answer?.status !== 200) gone.add(sha);
     else if (whole) known.add(sha);
     // No list names it, and this device has the file with other content or not at all: nothing can complete a part. Without a

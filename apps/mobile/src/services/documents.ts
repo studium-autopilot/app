@@ -24,6 +24,7 @@ import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/doc
 import { fileLimit } from "./dataUse";
 import { outcomeOfDownload } from "./problems";
 import { setDevice, sleepFor, type Runtime } from "./runtime";
+import { settleMirrorFolder } from "./mirror/push";
 import { adoptDatabase, containerMarked } from "./sync/deviceId";
 
 import { buildDocumentsSnapshot, pageTextsOf } from "./documentsView";
@@ -164,6 +165,7 @@ export async function settleContainer(rt: Runtime): Promise<boolean> {
     await setDevice(rt, "checkedFolder", folder);
     checked = true;
   }
+  await settleMirrorFolder(rt);
   if (checked) {
     await refreshDocumentsView(rt);
     rt.changed();

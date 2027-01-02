@@ -77,13 +77,8 @@ function timedSignal(ms: number, also: AbortSignal): { signal: AbortSignal; done
  */
 export function pushMirror(rt: Runtime, deadline: number): Promise<void> {
   if (rt.mirror.pushing) return rt.mirror.pushing;
-  if (!rt.uni.login.stored || (rt.device.demo && !rt.deps.mirror?.standIn)) return Promise.resolve();
-  // A file deleted in another folder while the switch is off must not count as deleted once it is on again in the first one.
-  if (!rt.device.mirror.on)
-    return followFolder(rt).then(
-      () => undefined,
-      (error: unknown) => rt.deps.onError?.(error, "mirror"),
-    );
+  if (!rt.uni.login.stored || !rt.device.mirror.on || (rt.device.demo && !rt.deps.mirror?.standIn))
+    return Promise.resolve();
   const cancel = new AbortController();
   const run: Promise<void> = push(rt, deadline, cancel.signal)
     .catch(async (error: unknown) => {
@@ -116,13 +111,19 @@ export async function stopMirrorPush(rt: Runtime): Promise<void> {
 
 /** The folder in use. Notes from another one are none its files go on from: forgotten, the worst is a copy too many on the server. */
 async function followFolder(rt: Runtime): Promise<string | null> {
-  // The files move between the device and iCloud Drive: their paths change under the push.
-  if (rt.device.mirror.address === null || rt.device.documentStorage.moving || rt.docs.storageSettling) return null;
   const place = await placeOf(rt);
   const before = rt.device.mirror.place;
   if (place !== null && place !== before)
     await save(rt, { place, mine: {}, ...(before === null ? {} : { hashes: {} }) });
   return place;
+}
+
+/** Before a sync looks for deleted files, whether the switch is on or not: what is deleted in this folder isn't in another one. */
+export async function settleMirrorFolder(rt: Runtime): Promise<void> {
+  if (rt.device.mirror.address === null || (await placeOf(rt)) === rt.device.mirror.place) return;
+  // One that runs began in the other folder, and would note its files for this one.
+  await stopMirrorPush(rt);
+  await followFolder(rt);
 }
 
 async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise<void> {
@@ -225,6 +226,8 @@ async function contact(
   if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0) known = new Set();
   // What is still to be deleted goes only for notes that are there now, not for those that were at the last push.
   if (m.drops.length > 0) for (const file of m.named) if (file.edited) known.delete(file.sha256);
+  // Confirmed by a push that ended before its manifest: asked again before it replaces anything.
+  const confirmed = new Set(m.unnamed.map(({ file }) => file.sha256).filter((sha256) => known.delete(sha256)));
   // No manifest: the folder may be gone too (deleted on the server by hand).
   if (m.foldersAt !== m.address || remote.status === 404) {
     for (const path of ["", "blobs/"]) {
@@ -239,7 +242,7 @@ async function contact(
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
   const head = (sha: string) => http({ method: "HEAD", path: `blobs/${sha}`, signal });
-  const asked = await askForBlobs({ entries, server, unnamed: m.unnamed, deleted, known, head, over });
+  const asked = await askForBlobs({ entries, server, unnamed: m.unnamed, deleted, known, confirmed, head, over });
   if (asked.problem) return stop(asked.problem, { contactAt, known: [...known] });
   const { gone } = asked;
   const current: MirrorEntry[] = [...entries];
