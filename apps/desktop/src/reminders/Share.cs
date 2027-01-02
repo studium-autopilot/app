@@ -34,10 +34,15 @@ class Carrier : Form {
     bool eleven = Windows.Foundation.Metadata.ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 14);
     float scale;
     using (var screen = Graphics.FromHwnd(IntPtr.Zero)) scale = screen.DpiX / 96;
-    int width = eleven ? 1 : Math.Max(app.Width, (int)(NeededWidth * scale)), height = eleven ? 1 : Math.Max(app.Height, (int)(NeededHeight * scale));
-    bounds = new Rectangle(app.Left + (app.Width - width) / 2, app.Top + (app.Height - height) / 2, width, height);
+    // Windows puts the share window in the middle of this one, so that has to be on the screen.
+    var screenArea = Screen.FromRectangle(app).WorkingArea;
+    var seen = Rectangle.Intersect(app, screenArea);
+    int width = eleven ? 1 : Math.Max(seen.Width, (int)(NeededWidth * scale)), height = eleven ? 1 : Math.Max(seen.Height, (int)(NeededHeight * scale));
+    bounds = new Rectangle(Within(seen.Left + (seen.Width - width) / 2, screenArea.Left, screenArea.Right - width), Within(seen.Top + (seen.Height - height) / 2, screenArea.Top, screenArea.Bottom - height), width, height);
     if (!eleven) Opacity = 0.01;
   }
+
+  static int Within(int at, int least, int most) { return Math.Max(least, Math.Min(at, most)); }
 
   /// <summary>
   /// Keeps it out of the taskbar. `ShowInTaskbar = false` would as well, but gives it an unseen owner, and Windows 10 makes the share
@@ -58,8 +63,11 @@ class Carrier : Form {
 static class Share {
   /// <summary>A mail that stays open in the program the student picked: that one has the files long before.</summary>
   const int LongestMs = 10 * 60000;
-  /// <summary>Windows asks for the files as its window opens, about a second after the call.</summary>
-  const int OpensWithinMs = 15000;
+  /// <summary>
+  /// Windows asks for the files as its window opens, about a second after the call. It never does when a share window of before still
+  /// lay behind the app: it closes that one and forgets the call, so this asks again, up to `MostCalls` times.
+  /// </summary>
+  const int OpensWithinMs = 3000, MostCalls = 5;
   static Guid managerId = new Guid("A5CAEE9B-8708-49D1-8D36-67D25A8DA00C");
 
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Edges edges);
@@ -83,33 +91,40 @@ static class Share {
     Edges app;
     GetWindowRect(new IntPtr(long.Parse(what.GetNamedString("window"))), out app);
     Exception failure = null;
+    DataPackage latest = null;
     using (var cover = new Carrier(Rectangle.FromLTRB(app.Left, app.Top, app.Right, app.Bottom)))
     using (var longest = new System.Windows.Forms.Timer { Interval = LongestMs })
     using (var opens = new System.Windows.Forms.Timer { Interval = OpensWithinMs }) {
       Action end = () => cover.BeginInvoke(new Action(cover.Close));
       longest.Tick += delegate { cover.Close(); };
       longest.Start();
-      opens.Tick += delegate { failure = new TimeoutException(); cover.Close(); };
       // A click beside the share window closes that one; the app must never lie under this one without it.
       cover.MouseDown += delegate { cover.Close(); };
       cover.Shown += delegate {
         try {
-          SetForegroundWindow(cover.Handle);
           var windows = (IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager));
           var manager = windows.GetForWindow(cover.Handle, ref managerId);
           manager.DataRequested += (sender, asked) => {
             cover.BeginInvoke(new Action(opens.Stop));
             Console.Write("open");
-            var data = asked.Request.Data;
+            var data = latest = asked.Request.Data;
             data.Properties.Title = what.GetNamedString("title");
             data.SetStorageItems(files);
             data.ShareCompleted += delegate { end(); };
-            data.ShareCanceled += delegate { end(); };
+            // Of a slow first call that a second one replaced: the window is open.
+            data.ShareCanceled += delegate { if (data == latest) end(); };
           };
           // The app is the student's again while the program they picked takes the files.
           manager.TargetApplicationChosen += delegate { cover.BeginInvoke(new Action(() => cover.Size = new System.Drawing.Size(1, 1))); };
+          int calls = 0;
+          Action call = () => {
+            if (++calls > MostCalls) throw new TimeoutException();
+            SetForegroundWindow(cover.Handle);
+            windows.ShowShareUIForWindow(cover.Handle);
+          };
+          opens.Tick += delegate { try { call(); } catch (Exception error) { failure = error; cover.Close(); } };
           opens.Start();
-          windows.ShowShareUIForWindow(cover.Handle);
+          call();
         } catch (Exception error) { failure = error; cover.Close(); }
       };
       Application.Run(cover);
