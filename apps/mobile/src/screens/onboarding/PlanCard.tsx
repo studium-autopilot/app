@@ -13,7 +13,7 @@ import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
 import { numbersRow, PlanChart } from "./PlanChart";
-import { namesFit, pastPlan, planOf, semesterLine } from "./planModel";
+import { draftPlan, namesFit, pastPlan, semesterLine } from "./planModel";
 import { Marks, MarkTiles, StageCard } from "./StageCards";
 
 /** The strip on a phone's programme step: the whole plan at a glance, and the list keeps the page. */
@@ -40,13 +40,17 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
+  const start = started ? draft.studyStart : null;
   // Where the study start decides the plan, the one the student has just picked.
   const { track } = profileInCatalog(study.catalog, {
     ...study.profile,
     studyStart: draft.studyStart,
     track: draft.track,
   });
-  const plan = useMemo(() => (known ? planOf(study, track) : null), [known, study, track]);
+  const plan = useMemo(
+    () => (known ? draftPlan(study.profile, start, track) : null),
+    [known, study.profile, start, track],
+  );
   const unit = unitOf(study.catalog);
   const now = started
     ? studySemesterNumber(

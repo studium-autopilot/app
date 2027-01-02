@@ -58,3 +58,18 @@ describe("setModuleState transactional grade compatibility", () => {
     expect(app.getSnapshot().study.modules.find((m) => m.code === "B110")?.grade).toBeUndefined();
   });
 });
+
+describe("modules that run every second year (Lehramt Katholische Theologie)", () => {
+  it("move in the whole app when the student corrects the study start or enters leave semesters", async () => {
+    const app = store();
+    const id = "bed-katholische-theologie-po2015";
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+    await app.actions.study.updateProfile({ programme: id, parts: [id] });
+    const first = () => app.getSnapshot().study.catalog.modules.find((m) => m.code === "LHS 1")?.recommendedSemester;
+    expect(first()).toBe(3);
+    await app.actions.study.updateProfile({ studyStart: "WS 2025/26" });
+    expect(first()).toBe(5);
+    await app.actions.study.updateProfile({ leaveSemesters: ["SS 2026"] });
+    expect(first()).toBe(0);
+  });
+});

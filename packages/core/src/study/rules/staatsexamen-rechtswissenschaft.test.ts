@@ -122,6 +122,14 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     expect(failed).toMatchObject({ kind: "orientation", studySemester: 2, date: "2027-09-30" });
   });
 
+  it("could not ask for more Leistungen than its modules give: the catalog's check says so", () => {
+    const winter = law.rules.winter as TrackRules;
+    const { orientation } = winter;
+    if (!orientation) throw new Error("no orientation");
+    const rules = { ...law.rules, winter: { ...winter, orientation: { ...orientation, requiredEcts: 5 } } };
+    expect(catalogIssues({ ...law, rules }).join()).toMatch(/orientation: its modules give 4 of 5 ECTS/);
+  });
+
   it("asks for no repeat of a failed field that two passed ones make needless", () => {
     const failed: ModuleState = { code: "OP ÖR", status: "failed" };
     const last = (...codes: string[]) => ectsSummary(data([...passed(...codes), failed]), "2027-07-20").orientation;

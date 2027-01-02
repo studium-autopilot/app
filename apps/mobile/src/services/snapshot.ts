@@ -14,6 +14,7 @@ import {
   type Clock,
   type EventTopic,
   type ModuleLiterature,
+  planForStart,
   type ProgrammeCatalog,
   type SemesterCalendar,
   type SourceGroup,
@@ -104,9 +105,10 @@ export function createSnapshotBuilder(
     );
   };
 
+  const ownPlan = memo(planForStart);
   const study = (rt: Runtime): StudyData =>
     studyView.study({
-      catalog: rt.catalog,
+      catalog: ownPlan(rt.catalog, rt.user.profile),
       // Only exam periods of the student's department(s) enter the calendar.
       calendar: studyView.calendar(rt.published, examPeriods(rt.reference.examPeriods, departments(rt.catalog))),
       profile: profile(rt.catalog, rt.user.profile),

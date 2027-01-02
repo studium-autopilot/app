@@ -4,6 +4,7 @@
  */
 import {
   bundledCatalog,
+  overallGrade,
   profileInCatalog,
   publishedCalendar,
   studyProgress,
@@ -24,6 +25,7 @@ vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
 import { planOf, semesterLine } from "../onboarding/planModel";
 import { trackChoices } from "../settings/profileChoices";
+import { gradeTile } from "../today/gradeTile";
 import { GradeCard } from "./GradeCard";
 import { journeyView, type MilestoneName } from "./journeyModel";
 import { moduleRowParts } from "./moduleRowParts";
@@ -87,10 +89,16 @@ describe("Studium of a Staatsexamen", () => {
   });
 
   it("calls one exam's points no Gesamtnote: it stands by its name until both are graded", () => {
-    const { summary, grades } = screens([{ code: "UP SPB", status: "passed", grade: 11.47 }]);
+    const university: ModuleState = { code: "UP SPB", status: "passed", grade: 11.47 };
+    const { study, summary, grades } = screens([university]);
     expect(summary).toContain("Gesamtnotenoch keine GesamtnoteUni-Prüfung 11,47 Punkte");
     expect(grades).toContain("11,47 Punkte");
     expect(grades).not.toContain("Gesamtnote");
+    expect(gradeTile(overallGrade(law, [university, ...passed("StP")], study.profile.track), 14, law.grades)).toEqual({
+      value: "noch keine Gesamtnote",
+      words: true,
+      sub: "Uni-Prüfung 11,47 Punkte · 1 Note fehlt",
+    });
   });
 
   it("fills two of three slots for three Klausuren without the Grundlagenfach", () => {
