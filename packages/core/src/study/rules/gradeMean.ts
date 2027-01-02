@@ -43,7 +43,8 @@ export function weighedMean(group: GradeRuleGroup | undefined, { mean }: GroupMe
 
 /**
  * Per group of `exams`, how many exams carry a grade at the end: of each block those passed, with the share that counts, and the
- * places still open. An elective without an exam, or a module recognised without its grade, takes its place and brings none.
+ * places still open. An elective without an exam, or a module recognised without its grade, takes its place and brings none;
+ * where more is planned than there are places, the exams fill them first, so the outlook never leaves one out.
  */
 export function examTotals(
   catalog: ProgrammeCatalog,
@@ -56,15 +57,17 @@ export function examTotals(
     let open =
       pool.kind === "choose" ? (pool.count ?? pool.codes.length) : pool.kind === "modules" ? pool.codes.length : 0;
     let counted = 0;
+    const planned = { graded: 0, ungraded: 0 };
     for (const module of catalog.modules) {
       const state = stateOf(states, module.code);
       if (assignment(catalog, module, state, choice)?.block.id !== id) continue;
       const without = !module.graded || (state?.status === "recognised" && state.grade === undefined);
-      const held = state && isDone(state.status) ? share(id) : 0;
-      if (!without) counted += held;
-      open -= held || (without ? 1 : 0);
+      if (state && isDone(state.status)) {
+        open -= share(id);
+        if (!without) counted += share(id);
+      } else planned[without ? "ungraded" : "graded"] += 1;
     }
-    return counted + Math.max(0, open);
+    return counted + Math.min(Math.max(0, open), Math.max(planned.graded, open - planned.ungraded));
   };
   return grade.groups.map((group) =>
     group.exams === undefined

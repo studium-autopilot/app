@@ -79,6 +79,10 @@ describe("The B.A. Katholische Theologie's grade", () => {
     const elective = transcript(["NFHS 5.1", 1]);
     expect(exams(...elective, planned)).toEqual({ graded: 6, total: 7 });
     expect(needs(...elective, planned)).toEqual({ kind: "needs", average: 2.4 });
+    // Both only planned: the exam counts as still to come. Six at 1,3, so (1,4 · 7 − 7,8) / 1 = 2,0.
+    const six = transcript(...graded("NFOS ", [1.3, 1.3]), ...graded("NFHS ", [1.3, 1.3, 1.3, 1.3]));
+    const two = [...six, { code: "NFHS 5.1", status: "planned" as const }, planned];
+    expect(targetOutlook(bundledCatalog(NF_KATH), two, "standard", 1.4)).toEqual({ kind: "needs", average: 2 });
     // Both passed share the place: 5,5 exams at 1,0, so (1,2 · 6,5 − 5,5) / 1 = 2,3.
     const both = transcript(["NFHS 5.1", 1], ["NFHS 5.2"]);
     expect(exams(...both)).toEqual({ graded: 5.5, total: 6.5 });
