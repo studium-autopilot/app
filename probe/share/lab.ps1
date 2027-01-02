@@ -27,7 +27,9 @@ public static class Win {
   public static void Close(IntPtr w) { PostMessage(w, 0x10, IntPtr.Zero, IntPtr.Zero); }
 }
 '@
-[void][Win]::SetProcessDPIAware(); (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
+# The runner's own first-start screens lie over everything.
+function Clear-Desk { Stop-Process -Name WWAHost, wsl, WindowsTerminal -Force -ErrorAction SilentlyContinue }
+Clear-Desk; Start-Sleep 2; [void][Win]::SetProcessDPIAware(); (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
 'x' * 2000 | Set-Content C:\lab\a.txt; 'y' * 2000 | Set-Content C:\lab\b.txt
 # Stands for the app.
 $app = Start-Process notepad -PassThru; Start-Sleep 4; $front = [Win]::Find('Notepad', ''); if ($front -eq [IntPtr]::Zero) { $front = [Win]::Find('notepad', '') }; "the app's stand-in: $([Win]::One($front))"
@@ -49,6 +51,7 @@ $tries = [ordered]@{
   'the app clicked, then WM_CLOSE' = { $null = [Win]::SetForegroundWindow($front); Start-Sleep 1; [Win]::Close((Share-Window)); Start-Sleep 1; "  the first helper ended by itself: $($one.P.HasExited)" }
 }
 $n = 0
-foreach ($name in $tries.Keys) { $n++; "--- $n $name"; $one = Share 'C:\lab\a.txt'; "  first: open $($one.Open) after $($one.Ms) ms"; Start-Sleep 3; if ($n -eq 1) { New-Windows; Shot '0-first' }
-  . $tries[$name]; '  windows before the second:'; New-Windows; $two = Share 'C:\lab\b.txt'; "  SECOND: open $($two.Open) after $($two.Ms) ms"; Start-Sleep 2; New-Windows; "  in front: $([Win]::One([Win]::GetForegroundWindow()))"; Shot "$n-second"; Clean }
+foreach ($name in $tries.Keys) { $n++; "--- $n $name"; Clear-Desk; Start-Sleep 1; [void][Win]::SetForegroundWindow($front); $one = Share 'C:\lab\a.txt'; "  first: open $($one.Open) after $($one.Ms) ms"; Start-Sleep 3; if ($n -eq 1) { New-Windows; Shot '0-first' }
+  . $tries[$name]; '  windows before the second:'; New-Windows; $two = Share 'C:\lab\b.txt'; "  SECOND: open $($two.Open) after $($two.Ms) ms"; Start-Sleep 2; New-Windows; "  in front: $([Win]::One([Win]::GetForegroundWindow()))"; Shot "$n-second"
+  if (-not $two.Open) { $three = Share 'C:\lab\b.txt'; "  THIRD: open $($three.Open) after $($three.Ms) ms"; Start-Sleep 1; New-Windows; Shot "$n-third" }; Clean }
 Stop-Process -Name notepad, Notepad -Force -ErrorAction SilentlyContinue
