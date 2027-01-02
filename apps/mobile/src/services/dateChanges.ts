@@ -5,11 +5,11 @@
  * rings what moved in one notification; a change found while notifications can't ring waits, as the marks stay.
  *
  * A date is matched across reads by what stays when it moves, never by its id, which for ILIAS and the central data carries the
- * day: an ILIAS deadline by its exercise, kind and title; a central date by its title; Alma's window of a course by the course.
- * Own entries never ring (the student moved them). A key two dates share is not compared (an ILIAS read that kept the old
- * deadline beside the new one), and its mark waits for a read where it is one again. Not a move: an estimate the source replaced
- * with the real date, a time the source names for the first time, and anything compared with a mark whose day has passed (last
- * year's exam of the same title).
+ * day: an ILIAS deadline by its exercise, kind and title; an Alma exam by its semester and title; a central date by its title;
+ * Alma's window of a course by the course. Own entries never ring (the student moved them). A key two dates share is not compared
+ * (an ILIAS read that kept the old deadline beside the new one), and its mark waits for a read where it is one again. Not a move:
+ * an estimate the source replaced with the real date, a time the source names for the first time, and anything compared with a
+ * mark whose day has passed (last year's exam of the same title).
  */
 import { titleKey, type IsoDate } from "@studium-autopilot/core";
 import type { RemindedMark } from "../data/deviceRepo";
@@ -24,14 +24,14 @@ export interface DateChange {
   firstRoom?: boolean;
 }
 
-/** An ILIAS deadline's key without its day (and time, when two share it): `iliasDeadlineEvents`. */
-const ILIAS_DAY = /\/\d{4}-\d{2}-\d{2}(?:T\d{4})?$/;
+/** The key of an ILIAS deadline (`iliasDeadlineEvents`) or an Alma exam without its day (and time, when two share it). */
+const ID_DAY = /\/\d{4}-\d{2}-\d{2}(?:T\d{4})?$/;
 
 export function matchKey(item: Reminded): string | null {
   const { event } = item;
   const sitting = event.resit ? "resit" : "main";
   if (event.source === "own") return null;
-  if (event.source === "ilias") return `${item.kind}|${event.id.replace(ILIAS_DAY, "")}`;
+  if (event.source === "ilias" || event.source === "alma") return `${item.kind}|${event.id.replace(ID_DAY, "")}`;
   if (event.course)
     return `${item.kind}|course|${event.course.semester}|${event.moduleCode ?? ""}|${event.course.kind}|${event.course.group ?? ""}`;
   return `${item.kind}|${sitting}|central|${titleKey(event.title)}`;
@@ -72,11 +72,14 @@ export function dateChanges(
   // pair parts, a move of the half that went is told. While they ring as one, they move as one: the twin's move is the item's.
   const twinOf = new Map<Reminded, Reminded>();
   for (const item of now) {
-    for (const each of item.twin ? [item, item.twin] : [item]) {
+    // So do the entries of a window two subjects share (`StudyEvent.sharedBy`): one that moves away alone is told by its own mark.
+    const entries = (item.event.sharedBy ?? []).map(({ event }): Reminded => ({ ...item, event }));
+    const silent = item.twin ? [item.twin, ...entries] : entries;
+    for (const each of [item, ...silent]) {
       const key = matchKey(each);
       if (key !== null) byKey.set(key, [...(byKey.get(key) ?? []), each]);
     }
-    if (item.twin) twinOf.set(item.twin, item);
+    for (const each of silent) twinOf.set(each, item);
   }
   const current = (before ?? []).filter((mark) => (lastDayOf(mark) ?? today) >= today);
   const stored = new Map(current.map((mark) => [mark.key, mark]));

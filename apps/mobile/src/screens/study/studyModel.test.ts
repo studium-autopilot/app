@@ -10,7 +10,7 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { gradeParts } from "./gradeParts";
-import { attemptChoices, orientationSlots } from "./studyModel";
+import { attemptChoices, byBlock, moduleItems, orientationSlots, timelineOf } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
@@ -167,5 +167,28 @@ describe("attemptChoices", () => {
 
   it("keeps an attempt stored beyond the limit, so the row still shows it", () => {
     expect(attemptChoices(degree, "ISCL-BA-01", 3)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("a module the second subject rules out", () => {
+  const parts = ["bed-nwt-po2025", "bed-physik-po2025"];
+  const nwt = (modules: ModuleState[]) =>
+    ({
+      catalog: catalogOf({ programme: "bed-nwt-po2025", parts }),
+      modules,
+      courses: [],
+      calendar: { semesters: [] },
+      profile: { studyStart: "WS 2026/27", track: "open", leaveSemesters: [] },
+    }) as unknown as StudyData;
+  const groups = (study: StudyData) => byBlock(study, moduleItems(study, timelineOf(study, "2026-12-14")));
+
+  it("stays in the list with its grade once the student stored one, under 'Weitere', and is no row without", () => {
+    const stored = groups(nwt([{ code: "BNWT02", status: "passed", grade: 1.3 }]));
+    expect(stored.find((g) => g.label === "Weitere")?.items.map((i) => [i.module.code, i.state?.grade])).toEqual([
+      ["BNWT02", 1.3],
+    ]);
+    const codes = groups(nwt([])).flatMap((g) => g.items.map((i) => i.module.code));
+    expect(codes).toEqual(expect.arrayContaining(["BNWTE1", "BNWTE2"]));
+    for (const code of ["BNWT02", "BNWT03", "BNWTE3"]) expect(codes).not.toContain(code);
   });
 });
