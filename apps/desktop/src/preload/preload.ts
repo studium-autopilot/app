@@ -41,6 +41,7 @@ const bridge: DesktopBridge = {
   documentsFolder: info?.documentsFolder ?? "",
   attachmentsFolder: info?.attachmentsFolder ?? "",
   remindersWhenClosed: info?.remindersWhenClosed ?? false,
+  widgetBoard: info?.widgetBoard ?? "none",
   uni: {
     text: call(CHANNELS.uniText),
     download: call(CHANNELS.uniDownload),
@@ -112,6 +113,7 @@ const bridge: DesktopBridge = {
     setAppearance: call(CHANNELS.windowAppearance),
     zoom: call(CHANNELS.windowZoom),
   },
+  widgets: { replace: call(CHANNELS.widgetsReplace) },
   notifications: {
     replace: (plan) => invoke(CHANNELS.notificationsReplace, [...plan]),
     present: call(CHANNELS.notificationsPresent),

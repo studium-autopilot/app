@@ -81,18 +81,25 @@ export function largeWidgetSize(screen: WidgetSize): WidgetSize {
   return { width, height };
 }
 
+/** `tile`: the room for the deadline's title where the deadline stands under the sessions (Windows), not beside them. */
+export interface MediumSize extends WidgetSize {
+  tile?: WidgetSize;
+}
+
 /**
  * The home-screen widgets the app sets texts for (`fit.ts`): the large one's boxes, the small one's and the medium one's lines.
  * The medium widget is the large one's width and the small one's height.
  */
 export interface WidgetSizes {
   small: WidgetSize;
-  medium: WidgetSize;
+  medium: MediumSize;
   large: WidgetSize;
   /** The lock screen's rectangular widget. */
   lock: WidgetSize;
   /** The width of the inline line above the clock, in points. */
   inline: number;
+  /** How many deadlines "Nächste Frist" holds; one where nothing is said, as on the phones. */
+  deadlines?: number;
 }
 
 export function widgetSizes(screen: WidgetSize): WidgetSizes {

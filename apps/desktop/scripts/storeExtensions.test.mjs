@@ -18,6 +18,20 @@ it("lets the package start only the listed programs by themselves", () => {
   expect(extensionProblems("")).toEqual([problem]);
 });
 
+it("takes a widget's sizes for no permission of the app, and misses no permission", () => {
+  const permissions = (more, inside = "") =>
+    manifestProblems(
+      withPackageExtensions(
+        `<Capabilities><rescap:Capability Name="runFullTrust"/>${more}</Capabilities><Applications><Extensions>\n${extensionsXml()}${inside}</Extensions></Applications></Package>`,
+      ),
+      expected,
+    ).filter((line) => line.startsWith("capabilities"));
+  expect(permissions("")).toEqual([]);
+  expect(permissions('<DeviceCapability Name="microphone"/>')).toHaveLength(1);
+  expect(permissions("<Capability Name='internetClient'/>")).toHaveLength(1);
+  expect(permissions("", '<Capability Name="internetClient"/>')).toHaveLength(1);
+});
+
 it("misses a listed program that isn't packed", () => {
   const files = [...HELPERS.map(({ to }) => to), ...COM_SERVERS.map(({ executable }) => executable)];
   expect(helperProblems(files)).toEqual([]);

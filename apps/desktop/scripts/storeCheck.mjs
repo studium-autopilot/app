@@ -61,14 +61,17 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
   expect("Application EntryPoint", application.EntryPoint, "Windows.FullTrustApplication");
   expect("Application Executable", application.Executable, "app\\Studium Autopilot.exe");
   expect("BackgroundColor", attributes(xml, "uap:VisualElements")?.BackgroundColor, backgroundColor);
-  // Each capability by its `Name`, wherever it stands among the attributes.
-  const capabilities = [...xml.matchAll(/<(\w+:)?(?:Capability|DeviceCapability)\b([^>]*)>/g)].map(
-    (match) => `${match[1] ?? ""}${/(?:^|\s)Name="([^"]*)"/.exec(match[2])?.[1] ?? ""}`,
-  );
+  const flat = (value) => value.replace(/\s+/g, " ").replace(/> </g, "><").trim();
+  // Each capability by its `Name`, wherever it stands among the attributes. Our own extensions are left out, and only word for word: a
+  // widget's sizes are called capabilities there too.
+  const capabilities = [
+    ...flat(xml)
+      .replace(flat(extensionsXml()), "")
+      .matchAll(/<(\w+:)?(?:Capability|DeviceCapability)\b([^>]*)>/g),
+  ].map((match) => `${match[1] ?? ""}${/(?:^|\s)Name="([^"]*)"/.exec(match[2])?.[1] ?? ""}`);
   expect("capabilities", capabilities.join(","), "rescap:runFullTrust");
   // In any namespace (`uap:Extensions`, `desktop:Extensions`) and with attributes too: `storeExtensions.mjs`'s and no others (a startup
   // task, another link type, a file type).
-  const flat = (value) => value.replace(/\s+/g, " ").replace(/> </g, "><").trim();
   const extensions = [...xml.matchAll(/<(?:\w+:)?Extensions(?:\s[^>]*)?>(.*?)<\/(?:\w+:)?Extensions>/gs)];
   const found = extensions.map((match) => flat(match[1]));
   if (found.join("\n") !== [extensionsXml(), PACKAGE_EXTENSIONS].map(flat).join("\n"))
@@ -76,7 +79,7 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
   return problems;
 }
 
-/** The programs and files `storeExtensions.mjs` names that the package's `app` folder (`files`, its own files by name) lacks. */
+/** The programs and files `storeExtensions.mjs` names that the package's `app` folder (`files`, by path) lacks. */
 export const helperProblems = (files) =>
   [...new Set([...HELPERS.map(({ to }) => to), ...COM_SERVERS.map(({ executable }) => executable)])]
     .filter((file) => !files.includes(file))

@@ -15,6 +15,7 @@ import {
   type EventState,
   type StudyEvent,
 } from "@studium-autopilot/core";
+import { windowsWidgetBoard } from "../../native/desktopPlatform";
 import type { DeviceWord } from "../settings/storageText";
 
 export interface EventTick {
@@ -59,14 +60,14 @@ export function eventTick(
 }
 
 /**
- * Where a ticked event no longer shows. The Windows app has no widgets, and neither has Android, since
+ * Where a ticked event no longer shows. On Windows 11 the Store app has widgets (`windowsWidgetBoard`). Android has none, since
  * expo-widgets there can neither open the app from a widget nor keep a timeline.
  */
-const TICK_HIDES: Readonly<Record<DeviceWord, string>> = {
-  iPhone: "Heute, Erinnerungen und Widgets",
-  iPad: "Heute, Erinnerungen und Widgets",
-  Android: "Heute und Erinnerungen",
-  PC: "Heute und Erinnerungen",
+const TICK_HIDES: Readonly<Record<DeviceWord, () => string>> = {
+  iPhone: () => "Heute, Erinnerungen und Widgets",
+  iPad: () => "Heute, Erinnerungen und Widgets",
+  Android: () => "Heute und Erinnerungen",
+  PC: () => (windowsWidgetBoard() ? "Heute, Erinnerungen und Widgets" : "Heute und Erinnerungen"),
 };
 
 /** The switch's line: what a tick does, and through which half it came. */
@@ -77,5 +78,5 @@ export function tickDetail(tick: EventTick, device: DeviceWord): string {
       ? "mit der ILIAS-Abgabe abgehakt"
       : "mit der Frist der zentralen Daten abgehakt"
     : "abgehakt";
-  return `${via}, nicht mehr in ${TICK_HIDES[device]}`;
+  return `${via}, nicht mehr in ${TICK_HIDES[device]()}`;
 }

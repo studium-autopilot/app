@@ -10,7 +10,7 @@
  */
 import { boxLines, linesFit, MIN_PIECE } from "../src/ui/charts/pure";
 import { type Face, textWidth } from "../src/ui/text";
-import type { WidgetSize } from "./size";
+import type { MediumSize, WidgetSize } from "./size";
 
 /** The layouts' geometry, in points: line heights of their texts, gaps, paddings, and the sizes a title may take, largest first. */
 export const FIT_LAYOUT = {
@@ -139,7 +139,8 @@ export function smallTitleRoom(small: WidgetSize, note: boolean): Room {
 }
 
 /** The medium widget's tile's room for its title. */
-export function tileTitleRoom(medium: WidgetSize, note: boolean): Room {
+export function tileTitleRoom(medium: MediumSize, note: boolean): Room {
+  if (medium.tile) return medium.tile;
   const L = FIT_LAYOUT;
   const T = L.tile;
   const inside = medium.height - 2 * L.margin - 2 * T.padding;
@@ -173,10 +174,11 @@ export function todayRows(medium: WidgetSize): { rows: number; gap: number } {
   return { rows: 1, gap: R.rowGap };
 }
 
-/** The width of the medium widget's row text beside the tile, in points. */
-export function rowWidth(medium: WidgetSize): number {
+/** The width of the medium widget's row text, beside the tile or over it, in points. */
+export function rowWidth(medium: MediumSize): number {
   const L = FIT_LAYOUT;
-  return medium.width - 2 * L.margin - L.tile.width - L.row.gap - L.row.bar - L.row.barGap;
+  const tile = medium.tile ? 0 : L.tile.width + L.row.gap;
+  return medium.width - 2 * L.margin - tile - L.row.bar - L.row.barGap;
 }
 
 /**

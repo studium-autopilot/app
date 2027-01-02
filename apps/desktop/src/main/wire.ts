@@ -161,6 +161,9 @@ const notificationEntries = {
   route: v.pipe(boundedString("route", 4096), v.regex(/^\/(?![/\\])[^\s?#\\]*$/, "bad route")),
 };
 
+/** The widgets' cards as JSON: a week of a busy timetable stays below 1 MB. */
+export const widgetCardsSchema = boundedString("cards", 8 * 1024 * 1024);
+
 export const notificationSchema = v.strictObject(notificationEntries, "bad notification");
 
 export const reminderListSchema = v.pipe(

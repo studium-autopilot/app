@@ -156,7 +156,9 @@ decodeNames(unpacked);
 const problems = [];
 const manifest = readFileSync(join(unpacked, "AppxManifest.xml"), "utf8");
 problems.push(...manifestProblems(manifest, { identity, version, backgroundColor: tiles.backgroundColor }));
-problems.push(...helperProblems(readdirSync(join(unpacked, "app"))));
+problems.push(
+  ...helperProblems(readdirSync(join(unpacked, "app"), { recursive: true }).map((file) => file.replaceAll("\\", "/"))),
+);
 problems.push(...rootProblems(readdirSync(unpacked)));
 const packed = new Map(
   readdirSync(join(unpacked, "assets")).map((file) => [file, readFileSync(join(unpacked, "assets", file))]),

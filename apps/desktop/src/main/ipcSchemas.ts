@@ -48,6 +48,7 @@ import {
   switchSchema,
   syncFileSchema,
   waitSchema,
+  widgetCardsSchema,
   wireDownloadSchema,
   wireRequestSchema,
   zoomRequestSchema,
@@ -110,6 +111,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.windowAppearance]: args(appearanceSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
 
+  [CHANNELS.widgetsReplace]: args(widgetCardsSchema),
   [CHANNELS.notificationsReplace]: args(reminderListSchema),
   [CHANNELS.notificationsPresent]: args(notificationSchema),
   [CHANNELS.notificationsTakeOpened]: noArgs,
@@ -190,6 +192,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.windowAppearance]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
 
+  [CHANNELS.widgetsReplace]: void;
   [CHANNELS.notificationsReplace]: void;
   [CHANNELS.notificationsPresent]: void;
   [CHANNELS.notificationsTakeOpened]: string | null;

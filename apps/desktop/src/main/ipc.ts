@@ -46,6 +46,8 @@ export interface IpcDeps {
   relayFlushed(): void;
   /** Darstellung for the window (`nativeTheme.themeSource`). */
   setAppearance(appearance: DesktopAppearance): void;
+  /** The cards for the widget board (`windowsWidgets.ts`). */
+  widgets(cards: string): void;
   reminders: Pick<MainNotifier, "replace">;
   toasts: Pick<Toasts, "show" | "takeOpened">;
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
@@ -166,6 +168,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.windowAppearance, (appearance) => deps.setAppearance(appearance));
   handle(CHANNELS.windowZoom, (change) => deps.zoom(change === "get" ? null : change));
 
+  handle(CHANNELS.widgetsReplace, (cards) => deps.widgets(cards));
   handle(CHANNELS.notificationsReplace, (plan) => deps.reminders.replace(plan));
   handle(CHANNELS.notificationsPresent, (notification) => deps.toasts.show(notification));
   handle(CHANNELS.notificationsTakeOpened, () => deps.toasts.takeOpened());

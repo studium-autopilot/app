@@ -1,12 +1,9 @@
-import { buildReminders } from "./reminders.mjs";
-import { checkReminders } from "./remindersCheck.mjs";
 import { checkAssistant } from "./smokeAssistant.mjs";
 import { checkLinks, checkLinkStart } from "./smokeLinks.mjs";
+import { checkHelpers } from "./smokeHelpers.mjs";
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
-import { buildWidgets } from "./widgets.mjs";
-import { checkWidgets } from "./widgetsCheck.mjs";
 /**
  * The Windows app's smoke test (docs/desktop.md): builds the main process and preload, starts Electron from source
  * with a throwaway profile (`--sa-profile`, so the real app data and Documents folder stay untouched) in demo mode on Monday
@@ -77,10 +74,7 @@ const fail = (text) => {
   throw new Error(text);
 };
 
-buildReminders();
-step(`reminders.exe compiles and settles ${checkReminders()} cases`);
-await buildWidgets();
-step(`widgets.exe compiles and hands over the right card in ${checkWidgets()} cases`);
+await checkHelpers(step);
 
 const documents = join(profile, "Documents", "Studium Autopilot");
 // What a crash in a move across drives leaves (the app's staging pattern), next to a student's file of a similar name.

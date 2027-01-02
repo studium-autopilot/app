@@ -8,6 +8,7 @@ import {
   type SourceGroupKind,
   type SourceWebsite,
 } from "@studium-autopilot/core";
+import { windowsWidgetBoard } from "../../native/desktopPlatform";
 import { distance, joinParts, wholeWords } from "../../ui/text";
 import type { DeviceWord } from "./storageText";
 
@@ -101,14 +102,14 @@ export function websiteSpoken(website: SourceWebsite): string {
 }
 
 /**
- * Where hiding a topic or a group shows. The Windows app has no widgets, and neither has Android, since
+ * Where hiding a topic or a group shows. On Windows 11 the Store app has widgets (`windowsWidgetBoard`). Android has none, since
  * expo-widgets there can neither open the app from a widget nor keep a timeline.
  */
-const TOPIC_PLACES: Readonly<Record<DeviceWord, string>> = {
-  iPhone: "Termine, Heute, Erinnerungen und Widgets",
-  iPad: "Termine, Heute, Erinnerungen und Widgets",
-  Android: "Termine, Heute und Erinnerungen",
-  PC: "Termine, Heute und Erinnerungen",
+const TOPIC_PLACES: Readonly<Record<DeviceWord, () => string>> = {
+  iPhone: () => "Termine, Heute, Erinnerungen und Widgets",
+  iPad: () => "Termine, Heute, Erinnerungen und Widgets",
+  Android: () => "Termine, Heute und Erinnerungen",
+  PC: () => (windowsWidgetBoard() ? "Termine, Heute, Erinnerungen und Widgets" : "Termine, Heute und Erinnerungen"),
 };
 
 /** Whether the central data covers the student's department(s) (before `quellen.json` arrives, `inDepartment` is the fallback). */
@@ -124,7 +125,7 @@ export const hasDepartmentSources = (interests: {
  * of a module they take come anyway (core `isFollowed`, `isRelevantEvent`).
  */
 export const topicNote = (device: DeviceWord, hasDepartmentSources: boolean): string =>
-  `Gilt für ${TOPIC_PLACES[device]}. ${
+  `Gilt für ${TOPIC_PLACES[device]()}. ${
     hasDepartmentSources
       ? "Pflichttermine wie Fristen, Prüfungen und Semesterdaten siehst du immer."
       : "Pflichttermine der Universität wie Rückmeldung und Semesterdaten siehst du immer, ebenso Prüfungen und Fristen deiner Kurse. Weitere anderer Fachbereiche siehst du nur, wenn du ihrer Gruppe folgst."

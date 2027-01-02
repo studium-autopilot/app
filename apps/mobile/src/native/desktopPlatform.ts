@@ -7,6 +7,12 @@ export const desktopScreens = (): boolean => false;
 /** Whether reminders ring while the app is closed (`desktopPlatform.web.ts`): on the phones always. */
 export const remindersWhenClosed = (): boolean => true;
 
+/** Whether Windows shows this app's widgets (`desktopPlatform.web.ts`): asked of the Windows app alone. */
+export const windowsWidgetBoard = (): boolean => false;
+
+/** Whether Windows' widget board is too old to show them (`desktopPlatform.web.ts`). */
+export const widgetBoardOld = (): boolean => false;
+
 /** Darstellung for the Windows app's window (`desktopPlatform.web.ts`): iOS takes `Appearance.setColorScheme` alone. */
 export const setWindowAppearance = (_appearance: "system" | "light" | "dark"): void => undefined;
 

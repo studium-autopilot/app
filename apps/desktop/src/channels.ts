@@ -3,6 +3,7 @@
  * `@studium-autopilot/bridge`), none that takes a free URL or disk path, and those the main process sends to the page.
  * Both sides import this list.
  */
+import type { WidgetBoard } from "@studium-autopilot/bridge";
 export const CHANNELS = {
   info: "desktop:info",
   uniText: "uni:text",
@@ -49,6 +50,7 @@ export const CHANNELS = {
   mailClose: "mail:close",
   windowAppearance: "window:appearance",
   windowZoom: "window:zoom",
+  widgetsReplace: "widgets:replace",
   notificationsReplace: "notifications:replace",
   notificationsPresent: "notifications:present",
   notificationsTakeOpened: "notifications:take-opened",
@@ -89,6 +91,7 @@ export interface DesktopInfo {
   documentsFolder: string;
   attachmentsFolder: string;
   remindersWhenClosed: boolean;
+  widgetBoard: WidgetBoard;
 }
 
 /** Channels the main process sends to the page (one-way, never invoked). */

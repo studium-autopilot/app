@@ -15,6 +15,7 @@ import { SUGGESTION_URL, type PostJson } from "@studium-autopilot/core";
 import { serialDb, type Db } from "../data/db";
 import { CONNECTOR_ORIGIN, type ConnectorDeps } from "../services/connector/deps";
 import type { AppStoreDeps } from "../services/runtime";
+import { windowsWidgets } from "../../widgets/windowsWidgets";
 import { WINDOW_SYNC_EVERY_MS, type DesktopBridge, type DesktopDb, type DesktopDbName } from "./desktopBridge";
 import { desktopConnectorHttp } from "./desktopConnector";
 import { desktopCreation } from "./desktopCreation";
@@ -74,6 +75,13 @@ export async function openDesktopSearchDb(db: DesktopDb): Promise<Db> {
   return search;
 }
 
+/** The board writes in this PC's typefaces, as this window does. */
+function windowWidth(words: string, font: string): number {
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.font = font;
+  return context.measureText(words).width;
+}
+
 /** The web deps (`expoDeps.web.ts`) made the Windows app's: the stand-ins the web harness needs are left out. */
 export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): AppStoreDeps {
   const { connector: _connector, mirror: _mirror, sync: _sync, ...rest } = web;
@@ -89,6 +97,12 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     connector: desktopConnector(bridge),
     mailSockets: desktopMailSockets(bridge.mail),
     notifier: desktopNotifier(bridge.notifications),
+    ...(bridge.widgetBoard !== "none" && {
+      widgets: (snapshot, learning, colourSet) =>
+        void bridge.widgets
+          .replace(JSON.stringify(windowsWidgets(snapshot, learning, colourSet, windowWidth)))
+          .catch((error: unknown) => web.onError?.(error, "widgets")),
+    }),
     windowInFront: () => document.hasFocus(),
     appVersion: bridge.appVersion,
     postJson: desktopPost(bridge),

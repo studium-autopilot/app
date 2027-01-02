@@ -26,6 +26,28 @@ export const COM_SERVERS = [
   { executable: "widgets.exe", arguments: "", displayName: "Studium Autopilot: Widgets", classId: WIDGETS_CLASS_ID },
 ];
 
+/**
+ * The phones' home-screen widgets, in their order and with their words (`apps/mobile/app.config.ts`); `id` names a widget in the app's
+ * file (`apps/mobile/widgets/windowsWidgets.ts`). Never "small": Windows puts that size on its lock screen, where no course title may
+ * stand.
+ */
+export const WIDGETS = [
+  { id: "next", name: "Nächste Frist", description: "Die nächste Frist oder Prüfung.", size: "medium" },
+  {
+    id: "today",
+    name: "Heute",
+    description: "Deine Lehrveranstaltungen heute und die nächste Frist.",
+    size: "medium",
+  },
+  { id: "week", name: "Woche", description: "Dein Stundenplan für diese Woche.", size: "large" },
+  { id: "learn", name: "Lernen", description: "Deine Lernzeit heute und die fälligen Karten.", size: "medium" },
+];
+
+const ICON = '<Icon Path="assets\\Square44x44Logo.png" />';
+/** The board's picker shows `app\widgets\<id>.png`: the widget with the demo's content. */
+const definition = ({ id, name, description, size }) =>
+  `<Definition Id="${id}" DisplayName="${name}" Description="${description}" AllowMultiple="false"><Capabilities><Capability><Size Name="${size}" /></Capability></Capabilities><ThemeResources><Icons>${ICON}</Icons><Screenshots><Screenshot Path="app\\widgets\\${id}.png" DisplayAltText="${description}" /></Screenshots></ThemeResources></Definition>`;
+
 /** Other entries: the category, and the whole element with the namespaces electron-builder's manifest doesn't declare. */
 export const EXTENSIONS = [
   {
@@ -36,6 +58,10 @@ export const EXTENSIONS = [
     category: "windows.toastNotificationActivation",
     xml: `<desktop:Extension Category="windows.toastNotificationActivation"><desktop:ToastNotificationActivation ToastActivatorCLSID="${CLICK_CLASS_ID}" /></desktop:Extension>`,
   },
+  {
+    category: "windows.appExtension",
+    xml: `<uap3:Extension xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" Category="windows.appExtension"><uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="Studium Autopilot" Id="widgets" PublicFolder="assets"><uap3:Properties><WidgetProvider><ProviderIcons>${ICON}</ProviderIcons><Activation><CreateInstance ClassId="${WIDGETS_CLASS_ID}" /></Activation><Definitions>${WIDGETS.map(definition).join("")}</Definitions></WidgetProvider></uap3:Properties></uap3:AppExtension></uap3:Extension>`,
+  },
 ];
 
 /** Files beside the app's exe: `from` is relative to `apps/desktop`, `to` to the package's `app` folder. */
@@ -44,6 +70,7 @@ export const HELPERS = [
   { from: "dist/widgets.exe", to: "widgets.exe" },
   // Microsoft's (`widgets.mjs`), which `widgets.exe` calls.
   { from: "dist/Microsoft.Windows.Widgets.dll", to: "Microsoft.Windows.Widgets.dll" },
+  ...WIDGETS.map(({ id }) => ({ from: `assets/widgets/${id}.png`, to: `widgets/${id}.png` })),
 ];
 
 /** Files in the package's root, the one place where Windows looks for the types of a package's interfaces. */

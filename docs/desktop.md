@@ -16,6 +16,19 @@ but no Windows-only features.
 - **Reminders, any other build:** Windows takes none for later without a package identity, so the main process keeps the plan
   (`data\reminders.json`) and shows each one while the app runs; what came due in the last 24 hours before a start shows then. Electron writes a
   Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
+- **Widgets, Store package on Windows 11:** the phones' home-screen widgets in Windows' widget board, the app closed or not. The page
+  writes each card ahead (`data\windows-widgets.json`, a week as on the phones); `widgets.exe` (`src/widgets`) hands them to the
+  board, each with its whole week, and the card itself picks the entry for now: a card that only peeks in at the board's edge shows what
+  the board had before, unasked. So the app has new cards handed over at once. Beside the program lies Microsoft's `Microsoft.Windows.Widgets.dll` (`apps/desktop/scripts/widgetsLibrary.mjs`). Windows reads that library's types from
+  the `.winmd` in the package's root (`apps/desktop/scripts/storeRoot.mjs`); without it, or with types of our own, every card stays "loading".
+  Windows starts the program for the board and it ends 30 seconds after the board is closed. Medium and large only: Windows puts small
+  widgets on its lock screen. The board takes widgets only from an app with a package identity, so the installer's app has none, and
+  Windows 10 has no board. The board a fresh Windows brings (424) lists no widgets of ours until the Store has updated it ("Windows
+  Web Experience Pack"; 526 works): Darstellung then links to the update (`widgetBoard` in `src/main/windowsWidgets.ts`).
+  The board tells Microsoft which of our widgets are pinned, seen and tapped (the package's name and the widget's `id`), not
+  what stands in them (measured on 2 January 2027, board 526); Darstellung says so. Two things would send more: its
+  announcements on the taskbar, whose whole card goes out, and `Action.OpenUrl`, whose tap is reported with its address. So
+  no announcements, and taps are `Action.Execute`.
 - **"Fehlt etwas?":** the page hands the main process the request's JSON, never an address; it goes to `SUGGESTION_URL` alone. A
   missing programme a version without it kept on the PC isn't sent until the student names it again.
 - **AI connector:** the page hands the main process a path below `/v1/`, never an address; it goes to `CONNECTOR_ORIGIN` alone, and

@@ -50,7 +50,7 @@ export function nextProps(
   };
   return {
     colours,
-    items: dueItems(snapshot, at, ["deadline", "exam", "interimTest"], 1, fit),
+    items: dueItems(snapshot, at, ["deadline", "exam", "interimTest"], sizes.deadlines ?? 1, fit),
     empty: "Keine Fristen und Prüfungen",
   };
 }

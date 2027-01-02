@@ -7,6 +7,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { connect as connectTcp } from "node:net";
+import { release } from "node:os";
 import { join } from "node:path";
 import {
   BrowserWindow,
@@ -57,6 +58,7 @@ import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
 import { MIN_WIDTH, guardContents, windowOptions } from "./window";
 import { windowsNotifications } from "./windowsNotifications";
+import { installedPackages, renewBoard, widgetBoard, widgetsFile } from "./windowsWidgets";
 import { minimumWidth, zoomKey, zoomStep } from "./zoom";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
@@ -183,6 +185,7 @@ function start(profileFolder: string | null, query: string, startedWith: string 
       documentsFolder: profile.documents,
       attachmentsFolder: attachments,
       remindersWhenClosed: notifications.whenClosed,
+      widgetBoard: widgetBoard(release(), notifications.whenClosed, installedPackages),
     },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
@@ -195,6 +198,7 @@ function start(profileFolder: string | null, query: string, startedWith: string 
     openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
     revealDocuments: (uris) => revealDocuments(openFolders, shell, uris),
     relay,
+    widgets: widgetsFile(join(profile.data, "windows-widgets.json"), renewBoard),
     reminders,
     toasts,
     relayFlushed: () => closing.flushed(),

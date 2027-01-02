@@ -233,6 +233,12 @@ export interface DesktopReminder extends DesktopNotification {
   at: number;
 }
 
+/** The cards for Windows' widget board (`apps/desktop/src/main/windowsWidgets.ts`). */
+export interface DesktopWidgets {
+  /** All of them as JSON (`apps/mobile/widgets/windowsWidgets.ts`), instead of the ones before. */
+  replace(cards: string): Promise<void>;
+}
+
 /**
  * The student's reminders: in the Store package Windows holds the plan and shows each one when it is due
  * (`apps/desktop/src/main/windowsReminders.ts`). Otherwise the main process does while the app runs (`notifier.ts`). What was missed in
@@ -282,6 +288,9 @@ export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
 export const DESKTOP_ZOOM_REQUESTS = [...DESKTOP_ZOOM_CHANGES, "get"] as const;
 export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
+/** "none": not the Store package, or Windows 10. "old": a board from before it showed them, which an update from the Store renews. */
+export type WidgetBoard = "none" | "old" | "ready";
+
 export interface DesktopBridge {
   readonly version: 1;
   /** The app's own version ("1.0.11"), as the phones know theirs. */
@@ -292,6 +301,8 @@ export interface DesktopBridge {
   readonly attachmentsFolder: string;
   /** Windows itself holds the reminders and shows them while the app is closed: the Store package only. */
   readonly remindersWhenClosed: boolean;
+  /** Whether Windows has a widget board that takes this app's widgets. */
+  readonly widgetBoard: WidgetBoard;
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
   readonly suggestions: DesktopSuggestions;
@@ -301,6 +312,7 @@ export interface DesktopBridge {
   readonly files: DesktopFiles;
   readonly mail: DesktopMail;
   readonly relay: DesktopRelay;
+  readonly widgets: DesktopWidgets;
   readonly notifications: DesktopNotifications;
   readonly window: DesktopWindow;
 }
