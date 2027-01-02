@@ -39,12 +39,12 @@ export function CalendarScreen() {
   const [view, setView] = useState<DatesView>(storedView);
   const [topicsOpen, setTopicsOpen] = useState(false);
   const calendar = useCalendar(view);
-  const focus = useWindowFocus();
   const refresh = useRefresh();
   const { regular, wide, gap, edge } = useLayout();
   const page = useCalendarPage(calendar.study.calendar, regular ? "month" : undefined);
   const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
+  const focus = useWindowFocus(!regular || rest.value !== null);
   const swipe = useDaySwipe(page.stepDay);
   const show = (next: DatesView) => {
     setView(next);

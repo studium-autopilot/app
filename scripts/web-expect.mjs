@@ -69,7 +69,7 @@ export const wholeIn = (box, frame) =>
 const LONGEST = 300;
 
 /**
- * The names and texts on the screen, each with the parts it is drawn as: a name with its element's box, a text with the box of
+ * The names and texts on the screen, each with the parts it is drawn as: a name with its element's box (and the text it repeats), a text with the box of
  * each run of letters in it, however many elements it is set in. A part's `frame` is what the window and every container that
  * scrolls or hides what overflows leave of it, the text's own element too. A page beside the one in sight, a line under a clipped
  * edge and a name cut with "…" are in the text and the tree all the same; something transparent or hidden is on no screen.
@@ -98,12 +98,6 @@ export async function inView(page) {
     };
     const drawn = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const out = [];
-    for (const element of document.body.querySelectorAll("[aria-label]"))
-      if (drawn(element))
-        out.push({
-          text: element.getAttribute("aria-label"),
-          parts: [{ box: plain(element.getBoundingClientRect()), frame: frameIn(element.parentElement) }],
-        });
     const texts = new Map();
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -121,6 +115,16 @@ export async function inView(page) {
         held.text += node.data;
         if (part) held.parts.push(part);
       }
+    }
+    // A name that says what its element's text says is in sight only with that text: a button's box can stand whole round a cut one.
+    const letters = (text) => text.replace(/[\u00ad\u2060\s]/g, "");
+    for (const element of document.body.querySelectorAll("[aria-label]")) {
+      if (!drawn(element)) continue;
+      const text = element.getAttribute("aria-label");
+      const held = texts.get(element);
+      const repeats = held !== undefined && letters(held.text) === letters(text);
+      const box = { box: plain(element.getBoundingClientRect()), frame: frameIn(element.parentElement) };
+      out.push({ text, parts: repeats ? [box, ...held.parts] : [box] });
     }
     for (const held of texts.values()) if (held.parts.length && held.text.length <= longest) out.push(held);
     return out;

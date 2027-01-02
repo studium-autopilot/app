@@ -55,8 +55,12 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
       />
     );
   };
+  // The page takes its height before its width is known, so nothing under it moves when it is drawn.
   const pages = (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.pages}>
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={[styles.pages, { minHeight: width > 0 ? MARGIN : heightOf(page.page) }]}
+    >
       {width > 0 ? (
         <Arrive id={scale} towards={page.towards} how="zoom">
           <Pager
@@ -83,6 +87,6 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
 }
 
 const styles = StyleSheet.create({
-  pages: { minHeight: MARGIN, gap: SPACE.s },
+  pages: { gap: SPACE.s },
   card: { flex: 1 },
 });
