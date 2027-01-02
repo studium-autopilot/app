@@ -79,6 +79,7 @@ describe.each([
     ["Biochemie (mit Fach Chemie statt Chemie)", "modules", "Bio-BCH"],
   ],
   ["bed-chemie-po2015", "bed-physik-po2015", "physics", ["Ausgleichsmodul Physik", "modules", "ALAP"]],
+  ["bed-chemie-po2025", "bed-physik-po2025", "physics", ["Ausgleichsmodul Physik", "modules", "ALAP"]],
   ["bed-chemie-po2025", nwt, "physics", ["Physik oder Ausgleichsmodul", "choose", "PLA", "ALAP"]],
   ["bed-chemie-po2025", "bed-deutsch-po2022", "physics", ["Physik", "modules", "PLA"]],
   [
