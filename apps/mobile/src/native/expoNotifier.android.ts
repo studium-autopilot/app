@@ -49,8 +49,15 @@ function setUpChannels(): Promise<void> {
   ).then(() => undefined);
 }
 
+/** Its moment has passed. expo says it as `value` on Android (`DateTrigger` in its NotificationTriggers.kt). */
+const isOver = (trigger: Notifications.NotificationTrigger): boolean =>
+  trigger !== null && "value" in trigger && typeof trigger.value === "number" && trigger.value <= Date.now();
+
 const reminders: ReminderSystem<Notifications.NotificationRequest> = {
-  pending: () => Notifications.getAllScheduledNotificationsAsync(),
+  // Without exact alarms Android may ring one up to an hour late and lists it until then: the new plan no longer has it, and it
+  // must still come.
+  pending: async () =>
+    (await Notifications.getAllScheduledNotificationsAsync()).filter(({ trigger }) => !isOver(trigger)),
   // Every one is set again, in place: an alarm set before the student allowed exact ones would stay late.
   same: () => false,
   add: (n) =>
