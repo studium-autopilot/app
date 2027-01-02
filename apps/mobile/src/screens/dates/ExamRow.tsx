@@ -1,4 +1,10 @@
-import { type Exam, type IsoDate, type ProgrammeCatalog, type SemesterName } from "@studium-autopilot/core";
+import {
+  type Exam,
+  type IsoDate,
+  type ProgrammeCatalog,
+  type SemesterName,
+  type WithdrawalDay,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { View, type HostInstance } from "react-native";
 import { examSittingLabel } from "../model/events";
@@ -57,7 +63,7 @@ export interface ExamRowProps {
   /** The row stands in the Nachholtermin's card: only an exam of the other sitting names its sitting. */
   inResitGroup: boolean;
   /** The last day to withdraw without a reason, while it is still ahead. */
-  withdrawBy: IsoDate | null;
+  withdrawBy: WithdrawalDay | null;
   /** A failed module's latest semester for the retake. */
   retakeBy: SemesterName | null;
   /**

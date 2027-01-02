@@ -19,25 +19,25 @@
 import {
   addDays,
   berlinToUtc,
-  catalogModule,
   daysBetween,
   deadlines,
-  examForm,
+  examWithdrawal,
   moduleProcedureOf,
   examsInChosenSitting,
   firstUnsure,
+  isRegistered,
   lastDay,
   namesSubmission,
   registrations,
   remindsStudent,
   semesterBounds,
   semesterOfDate,
-  withdrawalDeadline,
   writesExam,
   type Exam,
   type IsoDate,
   type StudyData,
   type StudyEvent,
+  type WithdrawalDay,
 } from "@studium-autopilot/core";
 
 export const IOS_PENDING_LIMIT = 64;
@@ -57,7 +57,7 @@ export interface Reminded {
   /** An exam's room as the source says it (it never goes on the lock screen). */
   place?: string;
   /** A registered exam's last day to withdraw without a reason, where the rules give one (`withdrawDay`). */
-  withdrawBy?: IsoDate;
+  withdrawBy?: WithdrawalDay;
   /** A window's end is its own (`Registration.until`), not only the talk's day it closes with. */
   ownEnd?: true;
   /**
@@ -143,13 +143,12 @@ export function remindedDates(data: StudyData, today: IsoDate): Reminded[] {
 /**
  * The last day to withdraw from an exam without a reason, as Prüfungen's row gives it: only while registered for it (before, there
  * is nothing to withdraw from), never for an interim test, which the module's registration doesn't cover, nor for an estimated
- * date, and none where the rules give no number for the form or aren't confirmed (`withdrawalDeadline`).
+ * date, and none where the rules give no number for the form or aren't confirmed (`examWithdrawal`).
  */
-function withdrawDay(exam: Exam, data: StudyData): IsoDate | undefined {
+function withdrawDay(exam: Exam, data: StudyData): WithdrawalDay | undefined {
   const procedure = moduleProcedureOf(data.catalog, exam.moduleCode);
-  if (!procedure || exam.moduleStatus !== "registered" || exam.interimTest || exam.estimated) return undefined;
-  const form = examForm((exam.moduleCode && catalogModule(data.catalog, exam.moduleCode)?.assessment) || "");
-  return withdrawalDeadline(procedure, exam.date, form) ?? undefined;
+  if (!procedure || !isRegistered(exam) || exam.estimated) return undefined;
+  return examWithdrawal(procedure, exam.event, data.catalog) ?? undefined;
 }
 
 export type PlannedKind =
@@ -181,7 +180,7 @@ export interface PlannedNotification {
   /** The last day a period or window runs, for "bis Mo 15.02." on its opening and a week before. */
   until?: IsoDate;
   /** On a registered exam's week reminder: the last day to withdraw, never one over when it rings (`planNotifications`). */
-  withdrawBy?: IsoDate;
+  withdrawBy?: WithdrawalDay;
 }
 
 const EVENING = 18 * 60;
@@ -206,7 +205,7 @@ export function planNotifications(
     minute: number,
     named?: number,
     until?: IsoDate,
-    withdrawBy?: IsoDate,
+    withdrawBy?: WithdrawalDay,
     key = date,
   ) => {
     const at = berlinToUtc(date, minute);
@@ -238,7 +237,7 @@ export function planNotifications(
       // after it rang would ring again (Philip, 06.12.).
       const week = addDays(from, -WEEK);
       const { withdrawBy } = item;
-      const ring = withdrawBy !== undefined && withdrawBy <= week ? addDays(withdrawBy, -1) : week;
+      const ring = withdrawBy !== undefined && withdrawBy.day <= week ? addDays(withdrawBy.day, -1) : week;
       add("exam-week", item, ring, EVENING, item.minute, undefined, withdrawBy, week);
       add("exam-eve", item, addDays(from, -1), EVENING, item.minute);
     } else if (item.kind === "deadline" && item.event.lookUp && from !== undefined) {

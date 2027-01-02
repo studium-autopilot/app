@@ -171,6 +171,20 @@ export function isFollowed(event: StudyEvent, interests: Interests): boolean {
   return event.groupId === undefined || interests.followedGroups.has(event.groupId);
 }
 
+/**
+ * Whether a central date speaks for `CENTRAL_DEPARTMENT` or the whole university, for a reader who is no one in particular (the
+ * connector's public dates): its group is the department's, university-wide or none. An unknown group is left out, as in
+ * `isFollowed`. `groupDepartments` as `Interests` has it.
+ */
+export function isCentralDepartmentDate(
+  event: Pick<StudyEvent, "groupId">,
+  groupDepartments?: ReadonlyMap<string, string | null>,
+): boolean {
+  if (event.groupId === undefined) return true;
+  const scope = groupScope(event.groupId, groupDepartments);
+  return scope === null || scope === CENTRAL_DEPARTMENT;
+}
+
 function studentDepartments(interests: Pick<Interests, "inDepartment" | "departments">): ReadonlySet<string> {
   if (interests.departments) return interests.departments;
   return interests.inDepartment ? CENTRAL_DEPARTMENT_SET : EMPTY_DEPARTMENTS;

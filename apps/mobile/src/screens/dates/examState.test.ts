@@ -35,7 +35,7 @@ const window = (phase: Registration["phase"]): Registration => ({
 describe("examRegistration", () => {
   const read = "2026-12-10";
 
-  it("prefers student registration, takes Alma registration except for interim tests, and flags missing only when open/closed & absent", () => {
+  it("takes Alma's word on the exam before the student's, never for an interim test, and flags missing only when open/closed & absent", () => {
     const s100 = exam("2027-02-08", "S100", { moduleStatus: "registered" });
     expect(examRegistration(s100, window("open"), { kind: "absent", on: read })).toMatchObject({
       registered: true,
@@ -43,13 +43,22 @@ describe("examRegistration", () => {
     });
 
     const b180 = exam("2027-01-30", "B180", { moduleStatus: "running" });
-    expect(examRegistration(b180, window("open"), { kind: "registered", on: read })).toMatchObject({
+    const listed = { ...b180.event, alma: { entry: "B180", on: read, day: "2027-01-30" } };
+    expect(examRegistration({ ...b180, event: listed }, window("open"), null)).toMatchObject({
       registered: true,
+      alma: { kind: "registered", on: read },
       missing: false,
     });
     expect(
-      examRegistration({ ...b180, interimTest: true }, window("open"), { kind: "registered", on: read }),
+      examRegistration({ ...b180, event: listed, interimTest: true }, window("open"), { kind: "registered", on: read }),
     ).toMatchObject({ registered: false, alma: null });
+
+    const refused = { ...s100.event, almaStatus: { entry: "S100", on: read, text: "nicht zugelassen" } };
+    const refusal = examRegistration({ ...s100, event: refused }, window("open"), null);
+    expect(refusal).toMatchObject({ registered: false, alma: { text: "nicht zugelassen" }, missing: false });
+    expect(examPills(s100, "S100", refusal, undefined, undefined)).toEqual([
+      { label: "nicht zugelassen", tone: "warn" },
+    ]);
 
     const absent = { kind: "absent", on: read } as const;
     expect(examRegistration(b180, window("open"), absent).missing).toBe(true);
