@@ -1,0 +1,13 @@
+﻿# Round 7: are the cards renewed and tapped; then the library alone, with the board's programs ended.
+param([string]$Out, [string]$Probe)
+'x' | Set-Content C:\net\hold; . "$Probe\boardlib.ps1"; function Note($t) { Add-Content C:\net\marks.txt "$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) $t" }
+function Seen { $b = Board; [bool]($b -and $b.Current.BoundingRectangle.Y -ge 0 -and $b.Current.BoundingRectangle.Y -lt 100) }
+Start-Sleep 3; Get-Content C:\net\marks.txt -Tail 8; Get-Content C:\net\drive.log -Tail 4; Get-Content C:\ProgramData\sa-probe\app.log -Tail 4; Clear-Desk; foreach ($i in 1..3) { if (Seen) { break }; Keys 0x5B, 0x57; Start-Sleep 5 }; Wheel 190 700 30; Start-Sleep 2; Shot '1-board'
+"names $(@(Names (Board)).Count)"; Names (Board) | Select-Object -First 30
+foreach ($t in @(190, 770, 'next'), @(190, 400, 'week')) { if (-not (Seen)) { Keys 0x5B, 0x57; Start-Sleep 4 }; Note "tap by place: $($t[2])"; Click $t[0] $t[1]; Start-Sleep 3; Get-Content C:\ProgramData\sa-probe\app.log -Tail 1 }; Shot '2-tapped'
+'== the library alone'; $n = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'; $g = 'C:\Windows\Microsoft.NET\assembly\GAC_MSIL'
+$refs = @("$n\System.Runtime.WindowsRuntime.dll", 'C:\real\Microsoft.Windows.Widgets.winmd') + @('System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime' | % { (Get-ChildItem "$g\$_" -Recurse -Filter "$_.dll")[0].FullName }) + @('Windows.Data', 'Windows.Foundation' | % { "C:\Windows\System32\WinMetadata\$_.winmd" })
+& "$n\csc.exe" /nologo /target:winexe /platform:x64 "/out:C:\real\app\alone.exe" ($refs | % { "/r:$_" }) "$Probe\real\Alone.cs"; "alone.exe $LASTEXITCODE"
+if (Seen) { Keys 0x5B, 0x57; Start-Sleep 2 }; Get-Process Widgets, WidgetBoard -ErrorAction SilentlyContinue | ? { $_.Path -notlike 'C:\real*' } | Stop-Process -Force; Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ? { $_.CommandLine -match 'WebExperience|Widgets' } | % { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep 2
+Note 'library alone: begin'; Invoke-CommandInDesktopPackage -PackageFamilyName (Get-AppxPackage Probe.Real).PackageFamilyName -AppId App -Command C:\real\app\alone.exe -Args '45'; Start-Sleep 20; Get-Process | ? { $_.ProcessName -match 'widget|alone|msedgewebview2' } | % { "  runs $($_.ProcessName) $($_.Path)" }; Start-Sleep 28; Note 'library alone: end'; Get-Content C:\net\alone.log; Remove-Item C:\net\hold
+Copy-Item C:\net\marks.txt, C:\net\drive.log $Out; Get-ChildItem C:\net\drive-*-tapped.png | Select-Object -Last 2 | Copy-Item -Destination $Out; Get-Content C:\net\marks.txt -Tail 3
