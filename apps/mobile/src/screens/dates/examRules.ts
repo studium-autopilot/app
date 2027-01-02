@@ -159,8 +159,9 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
   const orientation = rules.flatMap(({ orientationRetake: retake }) => {
     const first = retake?.withinSemesters[0];
     if (!retake || first === undefined) return [];
-    const attempts = count(retake.maxAttempts, "Versuch", "Versuche");
-    const text = `Orientierungsprüfung (${names(retake.modules)}): höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung`;
+    const most = retake.maxAttempts;
+    const attempts = most === null ? "" : `höchstens ${count(most, "Versuch", "Versuche")}, `;
+    const text = `Orientierungsprüfung (${names(retake.modules)}): ${attempts}die Wiederholung spätestens ${inSemester(first)} nach der Prüfung`;
     return [line(text, retake)];
   });
   return { imported, orientation };

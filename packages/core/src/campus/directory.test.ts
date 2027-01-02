@@ -198,7 +198,7 @@ describe("campusDirectory", () => {
       const advice = contacts.filter((c) => c.id.endsWith("-studienfachberatung"));
       const office = contacts.find((c) => c.id === "sportwissenschaft-pruefungsamt");
       return [
-        ...advice.map((c) => `${c.people?.map((p) => p.name).join()}, ${c.address.street}`),
+        ...advice.map((c) => `${c.people?.map((p) => p.name).join()}, ${c.address?.street}`),
         office?.people?.map((p) => p.phone).join(),
       ];
     };

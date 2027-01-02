@@ -148,8 +148,8 @@ describe("illnessLine", () => {
     expect(plain(illnessLine(law).text)).toContain(
       "eine Arbeitsunfähigkeitsbescheinigung reicht in der Regel nicht aus",
     );
-    const adjusted = examRuleGroups(law).find((group) => group.title === "Nachteilsausgleich")?.lines[0];
-    expect(plain(adjusted?.text ?? "")).toMatch(/mindestens eine Woche vor der Prüfung\. Für die Staatsprüfung/);
+    const adjusted = textsOf("Nachteilsausgleich", "stex-rechtswissenschaft-po2019")[0];
+    expect(adjusted).toMatch(/mindestens eine Woche vor der Prüfung\. Für die Staatsprüfung/);
   });
 });
 
