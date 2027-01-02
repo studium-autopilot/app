@@ -55,20 +55,23 @@ describe("the Orientierungsprüfung's own retakes", () => {
       for (const n of [1, 2, 3, 4]) {
         const retake = retakeOf(id, `Gesch_BA_GM_${n}`);
         expect(retake, id).toMatchObject({ maxAttempts: 2, withinSemesters: [] });
-        expect(retake?.wording, id).toContain("im Semester nach der Prüfung, die übrigen spätestens im 2. Semester");
+        expect(retake?.open, id).toEqual({
+          kind: "intermediateToo",
+          ...(id.startsWith("hf") ? { fixed: "Grundmodul 1" } : {}),
+        });
       }
   });
 
   it("keeps three attempts and says what is open where the ordinance names no number for the module", () => {
-    for (const [id, exam, wording] of [
-      ["hf-germanistik-po2012", "GERHF-GER-BA-02", "Zwei der drei Module"],
-      ["nf-germanistik-po2012", "GERNF-GER-BA-03", "Zwei der drei Module"],
-      ["hf-soziologie-po2018", "SOZ18-So-B1", "Nur die Klausur zur Einführung in die Soziologie"],
-      ["nf-soziologie-po2018", "SOZ18-So-B1", "Nur die Klausur zur Einführung in die Soziologie"],
-      ["ba-erziehungswissenschaft-po2018", "EWSA-1", "sagt die Ordnung seit der Änderung von 2018 nicht mehr"],
+    for (const [id, exam, kind] of [
+      ["hf-germanistik-po2012", "GERHF-GER-BA-02", "twoOfThree"],
+      ["nf-germanistik-po2012", "GERNF-GER-BA-03", "twoOfThree"],
+      ["hf-soziologie-po2018", "SOZ18-So-B1", "oneExamOfModule"],
+      ["nf-soziologie-po2018", "SOZ18-So-B1", "oneExamOfModule"],
+      ["ba-erziehungswissenschaft-po2018", "EWSA-1", "notStated"],
     ] as const) {
       expect(retakeOf(id, exam)?.maxAttempts, id).toBe(3);
-      expect(retakeOf(id, exam)?.wording, id).toContain(wording);
+      expect(retakeOf(id, exam)?.open?.kind, id).toBe(kind);
     }
   });
 

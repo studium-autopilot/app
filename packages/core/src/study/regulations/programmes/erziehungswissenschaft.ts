@@ -47,8 +47,7 @@ export const ERZIEHUNGSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         maxAttempts: 3,
         withinSemesters: [2, 2],
-        wording:
-          "Wie oft du sie wiederholen darfst, sagt die Ordnung seit der Änderung von 2018 nicht mehr. Frag dein Prüfungsamt, bevor du mit einem 3. Versuch rechnest",
+        open: { kind: "notStated", since: 2018 },
       },
       [
         { ...EW_2018, ref: "Nr. 1 (AT § 9 S. 2)", page: "S. 690" },

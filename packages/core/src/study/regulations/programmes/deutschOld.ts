@@ -18,12 +18,7 @@ const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as 
  * Two of the three Grundmodule make up the Orientierungsprüfung, whose exams have one retake, all three the Zwischenprüfung, whose
  * exams have two (AT § 13 S. 2). Which two the first rule is for the ordinance doesn't say, so a third attempt stays open.
  */
-const TWO_OF_THREE = {
-  maxAttempts: 3,
-  withinSemesters: [],
-  wording:
-    "Zwei der drei Module zählen dafür, und deren Prüfungen darfst du nur einmal wiederholen. Welche zwei das sind, legt die Ordnung nicht fest. Frag dein Prüfungsamt, bevor du mit einem 3. Versuch rechnest",
-};
+const TWO_OF_THREE = { maxAttempts: 3, withinSemesters: [], open: { kind: "twoOfThree" as const } };
 const AT_RETAKE = [
   { ...AT_NEUPHIL_BA, ref: "§ 9 S. 2 und 3", page: "S. 181" },
   { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1", page: "S. 190" },

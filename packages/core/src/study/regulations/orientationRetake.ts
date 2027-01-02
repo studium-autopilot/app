@@ -6,7 +6,7 @@
 import type { ModuleCode } from "../../moduleCode";
 import type { OrientationRetake, RuleSource } from "./types";
 
-type Repeat = Pick<OrientationRetake, "maxAttempts" | "withinSemesters" | "wording">;
+type Repeat = Pick<OrientationRetake, "maxAttempts" | "withinSemesters" | "open">;
 
 /** "Die Prüfungsleistungen können einmal im darauf folgenden Semester wiederholt werden." */
 export const ONCE_NEXT_SEMESTER: Repeat = { maxAttempts: 2, withinSemesters: [1] };

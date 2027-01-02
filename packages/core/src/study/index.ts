@@ -221,6 +221,7 @@ export {
 } from "./regulations/partRules";
 export type {
   ExamProcedure,
+  OpenRetake,
   PartAdditional,
   PartAllExamsBy,
   PoValidity,

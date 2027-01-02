@@ -20,8 +20,7 @@ const ORIENTATION_18 = orientationRetake(
   {
     maxAttempts: 3,
     withinSemesters: [],
-    wording:
-      "Nur die Klausur zur Einführung in die Soziologie zählt dafür. Du darfst sie einmal wiederholen, im Semester nach der Prüfung, die andere Klausur des Moduls zweimal",
+    open: { kind: "oneExamOfModule", exam: "Einführung in die Soziologie" },
   },
   [
     { ...BT_18, ref: "§ 8 Abs. 1 und 4", page: "S. 291 f." },
