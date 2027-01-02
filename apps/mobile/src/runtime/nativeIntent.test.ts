@@ -41,7 +41,7 @@ describe("external links and connector approval routing", () => {
     expect(takeStartLink(READY)?.at(-1)).toBe("/lernplan");
 
     redirectSystemPath({ path: "studiumautopilot:///", initial: true });
-    expect(takeStartLink(READY)).toEqual(["/"]);
+    expect(takeStartLink(READY)).toEqual([]);
   });
 
   it("passes the Obsidian plugin's old link to the router on Android, whose guard opens Heute or the first start", () => {
