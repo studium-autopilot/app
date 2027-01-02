@@ -80,7 +80,7 @@ export const STAATSEXAMEN_PHARMAZIE_RULES: readonly StudyRules[] = [
       {
         title: "Praktisches Jahr",
         wording:
-          "Zwölf Monate nach P2, in der App das 9. und 10. Semester: sechs in einer öffentlichen Apotheke in Deutschland, sechs nach Wahl, etwa im Krankenhaus, in der Industrie oder im Ausland. Teilzeit ist möglich. In jeder Hälfte zählen bis zu 20 Tage Urlaub mit, dazu insgesamt zehn Tage mit Attest oder aus einem anderen wichtigen Grund; sind es mehr, holst du alle Fehltage dieser Hälfte nach. Zum begleitenden Unterricht im Frühjahr und im Herbst meldest du dich selbst bei der Landesapothekerkammer an",
+          "Zwölf Monate nach P2, in der App das 9. und 10. Semester: sechs in einer öffentlichen Apotheke in Deutschland, sechs nach Wahl, etwa im Krankenhaus, in der Industrie oder im Ausland. Teilzeit ist möglich. Urlaub zählt mit, so viel der Bundesrahmentarifvertrag vorsieht, höchstens 20 Tage je Hälfte, dazu insgesamt zehn Tage mit Attest oder aus einem anderen wichtigen Grund; sind es mehr, holst du alle Fehltage dieser Hälfte nach. Zum begleitenden Unterricht im Frühjahr und im Herbst meldest du dich selbst bei der Landesapothekerkammer an",
         sources: [aappo("§ 4"), lpaPh("Merkblatt praktische Ausbildung")],
       },
       {
