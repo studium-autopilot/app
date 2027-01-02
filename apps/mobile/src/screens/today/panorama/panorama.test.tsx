@@ -128,21 +128,30 @@ describe("PanoramaHead", () => {
 });
 
 describe("Ports", () => {
-  it("never cuts a date for the long title beside it", () => {
-    const port = {
-      key: "a",
-      entry: null,
-      kind: null,
-      when: "Mi 25.11.",
-      what: "Feedback: Abgabe Übungsblatt 4",
-      near: false,
-    };
-    const ui = renderUi(<Ports ports={[port]} inset={16} stacked={false} flat onOpen={() => {}} />, {
-      width: 1280,
+  const port = {
+    key: "a",
+    entry: null,
+    kind: null,
+    when: "in 9 Tagen",
+    what: "Feedback: Abgabe Übungsblatt 4",
+    near: false,
+  };
+  const texts = (width: number, flat: boolean) =>
+    renderUi(<Ports ports={[port]} inset={16} stacked={false} flat={flat} onOpen={() => {}} />, {
+      width,
       height: 800,
       fontScale: 1,
-    });
-    const [when, what] = ui.findAllByType("Text");
-    expect([when?.style.flexShrink, what?.style.flexShrink]).toEqual([0, 1]);
+    }).findAllByType("Text");
+
+  it("never cuts a date for the long title beside it", () => {
+    expect(texts(1280, true).map(({ style }) => style.flexShrink)).toEqual([0, 1]);
+  });
+
+  it("keeps the tails of a date's letters in Windows' typeface", () => {
+    for (const flat of [false, true]) {
+      const when = texts(flat ? 1280 : 393, flat)[0]?.style;
+      // Ascent and descent of Segoe UI, 1.33 em.
+      expect(when?.lineHeight).toBeGreaterThanOrEqual(Number(when?.fontSize) * 1.33);
+    }
   });
 });

@@ -71,7 +71,7 @@ function PortCell({
           variant="denseTitle"
           tabular
           fit={stacked ? undefined : 0.85}
-          style={[flat ? styles.whole : null, near ? { color: theme.ink(colors.warn, ground) } : null]}
+          style={[styles.when, flat ? styles.whole : null, near ? { color: theme.ink(colors.warn, ground) } : null]}
         >
           {when}
         </Txt>
@@ -99,6 +99,8 @@ const styles = StyleSheet.create({
   beside: { flex: 1, minWidth: 0 },
   words: { flex: 1, minWidth: 0 },
   flat: { flexDirection: "row", alignItems: "baseline", gap: SPACE.m },
+  // One line cuts what is taller: Segoe UI takes 20 pt at this size, a point more than the variant's line.
+  when: { lineHeight: 20 },
   // Beside a long title the title gives way, not the date.
   whole: { flexShrink: 0 },
   line: { flexShrink: 1 },
