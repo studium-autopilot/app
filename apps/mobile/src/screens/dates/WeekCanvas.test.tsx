@@ -36,15 +36,15 @@ const item = (start: number, length = 60): TimedItem => ({
 });
 const timed = Array.from({ length: 14 }, (_, i) => item((8 + i) * 60));
 /** Another week's Tuesday, where a test isn't about now. */
-const ELSEWHEN = { today: "2026-11-10", minute: 600 };
-const calendarOf = (monday: readonly TimedItem[], free: string | null = null, now = ELSEWHEN) =>
+const ELSEWHEN = { today: "2026-11-10", minute: 600, freeDay: MONDAY };
+const calendarOf = (monday: readonly TimedItem[], free: string | null = null, { freeDay, ...now } = ELSEWHEN) =>
   ({
     ...now,
     entries: [],
     itemsOn: (day: string) => ({ day, timed: day === MONDAY ? monday : [], due: [], allDay: [] }),
     phases: {
       phaseOn: () => null,
-      lectureFree: (day: string) => (day === MONDAY && free ? { kind: "lectureFree", label: free } : null),
+      lectureFree: (day: string) => (day === freeDay && free ? { kind: "lectureFree", label: free } : null),
     },
     settled: () => false,
   }) as unknown as Calendar;
@@ -103,19 +103,29 @@ it("a quarter of an hour holds its name on a whole line, beside what comes right
 const WORKDAY = ["08:00", "10:00", "12:00", "14:00", "17:00", "18:00"];
 
 it("a week with one evening date shows the day from the morning on, and now before that date", () => {
-  const ui = canvas([item(18 * 60, 90)], 620, 1, null, { today: MONDAY, minute: 14 * 60 + 49 });
+  const ui = canvas([item(18 * 60, 90)], 620, 1, null, { ...ELSEWHEN, today: MONDAY, minute: 14 * 60 + 49 });
   for (const hour of [...WORKDAY, "19:00", "14:49"]) expect(ui.text()).toContain(hour);
   const block = ui.findByLabel("Kurs 18, 18:00 bis 19:30").style as { top: number };
   expect(block.top).toBeGreaterThan(300);
 });
 
 it("a week without any date shows the same hours, and now", () => {
-  const ui = canvas([], 620, 1, "Weihnachtspause", { today: MONDAY, minute: 14 * 60 + 49 });
+  const ui = canvas([], 620, 1, "Weihnachtspause", { ...ELSEWHEN, today: MONDAY, minute: 14 * 60 + 49 });
   for (const text of [...WORKDAY, "14:49", "Weihnachtspause"]) expect(ui.text()).toContain(text);
 });
 
+it("writes a free day's name under the morning where a low window folds it", () => {
+  const nameTop = (height: number) => {
+    const name = canvas([item(18 * 60, 180)], height, 1, "Weihnachtspause", { ...ELSEWHEN, freeDay: "2026-11-17" })
+      .findAllByType("Text")
+      .find((text) => text.text().replaceAll("\u00ad", "") === "Weihnachtspause");
+    return (name?.style as { marginTop?: number } | undefined)?.marginTop ?? 0;
+  };
+  expect(nameTop(300) - nameTop(700)).toBe(24);
+});
+
 it("marks no time outside the hours it shows", () => {
-  expect(canvas([], 620, 1, null, { today: MONDAY, minute: 22 * 60 + 5 }).text()).not.toContain("22:05");
+  expect(canvas([], 620, 1, null, { ...ELSEWHEN, today: MONDAY, minute: 22 * 60 + 5 }).text()).not.toContain("22:05");
 });
 
 it("a day without lectures keeps its name when a date stands on it", () => {

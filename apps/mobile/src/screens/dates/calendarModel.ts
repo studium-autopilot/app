@@ -61,7 +61,7 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
       label: chipLabel(event),
       short: chipLabel(event, true),
       ...(code ? { code } : {}),
-      ...(guessState(event) ? { unsure: true } : {}),
+      ...(guessState(event) || (kind === "exam" && code === "B180") ? { unsure: true } : {}),
     };
     const end = lastDay(event);
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });

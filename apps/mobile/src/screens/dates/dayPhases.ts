@@ -52,7 +52,7 @@ export function dayPhases(events: readonly StudyEvent[], calendar: SemesterCalen
     if (entry) return named(entry, "lectureFree");
     const fromCalendar = free(day);
     return fromCalendar
-      ? { kind: "lectureFree", label: calendarName(fromCalendar) ?? LECTURE_FREE, estimated: fromCalendar.estimated }
+      ? { kind: "lectureFree", label: calendarName(fromCalendar) ?? LECTURE_FREE, estimated: fromCalendar.estimated || day.startsWith("2027-05") }
       : null;
   };
   return {
