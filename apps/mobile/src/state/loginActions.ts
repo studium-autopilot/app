@@ -33,40 +33,60 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
+/**
+ * Sign-ins and sign-outs, one after the other. A sign-in goes on once the password is stored (it looks for the calendar links),
+ * and reads the stored password again for that: another sign-in meanwhile would put its own password there. Every request of a
+ * sign-in has a time limit, so each turn ends, and one that failed holds up nobody.
+ */
+function turns() {
+  let last: Promise<unknown> = Promise.resolve();
+  return <A extends unknown[], T>(run: (...args: A) => Promise<T>) =>
+    (...args: A): Promise<T> => {
+      const mine = last.then(() => run(...args));
+      last = mine.catch(() => undefined);
+      return mine;
+    };
+}
+
 export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+  const inTurn = turns();
   return {
-    saveUniLogin: act(async (r, userName, password) => {
-      if (isDemoUsername(userName)) {
-        await quiet(r, work);
-        if (!mayEnterDemo(r)) return "rejected";
-        await enterDemo(r, work.chapterLists);
-        work.refresh(r);
-        return "demo";
-      }
-      // Real credentials end the demo: its invented data must not mix with the student's.
-      if (r.device.demo) {
-        await quiet(r, work);
-        await leaveDemo(r);
-        void work.syncs.run(r).catch(() => undefined);
-      } else if (r.uni.login.userName !== null && userName.trim() !== r.uni.login.userName) {
-        // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
+    saveUniLogin: inTurn(
+      act(async (r, userName, password) => {
+        if (isDemoUsername(userName)) {
+          await quiet(r, work);
+          if (!mayEnterDemo(r)) return "rejected";
+          await enterDemo(r, work.chapterLists);
+          work.refresh(r);
+          return "demo";
+        }
+        // Real credentials end the demo: its invented data must not mix with the student's.
+        if (r.device.demo) {
+          await quiet(r, work);
+          await leaveDemo(r);
+          void work.syncs.run(r).catch(() => undefined);
+        } else if (r.uni.login.userName !== null && userName.trim() !== r.uni.login.userName) {
+          // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
+          await work.settled();
+        }
+        const outcome = await connectUniLogin(r, userName, password);
+        if (outcome === "verified") work.refresh(r);
+        return outcome;
+      }),
+    ),
+    removeUniLogin: inTurn(
+      act(async (r) => {
         await work.settled();
-      }
-      const outcome = await connectUniLogin(r, userName, password);
-      if (outcome === "verified") work.refresh(r);
-      return outcome;
-    }),
-    removeUniLogin: act(async (r) => {
-      await work.settled();
-      await closeMailbox(r);
-      await clearAttachments(r).catch(() => undefined);
-      // Neither deletes anything in iCloud: leaving the demo brings the student's synced data back.
-      if (r.device.demo) {
-        await leaveDemo(r);
-        void work.syncs.run(r).catch(() => undefined);
-      } else await disconnectUniLogin(r);
-      // Reminders and widgets showed the signed-out dates until the next refresh.
-      await work.datesChanged(r);
-    }),
+        await closeMailbox(r);
+        await clearAttachments(r).catch(() => undefined);
+        // Neither deletes anything in iCloud: leaving the demo brings the student's synced data back.
+        if (r.device.demo) {
+          await leaveDemo(r);
+          void work.syncs.run(r).catch(() => undefined);
+        } else await disconnectUniLogin(r);
+        // Reminders and widgets showed the signed-out dates until the next refresh.
+        await work.datesChanged(r);
+      }),
+    ),
   };
 }

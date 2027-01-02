@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
-import type { LoginAttempt } from "@studium-autopilot/uni";
+import { hostOf, type LoginAttempt, type Transport } from "@studium-autopilot/uni";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { createAppStore, type AppStoreHandle } from "../state/appStore";
+import { until } from "../state/testing/until";
 import { outcomeOf } from "./login";
 import { createTestEnvironment } from "./testing/nodeDeps";
 
@@ -54,6 +55,67 @@ describe("connecting the uni login", () => {
     now += 2 * 3_600_000;
     await store.foreground();
     expect(store.getSnapshot().connections.uniLogin.state).toBe("verified");
+  });
+});
+
+describe("a sign-in or sign-out while another sign-in still runs", () => {
+  /** The fake university, which takes the accounts "zxabc0…"; Alma holds one answer back for a while: before or after its login. */
+  async function heldInAlma(holds: "before its login" | "after its login") {
+    const university = createDemoTransport({ clock: MONDAY });
+    const logins: string[] = [];
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let asked = false;
+    const transport: Transport = {
+      async text(request) {
+        const form = new URLSearchParams(request.body ?? "");
+        const login = form.has("asdf")
+          ? ["asdf", "fdsa"]
+          : form.has("j_username")
+            ? ["j_username", "j_password"]
+            : null;
+        if (login) logins.push(login.map((name) => form.get(name)).join(" "));
+        const loggedIn = logins.length > 1 && !login;
+        if (hostOf(request.url) === "alma.uni-tuebingen.de" && !asked && loggedIn === (holds === "after its login")) {
+          asked = true;
+          await held;
+        }
+        return university.text({
+          ...request,
+          body: request.body?.replace(/\b(j_username|asdf)=zxabc0\d/, "$1=demo") ?? null,
+        });
+      },
+      download: (request) => university.download(request),
+      clearCookies: (hosts) => university.clearCookies(hosts),
+    };
+    const env = createTestEnvironment();
+    const store = createAppStore({ ...env.deps(MONDAY), transport, autoRefresh: false });
+    stores.push(store);
+    await store.ready;
+    const first = store.actions.account.saveUniLogin("zxabc01", "first");
+    await until(() => expect(asked).toBe(true));
+    /** Long enough for what was asked for next to be through, were it not waiting. */
+    const goOn = () => setTimeout(release, 1500);
+    return { account: store.actions.account, store, env, first, goOn, logins };
+  }
+
+  it("never sends the second account's password under the first one's name", async () => {
+    const { account, store, first, goOn, logins } = await heldInAlma("before its login");
+    const second = account.saveUniLogin("zxabc02", "second");
+    goOn();
+    expect([await first, await second]).toEqual(["verified", "verified"]);
+    expect(new Set(logins)).toEqual(new Set(["zxabc01 first", "zxabc02 second"]));
+    expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "verified", userName: "zxabc02" });
+  });
+
+  it("leaves nothing of the login behind after a sign-out", async () => {
+    const { account, store, env, first, goOn } = await heldInAlma("after its login");
+    const out = account.removeUniLogin();
+    goOn();
+    await Promise.all([first, out]);
+    expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "none", userName: null });
+    for (const name of ["uni.username", "uni.password", "feed.ilias-calendar", "feed.alma-timetable"])
+      expect(await env.secrets.get(name), name).toBeNull();
   });
 });
 
