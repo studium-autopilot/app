@@ -17,6 +17,7 @@ import {
   notNamed,
   planMirror,
   readManifest,
+  underNewIds,
   type ManifestFile,
   type MirrorEntry,
 } from "@studium-autopilot/uni";
@@ -229,7 +230,7 @@ async function contact(
     (head?.status === 200 ? known : gone).add(sha);
   }
   const current: MirrorEntry[] = [...entries];
-  let { unnamed, mine } = m;
+  let { unnamed, mine } = underNewIds(m, replaced);
   const keep = () => keepOnServer({ entries: current, server, unnamed, deleted, replaced, known, gone, mine });
   // Before they go: whenever this push ends, the next one knows what may be up without a name, and for which documents.
   const announce = async (uploads: readonly MirrorEntry[]) => {
@@ -319,7 +320,7 @@ async function contact(
     hashes,
     treeSha,
     unnamed: open,
-    mine: mineAfter(mine, { entries: current, known, deleted, replaced, open }),
+    mine: mineAfter(mine, { entries: current, known, deleted, open }),
   });
 
   // Only once the new manifest is up: until then the old one names them.

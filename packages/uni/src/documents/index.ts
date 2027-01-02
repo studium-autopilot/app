@@ -19,7 +19,15 @@ export {
   type MirrorCandidate,
   type MirrorEntry,
 } from "./mirrorManifest";
-export { keepOnServer, mineAfter, mineBefore, notNamed, type MirrorMine, type MirrorUnnamed } from "./mirrorKeep";
+export {
+  keepOnServer,
+  mineAfter,
+  mineBefore,
+  notNamed,
+  underNewIds,
+  type MirrorMine,
+  type MirrorUnnamed,
+} from "./mirrorKeep";
 export { planMirror } from "./mirrorPlan";
 export { nameKey } from "./names";
 export { rowsInWeek } from "./weekPlan";

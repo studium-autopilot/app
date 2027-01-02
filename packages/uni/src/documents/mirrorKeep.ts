@@ -13,7 +13,7 @@ import { annotatedName, nameKey, uniqueName } from "./names";
 
 /**
  * The annotated files this device put on the server, by document: the download the student wrote into, and its versions that went
- * up since the manifest was last written.
+ * up since the manifest was last written, oldest first.
  */
 export type MirrorMine = Readonly<Record<string, { versions: readonly string[]; downloadedAt: number }>>;
 
@@ -51,11 +51,29 @@ export interface MirrorKept {
 }
 
 /**
+ * What this device knows of its uploads, under the ids ILIAS has for the documents now: each push starts with this, so one
+ * document's versions are one list, in their order.
+ */
+export function underNewIds(
+  { mine, unnamed }: { mine: MirrorMine; unnamed: readonly MirrorUnnamed[] },
+  replaced: ReadonlyMap<string, string>,
+): { mine: MirrorMine; unnamed: readonly MirrorUnnamed[] } {
+  const now = (id: string) => replaced.get(id) ?? id;
+  return {
+    mine: Object.fromEntries(Object.entries(mine).map(([id, was]) => [now(id), was])),
+    unnamed: unnamed.map((one) => ({ ...one, file: { ...one.file, iliasId: now(one.file.iliasId) } })),
+  };
+}
+
+/**
  * True when `now` is the file the server has, written into further: its download is the one that version came from, and it still
  * holds something of the student's (a file without, from another device or a folder put back, is none that goes on).
  */
-function goesOn(mine: MirrorMine, there: ManifestFile, now: { downloadedAt: number | null; edited: boolean }): boolean {
-  const last = mine[there.iliasId];
+function goesOn(
+  last: MirrorMine[string] | undefined,
+  there: ManifestFile,
+  now: { downloadedAt: number | null; edited: boolean },
+): boolean {
   return (
     now.edited && last !== undefined && last.versions.includes(there.sha256) && last.downloadedAt === now.downloadedAt
   );
@@ -87,20 +105,23 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
   const within = withinMirrorLimit(entries);
   const up = new Map(within.filter((entry) => known.has(entry.sha256)).map((entry) => [entry.id, entry]));
   const named = new Set(server.map((file) => `${idOf(file)} ${file.sha256}`));
-  const isNamed = (file: ManifestFile) => named.has(`${idOf(file)} ${file.sha256}`);
-  // One the server's manifest names is up, also when a push that ran out of time hasn't asked for it yet.
-  const arrived = input.unnamed.filter(
-    ({ file }) => (known.has(file.sha256) || isNamed(file)) && !gone.has(file.sha256),
+  const unnamed = input.unnamed.filter(
+    ({ file }) => known.has(file.sha256) && !gone.has(file.sha256) && !named.has(`${idOf(file)} ${file.sha256}`),
   );
-  // While this device can't show a file, the last version it put up stands for it, also when the manifest that names it arrived
-  // without its answer: the ones before it are no later than that one.
+  // While this device can't show a file, the last version it put up stands for it: an upload no manifest names yet, or the one the
+  // manifest names when that is the later of the two (its answer got lost, or the time ran out while the blobs were asked for).
+  const age = (file: ManifestFile) => mine[idOf(file)]?.versions.indexOf(file.sha256) ?? -1;
   const last = new Map<string, MirrorUnnamed>();
-  for (const one of arrived) {
+  for (const one of unnamed) {
     const id = idOf(one.file);
     if (!up.has(id) && !deleted.has(id)) last.set(id, one);
   }
+  for (const file of server) {
+    const one = last.get(idOf(file));
+    if (one && !file.kept && !gone.has(file.sha256) && age(file) > age(one.file))
+      last.set(idOf(file), { file, downloadedAt: mine[idOf(file)]?.downloadedAt ?? one.downloadedAt });
+  }
   const others: ManifestFile[] = [...last.values()].map((one) => one.file);
-  const unnamed = arrived.filter(({ file }) => !isNamed(file));
   const dropped = new Set<string>();
   for (const there of [...server, ...unnamed.map((one) => one.file)]) {
     const id = idOf(there);
@@ -115,7 +136,7 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
     if (gone.has(there.sha256) || (entry?.sha256 ?? waiting?.file.sha256) === there.sha256) continue;
     if (there.kept) others.push(there);
     else if (!now) others.push(there);
-    else if (!there.edited || goesOn(mine, there, now)) dropped.add(there.sha256);
+    else if (!there.edited || goesOn(mine[id], there, now)) dropped.add(there.sha256);
     else others.push({ ...there, kept: true });
   }
   const files = placed([...up.values()].map(manifestFile), others);
@@ -153,7 +174,6 @@ export interface MirrorSettled {
   entries: readonly MirrorEntry[];
   known: ReadonlySet<string>;
   deleted: MirrorKeepInput["deleted"];
-  replaced: MirrorKeepInput["replaced"];
   /** The uploads this manifest doesn't settle: their versions are still this device's. */
   open: readonly MirrorUnnamed[];
 }
@@ -162,21 +182,20 @@ export interface MirrorSettled {
  * `MirrorMine` once the manifest for these entries is up; what it says of files that can't be read now stays. Of a deleted file
  * nothing does: after a restored backup it would take along what came later.
  */
-export function mineAfter(mine: MirrorMine, { entries, known, deleted, replaced, open }: MirrorSettled): MirrorMine {
+export function mineAfter(mine: MirrorMine, { entries, known, deleted, open }: MirrorSettled): MirrorMine {
   const waits = new Set(open.map(({ file }) => `${file.iliasId} ${file.sha256}`));
-  const next = { ...mine };
+  const settled = new Map(withinMirrorLimit(entries).flatMap((one) => (known.has(one.sha256) ? [[one.id, one]] : [])));
+  const next: Record<string, MirrorMine[string]> = {};
   for (const [id, { versions, downloadedAt }] of Object.entries(mine)) {
-    if (!deleted.has(replaced.get(id) ?? id)) continue;
+    const now = settled.get(id);
     const left = versions.filter((sha) => waits.has(`${id} ${sha}`));
-    if (left.length) next[id] = { versions: left, downloadedAt };
-    else delete next[id];
+    if (!now && !deleted.has(id)) next[id] = { versions, downloadedAt };
+    else if (left.length && (!now || (now.edited && now.downloadedAt === downloadedAt)))
+      next[id] = { versions: left, downloadedAt };
   }
-  for (const { id, sha256, downloadedAt, edited } of withinMirrorLimit(entries)) {
-    if (!known.has(sha256)) continue;
-    const before = mine[id]?.downloadedAt === downloadedAt ? mine[id].versions : [];
-    const left = before.filter((sha) => sha !== sha256 && waits.has(`${id} ${sha}`));
+  for (const { id, sha256, downloadedAt, edited } of settled.values()) {
+    const left = (next[id]?.versions ?? []).filter((sha) => sha !== sha256);
     if (edited) next[id] = { versions: [...left, sha256], downloadedAt };
-    else delete next[id];
   }
   return next;
 }

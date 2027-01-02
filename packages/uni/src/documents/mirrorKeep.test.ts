@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepOnServer, mineAfter, mineBefore, notNamed, type MirrorKeepInput } from "./mirrorKeep";
+import { keepOnServer, mineAfter, mineBefore, notNamed, underNewIds, type MirrorKeepInput } from "./mirrorKeep";
 import { manifestFile, MIRROR_MAX_BYTES, type ManifestFile, type MirrorEntry } from "./mirrorManifest";
 
 const sha = (c: string) => c.repeat(64);
@@ -181,7 +181,8 @@ describe("what stays on the student's server", () => {
     });
 
     const annotated = there(entry("1", sha("b"), { ilias: sha("a") }));
-    const mine = { 1: { versions: [sha("b")], downloadedAt: 1 } };
+    const was = { mine: { 1: { versions: [sha("b")], downloadedAt: 1 } }, unnamed: [] };
+    const { mine } = underNewIds(was, replaced);
     expect(keep({ server: [annotated], entries: [fresh], replaced, mine }).files).toEqual([
       ["S100/1.pdf", "c", false],
       ["S100/1 (mit Notizen).pdf", "b", true],
@@ -219,10 +220,31 @@ describe("what stays on the student's server", () => {
       files: [["S100/1.pdf", "d", false]],
       drops: [sha("c")],
     });
-    // Also when the time ran out before the server was asked for that one.
-    expect(settle({ server: [there(third)], unnamed: both, known: new Set([sha("c")]) }).files).toEqual([
-      ["S100/1.pdf", "d", false],
-    ]);
+    // Also when the time ran out before the server was asked for that one, or right after it.
+    for (const waiting of [both, unnamed])
+      expect(settle({ server: [there(third)], unnamed: waiting, known: new Set([sha("c")]) })).toMatchObject({
+        files: [["S100/1.pdf", "d", false]],
+        drops: [sha("c")],
+      });
+  });
+
+  it("keeps the order of a file's versions when ILIAS gives it a new id between them", () => {
+    const replaced = new Map([["1", "2"]]);
+    const first = entry("1", sha("b"), { ilias: sha("a") });
+    const second = entry("1", sha("c"), { ilias: sha("a") });
+    const third = entry("2", sha("d"), { path: first.path, ilias: sha("a") });
+    const unnamed = [{ file: there(second), downloadedAt: 1 }];
+    const before = underNewIds({ mine: mineBefore({}, [first, second]), unnamed }, replaced);
+    const mine = mineBefore(before.mine, [third]);
+    expect(mine).toEqual({ 2: { versions: [sha("b"), sha("c"), sha("d")], downloadedAt: 1 } });
+    // Out of reach: the one that went up under the new id is the later one, whichever of the two the manifest names.
+    const known = new Set([sha("b"), sha("c"), sha("d")]);
+    const late = { server: [there(second)], unnamed: [{ file: there(third), downloadedAt: 1 }] };
+    for (const input of [late, { server: [there(third)], unnamed: before.unnamed }])
+      expect(keep({ ...input, known, replaced, mine })).toMatchObject({
+        files: [["S100/1.pdf", "d", false]],
+        drops: [sha("c")],
+      });
   });
 
   it("knows an upload for this device's until it is settled, and forgets a deleted file's versions then", () => {
@@ -231,12 +253,14 @@ describe("what stays on the student's server", () => {
     const both = mineBefore({}, [first, second]);
     const known = new Set([sha("c")]);
     const open = [{ file: there(first), downloadedAt: 1 }];
-    const settled = { entries: [second], known, deleted: new Map(), replaced: new Map(), open };
+    const settled = { entries: [second], known, deleted: new Map(), open };
     expect(mineAfter(both, settled)).toEqual(both);
     expect(mineAfter(both, { ...settled, open: [] })[1]?.versions).toEqual([sha("c")]);
-    const gone = { ...settled, entries: [], deleted: new Map([["2", 1]]), replaced: new Map([["1", "2"]]) };
+    const gone = { ...settled, entries: [], deleted: new Map([["1", 1]]) };
     expect(mineAfter(both, gone)).toEqual({ 1: { versions: [sha("b")], downloadedAt: 1 } });
     expect(mineAfter(both, { ...gone, open: [] })).toEqual({});
+    // What the student undid is no version of what they write next.
+    expect(mineAfter(both, { ...settled, entries: [entry("1", sha("c"))] })).toEqual({});
   });
 
   it("tells every document whose bytes are up or on their way without the manifest naming it", () => {
@@ -281,7 +305,6 @@ describe("what stays on the student's server", () => {
         entries,
         known: new Set([sha("a"), sha("e")]),
         deleted: new Map(),
-        replaced: new Map(),
         open: [],
       }),
     ).toEqual({
