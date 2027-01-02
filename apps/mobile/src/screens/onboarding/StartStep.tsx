@@ -1,10 +1,10 @@
 import {
   degreeOf,
   nextSemester,
+  parseSemesterName,
   programmeOf,
   semesterOfDate,
   studySemesterNumber,
-  studyYears,
   type SemesterName,
 } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
@@ -14,6 +14,26 @@ import { useSnapshotSelector } from "../../state/store";
 import { Button, RADIUS, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { olderPoNote, studyStartChoices } from "../settings/profileChoices";
+
+/**
+ * The study starts as a table of study years, newest first: the winter semester on the left and the summer semester that
+ * follows it on the right, as a student counts ("angefangen im Winter 2024"). A study year whose other half lies outside the
+ * choices has an empty cell there.
+ */
+function studyYears(
+  choices: readonly SemesterName[],
+): { winter: SemesterName | null; summer: SemesterName | null }[] {
+  const years = new Map<number, { winter: SemesterName | null; summer: SemesterName | null }>();
+  for (const name of choices) {
+    const id = parseSemesterName(name);
+    if (!id) continue;
+    // A summer semester belongs to the study year that began the October before.
+    const year = id.term === "winter" ? id.year : id.year - 1;
+    const row = years.get(year) ?? { winter: null, summer: null };
+    years.set(year, id.term === "winter" ? { ...row, winter: name } : { ...row, summer: name });
+  }
+  return [...years.entries()].sort(([a], [b]) => b - a).map(([, row]) => row);
+}
 
 /**
  * The study starts as a table of study years (`studyYears`): winter semesters on the left, the summer semester after each on

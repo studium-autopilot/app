@@ -1,5 +1,4 @@
 import {
-  catalogOf,
   choosesThesisPart,
   chosenTrack,
   headedDegree,

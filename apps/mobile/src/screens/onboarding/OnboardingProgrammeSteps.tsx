@@ -1,7 +1,5 @@
 import {
-  degreeOf,
   familyOf,
-  nextSemester,
   poChoices,
   programmeFamilies,
   PROGRAMMES,

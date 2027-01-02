@@ -1,5 +1,5 @@
 /** Journey definitions (onboardingToday) for scripts/journeys.mjs. */
-import { aria, byHand, expect, inView, IPHONE, MENU, monday, next, showAll, tab, tap } from "../journeys-args.mjs";
+import { aria, byHand, expect, inView, IPHONE, MENU, monday, showAll, tab, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
   // Termine, Prüfungen
