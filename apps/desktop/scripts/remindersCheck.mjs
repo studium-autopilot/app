@@ -79,21 +79,33 @@ const CASES = [
   ["missed for more than a day", "done", { after: 24 * HOUR, notes: OFF }],
 ];
 
+/** A new plan against the one Windows holds: what goes in and out, and in which order. */
+const EXCHANGES = [
+  ["a changed reminder is never missing", "+new -old", { add: ["new"], remove: ["old"] }],
+  [
+    "one Windows refuses holds up no other",
+    "+a +b -c -d failed",
+    { add: ["a", "refused", "b"], remove: ["c", "refused too", "d"] },
+  ],
+];
+
 /** Throws with the cases that came out otherwise. */
 export function checkReminders(exe = REMINDERS_EXE) {
-  const input = CASES.map(([, , { after, waiting = false, listed = false, notes = [] }]) => ({
+  const settled = CASES.map(([, , { after, waiting = false, listed = false, notes = [] }]) => ({
     reminder: { tag: "t", at: DUE, late: [{ until: DUE + 24 * HOUR, title: "", body: "" }] },
     now: DUE + after,
     waiting,
     listed,
     notes: notes.map(([minutes, what]) => ({ time: DUE + minutes * MINUTE, what })),
   }));
+  const input = [...settled, ...EXCHANGES.map(([, , exchange]) => exchange)];
+  const all = [...CASES, ...EXCHANGES];
   const result = spawnSync(exe, ["check"], { input: JSON.stringify(input), encoding: "utf8" });
   if (result.status !== 0) throw new Error(`reminders.exe: ${result.error?.message ?? result.stderr}`);
   const outcomes = result.stdout.trim().split(/\r?\n/);
-  const wrong = CASES.flatMap(([what, expected], i) =>
+  const wrong = all.flatMap(([what, expected], i) =>
     outcomes[i] === expected ? [] : [`${what}: ${outcomes[i]}, not ${expected}`],
   );
   if (wrong.length > 0) throw new Error(`reminders.exe settles wrongly:\n  ${wrong.join("\n  ")}`);
-  return CASES.length;
+  return all.length;
 }
