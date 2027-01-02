@@ -150,6 +150,7 @@ export const RIVER = {
   towerRoof: "#6d463c",
   quay: "#b9a88e",
   quayEdge: "#efe6d4",
+  gardenWall: "#c3b59b",
   nearBark: "#5d4d44",
   barkLight: "#cfc3ae",
   stone: "#c7a983",
