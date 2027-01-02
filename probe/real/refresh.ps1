@@ -41,6 +41,26 @@ if ($What -eq 'act') {
   '--- click on news after the app quit'; Open-App '/'; Drive present '/einstellungen/mitteilungen'; Start-Sleep 5; "app runs: $([bool](Runs))"
   foreach ($k in 0x5B, 0x4E) { [Hand]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; foreach ($k in 0x4E, 0x5B) { [Hand]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep 5; Shot 'news'
   [void][Hand]::SetCursorPos(790, 275); Start-Sleep -Milliseconds 500; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 25; Shot 'news-clicked'; "app runs: $([bool](Runs))"
+} elseif ($What -eq 'review') {
+  function Windows-Of { $now = @(Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue | % Id); if ($now) { [Hand]::Visible([int[]]$now) } else { '' } }
+  function Wait-Window { $t = Get-Date; while (-not (Windows-Of) -and ((Get-Date) - $t).TotalSeconds -lt 30) { Start-Sleep -Milliseconds 50 } }
+  function Close-It { Runs | ? { $_.MainWindowHandle -ne 0 } | % { [void]$_.CloseMainWindow() } }
+  function End-All { Runs | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process reminders -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
+  function Centre { foreach ($k in 0x5B, 0x4E) { [Hand]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; foreach ($k in 0x4E, 0x5B) { [Hand]::keybd_event($k, 0, 2, [IntPtr]::Zero) } }
+  function Press { [void][Hand]::SetCursorPos(790, 275); Start-Sleep -Milliseconds 100; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
+  '--- A: the student closes the app while reminders.exe works and starts it again at once'
+  foreach ($try in 1..6) { [void][Start]::App($id, ''); Wait-Window; $n = 0; while (-not (Get-Process reminders -ErrorAction SilentlyContinue) -and $n++ -lt 200) { Start-Sleep -Milliseconds 20 }
+    Close-It; $n = 0; while ((Windows-Of) -and $n++ -lt 200) { Start-Sleep -Milliseconds 10 }; "try ${try}: reminders.exe runs $([bool](Get-Process reminders -ErrorAction SilentlyContinue)), app runs $([bool](Runs))"; [void][Start]::App($id, '')
+    foreach ($s in 1..4) { Start-Sleep 2; "  after $($s * 2) s windows [$(Windows-Of)]" }; if ($try -eq 1) { Shot 'again-after-close' }; End-All }
+  '--- B: the same, reminders.exe held back for 4 s by another run of itself'
+  $mutex = New-Object Threading.Mutex $false, 'Local\StudiumAutopilotReminders'
+  foreach ($try in 1..2) { [void]$mutex.WaitOne(20000); [void][Start]::App($id, ''); Wait-Window; Start-Sleep 3; Close-It; $n = 0; while ((Windows-Of) -and $n++ -lt 200) { Start-Sleep -Milliseconds 10 }; Start-Sleep -Milliseconds 500; "try ${try}: app runs without a window: $([bool](Runs))"; [void][Start]::App($id, ''); Start-Sleep 3; $mutex.ReleaseMutex()
+    "  after 3 s windows [$(Windows-Of)]"; Shot "again-held-$try"; Start-Sleep 7; "  after 10 s windows [$(Windows-Of)], app runs $([bool](Runs))"; End-All }
+  '--- C: click on a notification while the app is open'
+  foreach ($try in 1..3) { Open-App '/'; Drive tell '/einstellungen/mitteilungen'; Start-Sleep 9; Centre; Start-Sleep 4; if ($try -eq 1) { Shot 'live' }; Press; Start-Sleep 6; if ($try -eq 1) { Shot 'live-clicked' }; Drive where; Drive quit; Start-Sleep 6; End-All }
+  '--- D: click on a notification at a moment of a refresh without a window'
+  foreach ($wait in 200, 600, 1000, 1200, 1400, 1700) { Open-App '/' | Out-Null; Drive present '/einstellungen/mitteilungen' | Out-Null; Start-Sleep 7; Set-Content $stamp 0 -NoNewline; Centre; Start-Sleep 4; [Hand]::RunTask(); $n = 0; while (-not (Runs) -and $n++ -lt 500) { Start-Sleep -Milliseconds 20 }
+    $hidden = @(Runs | Sort-Object StartTime | % Id)[0]; Start-Sleep -Milliseconds $wait; $there = [bool](Runs); Press; Start-Sleep 14; "clicked $wait ms after its start, app ran: $there, the same app: $(@(Runs | % Id) -contains $hidden), windows [$(Windows-Of)]"; Shot "click-$wait"; End-All }
 } else {
   if ($What -eq 'never') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name Disabled -Value 1 -Type DWord; foreach ($n in 'DisabledByUser', 'SleepDisabled') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name $n -Value 1 -Type DWord }; 'set to Never, as the switch in Windows writes it' }
   Set-Content $stamp 0 -NoNewline; "$(Time) waiting for Windows"; $t = Get-Date

@@ -156,7 +156,7 @@ jobs:
     needs: refreshbuild
     strategy:
       fail-fast: false
-      matrix: { include: [{ what: act, os: windows-2025 }, { what: timed, os: windows-11-arm }, { what: never, os: windows-11-arm }] }
+      matrix: { include: [{ what: act, os: windows-2025 }, { what: timed, os: windows-11-arm }, { what: never, os: windows-11-arm }, { what: review, os: windows-2025 }] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     steps:
