@@ -1,6 +1,6 @@
 /**
  * The janitor (design §3), run by the Worker's crons within a budget it is given: D1 statements (an invocation's queries are
- * limited, about 50 on the free plan) and rows written (the relay's day budget, which the connector must never pay for). It stops
+ * limited, 1,000 on the free plan) and rows written (the relay's day budget, which the connector must never pay for). It stops
  * before a step that could pass either and goes on at its next run.
  * - Joins whose 10 minutes passed: their wrapped key, lookup and deadline are cleared, at most 100 a run (one statement).
  * - Claims abandoned for 10 minutes, found by the partial index of pending rows (never a scan of every file), each released as
@@ -8,9 +8,10 @@
  * - Devices unseen for 90 days are removed (the last one takes its space), and spaces that had one device for 7 days are deleted
  *   (reason `expired`: the device keeps everything and offers "Neu einrichten"), as are spaces of class `open` alone for 24 hours
  *   or 14 days without a PUT (`OPEN`), found by the same select: a pool anyone can draw from gives its places back soon.
- * Every run does all four: a run's budget removes three spaces that were alone (fewer whose devices went unseen), so the 25 runs
- * of a day remove 75, more than the day's 50 creations, which may all end alone 7 days later: at the relay's scale a space goes
- * within the 24 hours after it falls due, which the privacy policy's two days rest on (docs/relay.md › Retention).
+ * Every run does all four within one budget: it removes at most seven spaces that were alone, 175 in a day's 25 runs, and fewer
+ * when claims, unseen devices or spaces with many files take their part of it. A full day of creations (50 attested, 100 `open`),
+ * all left alone with a day's uploads each, goes within a day (the Worker's `relayCleanup.test.ts`); the privacy policy's "in der
+ * Regel" two days rest on that (docs/relay.md › Retention).
  */
 import { addDays } from "@studium-autopilot/core";
 import { today, type RelayDeps } from "./deps";

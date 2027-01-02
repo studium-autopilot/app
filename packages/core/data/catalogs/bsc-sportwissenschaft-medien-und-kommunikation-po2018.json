@@ -1,0 +1,839 @@
+{
+  "id": "bsc-sportwissenschaft-medien-und-kommunikation-po2018",
+  "programme": "B.Sc. Sportwissenschaft mit dem Profil Medien und Kommunikation",
+  "university": "Universität Tübingen",
+  "department": "sportwissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Sportwissenschaft, Allgemeiner und Besonderer Teil (AmtlBek 16/2018, S. 614-639)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Sportwissenschaft B.Sc. (Stand 11.07.2018)",
+      "url": "https://uni-tuebingen.de/de/61437"
+    },
+    {
+      "id": "mhbMedien",
+      "title": "Modulhandbuch B.A. Medienwissenschaft 2016",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/philosophie-rhetorik-medien/institut-fuer-medienwissenschaft/studium/studiengaenge/ba-medienwissenschaft-ab-2016/ba-medienwissenschaft-hf/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPW-BS18-1",
+      "title": "Individualsportarten und Sommerexkursionen I",
+      "titleEn": "Individualsportarten und Sommerexkursionen I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-2",
+      "title": "Individualsportarten und Sommerexkursionen II",
+      "titleEn": "Individualsportarten und Sommerexkursionen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-3",
+      "title": "Mannschaftssportarten und Winterexkursionen I",
+      "titleEn": "Mannschaftssportarten und Winterexkursionen I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-4",
+      "title": "Mannschaftssportarten und Winterexkursionen II",
+      "titleEn": "Mannschaftssportarten und Winterexkursionen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-5",
+      "title": "Grundlagen der Sportwissenschaft",
+      "titleEn": "Grundlagen der Sportwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-6",
+      "title": "Forschungsmethoden der Sportwissenschaft",
+      "titleEn": "Forschungsmethoden der Sportwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-7",
+      "title": "Sport konzipieren, organisieren und evaluieren",
+      "titleEn": "Sport konzipieren, organisieren und evaluieren",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-8",
+      "title": "Geistes- und sozialwissenschaftliche Grundlagen",
+      "titleEn": "Geistes- und sozialwissenschaftliche Grundlagen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-9",
+      "title": "Naturwissenschaftliche Grundlagen I",
+      "titleEn": "Naturwissenschaftliche Grundlagen I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (3 × 60 Min.), nur insgesamt bestehbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-10",
+      "title": "Naturwissenschaftliche Grundlagen II",
+      "titleEn": "Naturwissenschaftliche Grundlagen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (3 × 60 Min.), nur insgesamt bestehbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-11_MK 1",
+      "title": "Grundlagen Medien und Kommunikation",
+      "titleEn": "Grundlagen Medien und Kommunikation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-11_MK 2",
+      "title": "Vertiefung Medien und Kommunikation",
+      "titleEn": "Vertiefung Medien und Kommunikation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-11_MK 3",
+      "title": "Berufsfeldpraktikum Medien und Kommunikation",
+      "titleEn": "Berufsfeldpraktikum Medien und Kommunikation",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-11_MK 4",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-G1",
+      "title": "Einführung in die Medienwissenschaft",
+      "titleEn": "Einführung in die Medienwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) zur Vorlesung; Studienleistungen im Tutorium/Seminar und im Seminar oder der Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-G2",
+      "title": "Einführung in die Methoden der Medienforschung",
+      "titleEn": "Einführung in die Methoden der Medienforschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit (90 Min.) zur Vorlesung/zum Seminar; Studienleistung im Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-G3",
+      "title": "Medienwandel und Medienkonvergenz",
+      "titleEn": "Medienwandel und Medienkonvergenz",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Werkstück",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-12_MeWi 4",
+      "title": "Medienforschung und Medienpraxis",
+      "titleEn": "Medienforschung und Medienpraxis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-12_MeWi 5",
+      "title": "Praxismodul Medienwissenschaft",
+      "titleEn": "Praxismodul Medienwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-13",
+      "title": "Informationstechnologien und Fremdsprachenkompetenzen",
+      "titleEn": "Informationstechnologien und Fremdsprachenkompetenzen",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS18-14",
+      "title": "Studium Professionale",
+      "titleEn": "Studium Professionale",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung (unbenotet)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Sportwissenschaft mit dem Profil Medien und Kommunikation"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "practice",
+          "name": "Fachdidaktik der Sportarten",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BS18-1",
+              "SPW-BS18-2",
+              "SPW-BS18-3",
+              "SPW-BS18-4"
+            ]
+          }
+        },
+        {
+          "id": "foundations",
+          "name": "Sportwissenschaftliche Grundlagen",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BS18-5",
+              "SPW-BS18-6",
+              "SPW-BS18-7",
+              "SPW-BS18-8",
+              "SPW-BS18-9",
+              "SPW-BS18-10"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Profilbereich Medien und Kommunikation",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BS18-11_MK 1",
+              "SPW-BS18-11_MK 2",
+              "SPW-BS18-11_MK 3",
+              "SPW-BS18-11_MK 4"
+            ]
+          }
+        },
+        {
+          "id": "supplement",
+          "name": "Ergänzungsbereich Medienwissenschaft",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEWB-G1",
+              "MEWB-G2",
+              "MEWB-G3",
+              "SPW-BS18-12_MeWi 4",
+              "SPW-BS18-12_MeWi 5"
+            ]
+          }
+        },
+        {
+          "id": "itLanguages",
+          "name": "Informationstechnologien und Fremdsprachen",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SPW-BS18-13"
+          }
+        },
+        {
+          "id": "professionale",
+          "name": "Studium Professionale",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SPW-BS18-14"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "practice",
+              "foundations",
+              "profile",
+              "supplement"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "SPW-BS18-5",
+          "MEWB-G1"
+        ],
+        "requiredEcts": 21,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "SPW-BS18-11_MK 4",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BS18-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BS18-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-BS18-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BS18-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BS18-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEWB-G1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BS18-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BS18-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BS18-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-BS18-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPW-BS18-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BS18-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BS18-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPW-BS18-11_MK 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEWB-G2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SPW-BS18-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SPW-BS18-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BS18-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-BS18-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SPW-BS18-11_MK 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BS18-11_MK 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MEWB-G3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SPW-BS18-12_MeWi 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPW-BS18-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPW-BS18-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SPW-BS18-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SPW-BS18-11_MK 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SPW-BS18-12_MeWi 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 8,
+          "code": "SPW-BS18-12_MeWi 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SPW-BS18-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 14,
+          "code": "SPW-BS18-11_MK 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SPW-BS18-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SPW-BS18-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "SPW-BS18-11_MK 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "SPW-BS18-11_MK 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BS18-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BS18-14"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry SPW-BS18- before the number the ordinance and the handbook print (Modul 5, 11_MK 1). No codePrefix: modules 1 to 14 are bare numbers, which would match any number in a course title."
+    },
+    {
+      "id": "praxismodul",
+      "modules": [
+        "SPW-BS18-12_MeWi 5"
+      ],
+      "note": "Praxismodul Medienwissenschaft is 12_MeWi 4 in the PO 2026 and 12_MeWi 5 in the PO 2018; each catalog keeps its own number."
+    },
+    {
+      "id": "g4",
+      "modules": [
+        "SPW-BS18-12_MeWi 4"
+      ],
+      "note": "The sport handbook refers to the Medienwissenschaft handbook for G4 II; exam and grading are from its 2016 edition (Klausur 90 Min., benotet)."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."
+    },
+    {
+      "id": "noAdditionalRule",
+      "modules": [],
+      "note": "Neither the AT nor the BT says anything about Zusatzleistungen, so the catalog sets no limit (null) and the regulations no rule."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The seminar Einführung in Arbeits- und Studientechniken (module 5) is required for the seminars of modules 6 and 7.",
+      "source": "MHB S. 17 f."
+    },
+    {
+      "note": "Exams of modules from Medienwissenschaft are graded and passed by that department's own rules, and withdrawn from by them (the rules' importedExams); retakes stay under this ordinance.",
+      "source": "AT § 16 Abs. 6, § 20 Abs. 4, § 27 Abs. 5, § 21 (AmtlBek 16/2018, S. 625, 627, 631)"
+    },
+    {
+      "note": "No semester is recommended for a stay abroad: the institute's Erasmus FAQ leaves it to the student's plan, from the 3rd on.",
+      "source": "IfS page FAQ zum Sport-Erasmus-Semester, question 3"
+    }
+  ]
+}
