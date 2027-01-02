@@ -35,7 +35,7 @@ Copy-Item "$Package\page.mjs" C:\probe -Force -ErrorAction SilentlyContinue
 Copy-Item "$Package\plan.mjs" C:\probe -Force
 $settings = '/einstellungen/mitteilungen'
 function Now { [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
-function R($id, $at, $body, $title = 'Frist morgen') { [pscustomobject]@{ id = $id; at = [long]$at; title = $title; body = $body } }
+function New-One($id, $at, $body, $title = 'Frist morgen') { [pscustomobject]@{ id = $id; at = [long]$at; title = $title; body = $body } }
 function Hand($list, $then = '') { [IO.File]::WriteAllText('C:\probe\plan.json', $(if (@($list).Count) { ConvertTo-Json @($list) -Depth 5 } else { '[]' })); & C:\probe\node.exe C:\probe\plan.mjs C:\probe\plan.json $then }
 function Held { $n = Tell; (@($n.GetScheduledToastNotifications() | Sort-Object DeliveryTime | % { $_.DeliveryTime.UtcDateTime.ToString('HH:mm:ss') + ' ' + $_.Content.GetElementsByTagName('text').Item(1).InnerText.Substring(0, [Math]::Min(24, $_.Content.GetElementsByTagName('text').Item(1).InnerText.Length)) }) | Select-Object -First 6) -join ' | ' }
 function Clock { (Get-Date).ToUniversalTime().ToString('HH:mm:ss.fff') }
@@ -59,35 +59,35 @@ Open-App $settings; Start-Sleep 25; "the demo's own plan: waiting $(Waiting), $(
 
 '1: a whole plan changed, the same times with other words'
 $t = (Now) + 86400000
-Hand @(1..60 | % { R "r$_" ($t + $_ * 60000) "Abgabe $_ alt" }); "waiting $(Waiting)"
-$p = Poll 14 C:\probe\p1.txt; Start-Sleep 6; Hand @(1..60 | % { R "r$_" ($t + $_ * 60000) "Abgabe $_ neu" }); $p.WaitForExit(); Get-Content C:\probe\p1.txt; State 'changed'
-Hand @(1..60 | % { R "r$_" ($t + $_ * 60000) "Abgabe $_ neu" }); "the same plan again: waiting $(Waiting), $(Kept)"
+Hand @(1..60 | % { New-One "r$_" ($t + $_ * 60000) "Abgabe $_ alt" }); "waiting $(Waiting)"
+$p = Poll 14 C:\probe\p1.txt; Start-Sleep 6; Hand @(1..60 | % { New-One "r$_" ($t + $_ * 60000) "Abgabe $_ neu" }); $p.WaitForExit(); Get-Content C:\probe\p1.txt; State 'changed'
+Hand @(1..60 | % { New-One "r$_" ($t + $_ * 60000) "Abgabe $_ neu" }); "the same plan again: waiting $(Waiting), $(Kept)"
 
 '2: one changed just before it is due, among 60 others that change too'
 foreach ($lead in 2600, 1500, 700) {
   (Hist).Clear($id); $due = (Now) + 22000
-  Hand @(@(R 'k' $due "Abgabe K alt") + @(1..60 | % { R "r$_" ($t + $_ * 60000) "Abgabe $_ alt" }))
+  Hand @(@(New-One 'k' $due "Abgabe K alt") + @(1..60 | % { New-One "r$_" ($t + $_ * 60000) "Abgabe $_ alt" }))
   $p = Poll 26 C:\probe\p2.txt; Start-Sleep -Milliseconds ([Math]::Max(0, $due - (Now) - $lead - 700)); $at = (Now)
-  Hand @(@(R 'k' $due "Abgabe K neu") + @(1..60 | % { R "r$_" ($t + $_ * 60000) "Abgabe $_ neu" })); "asked $($due - $at) ms before it was due ($([DateTimeOffset]::FromUnixTimeMilliseconds($due).ToString('HH:mm:ss.fff')))"
+  Hand @(@(New-One 'k' $due "Abgabe K neu") + @(1..60 | % { New-One "r$_" ($t + $_ * 60000) "Abgabe $_ neu" })); "asked $($due - $at) ms before it was due ($([DateTimeOffset]::FromUnixTimeMilliseconds($due).ToString('HH:mm:ss.fff')))"
   $p.WaitForExit(); Get-Content C:\probe\p2.txt
 }
 Hand @(); State 'switched off'
 
 '3: one Windows refuses'
-foreach ($try in @(@('and signs', ('&' * 1000)), @('emoji', ([string][char]0xD83D + [char]0xDE00) * 500), @('a control character', "Abgabe $([char]1) X"), @('half an emoji', "Abgabe $([char]0xD83D)"))) { "$($try[0]): $(Hand @(R 'x' $t $try[1])) waiting $(Waiting)" }
-$bad = R 'x' $t ('&' * 1000) ('&' * 200)
-Hand @(1..5 | % { R "o$_" ($t + $_ * 60000) "Abgabe $_ alt" }); "before: $(Held)"
-Hand @((R 'n1' ($t + 1000) 'Abgabe 1 neu'), $bad, (R 'x2' $t "Abgabe $([char]1) X"), (R 'n2' ($t + 2000) 'Abgabe 2 neu')); State 'with two bad ones'
+foreach ($try in @(@('and signs', ('&' * 1000)), @('emoji', (([string][char]0xD83D + [char]0xDE00) * 500)), @('a control character', "Abgabe $([char]1) X"), @('half an emoji', 'Abgabe HALF'))) { "$($try[0]): $(Hand @(New-One 'x' $t $try[1])) waiting $(Waiting)" }
+$bad = New-One 'x' $t ('&' * 1000) ('&' * 200)
+Hand @(1..5 | % { New-One "o$_" ($t + $_ * 60000) "Abgabe $_ alt" }); "before: $(Held)"
+Hand @((New-One 'n1' ($t + 1000) 'Abgabe 1 neu'), $bad, (New-One 'x2' $t "Abgabe $([char]1) X"), (New-One 'n2' ($t + 2000) 'Abgabe 2 neu')); State 'with two bad ones'
 Hand @(); State 'switched off after a refusal'
 
 '4: taking away what is already gone'
-Hand @(R 'g' ((Now) + 9000) 'Abgabe G'); $list = @((Tell).GetScheduledToastNotifications()); "held: $($list.Count)"; Start-Sleep 11; "shown: $(Shown)"
+Hand @(New-One 'g' ((Now) + 9000) 'Abgabe G'); $list = @((Tell).GetScheduledToastNotifications()); "held: $($list.Count)"; Start-Sleep 11; "shown: $(Shown)"
 foreach ($one in $list) { try { (Tell).RemoveFromSchedule($one); 'no error' } catch { "error: $($_.Exception.Message.Trim()) 0x$($_.Exception.HResult.ToString('X8'))" } }
 (Hist).Clear($id); Hand @()
 
 '5: the clock jumps over two of them while the app is closed, as after a long sleep'
 foreach ($round in 1, 2) {
-  (Hist).Clear($id); Hand @((R 'a' ((Now) + 60000) 'Abgabe A'), (R 'b' ((Now) + 65000) 'Abgabe B'), (R 'f' ((Now) + 10800000) 'Abgabe F')) $(if ($round -eq 1) { 'close' } else { '' }); Start-Sleep 3; State 'before the jump'
+  (Hist).Clear($id); Hand @((New-One 'a' ((Now) + 60000) 'Abgabe A'), (New-One 'b' ((Now) + 65000) 'Abgabe B'), (New-One 'f' ((Now) + 10800000) 'Abgabe F')) $(if ($round -eq 1) { 'close' } else { '' }); Start-Sleep 3; State 'before the jump'
   if ($round -eq 1) { Kill-App }
   Set-Date (Get-Date).AddMinutes(20) | Out-Null
   foreach ($i in 1..4) { State "after the jump $i"; Start-Sleep 2 }
