@@ -195,7 +195,7 @@ describe("campusDirectory", () => {
     expect(ids(campusDirectory("msc-mathematik-po2026").contacts)).not.toContain("mathematik-mmp-studienfachberatung");
     // The coordinator sits in the C-Bau, not in the D-Bau with the advisers of B.Sc. and M.Sc. Physik.
     expect(
-      department("msc-astro-and-particle-physics-po2017", "-studienfachberatung").map((c) => c.address.street),
+      department("msc-astro-and-particle-physics-po2017", "-studienfachberatung").map((c) => c.address?.street),
     ).toEqual(["Auf der Morgenstelle 10"]);
     expect(ids(department("msc-physik-po2025", "-studienfachberatung"))).toEqual(["physik-studienfachberatung"]);
   });
