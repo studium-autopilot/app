@@ -7,6 +7,7 @@ import {
   bundledCatalog,
   examOverview,
   formsGesamtnote,
+  mayHaveExamDate,
   overallGrade,
   profileInCatalog,
   stateExamApplications,
@@ -32,7 +33,7 @@ vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
 import { emptyWeekText } from "../../../widgets/today";
 import { createStudyView, type StudyInput } from "../../services/studyView";
-import { elsewhereText, facultyExamines, planElsewhere } from "../model/planElsewhere";
+import { elsewhereText, planElsewhere } from "../model/planElsewhere";
 import { chipLabel } from "../dates/calendarModel";
 import { applicationAction, applyDay, withStateDates } from "../dates/ExamRow";
 import { examLabel } from "../model/moduleNames";
@@ -241,7 +242,7 @@ it("the widgets name the portal on a teaching day instead of calling it free", (
 });
 
 it("only what the faculty examines is looked up in its portal", () => {
-  const examined = medicine.modules.filter(facultyExamines).map((module) => module.code);
+  const examined = medicine.modules.filter((module) => mayHaveExamDate(module.assessment)).map((module) => module.code);
   expect(examined).toEqual(expect.arrayContaining(["HM-01", "HM-11", "HM-30"]));
   for (const code of ["HM-10", "HM-EH", "HM-KPD", "HM-FAM", "HM-PJ", "HM-BP1"]) expect(examined).not.toContain(code);
 });
