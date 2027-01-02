@@ -78,16 +78,15 @@ if ($What -eq 'act') {
     foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all)) { if ($w.Current.Name -notmatch '^Share') { continue }
       foreach ($e in $w.FindAll('Descendants', $all)) { if ($e.Current.Name -eq $name) { $r = $e.Current.BoundingRectangle; Press ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)); return "clicked $name in '$($w.Current.Name)'" } } }; "no $name in the share window" }
   New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. New documents of a module.'; Film; Open-App '/unterlagen/neu'; Drive state; Start-Sleep 3
-  Say 'Alle teilen: the share window of Windows has every file.'; Tap 'Alle teilen'; Start-Sleep 6; Shot '1-share-all'; Helper
-  Say 'Closed with Esc.'; Keys 0x1B; Start-Sleep 3; Helper
-  Say 'Again, and closed with a click beside it.'; Tap 'Alle teilen'; Start-Sleep 5; Press 60 420; Start-Sleep 3; Shot '2-clicked-beside'; Helper
-  Say 'Again, and closed with its X.'; Tap 'Alle teilen'; Start-Sleep 5; Pick 'Close'; Start-Sleep 3; Shot '3-closed'; Helper
-  Say 'Again, and a program picked.'; Tap 'Alle teilen'; Start-Sleep 5; Pick 'Notepad'; Start-Sleep 9; Shot '4-notepad'; Helper; Start-Sleep 20; Helper
-  Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-  '--- one file, one from outside the folder'; $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
-  Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 5; Shot '5-share-one'; Helper
-  '--- the app quits with the share window open'; Drive quit; Start-Sleep 5; Helper; "app runs: $([bool](Runs))"; Shot '6-after-quit'; Get-Process reminders -ErrorAction SilentlyContinue | Stop-Process -Force
-  Open-App '/unterlagen/neu'; Drive share 'file:///C:/Windows/win.ini'; Helper; End-Film
+  function Helpers { "helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count)" }
+  Say 'Alle teilen: the share window of Windows has every file.'; Tap 'Alle teilen'; Start-Sleep 7; Shot '1-share-all'; Helpers
+  Say 'Closed with its X.'; Press 751 118; Start-Sleep 3; Shot '2-closed'; Helpers
+  Say 'Again, and then a click in the app.'; Tap 'Alle teilen'; Start-Sleep 7; Press 900 60; Start-Sleep 3; Shot '3-click-in-the-app'; Helpers; Press 900 60; Start-Sleep 1
+  Say 'Shared again while that window is still open.'; Tap 'Alle teilen'; Start-Sleep 7; Shot '4-shared-again'; Helpers
+  Say 'A program picked.'; Press 704 388; Start-Sleep 9; Shot '5-program'; Helpers; Start-Sleep 15; Helpers; Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+  Say 'The app goes on.'; Press 300 15; Start-Sleep 2; Shot '6-app'
+  $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
+  Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 6; Shot '7-share-one'; Helpers; Press 751 118; Start-Sleep 2; Helpers; End-Film
 } elseif ($What -eq 'film') {
   $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; "screen $wide"
   Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
