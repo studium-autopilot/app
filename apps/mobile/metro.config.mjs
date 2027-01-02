@@ -15,6 +15,13 @@ const shim = (file) => join(here, "web-shims", file);
 
 const config = getDefaultConfig(here);
 config.resolver.assetExts.push("wasm");
+// On Windows a module runs when it is first needed, not with the script it came in: one import of Reanimated runs hundreds of them,
+// and before the first page none of those may hold it up. Phones have their code compiled beforehand and stay as they are.
+const transformOptions = config.transformer.getTransformOptions;
+config.transformer.getTransformOptions = async (entries, options, dependenciesOf) => {
+  const { transform, ...rest } = await transformOptions(entries, options, dependenciesOf);
+  return { ...rest, transform: { ...transform, inlineRequires: options.platform === "web" } };
+};
 // On web, Babel's react-native-web plugin has already turned `import { Alert } from "react-native"` into the file
 // `react-native-web/dist/exports/Alert`, and names it has no file for (ActionSheetIOS) into `react-native-web/dist/index`.
 const WEB_STAND_INS = {
