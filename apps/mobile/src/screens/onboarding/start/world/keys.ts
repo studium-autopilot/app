@@ -66,7 +66,7 @@ export function drawLoose(
     const column = day.x / PER_UNIT;
     const mine = column === held ? lift * (1 - 0.72 * down) : lift;
     const kind = kindOfDay(week, day.today, bare && join < 0.5);
-    const layers = layersOf(view.cam, y, mine);
+    const layers = layersOf(view.cam, x, y, mine);
     for (let layer = 0; layer < layers; layer++) {
       plane(canvas, view, (mine * layer) / layers, x, y);
       drawKey(canvas, paints, kind, "side", column, deep, join);
@@ -122,7 +122,7 @@ export function drawDays(
     drawLoose(canvas, week, paints, view, { x, y, deep, lift, join: 0, alpha: quiet, full: 0, there: 1 });
     return;
   }
-  const layers = layersOf(cam, y, lift);
+  const layers = layersOf(cam, x, y, lift);
   for (let layer = -1; layer <= layers; layer++) {
     plane(canvas, view, layer < 0 ? 0 : (lift * layer) / layers, x, y);
     canvas.drawPicture(ready[layer < 0 ? "shadow" : layer === layers ? "top" : "side"]);

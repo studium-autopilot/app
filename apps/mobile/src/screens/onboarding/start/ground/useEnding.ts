@@ -12,6 +12,7 @@ import { clearFor, fly, swoop, wait } from "../world/flights";
 import type { Road } from "../world/roadModel";
 import { closeShot, landed, shotOf, type Frame } from "../world/shots";
 import type { World } from "../world/useWorld";
+import { isThisWeek } from "../world/weeks";
 import { calm } from "./calm";
 import { NEWS } from "./completing";
 import { clear, pauses, weekSaid } from "./ending";
@@ -98,12 +99,13 @@ export function useEnding(input: Input) {
         return end(320);
       }
       wait(world, false);
+      const { today } = roads.measures;
       const read = () => heuteRoad(latest.current.own, latest.current.heute, roads.measures);
       let road = await settledRoad(read, signed ? 2 : 1);
       if (!live) return;
       let { news } = latest.current.heute.facts;
       const comes = roads.complete(road, news?.of ?? null);
-      setSaid(weekSaid(latest.current.heute, signed, holdsHours(road)));
+      setSaid(weekSaid(latest.current.heute, signed, isThisWeek(road, today) && holdsHours(road)));
       // By hand nothing comes that isn't there already: Heute is made at once, while the words are read.
       await pace.wait(comes ? COMES : news ? SHOWN : 0);
       if (!live) return;
@@ -154,7 +156,7 @@ export function useEnding(input: Input) {
       greets.value = withDelay(500, withSpring(1, { mass: 1, stiffness: 150, damping: 22 }));
       // It has landed before Heute's own greeting shows under it.
       settled.value = withDelay(360, withTiming(1, { duration: 640, easing: LAND }));
-      const lands = grid && road.dated;
+      const lands = grid && road.dated && isThisWeek(road, today);
       if (lands) {
         const tall = grid.height - 3;
         world.stretch.value = withTiming(tall / (road.depth * look.column), { duration: SWOOP, easing: LAND });
@@ -201,7 +203,7 @@ function placeOf(road: Road, news: News | null, column: number): { x: number; y:
   return box ? { x: (box.x + box.width / 2) / column, y: road.depth - (box.y + box.height / 2) / column } : null;
 }
 
-/** Whether anything with an hour lies in this week. */
+/** Whether anything with an hour lies in the week at the student's feet. */
 const holdsHours = (road: Road): boolean =>
   road.dated && road.weeks.some((week) => week.index === 0 && week.boxes.some((box) => box.look !== "empty"));
 

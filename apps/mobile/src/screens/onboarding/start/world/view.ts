@@ -111,11 +111,15 @@ export function waveAt(view: WorldView, index: number, late: number): number {
   return up * up * WAVE.high * view.swell;
 }
 
-/** A solid is its outline laid over itself, from the ground to its top: as many times as keep its side smooth at this size. */
-export function layersOf(cam: Camera, y: number, lift: number): number {
+/**
+ * A solid is its outline laid over itself, from the ground to its top: as many times as keep its side smooth at this size. A road to
+ * the side is seen slanting, so there each layer also lies further out than the one under it.
+ */
+export function layersOf(cam: Camera, x: number, y: number, lift: number): number {
   "worklet";
-  const at = project(cam, 0, y, 0);
-  const tall = lift * at.scale * Math.cos((cam.pitch * Math.PI) / 180);
+  const foot = project(cam, x, y, 0);
+  const top = project(cam, x, y, lift);
+  const tall = Math.hypot(top.x - foot.x, top.y - foot.y);
   // Close before the camera, and on an iPad, coarser steps would be seen as teeth along a slanting edge.
   return Math.max(1, Math.min(24, Math.ceil(tall / (tall > 16 ? 1.2 : 1.6))));
 }

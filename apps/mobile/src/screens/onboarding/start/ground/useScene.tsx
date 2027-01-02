@@ -1,4 +1,3 @@
-import { weekday } from "@studium-autopilot/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
@@ -19,6 +18,7 @@ import { before, shotOf, type Place, type Step } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
 import { warmRest } from "../world/warm";
+import { standsBefore } from "../world/weeks";
 import { calm } from "./calm";
 import { Covers, Greeting } from "./Covers";
 import { NamesPage } from "./NamesPage";
@@ -67,8 +67,7 @@ export function useScene(input: SceneInput): Scene {
   } = input;
   const calendar = useSnapshotSelector((s) => s.study.calendar);
   const { today } = useNow();
-  // On a weekend the coming week lies before the student, from its Monday on.
-  const column = weekday(today) > 5 ? 0 : weekday(today) - 1;
+  const column = standsBefore(calendar, today);
   const lane = own ? (own.semester - own.first) * LANE : 0;
   const words = foot + UNDER;
   const shot = useCallback(

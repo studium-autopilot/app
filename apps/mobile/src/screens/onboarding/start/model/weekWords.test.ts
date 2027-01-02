@@ -18,4 +18,11 @@ describe("what is said about a week of the road", () => {
     const exams = road().weeks.map((week) => ({ ...week, kind: "exam" as const }));
     expect(weekWords(exams, publishedCalendar(), TODAY).get(1)).toBe("Prüfungen, ab 16. November");
   });
+
+  it("says when the lectures begin where the road starts with a week to come", () => {
+    const today = "2027-03-10";
+    expect(weekWords(road({ today }).weeks, publishedCalendar(), today).get(0)).toBe(
+      "1. Vorlesungswoche, ab 12. April",
+    );
+  });
 });

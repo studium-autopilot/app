@@ -1,4 +1,4 @@
-import { planWeek, weekGrid, withShortCodes, type Timetable } from "@studium-autopilot/core";
+import { weekGrid, withShortCodes, type Timetable } from "@studium-autopilot/core";
 import { useMemo } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../../../state/store";
@@ -11,6 +11,7 @@ import type { Own } from "../model/useOwn";
 import { overBar, SIDE } from "../parts/place";
 import { Show } from "../parts/Show";
 import type { Frame } from "../world/shots";
+import { roadBegins } from "../world/weeks";
 
 /** The week's own title and days over its hours, and the card's padding, in points. */
 const HEAD = 62;
@@ -48,7 +49,7 @@ export function OwnWeek({
     const timetable =
       finished ?? (own.open && own.unsaid ? openWeek(source, own.profile).timetable : startWeek(source, own.profile));
     return withShortCodes(
-      weekGrid(timetable, calendar, planWeek(today).monday, { date: today, minute: 0 }),
+      weekGrid(timetable, calendar, roadBegins(calendar, today), { date: today, minute: 0 }),
       own.catalog,
     );
   }, [own, finished, published, calendar, today]);
