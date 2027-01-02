@@ -12,6 +12,7 @@ let pc = false;
 vi.mock("../../native/desktopPlatform", () => ({ desktopScreens: () => pc }));
 
 import type { FolderPick } from "./FolderStep";
+import { desktopFolderRow } from "../settings/storageText";
 import { StorageRow } from "./StorageRow";
 
 const row = (locked: boolean) =>
@@ -49,4 +50,13 @@ it("opens the folder dialog on Windows, but not while the sign-in runs or the do
   expect(pick).not.toHaveBeenCalled();
   press(false, false);
   expect(pick).toHaveBeenCalledOnce();
+});
+
+it("tells a student whose files are only in the cloud to go online, not to close files", () => {
+  const state = { kind: "ready", uri: "file:///D:/x#1", name: "D:\\OneDrive\\Studium Autopilot" } as const;
+  const { detail, warn } = desktopFolderRow(state, "cloud");
+  expect(warn).toBe(true);
+  expect(detail).toContain("nur in der Cloud");
+  expect(detail).toContain("Verbinde dich mit dem Internet");
+  expect(detail).not.toContain("Schließ");
 });

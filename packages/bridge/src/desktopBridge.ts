@@ -195,9 +195,10 @@ export interface DesktopFolderState {
 
 /**
  * How a pick ended: "picked" once everything is in the new folder; "same" and "cancelled" changed nothing; "refused" is a place the
- * documents can't go (the app's own folders, the folder in itself); "full" and "failed" left everything where it was.
+ * documents can't go (the app's own folders, the folder in itself); "full", "cloud" (a file Windows has only in the cloud
+ * couldn't be fetched) and "failed" left everything where it was.
  */
-export type DesktopFolderPick = "picked" | "same" | "cancelled" | "refused" | "full" | "failed";
+export type DesktopFolderPick = "picked" | "same" | "cancelled" | "refused" | "full" | "cloud" | "failed";
 
 /** The student's folder as a choice (`apps/desktop/src/main/files/home.ts`). The page never names a path: Windows' folder dialog does. */
 export interface DesktopFolder {
