@@ -1,10 +1,9 @@
 import { approvalTokenOf } from "@studium-autopilot/connector/client";
-import { getLinkingURL } from "expo-linking";
 import { Platform } from "react-native";
 import { CONNECTOR_ORIGIN } from "../src/services/connector/deps";
 import { launchUrlArgs } from "../src/runtime/launchUrl";
 import { replacedPath } from "../src/runtime/pages";
-import { holdStartLink, linkOfStart, routeOfLink } from "../src/runtime/startLink";
+import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
 
 /**
  * Links from outside the app (`studiumautopilot://…`) to a page that is gone land where it went (`replacedPath`). A debug
@@ -19,8 +18,7 @@ import { holdStartLink, linkOfStart, routeOfLink } from "../src/runtime/startLin
  * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md
  * the app) is held on every platform: its sheet is behind the same guards, and a lost one would leave the browser waiting.
  */
-export function redirectSystemPath({ path: asked, initial }: { path: string; initial: boolean }): string {
-  const path = initial && Platform.OS === "android" ? linkOfStart(asked, getLinkingURL()) : asked;
+export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   if (launchUrlArgs(path)) return "/";
   const approval = approvalRoute(path);
   if (approval !== null) {

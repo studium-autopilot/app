@@ -315,6 +315,8 @@ const config: ExpoConfig = {
     "./plugins/android/withBackupRules",
     // No http:// from the app, whatever a library's manifest asks (rule 10).
     "./plugins/android/withNoCleartext",
+    // A tap on a widget or a notification opens its page also after Android ended the app's process.
+    "./plugins/android/withNewestLink",
     "expo-router",
     "expo-status-bar",
     // The plugin writes the launch screen's colour only together with an image. The image is the icon's mark without its square,
