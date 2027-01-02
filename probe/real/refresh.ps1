@@ -28,6 +28,12 @@ $stamp = "$env:LOCALAPPDATA\Packages\$family\LocalCache\Roaming\Studium Autopilo
 function Watch-Run($seconds) { $t = Get-Date; while (-not (Runs) -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 50 }; "started: $([bool](Runs))"; $t = Get-Date; $seen = @(); $most = 0
   while (((Get-Date) - $t).TotalSeconds -lt $seconds) { $r = Runs; if (-not $r) { break }; $w = [Hand]::Visible([int[]]$r.Id); if ($w) { $seen += $w }; $m = ($r | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB; if ($m -gt $most) { $most = $m }; Start-Sleep -Milliseconds 500 }
   "$(Time) ran $([int]((Get-Date) - $t).TotalSeconds) s, windows seen: [$(($seen | Select-Object -Unique) -join ' ')], at most $([int]$most) MB, still runs: $([bool](Runs))" }
+function Say($t) { Set-Content C:\film\caption.txt $t; "$(Time) $t" }
+function Keys([byte[]]$k) { foreach ($x in $k) { [Hand]::keybd_event($x, 0, 0, [IntPtr]::Zero) }; [array]::Reverse($k); foreach ($x in $k) { [Hand]::keybd_event($x, 0, 2, [IntPtr]::Zero) } }
+function Press($x, $y) { [void][Hand]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 600; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
+function Clear-Desk { Get-Process wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process | ? MainWindowTitle -eq 'System Properties' | Stop-Process -Force -ErrorAction SilentlyContinue; Keys 0x5B, 0x4D }
+function Film { New-Item -ItemType Directory -Force C:\film | Out-Null; [void](Start-Process conhost.exe 'powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -WindowStyle Hidden); Start-Sleep 3 }
+function End-Film { New-Item C:\film\stop -ItemType File | Out-Null; Start-Sleep 2; "$(@(Get-ChildItem C:\film\*.jpg).Count) pictures"; tar -cf "$Out\film.tar" -C C:\film . }
 Open-App '/'; Drive state | Out-Null; Start-Sleep 5; "file after the first start: $(Test-Path $stamp)"; Drive quit; Start-Sleep 6; "app runs: $([bool](Runs))"
 if ($What -eq 'act') {
   '--- too early'; [Hand]::RunTask(); Start-Sleep 5; "started within the hour: $([bool](Runs))"
@@ -62,15 +68,29 @@ if ($What -eq 'act') {
   '--- D: click on a notification at a moment of a refresh without a window'
   foreach ($wait in 200, 600, 1000, 1200, 1400, 1700) { Open-App '/' | Out-Null; Drive present '/einstellungen/mitteilungen' | Out-Null; Start-Sleep 7; Set-Content $stamp 0 -NoNewline; Centre; Start-Sleep 4; [Hand]::RunTask(); $n = 0; while (-not (Runs) -and $n++ -lt 500) { Start-Sleep -Milliseconds 20 }
     $hidden = @(Runs | Sort-Object StartTime | % Id)[0]; Start-Sleep -Milliseconds $wait; $there = [bool](Runs); Press; Start-Sleep 14; "clicked $wait ms after its start, app ran: $there, the same app: $(@(Runs | % Id) -contains $hidden), windows [$(Windows-Of)]"; Shot "click-$wait"; End-All } }
+} elseif ($What -eq 'share') {
+  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  function Helper { "reminders.exe runs: $([bool](Get-Process reminders -ErrorAction SilentlyContinue))" }
+  # Clicks something in Windows' share window by its name.
+  function Pick($name) { $all = [Windows.Automation.Condition]::TrueCondition
+    foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all)) { if ($w.Current.Name -notmatch '^Share') { continue }
+      foreach ($e in $w.FindAll('Descendants', $all)) { if ($e.Current.Name -eq $name) { $r = $e.Current.BoundingRectangle; Press ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)); return "clicked $name in '$($w.Current.Name)'" } } }; "no $name in the share window" }
+  New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. New documents of a module.'; Film; Open-App '/unterlagen/neu'; Drive state; Start-Sleep 3
+  Say 'Alle teilen: the share window of Windows has every file.'; Drive click 'Alle teilen'; Start-Sleep 6; Shot '1-share-all'; Helper
+  Say 'Closed with Esc.'; Keys 0x1B; Start-Sleep 3; Helper
+  Say 'Again, and closed with a click beside it.'; Drive click 'Alle teilen'; Start-Sleep 5; Press 60 420; Start-Sleep 3; Shot '2-clicked-beside'; Helper
+  Say 'Again, and closed with its X.'; Drive click 'Alle teilen'; Start-Sleep 5; Pick 'Close'; Start-Sleep 3; Shot '3-closed'; Helper
+  Say 'Again, and a program picked.'; Drive click 'Alle teilen'; Start-Sleep 5; Pick 'Notepad'; Start-Sleep 9; Shot '4-notepad'; Helper; Start-Sleep 20; Helper
+  Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+  '--- one file, one from outside the folder'; $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
+  Say 'One file.'; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 5; Shot '5-share-one'; Helper
+  '--- the app quits with the share window open'; Drive quit; Start-Sleep 5; Helper; "app runs: $([bool](Runs))"; Shot '6-after-quit'; Get-Process reminders -ErrorAction SilentlyContinue | Stop-Process -Force
+  Open-App '/unterlagen/neu'; Drive share 'file:///C:/Windows/win.ini'; Helper; End-Film
 } elseif ($What -eq 'film') {
-  function Say($t) { Set-Content C:\film\caption.txt $t; "$(Time) $t" }
-  function Keys([byte[]]$k) { foreach ($x in $k) { [Hand]::keybd_event($x, 0, 0, [IntPtr]::Zero) }; [array]::Reverse($k); foreach ($x in $k) { [Hand]::keybd_event($x, 0, 2, [IntPtr]::Zero) } }
-  function Press($x, $y) { [void][Hand]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 600; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
   $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; "screen $wide"
   Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
   # A fresh Windows holds banners back ("Do not disturb"): its bell in the notification centre turns that off.
   Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-before'; Press ($wide - 112) 33; Start-Sleep 2; Press ($wide - 62) 33; Start-Sleep 2; Shot 'centre-after'; Keys 0x5B, 0x4E; Start-Sleep 2; Wipe
-  function Clear-Desk { Get-Process wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process | ? MainWindowTitle -eq 'System Properties' | Stop-Process -Force -ErrorAction SilentlyContinue; Keys 0x5B, 0x4D }
   New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. The app is open.'
   $camera = Start-Process conhost.exe 'powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -WindowStyle Hidden -PassThru; Start-Sleep 3
   Open-App '/einstellungen/mitteilungen'; Drive state | Out-Null; Start-Sleep 7

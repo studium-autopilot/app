@@ -5,6 +5,7 @@ $f = New-Object Windows.Forms.Form; $f.FormBorderStyle = 'None'; $f.TopMost = $t
 $f.SetBounds(8, $b.Height - 118, 600, 62)
 $l = New-Object Windows.Forms.Label; $l.Dock = 'Fill'; $l.ForeColor = 'White'; $l.Font = New-Object Drawing.Font 'Segoe UI', 11; $l.TextAlign = 'MiddleLeft'; $f.Controls.Add($l); $f.Show()
 while (-not (Test-Path C:\film\stop)) {
+  Stop-Process -Name wsl -Force -ErrorAction SilentlyContinue
   $n = @(Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue).Count
   $l.Text = "$(Get-Content C:\film\caption.txt -ErrorAction SilentlyContinue)`n$(Get-Date -Format HH:mm:ss)   Studium Autopilot: $(if ($n) { 'running' } else { 'not running' })"
   [Windows.Forms.Application]::DoEvents()
