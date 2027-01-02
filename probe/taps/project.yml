@@ -1,0 +1,35 @@
+# UI tests for the screenshot runs (scripts/mac-sim-run.sh): DriverTests runs a whole run's gestures (turn, tap, type, scroll,
+# drag) in one session; the one-gesture tests do one each. Built once per source state with build-for-testing on the Mac
+# (scripts/mac-shoot-unit.sh); Host is only there because a UI test bundle needs a target app.
+name: SARotator
+options:
+  bundleIdPrefix: io.github.pdotwalt.rotator
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+      TARGETED_DEVICE_FAMILY: "1,2"
+  RotatorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Host
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: Host
+schemes:
+  Rotator:
+    build:
+      targets:
+        Host: all
+        RotatorUITests: [test]
+    test:
+      targets: [RotatorUITests]
