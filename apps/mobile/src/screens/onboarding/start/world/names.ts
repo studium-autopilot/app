@@ -20,7 +20,7 @@ interface NameLine {
   x: number;
   /** The baseline over the key's near edge. */
   y: number;
-  font: "name" | "small" | "fine" | "degree" | "meta" | "label";
+  font: "large" | "small" | "fine" | "degree" | "meta" | "label";
 }
 
 export interface NameRow {
@@ -46,7 +46,7 @@ export interface NameList {
 
 /** Widths of text on the ground, in hundredths of a unit. */
 export interface Measure {
-  name: (text: string) => number;
+  large: (text: string) => number;
   small: (text: string) => number;
   fine: (text: string) => number;
   degree: (text: string) => number;
@@ -72,7 +72,7 @@ function evenly(text: string, count: number, of: (text: string) => number): stri
 
 /** From the largest to the smallest: the first way a name fits its key. */
 const WAYS = [
-  { font: "name", lines: 1, drop: 11, apart: 0 },
+  { font: "large", lines: 1, drop: 11, apart: 0 },
   { font: "small", lines: 1, drop: 9, apart: 0 },
   { font: "small", lines: 2, drop: 9, apart: 31 },
   { font: "fine", lines: 2, drop: 7, apart: 25 },
