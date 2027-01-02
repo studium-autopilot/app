@@ -115,12 +115,26 @@ describe("Android's lock-screen entries", () => {
 
   it("say what iPhone's lock screen says, and hold no module's name", () => {
     expect(lockNext[0]?.entries[0]?.props.items).toEqual([
-      { head: "Prüfung B110", countdown: "morgen, 10:00", stamp: "Di 10.11., 10:00", route: "/termine/exam%3Ab110" },
+      {
+        head: "Prüfung B110",
+        headLines: 1,
+        countdown: "morgen, 10:00",
+        stamp: "Di 10.11., 10:00",
+        route: "/termine/exam%3Ab110",
+      },
     ]);
     expect(lockClass[0]?.entries[0]?.props.items).toEqual([
       { title: "B110 · Vorlesung", when: "heute 10:15–11:45", room: "Kupferbau HS 25", changed: true },
     ]);
     expect(JSON.stringify([lockNext, lockClass, learn])).not.toContain("Unternehmensführung");
+  });
+
+  it("keep both lines of a longer central title, which tell two registrations apart", () => {
+    const due = [{ ...snapshot.due[0]!, title: "Prüfungsanmeldung Haupttermin WS 2026/27" }];
+    const lock = androidWidgets({ ...snapshot, due }, undefined, undefined, NONE).lockNext[0];
+    const item = lock?.entries[0]?.props.items[0];
+    expect(item).toMatchObject({ headLines: 2, head: expect.stringContaining("Haupttermin") });
+    expect(item?.countdown).toContain("in 2 Tagen");
   });
 
   it("move on when a session starts and ends", () => {

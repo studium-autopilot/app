@@ -45,7 +45,7 @@ export interface AndroidTimeline<P> {
 
 /** What the lock screen's rectangular widgets show (`NextDateWidget.tsx`, `NextClassWidget.tsx`), and the page a tap opens. */
 export interface LockNextProps {
-  items: Pick<DueItem, "head" | "countdown" | "stamp" | "route">[];
+  items: Pick<DueItem, "head" | "headLines" | "countdown" | "stamp" | "route">[];
   empty: string;
 }
 export interface LockClassProps {
@@ -75,7 +75,7 @@ const ALWAYS: PlacedSizes = {
   week: [{ width: 250, height: 250 }, SMALLEST_SIZES.large],
 };
 
-/** The room for a date's head on the lock screen: the narrowest widget there (`res/xml`) without its margins, one line. */
+/** The room for a date's head on the lock screen: the narrowest widget there (`res/xml`) without its margins. */
 const LOCK: WidgetSize = { width: 218, height: 68 };
 
 /** In whole dp, each size once. */
@@ -105,7 +105,13 @@ function set<P>(size: WidgetSize, timeline: readonly TimelineEntry<P>[], weekEnd
 const lockNext = ({ date, props }: TimelineEntry<NextProps>): TimelineEntry<LockNextProps> => ({
   date,
   props: {
-    items: props.items.map(({ head, countdown, stamp, route }) => ({ head, countdown, stamp, route })),
+    items: props.items.map(({ head, headLines, countdown, stamp, route }) => ({
+      head,
+      headLines,
+      countdown,
+      stamp,
+      route,
+    })),
     empty: props.empty,
   },
 });

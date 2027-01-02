@@ -14,7 +14,8 @@ class LockNextWidget : HomeWidget("lockNext", R.string.home_widget_next, R.strin
   override fun show(props: JSONObject, colours: JSONObject, title: String): Shown {
     val item = props.getJSONArray("items").optJSONObject(0)
       ?: return Shown(SmallBody.message(title, props.getString("empty"), colours), "/termine")
-    return Shown(lockBody(title, item.getString("head"), item.getString("countdown"), item.getString("stamp"), colours), item.getString("route"))
+    val body = lockBody(title, item.getString("head"), item.getString("countdown"), item.getString("stamp"), colours, item.getInt("headLines"))
+    return Shown(body, item.getString("route"))
   }
 }
 
@@ -28,7 +29,7 @@ class LockClassWidget : HomeWidget("lockClass", R.string.home_widget_class, R.st
   }
 }
 
-private fun lockBody(name: String, head: String, value: String, below: String, colours: JSONObject): SmallBody {
+private fun lockBody(name: String, head: String, value: String, below: String, colours: JSONObject, headLines: Int = 1): SmallBody {
   val text = colours.colour("text")
   val muted = colours.colour("muted")
   return SmallBody(
@@ -36,6 +37,7 @@ private fun lockBody(name: String, head: String, value: String, below: String, c
     dot = null,
     label = Line(name, muted),
     title = Line(head, text),
+    titleLines = headLines,
     titleSize = 20.0,
     value = Line(value, text),
     line = below.takeIf { it.isNotEmpty() }?.let { Line(it, muted) },
