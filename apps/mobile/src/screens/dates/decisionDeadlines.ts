@@ -8,6 +8,7 @@
  */
 import {
   addDays,
+  daysBetween,
   type Exam,
   type ExamOverview,
   type ExamProcedure,
@@ -22,6 +23,8 @@ export type DecisionDeadline =
 
 export interface DeadlineInput {
   overview: ExamOverview;
+  /** Every exam the data holds, past and done ones too (`allExams`): the overview no longer has a Staatsprüfung's written papers once they are over. */
+  exams: readonly Exam[];
   /** The exam rules of the exam's module: its part's in a degree made of parts (`moduleProcedureOf`). */
   procedureOf: (exam: Exam) => ExamProcedure | null;
   today: IsoDate;
@@ -31,10 +34,23 @@ export interface DeadlineInput {
   withdrawBy: (exam: Exam) => IsoDate | null;
 }
 
+/**
+ * A Staatsprüfung opens every March and September, and its oral part ends before the next one opens (Landesjustizprüfungsamt): what
+ * lies fewer days after its first paper is a later part of the same one.
+ */
+const SITTING_DAYS = 170;
+
+/** The first day of the Staatsprüfung that `day` belongs to, among all its `days`. */
+function sittingStart(days: readonly IsoDate[], day: IsoDate): IsoDate {
+  const upTo = [...days, day].filter((d) => d <= day).sort();
+  return upTo.reduce((first, d) => (daysBetween(first, d) < SITTING_DAYS ? first : d));
+}
+
 const lastDay = (window: Registration): IsoDate | undefined => window.closes ?? window.until;
 
 export function decisionDeadlines({
   overview,
+  exams: all,
   procedureOf,
   today,
   registered,
@@ -70,8 +86,9 @@ export function decisionDeadlines({
   const applications = exams.flatMap((exam) => {
     const rule = procedureOf(exam)?.disadvantage;
     const own = exam.moduleCode ? rule?.weeksBeforeOf?.[exam.moduleCode] : undefined;
-    // A state exam's papers are one exam: the weeks count from its first day, never again from the next paper's.
-    if (own !== undefined && exams.some((e) => e.moduleCode === exam.moduleCode && e.date < exam.date)) return [];
+    // A state exam's papers and its oral part are one exam: the weeks count from its first day, never again from a later one.
+    const days = all.filter((e) => e.moduleCode === exam.moduleCode).map((e) => e.date);
+    if (own !== undefined && sittingStart(days, exam.date) < exam.date) return [];
     const weeks = own ?? rule?.weeksBefore;
     const date = weeks ? addDays(exam.date, -7 * weeks) : null;
     return weeks && date && !exam.estimated && date >= today

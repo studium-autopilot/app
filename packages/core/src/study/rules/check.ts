@@ -21,6 +21,8 @@ function orientationIssues(catalog: ProgrammeCatalog, rule: OrientationRule, whe
       const facts = catalog.modules.find((m) => m.code === code);
       return total + (facts?.countsTowardDegree ? facts.ects : 0);
     }, 0);
+  const total = ectsOf(rule.modules);
+  if (total < rule.requiredEcts) issues.push(`${where}: its modules give ${total} of ${rule.requiredEcts} ECTS`);
   for (const group of rule.groups ?? []) {
     const outside = group.modules.filter((code) => !rule.modules.includes(code));
     if (outside.length > 0) issues.push(`${where} group: ${outside.join(", ")} not among its modules`);

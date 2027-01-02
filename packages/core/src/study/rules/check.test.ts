@@ -27,6 +27,14 @@ describe("catalogIssues", () => {
     expect(issues).toContain("economics: sum: duplicate block id");
   });
 
+  it("flags an Orientierungsprüfung that asks for more than its modules give", () => {
+    const economics = catalog.rules.economics as TrackRules;
+    const { orientation } = economics;
+    if (!orientation) throw new Error("no orientation");
+    const rules = { ...catalog.rules, economics: { ...economics, orientation: { ...orientation, requiredEcts: 400 } } };
+    expect(catalogIssues({ ...catalog, rules }).join()).toMatch(/orientation: its modules give \d+ of 400 ECTS/);
+  });
+
   it("bans : and + in a part catalog's track, source and gap ids", () => {
     const broken: ProgrammeCatalog = {
       ...NF_POINTS,

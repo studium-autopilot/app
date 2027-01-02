@@ -1,4 +1,5 @@
 import {
+  allExams,
   bundledCatalog,
   examOverview,
   moduleProcedureOf,
@@ -70,6 +71,7 @@ const deadlines = (modules: ModuleState[], today: string, without: string | null
   const registered = (e: Exam) => e.moduleStatus === "registered";
   return decisionDeadlines({
     overview: examOverview(data, today),
+    exams: allExams(data, today),
     procedureOf,
     today,
     registered,
@@ -150,6 +152,7 @@ describe("decisionDeadlines", () => {
     });
     const out = decisionDeadlines({
       overview: examOverview(data, "2026-12-10"),
+      exams: allExams(data, "2026-12-10"),
       procedureOf,
       today: "2026-12-10",
       registered: () => false,
@@ -160,17 +163,18 @@ describe("decisionDeadlines", () => {
 
   it("dates a law student's application four weeks before the Staatsprüfung, one before the faculty's exams", () => {
     const law = bundledCatalog("stex-rechtswissenschaft-po2019");
-    const row = (code: string, today = "2026-12-10") => {
+    const row = (code: string, today = "2026-12-10", days = ["2027-03-03", "2027-03-04"]) => {
       const data = {
         catalog: law,
         profile: { studyStart: "WS 2022/23", track: "winter", leaveSemesters: [] },
         calendar,
         modules: [{ code, status: "registered" }],
-        events: ["2027-03-03", "2027-03-04"].map((day) => ({ ...exam(code, day), id: day, source: "own" })),
+        events: days.map((day) => ({ ...exam(code, day), id: day, source: "own" })),
         eventStates: [],
       } as unknown as StudyData;
       return decisionDeadlines({
         overview: examOverview(data, today),
+        exams: allExams(data, today),
         procedureOf: (e) => moduleProcedureOf(law, e.moduleCode),
         today,
         registered: () => true,
@@ -181,5 +185,10 @@ describe("decisionDeadlines", () => {
     // Two papers, one application: the day after it is over, not due for the second paper.
     expect(row("StP", "2027-02-04")).toEqual([]);
     expect(row("OP GL")).toMatchObject([{ kind: "disadvantage", date: "2027-02-24", weeks: 1 }]);
+    // The oral part comes three months after the papers, when they are long over; the next Staatsprüfung, in September, asks anew.
+    const both = ["2027-03-03", "2027-03-04", "2027-06-21"];
+    for (const today of ["2027-02-04", "2027-03-04", "2027-03-20"]) expect(row("StP", today, both)).toEqual([]);
+    expect(row("StP", "2027-06-22", [...both, "2027-09-01", "2028-01-18"])).toMatchObject([{ date: "2027-08-04" }]);
+    expect(row("StP", "2027-09-02", [...both, "2027-09-01", "2028-01-18"])).toEqual([]);
   });
 });

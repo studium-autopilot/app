@@ -22,9 +22,11 @@ export const NOTES = {
     "A Staatsexamen has no ECTS: proofs counts the Leistungen its regulations ask for, one each. The total is the app's own count, " +
     "not an official number, and says nothing about admission to the state exam, which the Landesjustizprüfungsamt decides.",
   intermediateExam:
-    "The dates of orientation and intermediateExam are the last possible day, a repeat included. The regulations ask for the " +
+    "Unless a part was failed, the dates of orientation and intermediateExam are the last possible day, a repeat included. The regulations ask for the " +
     "Orientierungsprüfung by the end of study semester 2 and the Zwischenprüfung by the end of study semester 4, so tell the " +
-    "student that semester too where it ends before the date; after a failed part it can be the same day.",
+    "student that semester too where it ends before the date; after a failed part it can be the same day. The app doesn't know in " +
+    "which semester a part was failed and counts from the Studienplan or today: after a failed part never call the date the last " +
+    "possible day, say that it can be earlier and that the Prüfungsamt knows it.",
   noOverall:
     "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
     "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",

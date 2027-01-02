@@ -34,6 +34,8 @@ export interface OrientationStatus {
   due?: IsoDate;
   /** End of the deadline's study semester (leave semesters skipped). Semester periods are fixed, so this is never an estimate. */
   deadline: IsoDate;
+  /** `deadline` counts from a failed part whose semester the app doesn't know: failed earlier than assumed, it is an earlier day. */
+  assumed?: true;
   /**
    * Repeat exams written in the first four weeks of the next semester still count to the semester before (BRPO § 26 (6)),
    * which matters for a Nachholtermin right after the deadline.
@@ -223,7 +225,8 @@ function orientation(
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
   const met = ects >= rule.requiredEcts;
-  const deadline = endOf(met ? rule.deadlineStudySemester : lastSemester(data, rule, today));
+  const last = met ? { n: rule.deadlineStudySemester, assumed: false } : lastSemester(data, rule, today);
+  const deadline = endOf(last.n);
   return {
     kind: orientationKind(rule),
     ects,
@@ -232,6 +235,7 @@ function orientation(
     met,
     ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
     deadline,
+    ...(last.assumed ? { assumed: true as const } : {}),
     resitGraceUntil: addDays(deadline, 28),
   };
 }
@@ -239,11 +243,16 @@ function orientation(
 /**
  * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
  * (`repeatWithinSemesters`). Counted from the plan's semester for the part, since a failed module's own semester may be when it was
- * failed or when its repeat is planned: the safe side, never a day too late. Once that is over, the repeat can only be now.
+ * failed or when its repeat is planned. Once that is over, the repeat can only be now. Both are `assumed` unless it is the earliest day
+ * there is, the repeat of a part failed in the first semester.
  */
-function lastSemester({ catalog, modules, profile }: EctsData, rule: OrientationRule, today: IsoDate): number {
+function lastSemester(
+  { catalog, modules, profile }: EctsData,
+  rule: OrientationRule,
+  today: IsoDate,
+): { n: number; assumed: boolean } {
   const within = rule.repeatWithinSemesters;
-  if (within === undefined) return rule.deadlineStudySemester;
+  if (within === undefined) return { n: rule.deadlineStudySemester, assumed: false };
   const current = semesterOfDate(today);
   // A leave semester has no number of its own: the next study semester is the one a part is repeated in.
   const onLeave = profile.leaveSemesters.includes(current) ? 1 : 0;
@@ -254,5 +263,6 @@ function lastSemester({ catalog, modules, profile }: EctsData, rule: Orientation
     const failed = state && !isDone(state.status) && (state.status === "failed" || (state.attempt ?? 1) > 1);
     return failed ? [Math.max(entry.studySemester + within, now)] : [];
   });
-  return Math.min(rule.deadlineStudySemester, ...repeats);
+  const n = Math.min(rule.deadlineStudySemester, ...repeats);
+  return { n, assumed: repeats.length > 0 && n > 1 + within };
 }

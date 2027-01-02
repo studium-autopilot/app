@@ -1,4 +1,5 @@
 import {
+  allExams,
   moduleProcedureOf,
   moduleScale,
   stateOf,
@@ -257,6 +258,7 @@ export function ExamsScreen() {
   const semesters = joinParts(...semesterList);
   const deadlines = decisionDeadlines({
     overview,
+    exams: allExams(study, today),
     procedureOf,
     today,
     registered: registeredNow,

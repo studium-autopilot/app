@@ -102,6 +102,9 @@ describe("Studium of a Staatsexamen", () => {
     expect(screens([], "WS 2025/26").view.milestones[0]?.detail).toBe("spätestens bis 31.03.2027 · 0 / 3 Leistungen");
     const failed = screens([{ code: "OP GL", status: "failed" }]).view.milestones[0];
     expect(failed?.detail).toBe("spätestens bis 30.09.2027 · 0 / 3 Leistungen");
+    // In the third semester the app can't know when it was failed, so it calls no day the last.
+    const later = screens([{ code: "OP GL", status: "failed" }], "WS 2025/26").view.milestones[0];
+    expect(later?.detail).toBe("Wiederholung bis 31.03.2027, nach einem früheren Fehlversuch eher · 0 / 3 Leistungen");
   });
 
   it("measures a semester by what its plan has, and lists its lectures after the Leistungen", () => {
@@ -112,6 +115,12 @@ describe("Studium of a Staatsexamen", () => {
     expect(first).toContain("GK ZR I");
     const lecture = groups[0]!.items.find((item) => item.module.code === "GK ZR I")!;
     expect(moduleRowParts(lecture, { unit: "proof" }).value).toBeUndefined();
+    // Ticked and set back to "offen" it stays there, once, not under "Ohne Semester".
+    const reset = screens([{ code: "GK ZR I", status: "open" }]).groups;
+    expect(reset.filter((g) => g.items.some((i) => i.module.code === "GK ZR I")).map((g) => g.key)).toEqual([
+      "WS 2026/27",
+    ]);
+    expect(reset[0]?.items.filter((i) => i.module.code === "GK ZR I")).toHaveLength(1);
   });
 
   it("gives the exams, the admission and the count among the rules, each with its source", () => {
