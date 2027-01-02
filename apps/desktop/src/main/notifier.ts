@@ -65,13 +65,17 @@ export function createNotifier({ plan: file, clock, show, onError }: NotifierDep
   let timer: ReturnType<typeof setTimeout> | undefined;
   // A plan made the moment before a reminder rang still holds it, and so does one made after the PC's clock was set back.
   const rung = new Set<string>();
+  // The file still holds an older plan, which the next start would ring: each check and the end save again until it worked.
+  let unsaved = false;
 
   const keep = (next: readonly DesktopReminder[]) => {
     plan = next;
     try {
       file.save(plan);
+      unsaved = false;
     } catch (error) {
-      onError(error);
+      if (!unsaved) onError(error);
+      unsaved = true;
     }
   };
 
@@ -83,10 +87,10 @@ export function createNotifier({ plan: file, clock, show, onError }: NotifierDep
       for (const reminder of due) rung.add(keyOf(reminder));
       keep(plan.filter((reminder) => reminder.at > now));
       for (const reminder of due) if (now - reminder.at <= KEPT_MS) show(asShown(reminder, now));
-    }
-    if (plan.length === 0) return;
-    const next = Math.min(...plan.map((reminder) => reminder.at));
-    timer = setTimeout(check, Math.min(next - now, CHECK_MS));
+    } else if (unsaved) keep(plan);
+    if (plan.length === 0 && !unsaved) return;
+    const next = Math.min(now + CHECK_MS, ...plan.map((reminder) => reminder.at));
+    timer = setTimeout(check, next - now);
   };
 
   return {
@@ -96,7 +100,10 @@ export function createNotifier({ plan: file, clock, show, onError }: NotifierDep
       keep(next.filter((reminder) => !rung.has(keyOf(reminder))));
       check();
     },
-    stop: () => clearTimeout(timer),
+    stop() {
+      clearTimeout(timer);
+      if (unsaved) keep(plan);
+    },
   };
 }
 
