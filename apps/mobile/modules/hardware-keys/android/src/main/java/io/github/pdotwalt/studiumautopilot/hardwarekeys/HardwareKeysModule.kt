@@ -12,6 +12,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class HardwareKeysModule : Module() {
   private val main = Handler(Looper.getMainLooper())
   private var holder: View? = null
+  private var sheets: SheetEscape? = null
 
   override fun definition() = ModuleDefinition {
     Name("HardwareKeys")
@@ -23,10 +24,16 @@ class HardwareKeysModule : Module() {
 
     Function("take") { keys: List<String> ->
       HardwareKeys.taken = keys.toSet()
-      main.post { holdFocus() }
+      main.post {
+        if (sheets == null) sheets = appContext.currentActivity?.let(::SheetEscape)
+        holdFocus()
+      }
     }
 
-    OnActivityDestroys { holder = null }
+    OnActivityDestroys {
+      holder = null
+      sheets = null
+    }
 
     OnDestroy {
       HardwareKeys.hear = null
