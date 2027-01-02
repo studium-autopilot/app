@@ -3,6 +3,7 @@
  * gives its courses; what a teacher calls the same course in ILIAS isn't public, so the variants below are invented.
  */
 import { describe, expect, it } from "vitest";
+import { moduleNamedBy } from "./courseTitle";
 import { catalogModuleInText } from "./lookup";
 import { bundledCatalog } from "./registry";
 
@@ -104,6 +105,12 @@ describe("law's courses by title", () => {
     const eco = bundledCatalog("ecoba-po2023");
     const named = eco.modules.find((module) => module.title.length > 12);
     expect(named && catalogModuleInText(eco, named.title)).toBeNull();
+  });
+
+  it("names none where two modules share the name", () => {
+    const twice = { ...law, modules: [...law.modules, { ...law.modules[0]!, code: "V Twin", title: "Sachenrecht" }] };
+    expect(moduleNamedBy(law, "Sachenrecht")).not.toBeNull();
+    expect(moduleNamedBy(twice, "Sachenrecht")).toBeNull();
   });
 
   it("names every module by its own title, except the one that is only a kind of course", () => {
