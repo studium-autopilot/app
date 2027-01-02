@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using Windows.Networking.Connectivity;
 
 /// <summary>
 /// The refresh while the app is closed: the timed task starts the app without a window, which quits when it is done. A file in the app's
@@ -24,7 +23,7 @@ static class Refresh {
 
   public static void StartWhenDue(long now) {
     long last;
-    if (!Wanted || long.TryParse(System.IO.File.ReadAllText(File), out last) && now >= last && now - last < EveryMs || Runs() || !Online()) return;
+    if (!Wanted || long.TryParse(System.IO.File.ReadAllText(File), out last) && now >= last && now - last < EveryMs || Runs() || !Network.Online || Network.DataUse == "saving") return;
     Keep(true, now);
     Process.Start(new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, App + ".exe"), "refresh") { UseShellExecute = false });
   }
@@ -32,13 +31,5 @@ static class Refresh {
   static bool Runs() {
     int session = Process.GetCurrentProcess().SessionId;
     return Process.GetProcessesByName(App).Any(one => one.SessionId == session);
-  }
-
-  /// <summary>On the internet, and not through one that costs by volume: the app can't hold big files back there yet.</summary>
-  static bool Online() {
-    var profile = NetworkInformation.GetInternetConnectionProfile();
-    if (profile == null || profile.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.InternetAccess) return false;
-    var cost = profile.GetConnectionCost().NetworkCostType;
-    return cost == NetworkCostType.Unrestricted || cost == NetworkCostType.Unknown;
   }
 }

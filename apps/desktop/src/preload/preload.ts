@@ -113,6 +113,7 @@ const bridge: DesktopBridge = {
     setAppearance: call(CHANNELS.windowAppearance),
     zoom: call(CHANNELS.windowZoom),
   },
+  network: { dataUse: call(CHANNELS.networkDataUse) },
   notifications: {
     replace: (plan) => invoke(CHANNELS.notificationsReplace, [...plan]),
     present: call(CHANNELS.notificationsPresent),

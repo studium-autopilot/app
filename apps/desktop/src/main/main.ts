@@ -37,6 +37,7 @@ import { CHANNELS } from "../channels";
 import { launchOfRoute } from "./handover";
 import { hiddenStart } from "./hiddenStart";
 import { registerIpc } from "./ipc";
+import { askNetwork } from "./network";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind, type Launch } from "./launch";
 import { profileOf } from "./profile";
@@ -54,9 +55,9 @@ import { createVault, rendererSecrets, storedLogin, storedPassword } from "./sto
 import { createSuggestionPost } from "./suggestion";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
-import { MIN_WIDTH, guardContents, windowOptions } from "./window";
+import { guardContents, windowOptions } from "./window";
 import { windowsNotifications } from "./windowsNotifications";
-import { minimumWidth, zoomKey, zoomStep } from "./zoom";
+import { sizeWindow } from "./zoomWindow";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
 declare const SA_BUILD: BuildKind;
@@ -205,6 +206,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
+    dataUse: askNetwork,
   });
   let quitting = false;
   app.on("will-quit", (event) => {
@@ -228,24 +230,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
   const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), switches));
   window.removeMenu();
   guardContents(window.webContents, switches, (url) => shell.openExternal(url));
-  // Strg + Plus, Minus and 0, and Strg with the wheel (which Electron leaves to the app), step the size (`zoom.ts`); the window's
-  // least width follows it, also for the size Chromium kept from the last start.
-  const zoomWindow = (change: Parameters<typeof zoomStep>[1]) => {
-    const zoom = zoomStep(window.webContents, change);
-    const least = minimumWidth(zoom, MIN_WIDTH);
-    window.setMinimumSize(least, window.getMinimumSize()[1] ?? 0);
-    const [width = 0, height = 0] = window.getSize();
-    if (width < least && !window.isMaximized() && !window.isFullScreen()) window.setSize(least, height);
-    return zoom;
-  };
-  window.webContents.on("before-input-event", (event, input) => {
-    const change = zoomKey(input);
-    if (!change) return;
-    event.preventDefault();
-    zoomWindow(change);
-  });
-  window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
-  window.webContents.on("did-finish-load", () => void zoomWindow(null));
+  const zoomWindow = sizeWindow(window);
   const visible = hiddenStart(background && !asked, {
     show: () => {
       if (window.isMinimized()) window.restore();

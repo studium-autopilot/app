@@ -15,6 +15,7 @@ import { serialDb, type Db } from "../data/db";
 import type { AppStoreDeps } from "../services/runtime";
 import { WINDOW_SYNC_EVERY_MS, type DesktopBridge, type DesktopDb, type DesktopDbName } from "./desktopBridge";
 import { createDesktopFiles } from "./desktopFiles";
+import { desktopDataUse } from "./desktopDataUse";
 import { desktopMailSockets } from "./desktopMail";
 import { desktopNotifier } from "./desktopNotifier";
 import { desktopSecrets } from "./desktopSecrets";
@@ -77,6 +78,7 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     notifier: desktopNotifier(bridge.notifications),
     windowInFront: () => document.hasFocus(),
     appVersion: bridge.appVersion,
+    ...desktopDataUse(bridge.network, web.clock),
     postJson: desktopPost(bridge),
     // Versions before this one sent nothing and said nothing of it: what they kept waits for the student.
     olderRequestsStay: true,

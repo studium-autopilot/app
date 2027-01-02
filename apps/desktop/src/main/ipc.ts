@@ -6,7 +6,13 @@
 import type { IpcMain, IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import type { HttpBytes } from "@studium-autopilot/core";
 import { isUniError } from "@studium-autopilot/uni";
-import type { DesktopAppearance, DesktopZoom, DesktopZoomChange, Wired } from "@studium-autopilot/bridge";
+import type {
+  DesktopAppearance,
+  DesktopDataUse,
+  DesktopZoom,
+  DesktopZoomChange,
+  Wired,
+} from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { MainFiles } from "./files/documents";
 import { parseIpcArgs, type IpcArgs, type IpcResult } from "./ipcSchemas";
@@ -43,6 +49,7 @@ export interface IpcDeps {
   background: { keep(on: boolean): void | Promise<void>; done(): void };
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
+  dataUse(): Promise<DesktopDataUse>;
 }
 
 const fromApp = (event: IpcMainInvokeEvent | IpcMainEvent): boolean => isAppUrl(event.senderFrame?.url ?? "");
@@ -157,6 +164,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
 
   handle(CHANNELS.windowAppearance, (appearance) => deps.setAppearance(appearance));
   handle(CHANNELS.windowZoom, (change) => deps.zoom(change === "get" ? null : change));
+  handle(CHANNELS.networkDataUse, () => deps.dataUse());
 
   handle(CHANNELS.notificationsReplace, (plan) => deps.reminders.replace(plan));
   handle(CHANNELS.notificationsPresent, (notification) => deps.toasts.show(notification));

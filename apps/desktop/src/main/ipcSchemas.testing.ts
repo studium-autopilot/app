@@ -104,6 +104,7 @@ export function setupHarness() {
     reminders: { replace: rejectTouch },
     toasts: { show: rejectTouch, takeOpened: rejectTouch },
     zoom: rejectTouch,
+    dataUse: rejectTouch,
   } as unknown as IpcDeps;
 
   registerIpc(

@@ -4,13 +4,13 @@ import { execFile } from "node:child_process";
 /** Longer than this it hangs: it waits at most 20 s for another run of itself. */
 const LIMIT_MS = 30_000;
 
-/** Resolves when `exe` ends well; otherwise rejects with an error whose `code` is the program's own word for it, or Node's. */
+/** Resolves with what `exe` prints when it ends well; otherwise rejects with an error whose `code` is the program's own word for it, or Node's. */
 export const runHelper =
   (exe: string) =>
-  (command: string, input: string): Promise<void> =>
+  (command: string, input: string): Promise<string> =>
     new Promise((resolve, reject) => {
-      const child = execFile(exe, [command], { timeout: LIMIT_MS, windowsHide: true }, (error, _out, said) =>
-        error ? reject(Object.assign(new Error("helper failed"), { code: said || error.code })) : resolve(),
+      const child = execFile(exe, [command], { timeout: LIMIT_MS, windowsHide: true }, (error, out, said) =>
+        error ? reject(Object.assign(new Error("helper failed"), { code: said || error.code })) : resolve(out),
       );
       // A program that couldn't start or ended early closes the pipe; its end is reported above.
       child.stdin?.on("error", () => undefined);

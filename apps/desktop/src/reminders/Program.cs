@@ -5,6 +5,7 @@
  *   reminders.exe sync      the app's whole plan from standard input instead of the one before
  *   reminders.exe settle    shows what Windows didn't because the PC was off or asleep, marked as missed
  *   reminders.exe refresh   "on" or "off" from standard input: whether the task below also starts the app to refresh
+ *   reminders.exe network   prints what the network costs the student (`Network.cs`)
  *   reminders.exe check     answers the cases of scripts/remindersCheck.mjs
  *   reminders.exe -Embedding   Windows' timed task: settle, and the app's refresh when one is due
  *
@@ -45,6 +46,7 @@ static class Program {
         case "sync": string plan = Input(); Alone(() => Sync(Plan.Parse(plan))); return 0;
         case "settle": Alone(Settle); return 0;
         case "refresh": bool on = Input() == "on"; Alone(() => { Refresh.Keep(on, Now); WatchFor(on || Plan.Load().Count > 0); }); return 0;
+        case "network": Console.Write(Network.DataUse); return 0;
         case "check": Check(JsonArray.Parse(Input())); return 0;
         case "-Embedding": return Serve();
         default: return 2;

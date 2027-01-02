@@ -40,5 +40,5 @@ export async function visitFolders(rt: Runtime, client: IliasClient, folders: re
 async function readOpened(rt: Runtime, client: IliasClient): Promise<SyncReport | null> {
   if (!rt.docs.opened.size || !(await storageInPlace(rt))) return null;
   if (!(await settleContainer(rt))) return null;
-  return syncDocuments({ ...syncDeps(rt, client), budget: { ms: OPENED_BUDGET_MS }, openedOnly: true });
+  return syncDocuments({ ...(await syncDeps(rt, client)), budget: { ms: OPENED_BUDGET_MS }, openedOnly: true });
 }

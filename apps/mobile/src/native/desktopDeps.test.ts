@@ -42,6 +42,7 @@ function fakeBridge(env: TestEnvironment) {
     },
     uni: { onAnswered: () => () => undefined },
     background: { started: false, onShown: () => () => undefined },
+    network: { dataUse: async () => "free" },
   } as unknown as DesktopBridge;
   return { bridge, read };
 }
@@ -92,6 +93,21 @@ it("finds a word inside a PDF, and reads an older index's PDFs again once", asyn
   const again = await started({ ...base, openSearchDb, pageTexts }, false);
   expect(await modulesWithWord(again)).toContain("S100");
   expect(read).toHaveLength(reads);
+});
+
+it("asks Windows what the network costs before a refresh loads files", async () => {
+  const filesAfterRefresh = async (use: "free" | "saving") => {
+    const env = createTestEnvironment();
+    const network = { dataUse: () => new Promise((answer) => setTimeout(() => answer(use), 1000)) };
+    const bridge = { ...fakeBridge(env).bridge, network } as unknown as DesktopBridge;
+    const base = webDeps(env);
+    const { dataUse, askDataUse } = createDesktopDeps(base, bridge);
+    const store = await started({ ...base, ...(dataUse && askDataUse ? { dataUse, askDataUse } : {}) }, true);
+    const { refresh } = store.getSnapshot().connections;
+    return refresh.running ? expect.fail("still refreshing") : refresh.downloaded;
+  };
+  expect(await filesAfterRefresh("free")).toBeGreaterThan(0);
+  expect(await filesAfterRefresh("saving")).toBe(0);
 });
 
 it("names the changed pages of a new version", async () => {

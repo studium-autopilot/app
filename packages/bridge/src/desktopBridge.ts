@@ -265,6 +265,15 @@ export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
 export const DESKTOP_ZOOM_REQUESTS = [...DESKTOP_ZOOM_CHANGES, "get"] as const;
 export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
+/** What the network costs the student: nothing, by volume, or so that Windows limits what runs by itself. */
+export const DESKTOP_DATA_USES = ["free", "metered", "saving"] as const;
+export type DesktopDataUse = (typeof DESKTOP_DATA_USES)[number];
+
+export interface DesktopNetwork {
+  /** Of the network the PC uses now. */
+  dataUse(): Promise<DesktopDataUse>;
+}
+
 /** The refresh while the app is closed (docs/desktop.md › Refresh while closed): Windows starts the app without a window. */
 export interface DesktopBackground {
   /** This start is such a one: no window, and the app quits after `done`. */
@@ -298,6 +307,7 @@ export interface DesktopBridge {
   readonly notifications: DesktopNotifications;
   readonly background: DesktopBackground;
   readonly window: DesktopWindow;
+  readonly network: DesktopNetwork;
 }
 
 /** The bridge when the page runs inside the Windows app, else null (the web harness, a browser). */

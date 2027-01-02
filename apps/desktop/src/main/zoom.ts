@@ -1,7 +1,7 @@
 /**
  * The window's size, as a browser's zoom: Strg + Plus and Strg + Minus step it, Strg + 0 sets it back, Strg and the mouse wheel
- * step it too, and Darstellung › Größe shows and steps it (`ipc.ts`). A Windows student has no text size the app could follow
- * (iOS's Dynamic Type), so this is the one. Chromium keeps the size for the app's origin across restarts on its own (tried with
+ * step it too, and Darstellung › Größe shows and steps it (`ipc.ts`). The text size set in Windows comes on top: Chromium
+ * draws the whole page larger by it on its own (measured in the package: 150 % there is 1.5 here at 100 %). Chromium keeps the size for the app's origin across restarts on its own (tried with
  * `app://studium/`). The window's least width grows with the size (`minimumWidth`), so the page never gets narrower than at 100 %.
  */
 import type { DesktopZoom, DesktopZoomChange } from "@studium-autopilot/bridge";
