@@ -97,6 +97,39 @@ describe("courseGroups and withMyGroups", () => {
     expect(courseGroups(CENTRAL, NO_ALMA, [ilias("Gruppe 1")], new Map(), SEMESTER)[0]?.mine).toBeNull();
   });
 
+  it("keeps the student's choice and the group's own sessions against a time its description names for something else", () => {
+    const at = (date: string) => ({ date, startMinute: 495, endMinute: 585 });
+    const deadline = { ...ilias("Gruppe 3"), description: "Abgabe der Übungsblätter bis Dienstag 10 Uhr" };
+    const mine = (group: IliasGroupText, chosen: [string, string][] = []) =>
+      courseGroups(CENTRAL, NO_ALMA, [group], new Map(chosen), SEMESTER)[0];
+    expect(mine(deadline)).toMatchObject({ mine: null, candidates: [] });
+    expect(mine(deadline, [[X100, "central:x100-t4"]])?.mine).toEqual({ seriesId: "central:x100-t4", via: "choice" });
+    const dated = { ...deadline, dates: [at("2026-10-20"), at("2026-10-27")] };
+    expect(mine(dated)?.mine).toMatchObject({ seriesId: "central:x100-t4", via: "ilias" });
+  });
+
+  it("only marks a group its description names in passing, and never one Alma cancelled", () => {
+    const guess = { ...ilias("Gruppe 3"), description: "Wir treffen uns dienstags 10 - 12 Uhr." };
+    const [x100] = courseGroups(CENTRAL, NO_ALMA, [guess], new Map(), SEMESTER);
+    expect(x100).toMatchObject({ mine: null, candidates: ["central:x100-t5"] });
+    const gone = { ...ilias("Gruppe 3", "Y200"), description: "Wir treffen uns donnerstags 10 - 12 Uhr." };
+    const second = series("central:y200-u4", "exercise", { moduleCode: "Y200", group: "4", cancelled: true });
+    const twice: Timetable = {
+      series: [...CENTRAL.series, second],
+      sessions: [...CENTRAL.sessions, session(second.id, "2026-10-22", 615, 705, { status: "cancelled" })],
+    };
+    for (const central of [CENTRAL, twice]) {
+      const [, y200] = courseGroups(central, NO_ALMA, [gone], new Map(), SEMESTER);
+      expect(y200).toMatchObject({ mine: null, candidates: [] });
+    }
+  });
+
+  it("doesn't take an earlier semester's sessions for this one's", () => {
+    const at = (date: string) => ({ date, startMinute: 615, endMinute: 705 });
+    const old = { ...ilias("Gruppe 1"), dates: [at("2025-10-28"), at("2025-11-04"), at("2025-11-11")] };
+    expect(courseGroups(CENTRAL, NO_ALMA, [old], new Map(), SEMESTER)[0]?.mine).toBeNull();
+  });
+
   it("keeps a cancelled ILIAS group visible while yielding to a student pick of a running group, and filters withMyGroups", () => {
     const cancelledIlias = [ilias("Übung 3: Donnerstag 10 - 12", "Y200")];
     const picked = courseGroups(CENTRAL, NO_ALMA, cancelledIlias, new Map([[Y200, "central:y200-u1"]]), SEMESTER);
