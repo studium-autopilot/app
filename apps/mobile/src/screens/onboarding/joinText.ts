@@ -1,14 +1,14 @@
 /**
  * The words of the Windows app's "Mit deinen Geräten verbinden" (`JoinSheet.tsx`) beside the relay's
- * consent, which is the iPhone's worded for a device that joins (`relayConsentParts("joins")`): where the code comes from, a hint
+ * consent, worded for a device that joins (`relayConsentParts("joins")`): where the code comes from, a hint
  * while what is typed can't be one, and the sheet's answer to the join.
  */
 import type { JoinOutcome } from "../../state/relay";
 import { connectedText, RELAY_FAILURE_TEXT } from "../settings/relayText";
 
-/** Where the code comes from: a PC joins a sync an iPhone or iPad set up. */
-export const SET_UP_ON_PHONE_FIRST =
-  "Richte den Abgleich zuerst auf deinem iPhone oder iPad ein und gib hier den Code ein.";
+/** Where the code comes from: any device that has the sync, or sets it up there, shows one. */
+export const CODE_COMES_FROM =
+  "Den Code zeigt dein anderes Gerät unter Einstellungen › Unterlagen und Daten › Über unseren Server abgleichen.";
 
 /** Under the field while what is typed can't be a code: 20 letters and digits, as the other device shows them. */
 export const CODE_HINT = "Der Code hat 20 Zeichen, Buchstaben und Ziffern, wie dein anderes Gerät ihn zeigt.";

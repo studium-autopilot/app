@@ -1,30 +1,20 @@
 import { readJoinCode } from "@studium-autopilot/relay";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { desktopScreens } from "../../native/desktopPlatform";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
-import { SET_UP_ON_PHONE_FIRST } from "../onboarding/joinText";
 import { deviceWord } from "./deviceWord";
 import { RelayDevices } from "./RelayDevices";
-import {
-  connectedText,
-  RELAY_CONSENT_PARTS,
-  RELAY_FAILURE_TEXT,
-  relayConsentParts,
-  relayDetail,
-  relayLabel,
-} from "./relayText";
+import { connectedText, RELAY_CONSENT_PARTS, RELAY_FAILURE_TEXT, relayDetail, relayLabel } from "./relayText";
 import { goBack } from "../../runtime/navigation";
 
 /**
  * "Über unseren Server abgleichen" (`/abgleich`). Not set up (or this device removed, its key
  * missing, its lone space ended): the consent, all of it before either button, then **Zustimmen und einrichten** where this device
- * can start a space and, with a code typed, **Zustimmen und verbinden**. Nothing goes to our server before one of them. The Windows
- * app can't start a space yet: it says where the code comes from and shows the consent of a device that joins. Set up: the
+ * can start a space and, with a code typed, **Zustimmen und verbinden**. Nothing goes to our server before one of them. Set up: the
  * devices (`RelayDevices`); `?code=1` shows a code at once.
  */
 export function RelaySheet() {
@@ -44,7 +34,6 @@ export function RelaySheet() {
   const [problem, setProblem] = useState<string | null>(null);
   const close = () => goBack("/einstellungen/daten");
   const complete = readJoinCode(typed).kind === "ok";
-  const pc = desktopScreens();
 
   if (setUp && !demo) {
     return (
@@ -82,11 +71,9 @@ export function RelaySheet() {
   return (
     <SheetScreen title="Über unseren Server" closeLabel="Abbrechen" keyboard>
       <Txt variant="body" style={{ paddingHorizontal: pad }}>
-        {pc
-          ? SET_UP_ON_PHONE_FIRST
-          : "Deine Daten gehen Ende-zu-Ende verschlüsselt über unseren Server an deine anderen Geräte, auch an deinen Windows-PC."}
+        {`Deine Daten gehen Ende-zu-Ende verschlüsselt über unseren Server an deine anderen Geräte${device === "PC" ? "." : ", auch an deinen Windows-PC."}`}
       </Txt>
-      {(pc ? relayConsentParts("joins") : RELAY_CONSENT_PARTS).map((part) => (
+      {RELAY_CONSENT_PARTS.map((part) => (
         <RowGroup key={part.label} label={part.label}>
           <View style={{ padding: pad }}>
             <Txt variant="body" selectable>

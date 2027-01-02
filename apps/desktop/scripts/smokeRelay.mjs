@@ -29,13 +29,18 @@ export async function checkFirstStartAndRelay({ executablePath, here, firstStart
       fail("the bridge's relay calls");
     }
     if (!relay.secret.includes("main process")) fail("the page read a relay secret");
-    // A build without the relay's deps doesn't offer to join (F5): the welcome shows its first start, without the third button.
+    // The welcome offers to join the student's other devices, and the sheet says all of the consent before its button.
     await first.getByRole("button", { name: "Los geht’s" }).waitFor({ timeout: 60_000 });
     const joinOffered = await first
       .getByRole("button", { name: "Ich nutze die App schon auf einem anderen Gerät" })
       .count();
     step(`the welcome ${joinOffered ? "offers" : "doesn't offer"} "Ich nutze die App schon auf einem anderen Gerät"`);
-    if (joinOffered !== 0) fail("a build without the relay offers to join");
+    if (joinOffered !== 1) fail("the welcome doesn't offer to join the student's other devices");
+    await first.getByRole("button", { name: "Ich nutze die App schon auf einem anderen Gerät" }).click();
+    await first.getByText("Den Code zeigt dein anderes Gerät").waitFor({ timeout: 30_000 });
+    await first.getByText("nach 14 Tagen ohne Änderung").waitFor({ timeout: 30_000 });
+    if (await first.getByRole("button", { name: "Zustimmen und verbinden" }).isEnabled())
+      fail("the sheet joins without a code");
     console.log("smoke: ok");
   } finally {
     await app.close();

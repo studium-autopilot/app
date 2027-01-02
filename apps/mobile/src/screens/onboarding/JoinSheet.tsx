@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
 import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { relayConsentParts, relayLabel } from "../settings/relayText";
-import { CODE_HINT, SET_UP_ON_PHONE_FIRST, joinAnswerText } from "./joinText";
+import { CODE_COMES_FROM, CODE_HINT, joinAnswerText } from "./joinText";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -47,7 +47,7 @@ export function JoinSheet() {
   return (
     <SheetScreen title="Mit deinen Geräten verbinden" closeLabel="Abbrechen" keyboard>
       <Txt variant="body" style={{ paddingHorizontal: pad }}>
-        {SET_UP_ON_PHONE_FIRST}
+        {CODE_COMES_FROM}
       </Txt>
       {CONSENT.map((part) => (
         <RowGroup key={part.label} label={part.label}>
