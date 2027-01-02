@@ -30,9 +30,10 @@ export interface ElasticAxis {
 }
 
 export interface AxisSizes {
-  /** The hours the axis shows at least, whole ones. Free, they fold; they stay open where `fill` holds them all. */
+  /** The hours the axis shows at least, whole ones. Free, they fold; they stay open where `fill` holds them all, in
+   * a low window at a smaller scale before they fold. */
   day: AxisSpan;
-  /** Points per hour; with `fill` the least. */
+  /** Points per hour; with `fill` the least, save for a day with few dates. */
   hour: number;
   /** The hours share this height, up to `most` points each (an iPad's week down to the screen's end). */
   fill?: number;
@@ -45,6 +46,8 @@ const HOUR = 60;
 /** A stretch between two whole hours folds from this length on: shorter, the fold would save nothing. */
 const FOLDS_FROM = 60;
 const GAP = 30;
+/** Points per hour a day may come down to before its free hours fold, where its dates alone would leave a low window half empty. */
+const LEAST_OPEN = 24;
 
 /** Whole hours that stand at the scale of the hours. */
 interface Stretch {
@@ -77,13 +80,16 @@ export function elasticAxis(
 ): ElasticAxis {
   const held = spans.map(roundHours);
   const open = joined([...held, { from: day.start, to: day.end }]);
-  const opens = !spans.length || (fill !== undefined && hoursOf(open) * hour + gap * (open.length - 1) <= fill);
   // Folded, the day keeps its first and last hour as points the free stretches reach to.
-  const edges = [day.start, day.end].map((at) => ({ from: at, to: at }));
-  const busy = opens ? open : joined([...held, ...edges]);
+  const folded = joined([...held, ...[day.start, day.end].map((at) => ({ from: at, to: at }))]);
+  const heightOf = (stretches: readonly Stretch[], scale: number) =>
+    hoursOf(stretches) * scale + gap * (stretches.length - 1);
+  const least = fill !== undefined && heightOf(folded, most) < fill ? Math.min(hour, LEAST_OPEN) : hour;
+  const opens = !spans.length || (fill !== undefined && heightOf(open, least) <= fill);
+  const busy = opens ? open : folded;
   const hours = hoursOf(busy);
   const shared = fill === undefined ? hour : (fill - gap * (busy.length - 1)) / hours;
-  const scale = Math.min(Math.max(shared, hour), Math.max(most, hour));
+  const scale = Math.min(Math.max(shared, opens ? least : hour), Math.max(most, hour));
   const within = ({ from, to }: Stretch) => spans.filter(({ start }) => start >= from && start < to);
   const placed: (Stretch & { top: number })[] = [];
   const gaps: AxisGap[] = [];

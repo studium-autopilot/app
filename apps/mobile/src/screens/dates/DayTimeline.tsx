@@ -63,19 +63,6 @@ export function DayTimeline({
             <View style={[styles.rule, { backgroundColor: colors.border }]} />
           </View>
         ))}
-        {axis.gaps.map((gap) => (
-          <Pressable
-            key={gap.from}
-            onPress={() => newDateOn(day, gap.from)}
-            accessibilityRole="button"
-            accessibilityLabel={`${minutes(gap.to - gap.from)} frei ab ${time(gap.from)}, neuer Termin`}
-            style={[styles.gap, { top: gap.top, height: gap.height, left: gutter }]}
-          >
-            <Txt variant="small" tone="faint">
-              {`${minutes(gap.to - gap.from)} frei`}
-            </Txt>
-          </Pressable>
-        ))}
         {/* Under the blocks: inside the one that runs, its own shade says how far it is. */}
         {showNow ? (
           <View style={[styles.now, { top: nowY }]} pointerEvents="none">
@@ -87,6 +74,20 @@ export function DayTimeline({
             <View style={[styles.nowLine, { backgroundColor: colors.accentText }]} />
           </View>
         ) : null}
+        {axis.gaps.map((gap) => (
+          <Pressable
+            key={gap.from}
+            onPress={() => newDateOn(day, gap.from)}
+            accessibilityRole="button"
+            accessibilityLabel={`${minutes(gap.to - gap.from)} frei ab ${time(gap.from)}, neuer Termin`}
+            style={[styles.gap, { top: gap.top, height: gap.height, left: gutter }]}
+          >
+            {/* On the page's ground, over the line for now, which struck it through. */}
+            <Txt variant="small" tone="faint" style={[styles.free, { backgroundColor: colors.bg }]}>
+              {`${minutes(gap.to - gap.from)} frei`}
+            </Txt>
+          </Pressable>
+        ))}
         {column > 0
           ? items.map((item, i) => {
               const { lane = 0, lanes: of = 1 } = lanes[i] ?? {};
@@ -116,7 +117,8 @@ const styles = StyleSheet.create({
   body: { position: "absolute", top: EDGE, left: 0, right: 0 },
   hour: { position: "absolute", left: 0, right: 0, flexDirection: "row" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
-  gap: { position: "absolute", right: 0, justifyContent: "center", paddingLeft: SPACE.s },
+  gap: { position: "absolute", right: 0, justifyContent: "center", alignItems: "flex-start", paddingLeft: SPACE.xs },
+  free: { paddingHorizontal: SPACE.s - SPACE.xs },
   now: { position: "absolute", left: 0, right: 0, flexDirection: "row" },
   nowTime: { paddingHorizontal: 3, borderRadius: RADIUS.chip, alignSelf: "flex-start" },
   nowLine: { flex: 1, height: 2, marginTop: -1 },
