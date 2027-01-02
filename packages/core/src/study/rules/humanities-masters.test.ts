@@ -264,11 +264,8 @@ describe("the humanities programmes' deadlines", () => {
     expect(orientation(basics.slice(1))).toMatchObject({ required: 33, met: false, deadline: "2028-03-31" });
   });
 
-  it("give Geschichte's Profillinie the whole first semester, which has the compulsory advice (BT § 9), not its first day", () => {
-    const choice = studyRulesOf("ma-geschichtswissenschaft-po2024")?.trackChoice;
-    expect(choice).toMatchObject({ studySemester: 1, months: [3], day: 31 });
-    // Nobody else names a day, so the app shows none, and no choice is ever "verpasst".
-    for (const id of IDS.filter((one) => one !== "ma-geschichtswissenschaft-po2024")) {
+  it("name no day for choosing a Profil, as no source sets one: no choice is ever missed", () => {
+    for (const id of IDS) {
       expect(studyRulesOf(id)?.trackChoice, id).toBeNull();
       expect(bundledCatalog(id).trackChoiceStudySemester, id).toBeUndefined();
     }

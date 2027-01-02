@@ -22,15 +22,8 @@ export const GESCHICHTE_MASTER_RULES: readonly StudyRules[] = [
     },
     procedure: "mrpo2021-uni",
     allExamsBy: null,
-    trackChoice: {
-      // "im ersten Semester": its last day, in a winter semester. Without it the app would call the choice missed on the first day.
-      studySemester: 1,
-      months: [3],
-      day: 31,
-      wording:
-        "Im 1. Fachsemester ist eine Studienberatung zum angestrebten Masterprofil Pflicht; für die Wahl selbst nennt die Ordnung keinen Tag",
-      sources: [{ ...BT_2024, ref: "§ 9", page: "S. 263" }],
-    },
+    // Advice on the Profillinie is compulsory in the 1st semester (§ 9), which the block's name says; no day for the choice itself.
+    trackChoice: null,
     thesis: {
       admission: {
         wording:
@@ -67,7 +60,7 @@ export const GESCHICHTE_MASTER_RULES: readonly StudyRules[] = [
     thesis: {
       admission: {
         wording:
-          "Beide Epochenmodule und die Module beider Wahlpflichtbereiche; dazu Englisch (B2) und eine zweite moderne Fremdsprache (B1), für die Mittelalterliche Geschichte das Latinum, für die Alte Geschichte Latinum und Graecum",
+          "Beide Epochenmodule und die Module beider Wahlpflichtbereiche; dazu Sprachen je nach Spezialisierung: Alte Geschichte eine moderne Fremdsprache, Latinum und Graecum; Mittelalterliche Geschichte oder Geschichtliche Landeskunde Englisch (B2), eine zweite moderne Fremdsprache (B1) und das Latinum; Neuere und Neueste Geschichte Englisch (B2), eine zweite (B1) und je nach Modulen Latein",
         ects: null,
         sources: [
           { ...BT_2018, ref: "§ 8", page: "S. 710 f." },

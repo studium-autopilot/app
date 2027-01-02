@@ -184,6 +184,15 @@ describe("campusDirectory", () => {
     expect(people("nf-allgemeine-sprachwissenschaft-po2013", linguistics)).toEqual(["Mažara"]);
   });
 
+  it("opens the Master's advisers from the Rhetorik card of a Master's student, the Bachelor's from a Bachelor's", () => {
+    const mails = (id: string) =>
+      campusDirectory(id)
+        .contacts.filter((c) => c.name === "Studienfachberatung Rhetorik")
+        .map((c) => c.email?.split("@")[0]);
+    expect(mails("ma-allgemeine-rhetorik-po2026")).toEqual(["ma-beratung"]);
+    for (const part of ["hf", "nf"]) expect(mails(`${part}-allgemeine-rhetorik-po2026`)).toEqual(["ba-beratung"]);
+  });
+
   it("does not encode non-weekly meetings such as chemie-fachschaft as WeeklySlots", () => {
     const chemie = campusDirectory("bsc-chemie-po2025").contacts.find((c) => c.id === "chemie-fachschaft");
     expect(chemie).toBeDefined();

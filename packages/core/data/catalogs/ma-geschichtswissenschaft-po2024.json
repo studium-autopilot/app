@@ -342,7 +342,6 @@
     }
   ],
   "undecidedTrack": "standard",
-  "trackChoiceStudySemester": 1,
   "rules": {
     "standard": {
       "totalEcts": 120,
@@ -383,7 +382,7 @@
         },
         {
           "id": "profile",
-          "name": "Wahlpflichtbereich 2 (Profillinie)",
+          "name": "Wahlpflichtbereich 2 (Profillinie; die Studienberatung dazu ist im 1. Semester Pflicht)",
           "ects": {
             "min": 30,
             "max": 30

@@ -134,10 +134,10 @@ export const AMERICAN_STUDIES_RULES: readonly StudyRules[] = [
     additionalPage: "S. 752",
     abroadApplication: {
       studySemester: 2,
-      months: [8],
-      day: 1,
+      // The places close on 1 August, so July is the month to apply in.
+      months: [7],
       wording:
-        "Austauschplatz für das 5. und 6. Fachsemester bis 1. August bewerben, gut ein Jahr vor Beginn im Wintersemester. Für das Auslandsjahr kannst du dich bis zum Ende des 4. Fachsemesters entscheiden; auch Praktika zählen",
+        "Austauschplatz für das 5. und 6. Fachsemester bewerben, spätestens am 1. August, gut ein Jahr vor Beginn im Wintersemester. Für das Auslandsjahr kannst du dich bis zum Ende des 4. Fachsemesters entscheiden; auch Praktika zählen",
       sources: [{ ...MHB_IAS, ref: "1.5", page: "S. 5 f." }],
     },
   }),
