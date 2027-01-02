@@ -32,3 +32,24 @@ export function hatchBackground(colour: string, step: number): HatchBackground {
     backgroundRepeat: "repeat",
   };
 }
+
+/**
+ * The same stripes broken into dashes, for what isn't published yet: across the lines every tile's two ends are `ground` again.
+ * One line a tile, through its middle: the second one of `hatchBackground` touches a corner only, which a dash would leave as a
+ * speck.
+ */
+export function dashedHatchBackground(colour: string, ground: string, step: number): HatchBackground {
+  const half = 50 / (step * Math.SQRT2);
+  const line = [
+    `transparent ${percent(50 - half)}`,
+    `${colour} ${percent(50 - half)}`,
+    `${colour} ${percent(50 + half)}`,
+    `transparent ${percent(50 + half)}`,
+  ];
+  const ends = [`${ground} 22%`, "transparent 22%", "transparent 78%", `${ground} 78%`];
+  return {
+    backgroundImage: `linear-gradient(45deg, ${ends.join(", ")}), linear-gradient(135deg, ${line.join(", ")})`,
+    backgroundSize: `${step}px ${step}px`,
+    backgroundRepeat: "repeat",
+  };
+}

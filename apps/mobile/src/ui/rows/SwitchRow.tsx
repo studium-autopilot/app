@@ -9,18 +9,21 @@ import { useTheme } from "../tokens/useTheme";
 export function SwitchRow({
   title,
   detail,
+  of,
   value,
   onChange,
 }: {
   title: string;
   detail?: string;
+  /** What it is for, where the page has several of this title: said to screen readers only. */
+  of?: string;
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
   const { colors } = useTheme();
   // The rows' edge: where every other row of a card begins (`Row`).
   const { pad } = useLayout();
-  const names = switchNames(Platform.OS === "web", title, detail);
+  const names = switchNames(Platform.OS === "web", title, detail, of);
   return (
     <Pressable
       onPress={() => onChange(!value)}

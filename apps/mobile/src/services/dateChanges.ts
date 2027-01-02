@@ -72,11 +72,14 @@ export function dateChanges(
   // pair parts, a move of the half that went is told. While they ring as one, they move as one: the twin's move is the item's.
   const twinOf = new Map<Reminded, Reminded>();
   for (const item of now) {
-    for (const each of item.twin ? [item, item.twin] : [item]) {
+    // So do the entries of a window two subjects share (`StudyEvent.sharedBy`): one that moves away alone is told by its own mark.
+    const entries = (item.event.sharedBy ?? []).map(({ event }): Reminded => ({ ...item, event }));
+    const silent = item.twin ? [item.twin, ...entries] : entries;
+    for (const each of [item, ...silent]) {
       const key = matchKey(each);
       if (key !== null) byKey.set(key, [...(byKey.get(key) ?? []), each]);
     }
-    if (item.twin) twinOf.set(item.twin, item);
+    for (const each of silent) twinOf.set(each, item);
   }
   const current = (before ?? []).filter((mark) => (lastDayOf(mark) ?? today) >= today);
   const stored = new Map(current.map((mark) => [mark.key, mark]));

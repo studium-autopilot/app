@@ -7,6 +7,7 @@
  * The Alma series go along as `almaSeries`, so a central date of a module outside the catalog reaches a student who takes it.
  * A central date for one weekday's parallel groups (`fuer`) stays only for the student's own group (`forMyGroups`), by the same
  * courses and groups the timetable keeps (`groups`), so the week and the dates never disagree about which group is theirs.
+ * Two subjects' exam registrations in one window come as one date (`withSharedWindows`).
  * The exams the student is registered for in Alma join them last, where no other source has them (`withAlmaExams`).
  */
 import {
@@ -42,6 +43,7 @@ import {
 import type { EnrollmentCheck } from "../state/connections";
 import { withAlmaExams } from "./almaExams";
 import { memo } from "./memo";
+import { withSharedWindows } from "./sharedWindows";
 
 export interface StudyInput {
   catalog: ProgrammeCatalog;
@@ -89,6 +91,8 @@ export interface StudyView {
     choices: ReadonlyMap<string, string>,
   ): TimetableView;
 }
+
+const NO_GROUPS: ReadonlyMap<string, string | null> = new Map();
 
 export function createStudyView(): StudyView {
   const calendar = memo((published: SemesterCalendar, examPeriods: readonly ExamPeriod[]): SemesterCalendar =>
@@ -169,6 +173,7 @@ export function createStudyView(): StudyView {
       ...own,
     ],
   );
+  const joined = memo(withSharedWindows);
   const withAlma = memo(withAlmaExams);
   // Every weekday's date of a sheet, also those `forMyGroups` left out: a tick switched off clears them too (`StudyData.groupDates`).
   const groupDates = memo((dates: readonly StudyEvent[]): readonly StudyEvent[] =>
@@ -256,11 +261,10 @@ export function createStudyView(): StudyView {
         input.today,
       );
       const dates = followed(input.central, input.offers, input.interests, input.ilias);
-      const all = withAlma(
-        events(dates, input.own, groupDays(courses, alma)),
-        input.enrollments,
-        input.catalog,
-        input.calendar,
+      const all = joined(
+        withAlma(events(dates, input.own, groupDays(courses, alma)), input.enrollments, input.catalog, input.calendar),
+        input.eventStates,
+        input.interests.groupDepartments ?? NO_GROUPS,
       );
       return study(
         input.catalog,
