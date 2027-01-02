@@ -83,6 +83,24 @@ describe("a complete plan of the humanities programmes", () => {
       expect(PLANS.filter((p) => p[0] === id).map((p) => p[1])).toEqual(Object.keys(bundledCatalog(id).rules));
   });
 
+  it("asks in its blocks for the whole degree", () => {
+    for (const id of IDS)
+      for (const rules of Object.values(bundledCatalog(id).rules))
+        expect(
+          rules.blocks.reduce((total, b) => total + b.ects.min, 0),
+          id,
+        ).toBe(rules.totalEcts);
+  });
+
+  it("grades every module but those the handbooks leave ungraded", () => {
+    const ungraded = IDS.flatMap((id) => bundledCatalog(id).modules.flatMap((m) => (m.graded ? [] : [m.code])));
+    expect(ungraded).toEqual([
+      ...["AMS-MA 06", "AMS-MA 07", "AMS-MA 08", "ELI-MA-05", "ELI-MA-07", "ELI-MA-08"],
+      ...["RHT_MA-04", "RHT_MA-4", "RHT_MA-4", "IL_MA_05", "IL_MA_07", "IL_MA_08"],
+      ...["GLI-MA-03", "GLI-MA-06", "GLI-MA-08"],
+    ]);
+  });
+
   it("plans a module only in a term it is offered in, and first where its handbook's plan has it", () => {
     const wrong = [...IDS, "nf-computerlinguistik-po2013"].flatMap((id) => {
       const catalog = bundledCatalog(id);
@@ -237,7 +255,7 @@ describe("the humanities programmes' deadlines", () => {
       ).orientation;
     const basics = ["IAS_BA_01", "IAS_BA_02", "IAS_BA_03"];
     expect(orientation(basics)).toMatchObject({ kind: "moduleDeadline", ects: 33, met: true });
-    expect(orientation(basics.slice(1))).toMatchObject({ required: 33, met: false });
+    expect(orientation(basics.slice(1))).toMatchObject({ required: 33, met: false, deadline: "2028-03-31" });
   });
 
   it("let a student withdraw as many working days before as the general part says, over a weekend and Easter", () => {
