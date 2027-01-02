@@ -1,5 +1,6 @@
 import { moduleColours, semesterOfDate, type Timetable } from "@studium-autopilot/core";
-import { openWeek, startWeek, type WeekSource } from "../model/startWeek";
+import type { Heute } from "../model/useHeute";
+import { asPlanned, openWeek, startWeek, type WeekSource } from "../model/startWeek";
 import type { Own } from "../model/useOwn";
 import { buildRoad, type RoadInput } from "../world/buildRoad";
 import type { Road } from "../world/roadModel";
@@ -28,6 +29,13 @@ export function ownRoad(
   if (timetable.series.length === 0 && modules.length === 0) return emptyRoad(own, measures);
   return buildRoad({ ...common, colours, ...known, timetable, maybe });
 }
+
+/** The road as Heute will have it: what is off this week turns over from what was planned, and the next dates have their flags. */
+export const heuteRoad = (own: Own | null, { study, timetable, flags }: Heute, measures: Measures): Road =>
+  buildRoad({
+    ...{ ...measures, catalog: study.catalog, timetable, modules: own?.modules ?? [] },
+    ...{ asPlanned: asPlanned(timetable), flags },
+  });
 
 /** The same weeks with only the places of what will lie there. */
 export const emptyRoad = ({ catalog }: Pick<Own, "catalog">, measures: Measures): Road =>

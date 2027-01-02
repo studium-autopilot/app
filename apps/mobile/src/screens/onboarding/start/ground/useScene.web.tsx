@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { useSharedValue } from "react-native-reanimated";
+import { Pressable, StyleSheet } from "react-native";
+import Animated, { useSharedValue } from "react-native-reanimated";
+import { useTheme } from "../../../../ui";
 import { Bird } from "../parts/Bird";
 import { ProgrammeList } from "../pages/ProgrammeList";
 import { fly } from "../world/flights";
@@ -9,6 +11,7 @@ import { useWorld } from "../world/useWorld";
 import { OwnWeek } from "./OwnWeek";
 import { placeOf, type Scene, type SceneInput } from "./scene";
 import { Stills } from "./Stills";
+import { useFade } from "./useFade";
 
 /** The pictures are a Wednesday's: the road lies in the middle. */
 const MIDDLE = 2;
@@ -17,7 +20,10 @@ const MIDDLE = 2;
  * The Windows app and a browser show pictures of the road. Drawn live it held the page up there: a start one sees once is not worth
  * a slower button. Only the mark moves, by the same camera as on the phones.
  */
-export function useScene({ frame, still, step, reading, lift, spoken, list, own, foot }: SceneInput): Scene {
+export function useScene(input: SceneInput): Scene {
+  const { frame, still, step, reading, lift, spoken, list, own, foot, signed, arriving, onLanded } = input;
+  const { colors } = useTheme();
+  const ending = useFade({ on: arriving, still, signed, onLanded });
   // One picture for the sign-in, whether the university can be reached or not: the mark flies over that one.
   const place = placeOf({ step, reading, away: false });
   const [begins] = useState(() => shotOf("start", frame, { today: MIDDLE, lane: 0, words: 0 }).cam);
@@ -28,7 +34,7 @@ export function useScene({ frame, still, step, reading, lift, spoken, list, own,
   }, [place, frame, still, world]);
   return {
     view: (
-      <>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }, ending.page]}>
         <Stills of={step === "start" || step === "login" ? step : null} />
         <Bird
           frame={frame}
@@ -43,15 +49,18 @@ export function useScene({ frame, still, step, reading, lift, spoken, list, own,
           flies
           onDrawn={() => undefined}
         />
-      </>
+      </Animated.View>
     ),
-    hand: null,
+    hand: arriving ? <Pressable accessible={false} onPress={ending.skip} style={StyleSheet.absoluteFill} /> : null,
     rows: (
-      <>
+      <Animated.View style={[styles.rows, ending.page]}>
         <ProgrammeList list={list} frame={frame} still={still} />
         <OwnWeek own={own} frame={frame} still={still} foot={foot} />
-      </>
+      </Animated.View>
     ),
     travelled: null,
+    said: ending.said,
   };
 }
+
+const styles = StyleSheet.create({ rows: { ...StyleSheet.absoluteFill, pointerEvents: "box-none" } });

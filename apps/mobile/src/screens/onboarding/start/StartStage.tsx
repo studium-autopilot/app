@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { endArrival, raiseArrival, useArrival } from "../../../runtime/arrival";
 import { readLaunchArgs } from "../../../runtime/launchArgs";
-import { useArrivalHeld } from "../../../runtime/startGate";
+import { holdBack, useArrivalHeld } from "../../../runtime/startGate";
 import { shallowEqual, useSnapshotSelector } from "../../../state/store";
+import { LOOKS } from "./ground/ending";
 import { useFirstStart } from "./model/useFirstStart";
 import { Start } from "./Start";
 
@@ -14,19 +16,38 @@ export function useNewStart(): boolean {
 
 /**
  * The first start over the whole app. It stands over the navigator, not in a page of it: one drawing lives through the switch from
- * the first start to Heute.
+ * the first start to Heute, and comes down on it.
  */
 export function StartStage() {
   const { ready, onboarded } = useSnapshotSelector((s) => ({ ready: s.ready, onboarded: s.onboarded }), shallowEqual);
   const confirming = useArrivalHeld();
-  return ready && (!onboarded || confirming) ? <Asked /> : null;
+  const asks = ready && (!onboarded || confirming);
+  const [stands, setStands] = useState(asks);
+  if (asks && !stands) setStands(true);
+  useLayoutEffect(() => {
+    // Data from another device sets the student up without them: then there is no arrival, only Heute.
+    if (stands && !asks && !raiseArrival()) setStands(false);
+  }, [stands, asks]);
+  return stands ? <Asked onLanded={() => setStands(false)} /> : null;
 }
 
-function Asked() {
+function Asked({ onLanded }: { onLanded: () => void }) {
   const start = useFirstStart();
+  const arrival = useArrival();
+  useEffect(() => {
+    holdBack(["heute", "lists"]);
+    return () => holdBack([]);
+  }, []);
   return (
     <View style={styles.stage} accessibilityViewIsModal>
-      <Start start={start} />
+      <Start
+        start={start}
+        arrival={arrival}
+        onLanded={() => {
+          endArrival(LOOKS);
+          onLanded();
+        }}
+      />
     </View>
   );
 }
