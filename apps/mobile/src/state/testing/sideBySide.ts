@@ -21,6 +21,9 @@ export interface Side {
 
 const open: Side[] = [];
 
+/** So many turns in a row without a sync: the steps of a handshake, each a job of its own, lie between two syncs. */
+const QUIET_TURNS = 12;
+
 export function fakeTimers(): void {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 }
@@ -68,11 +71,20 @@ export async function sideDevice(
   return side;
 }
 
+/**
+ * One turn of the machine's work: the relay's sealing and opening runs on Node's four worker threads, so a job for each of them
+ * comes back after what was waiting there before. On a busy machine that takes longer, and this with it; a fixed time would let
+ * the simulated clock run ahead of the work.
+ */
+async function turn(): Promise<void> {
+  await Promise.all([0, 1, 2, 3].map(() => crypto.subtle.digest("SHA-256", new Uint8Array(1))));
+  await new Promise((resume) => setImmediate(resume));
+}
+
 /** The work the timers started is done: no store syncs, and nothing else (the line's handshake) ended within the last turns. */
 async function settled(): Promise<void> {
-  for (let quiet = 0; quiet < 3;) {
-    const from = performance.now();
-    while (performance.now() - from < 0.7) await new Promise((resume) => setImmediate(resume));
+  for (let quiet = 0; quiet < QUIET_TURNS;) {
+    await turn();
     const busy = open.some(({ store }) => {
       const { settings } = store.getSnapshot();
       return settings.relay.running || settings.sync.running;
