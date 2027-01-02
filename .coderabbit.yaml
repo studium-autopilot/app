@@ -12,8 +12,10 @@ reviews:
   poem: false
   in_progress_fortune: false
   suggested_reviewers: false
+  # Only on request: from 10 stars on CodeRabbit would start by itself on every push and use up the hourly allowance all pull
+  # requests share. `@coderabbitai review` and `full review` work regardless.
   auto_review:
-    enabled: true
+    enabled: false
     drafts: false
   # Generated or recorded files: reviewed through the scripts and tests that make them.
   path_filters:
