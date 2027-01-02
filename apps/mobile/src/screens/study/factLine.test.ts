@@ -1,15 +1,6 @@
 import { bundledCatalog, planForStart } from "@studium-autopilot/core";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("react-native", async () => (await import("../../ui/testing/rnMocks")).rnMocks.reactNative);
-vi.mock("react-native-safe-area-context", async () => (await import("../../ui/testing/rnMocks")).rnMocks.safeArea);
-vi.mock("expo-symbols", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoSymbols);
-vi.mock("expo-haptics", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoHaptics);
-vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoRouter);
-vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
-vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
-
-import { factLine } from "./ModuleFactLines";
+import { describe, expect, it } from "vitest";
+import { factLine } from "./factLine";
 
 const catalog = bundledCatalog("bed-katholische-theologie-po2015");
 const line = (studyStart: string, code: string) => {
