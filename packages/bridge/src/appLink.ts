@@ -57,12 +57,13 @@ const LONGEST = 1024;
 const PART = "[\\w.~:@!$&'()*+,;=%-]+";
 const LINK = new RegExp(`^${APP_SCHEME}:/{1,3}((?:${PART}(?:/${PART})*)?)/?(?:\\?([\\w.~:@=&%+-]*))?$`);
 
-/** A part of a path that stays one when decoded: no way up, no slash, nothing unreadable. */
+/** A part of a path that is safe when decoded: no way up, nothing unreadable. Slashes in it are an id's (`ilias:exc/5310/submission`). */
 function plainPart(part: string): boolean {
   try {
     const decoded = decodeURIComponent(part);
     // eslint-disable-next-line no-control-regex -- a control character is what this looks for
-    return decoded !== "." && decoded !== ".." && !/[/\\\u0000-\u001f\u007f]/.test(decoded);
+    if (/[\\\u0000-\u001f\u007f]/.test(decoded)) return false;
+    return !decoded.startsWith("/") && decoded.split("/").every((piece) => piece !== "." && piece !== "..");
   } catch {
     return false;
   }
