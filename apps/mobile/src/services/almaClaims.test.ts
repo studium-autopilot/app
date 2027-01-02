@@ -1,4 +1,5 @@
 import {
+  bundledCatalog,
   moduleProcedureOf,
   withdrawalDeadline,
   type ExamForm,
@@ -39,7 +40,7 @@ function pruefungen(data: StudyData, check: EnrollmentCheck) {
     return {
       event: one.event,
       says: `${one.event.source} ${one.date} ${pill?.label ?? "–"}`,
-      withdrawBy: withdrawDay(procedure, geographie, one, registration.registered, TODAY),
+      withdrawBy: withdrawDay(procedure, geographie, one, registration.registered, TODAY)?.day ?? null,
     };
   });
   return { rows, left: almaLeftOver(shownExams(overview, past), check) };
@@ -94,7 +95,7 @@ describe("the registrations of Alma's page over every combination", () => {
             });
             expect(new Set(claims).size, name).toBe(claims.length);
 
-            const reminded = new Map(remindedDates(data, TODAY).map((item) => [item.event.id, item.withdrawBy]));
+            const reminded = new Map(remindedDates(data, TODAY).map((item) => [item.event.id, item.withdrawBy?.day]));
             for (const one of exams) {
               const key = entryKey(one);
               const carriers = rows.filter(({ event }) => (event.alma ?? event.almaStatus)?.entry === key);
@@ -142,21 +143,41 @@ describe("the cases by name", () => {
   it("an own exam without a module takes over module, registration and deadline, but not another subject's", () => {
     const check = page([entry(oral)]);
     const own = (title: string) => [exam("own", DAY, { moduleCode: undefined, title })];
-    for (const title of ["Klausur", "Mündliche Prüfung GEO14", "Klausur in Wissenschaftstheorie"]) {
+    for (const title of ["Klausur", "Mündliche Prüfung GEO14", "Klausur GEO 14", "Klausur in Wissenschaftstheorie"]) {
       const data = study({ enrollments: check, own: own(title) });
       expect(data.events, title).toMatchObject([{ source: "own", title, moduleCode: "GEO 14", start: DAY }]);
       const exams = remindedDates(data, TODAY).filter((item) => item.kind === "exam");
       expect(
-        exams.map((item) => item.withdrawBy),
+        exams.map((item) => item.withdrawBy?.day),
         title,
       ).toEqual(["2027-02-02"]);
       expect(titles(data, check), title).toEqual([]);
     }
-    const spanish = study({ enrollments: check, own: own("Klausur Spanisch") });
-    expect(spanish.events.map((event) => [event.source, event.moduleCode])).toEqual([
-      ["own", undefined],
-      ["alma", "GEO 14"],
-    ]);
+    for (const [id, code, title] of [
+      ["ba-erziehungswissenschaft-po2018", "EWSA-14.7", "Klausur EWSA 14.7"],
+      // Typed without the code's leading zero.
+      ["ba-computerlinguistik-po2014", "ISCL-BA-01", "Klausur ISCL-BA-1"],
+      ["ma-literatur-und-kulturtheorie-po2022", "LKT-MA-01", "Klausur MA 1"],
+    ] as const) {
+      const enrollments = page([entry({ title: `${code} Modul` })]);
+      const { events } = study({ catalog: bundledCatalog(id), enrollments, own: own(title) });
+      expect(events.map((event) => [event.source, event.moduleCode])).toEqual([["own", code]]);
+    }
+    // The module's title begins with a number where Alma's ends with one.
+    const modules = geographie.modules.map((one) => (one.code === "GEO 14" ? { ...one, title: "3D-Karten" } : one));
+    const mathematik = {
+      catalog: { ...geographie, modules },
+      enrollments: page([entry({ title: "GEO 14 Mathematik 12" })]),
+    };
+    expect(study({ ...mathematik, own: own("Mathematik 12") }).events).toMatchObject([{ moduleCode: "GEO 14" }]);
+    for (const title of ["Klausur Spanisch", "Klausur GEO1", "Klausur GEO 1", "Klausur GEO 4", "Mathematik 2"])
+      expect(
+        study({ ...mathematik, own: own(title) }).events.map((event) => [event.source, event.moduleCode]),
+        title,
+      ).toEqual([
+        ["own", undefined],
+        ["alma", "GEO 14"],
+      ]);
   });
 
   it('a refusal wins over the student\'s own "angemeldet", which stays stored', () => {
@@ -228,6 +249,16 @@ describe("the cases by name", () => {
       `central ${DAY} angemeldet`,
       "central 2027-02-17 –",
     ]);
+  });
+
+  it("a module refused without a day in two semesters is refused in this one too, whichever Alma lists first", () => {
+    const rows = ["SS 2026", "WS 2026/27"].map((semester) => entry({ ...refused, dates: [], semester }));
+    for (const exams of [rows, [...rows].reverse()]) {
+      const check = page(exams);
+      const data = study({ enrollments: check, central: [exam("central", DAY)], modules: [ticked] });
+      expect(says(data, check)).toEqual([`central ${DAY} nicht zugelassen`]);
+      expect(titles(data, check)).toHaveLength(2);
+    }
   });
 
   it("the same row read again without any semester is one exam", () => {
