@@ -81,10 +81,10 @@ if ($What -eq 'act') {
   function Helpers { "helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count)" }
   . "$Package\win.ps1"; $at = Drive place 'Alle teilen'; "button at $at"; $x, $y = [int[]]($at -split ' ')
   # Where Windows put its share window.
-  function In-Share($dx, $dy) { $w = [Win]::All() | ? { $_ -match "^\d+ \[ApplicationFrameWindow\] '[^']*' explorer (\d+),(\d+) (\d+)x(\d+)" } | Select-Object -First 1; if (-not $w) { return 'no share window' }; $null = $w -match "explorer (\d+),(\d+) (\d+)x"; $left = [int]$Matches[1]; $top = [int]$Matches[2]; $px = if ($dx -lt 0) { $left + [int]$Matches[3] + $dx } else { $left + $dx }; Press $px ($top + $dy); "clicked $px,$($top + $dy)" }
+  function In-Share([int]$dx, [int]$dy) { $w = [Win]::All() | ? { $_ -match "^\d+ \[ApplicationFrameWindow\] '[^']*' explorer (\d+),(\d+) (\d+)x(\d+)" } | Select-Object -First 1; if (-not $w) { return 'no share window' }; $null = $w -match "explorer (\d+),(\d+) (\d+)x"; $left = [int]$Matches[1]; $top = [int]$Matches[2]; $px = if ($dx -lt 0) { $left + [int]$Matches[3] + $dx } else { $left + $dx }; Press $px ($top + $dy); "clicked $px,$($top + $dy)" }
   function Look($n) { "  helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count), Explorer: $([bool]([Win]::All() -match 'Organisatorisches')), share window: $([bool]([Win]::All() -match "ApplicationFrameWindow\] '[^']*' explorer"))"; "  in front: $([Win]::One([Win]::GetForegroundWindow()))"; Shot $n }
   Press 650 58; Start-Sleep 1
-  Say 'Alle teilen: the share window of Windows has every file.'; Press $x $y; Start-Sleep 7; Look '1-share-all'
+  Say 'Alle teilen: the share window of Windows has every file.'; Press $x $y; Start-Sleep 12; Look '1-share-all'
   Say 'Closed with its X.'; In-Share -25 25; Start-Sleep 3; Look '2-closed'
   Say 'Again, and then a click in the app.'; Press $x $y; Start-Sleep 5; Press 650 58; Start-Sleep 2; Look '3-click-in-the-app'
   Say 'Shared again: a new share window.'; Press $x $y; Start-Sleep 8; Look '4-shared-again'
