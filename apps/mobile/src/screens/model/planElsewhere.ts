@@ -19,6 +19,13 @@ export function planElsewhere(catalog: ProgrammeCatalog): PlanElsewhere {
   return { ...(timetable ? { timetable } : {}), ...(exams ? { exams } : {}), ...(documents ? { documents } : {}) };
 }
 
+/** What the university login brings for the programme: "Unterlagen, Stundenplan und Postfach", less what is elsewhere. */
+export function loginBrings(catalog: ProgrammeCatalog): string {
+  const { timetable, documents } = planElsewhere(catalog);
+  const before = [documents ? null : "Unterlagen", timetable ? null : "Stundenplan"].filter(Boolean).join(", ");
+  return before ? `${before} und Postfach` : "Postfach";
+}
+
 /** Whether the faculty examines a Leistung itself, by what its plan says of it: not the PJ, a Famulatur or Erste Hilfe. */
 export const facultyExamines = ({ assessment }: Pick<ModuleFacts, "assessment">): boolean =>
   /prüfung|Klausur|Theorie|OSCE/i.test(assessment) && !/keine eigene Prüfung/.test(assessment);

@@ -50,3 +50,18 @@ describe("a student of medicine or dentistry", () => {
     expect(milestones).toContainEqual(expect.objectContaining({ kind: "stateExamLatest", part: "Z1" }));
   });
 });
+
+it("gives a student of Pharmazie the three Abschnitte as the parts of the grade, and no note about a timetable elsewhere", async () => {
+  const { milestones, grade } = await answer("stex-pharmazie-po2008", "study_progress");
+  expect((milestones as { part?: string; date: string }[]).filter((m) => m.part)).toMatchObject([
+    { part: "P1", date: "2028-07-15" },
+    { part: "P2", date: "2030-06-20" },
+    { part: "P3", date: "2031-09-01" },
+  ]);
+  expect((grade as { parts: { name: string }[] }).parts.map((part) => part.name)).toEqual([
+    "Erster Abschnitt",
+    "Zweiter Abschnitt",
+    "Dritter Abschnitt",
+  ]);
+  expect((await answer("stex-pharmazie-po2008", "timetable")).note ?? "").not.toContain("free");
+});
