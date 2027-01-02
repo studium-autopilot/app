@@ -8,6 +8,7 @@ import { useNow } from "../model/useNow";
 import { AssistantConsent } from "./AssistantConsent";
 import { Note } from "./AssistantBlocked";
 import { Privacy } from "./AssistantSheet";
+import { linkFromConsent, type LinkingStep } from "./approvalLink";
 import {
   approvalFull,
   approvalGives,
@@ -25,8 +26,7 @@ import { Button, Card, Icon, ICON, RowGroup, SettingRow, SheetScreen, SPACE, Txt
 import { goBack } from "../../runtime/navigation";
 
 type Step =
-  | { kind: "working" }
-  | { kind: "consent"; failed: string | null }
+  | LinkingStep
   /** Connections that ended before the student saw them: shown and acknowledged first, as before a code. */
   | { kind: "ended" }
   | { kind: "request"; request: ApprovalRequest; before: ReadonlySet<string>; answering: boolean }
@@ -71,7 +71,9 @@ export function ApprovalSheet() {
           answering: false,
         });
       setStep(
-        look.problem === "unlinked" ? { kind: "consent", failed: null } : { kind: "stop", problem: look.problem },
+        look.problem === "unlinked"
+          ? { kind: "consent", failed: null, linking: false }
+          : { kind: "stop", problem: look.problem },
       );
     },
     [actions, token],
@@ -84,7 +86,7 @@ export function ApprovalSheet() {
     () =>
       attempt(async () => {
         setStep({ kind: "working" });
-        if (!connector.linked) return setStep({ kind: "consent", failed: null });
+        if (!connector.linked) return setStep({ kind: "consent", failed: null, linking: false });
         await ask(await actions.connector.refreshConnections());
       }),
     [attempt, ask, actions, connector.linked],
@@ -115,10 +117,7 @@ export function ApprovalSheet() {
 
   const agree = () =>
     attempt(async () => {
-      setStep({ kind: "working" });
-      const outcome = await actions.connector.connectAssistant();
-      if (outcome.kind === "failed")
-        return setStep({ kind: "consent", failed: failureText(outcome.reason, outcome.retryAfter) });
+      if (!(await linkFromConsent(actions.connector.connectAssistant, setStep))) return;
       await ask(await actions.connector.refreshConnections());
     });
   const seen = () =>
@@ -135,7 +134,7 @@ export function ApprovalSheet() {
       if (answered.kind === "stop")
         return setStep(
           answered.problem === "unlinked"
-            ? { kind: "consent", failed: null }
+            ? { kind: "consent", failed: null, linking: false }
             : { kind: "stop", problem: answered.problem },
         );
       setStep(yes ? { kind: "approved", request: step.request, before: step.before } : { kind: "declined" });
@@ -158,6 +157,7 @@ export function ApprovalSheet() {
             label="Zustimmen und verbinden"
             variant="main"
             wide
+            busy={step.linking}
             disabled={!connector.available}
             onPress={() => void agree()}
           />
