@@ -124,25 +124,41 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   return lines;
 }
 
-/** The ordinance and the university's pages name different last days (B.Ed.): both are said, neither is the app's word. */
-const contradicted = (until: string, withdrawal: ExamProcedure["withdrawal"]): RuleLine =>
-  line(
-    `Ohne Grund abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}. Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt`,
-    null,
-    withdrawal,
-  );
+/**
+ * The last day to withdraw without a reason. Where it isn't certain (the B.Ed., or only its oral exams) the line says so with the
+ * ordinance's word, and that the university's website names later days only where an office the exams belong to does.
+ */
+function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
+  const { writtenWorkingDays, oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed } = withdrawal;
+  const saturday = saturdayCounts ? "" : ", Samstage zählen nicht";
+  const written = `schriftliche Prüfungen bis ${before(writtenWorkingDays)}`;
+  const oral = oralWorkingDays === null ? "" : `, mündliche bis ${before(oralWorkingDays)}`;
+  const doubt = withdrawal.sources.some((source) => source.kind !== "ordinance")
+    ? "Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt"
+    : "Frag dein Prüfungsamt, ob das für dich gilt";
+  const unsure = (exams: string, until: string) =>
+    line(
+      `${exams}: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}${saturday}. ${doubt}`,
+      null,
+      withdrawal,
+    );
+  if (unconfirmed) return [unsure("Ohne Grund abmelden", written + oral)];
+  if (oralUnconfirmed && oralWorkingDays !== null)
+    return [
+      line(`Ohne Grund abmelden: ${written}${saturday}`, withdrawal),
+      unsure("Ohne Grund von mündlichen Prüfungen abmelden", `bis ${before(oralWorkingDays)}`),
+    ];
+  return [line(`Ohne Grund abmelden: ${written}${oral}${saturday}`, withdrawal)];
+}
 
 /** The folded "Regeln": registration and withdrawal, retakes, passing, inspection, Nachteilsausgleich. */
 export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
   const { withdrawal, noShow, passing, reconsideration, disadvantage } = procedure;
-  const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
-  const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
-  const until = `schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`;
   const groups: RuleGroup[] = [
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        withdrawal.unconfirmed ? contradicted(until, withdrawal) : line(`Ohne Grund abmelden: ${until}`, withdrawal),
+        ...withdrawalLines(withdrawal),
         illnessLine(procedure),
         line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
       ],

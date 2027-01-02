@@ -77,19 +77,36 @@ describe("retake lines", () => {
 describe("the last day to withdraw", () => {
   const withdrawal = (catalogId: string) => examRuleGroups(procedureOf(catalogId))[0]!.lines[0]!;
 
+  const ordinance =
+    "Ohne Grund abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: schriftliche Prüfungen bis 12 Werktage vorher, mündliche bis 4 Werktage vorher, Samstage zählen nicht.";
+
   it("is called uncertain in the B.Ed., with the ordinance's word and the page that contradicts it", () => {
     for (const [id, page] of [
-      ["bed-latein-po2015", "Website des Prüfungsamts"],
       ["bed-informatik-po2021", "Website des Prüfungsamts"],
+      ["bed-nwt-po2015", "Website des Prüfungsamts"],
+      ["bed-chemie-po2025", "Website des Prüfungsamts"],
+      ["bed-geographie-po2021", "Website des Prüfungsamts"],
+      ["bed-mathematik-po2018", "Website des Prüfungsamts"],
+      ["bed-physik-po2015", "Website des Prüfungsamts"],
+      ["bed-biologie-po2015", "Website des Prüfungsamts"],
       ["bed-islamische-religionslehre-po2020", "Website des Zentrums für Islamische Theologie (Modulprüfungen)"],
     ] as const) {
       const line = withdrawal(id);
       expect(plain(line.text), id).toBe(
-        "Ohne Grund abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: schriftliche Prüfungen bis 12 Werktage vorher, mündliche bis 4 Werktage vorher, Samstage zählen nicht. Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt",
+        `${ordinance} Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt`,
       );
       expect(line.basis, id).toBeNull();
       expect(plain(line.sources), id).toContain("§ 25 Abs. 2");
       expect(plain(line.sources), id).toContain(page);
+    }
+  });
+
+  it("cites only the ordinance for a B.Ed. subject whose office names no day", () => {
+    for (const id of ["bed-latein-po2015", "bed-italienisch-po2022", "bed-deutsch-po2022", "bed-sport-po2026"]) {
+      const line = withdrawal(id);
+      expect(plain(line.text), id).toBe(`${ordinance} Frag dein Prüfungsamt, ob das für dich gilt`);
+      expect(line.basis, id).toBeNull();
+      expect(plain(line.sources), id).not.toContain("Website");
     }
   });
 
@@ -99,6 +116,17 @@ describe("the last day to withdraw", () => {
       "Ohne Grund abmelden: schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht",
     );
     expect(plain(line.basis ?? "")).toContain("laut § 25 Abs. 2");
+  });
+
+  it("is certain only for written exams in the M.Ed. Islamische Religionslehre, whose Zentrum names a later day for oral ones", () => {
+    const [written, oral] = examRuleGroups(procedureOf("med-islamische-religionslehre-po2020"))[0]!.lines;
+    expect(plain(written!.text)).toBe(
+      "Ohne Grund abmelden: schriftliche Prüfungen bis 1 Werktag vorher, Samstage zählen nicht",
+    );
+    expect(plain(oral!.text)).toBe(
+      "Ohne Grund von mündlichen Prüfungen abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: bis 6 Werktage vorher, Samstage zählen nicht. Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt",
+    );
+    expect(oral!.basis).toBeNull();
   });
 });
 

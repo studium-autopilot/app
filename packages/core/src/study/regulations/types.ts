@@ -39,6 +39,8 @@ export interface WithdrawalRule extends Sourced {
   /** The same for an oral exam (BRPO 2021: 6), null where the ordinance has no own rule. */
   oralWorkingDays: number | null;
   saturdayCounts: boolean;
+  /** Only the oral exams' day is in doubt: an office's page names another than the ordinance (`unconfirmed`: both days are). */
+  oralUnconfirmed?: true;
 }
 
 /** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */

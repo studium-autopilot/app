@@ -32,6 +32,7 @@ const BED_2015_ADMISSION = {
 export const NWT_RULES: readonly StudyRules[] = [
   bedSubject({
     catalogId: "bed-nwt-po2025",
+    procedure: "bed2015-mnf",
     po: { name: "PO 2025", from: "WS 2025/26", until: null, sources: [BED_2025("Art. 2 S. 2", "S. 185")] },
     admission: {
       wording: "Bei einer Arbeit in NwT: alle Module, die bis zum 4. Semester vorgesehen sind",
@@ -42,6 +43,7 @@ export const NWT_RULES: readonly StudyRules[] = [
   }),
   bedSubject({
     catalogId: "bed-nwt-po2015",
+    procedure: "bed2015-mnf",
     po: {
       name: "PO 2015",
       from: "WS 2015/16",
