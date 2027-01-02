@@ -67,7 +67,7 @@ jobs:
           yes | sdkmanager emulator platform-tools "$image" > /dev/null 2>&1
           export ANDROID_AVD_HOME=$HOME/avd; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n probe -k "$image" --force > /dev/null
-          printf 'hw.keyboard=yes\nhw.ramSize=4096\n' >> $ANDROID_AVD_HOME/probe.avd/config.ini
+          printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.lcd.width=1080\nhw.lcd.height=3000\nhw.lcd.density=320\n' >> $ANDROID_AVD_HOME/probe.avd/config.ini
           emulator -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -dns-server 127.0.0.1 > emulator.log 2>&1 &
           timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15

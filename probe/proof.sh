@@ -5,7 +5,6 @@ here=$(cd "$(dirname "$0")" && pwd); out=$PWD/out/$1; mkdir -p "$out"; log=$out/
 app=io.github.pdotwalt.studiumautopilot
 adb root > /dev/null; adb wait-for-device; sleep 3
 adb shell settings put global private_dns_mode off; adb shell settings put global captive_portal_mode 0
-adb shell wm size 1080x3400; adb shell wm density 320
 adb shell settings put secure show_ime_with_hard_keyboard 0
 for a in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $a 0; done
 
@@ -29,10 +28,23 @@ PY
 press() { at=$(tap "$@"); [ -n "$at" ] && adb shell input tap $at; }
 start() { adb shell am force-stop $app; adb shell am start -W -a android.intent.action.VIEW -d "'studiumautopilot://sa-debug?demo=0&route=$1'" $app > /dev/null; }
 
+onboard() { # past the first start, which takes no route
+  adb shell am start -W -n $app/.MainActivity > /dev/null; sleep 20; adb shell am force-stop $app; sleep 1
+  dir=/data/data/$app/files/SQLite; rm -rf db; mkdir db
+  for f in studium-autopilot.db studium-autopilot.db-wal; do adb pull $dir/$f db/ > /dev/null 2>&1; done
+  ls -l db; python3 probe/onboard.py db/studium-autopilot.db || exit 1
+  adb shell rm -f $dir/studium-autopilot.db-wal $dir/studium-autopilot.db-shm
+  adb push db/studium-autopilot.db /data/local/tmp/app.db > /dev/null
+  adb shell "cat /data/local/tmp/app.db > $dir/studium-autopilot.db" # keeps the file's owner and label
+}
+
 check() { # case, host: types the address into "Eigener Server" and presses "Verbindung prüfen"
   before=$(wc -l < "$log")
   start /eigener-server
   for _ in $(seq 30); do sleep 2; dump; [ -n "$(tap 'EditText' 2)" ] && break; done
+  if [ -z "$(tap 'EditText' 2)" ]; then
+    adb exec-out screencap -p > "$out/stuck.png"; echo "the sheet did not open for $1 $2" | tee -a "$out/results.txt"; exit 1
+  fi
   press EditText 0; sleep 0.5; adb shell input text "https://$2/ablage"
   press EditText 1; sleep 0.5; adb shell input text probe
   press EditText 2; sleep 0.5; adb shell input text probe
@@ -53,6 +65,7 @@ known="ovidius.uni-tuebingen.de idp.uni-tuebingen.de alma.uni-tuebingen.de uni-t
 
 user_ca
 adb install -r today.apk > /dev/null || exit 1
+onboard
 check today dav.example.test
 adb install -r with.apk > /dev/null || exit 1
 check with dav.example.test
