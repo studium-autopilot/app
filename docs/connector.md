@@ -6,7 +6,7 @@ link here. The design is in the code and its tests.
 ## Creation Gates (`App Attest`, `Android Key`, `open`, `invite`)
 - **`app-attest` (iOS/iPadOS):** switched on by Worker secret `APP_ATTEST_APP_ID`.
 - **`android-key` (Android):** switched on by `ANDROID_KEY_APP`; check live App Attest p99 CPU against 10 ms before enabling. The chain holds OS, patch, boot, package and serials (no IMEI or device serial) and is never stored.
-- **`open` (proof of work, `LINK_OPEN`):** never mints `attested` relay spaces.
+- **`open` (proof of work, `LINK_OPEN`):** the Windows app's only gate, and Android's when its attestation is off or refused; never mints `attested` relay spaces.
 - **`invite` (`INVITE` secret):** **never embedded in app builds** (deploy e2e, Philip and invited testers only).
 
 ## Store and Files
