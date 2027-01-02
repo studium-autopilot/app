@@ -27,6 +27,14 @@ const summary = (catalog: ProgrammeCatalog, modules: readonly ModuleState[], stu
   return ectsSummary(studyData({ catalog, profile: profileInCatalog(catalog, fields), modules }), TODAY);
 };
 
+/** The plan's CP per semester, which the first start and the path show. */
+const load = (catalog: ProgrammeCatalog) => {
+  const sums: number[] = [];
+  for (const { studySemester, ects } of catalog.rules.standard!.modelPlan)
+    sums[studySemester - 1] = (sums[studySemester - 1] ?? 0) + ects;
+  return sums;
+};
+
 describe("B.Sc. Medizintechnik", () => {
   const free = (ects: number) => [{ id: "sq", title: "Technikethik", ects, passed: true }];
   const po = (year: number) => bundledCatalog(`bsc-medizintechnik-po${year}`);
@@ -47,6 +55,11 @@ describe("B.Sc. Medizintechnik", () => {
     },
   );
 
+  it("spreads the CP over the semesters without an overfull one", () => {
+    for (const year of [2025, 2024]) expect(load(po(year)), String(year)).toEqual([33, 30, 30, 27, 30, 30]);
+    expect(load(po(2020))).toEqual([33, 33, 30, 30, 30, 24]);
+  });
+
   it("weighs the Abschlussmodul twice, with two decimals", () => {
     const grade = (year: number, electives: readonly string[], thesis: number) => {
       const catalog = po(year);
@@ -55,7 +68,7 @@ describe("B.Sc. Medizintechnik", () => {
       return overallGrade(catalog, graded, "open").grade;
     };
     // 162 CP at 2,0 and 2 · 12 CP at 1,0: 348 / 186 = 1,8709…
-    expect(grade(2025, ["MT24_K1", "MT24_K2", "MT24_E2", "MT24_E3"], 1)).toBe(1.87);
+    for (const year of [2025, 2024]) expect(grade(year, ["MT24_K1", "MT24_K2", "MT24_E2", "MT24_E3"], 1)).toBe(1.87);
     // 159 CP at 2,0 and 2 · 12 CP at 4,0: 414 / 183 = 2,2622…
     expect(grade(2020, ["MT20-K1", "MT20-K2", "MT20-E1", "MT20-E2"], 4)).toBe(2.26);
   });
@@ -93,6 +106,7 @@ describe("B.Sc. Pflege", () => {
       expect(catalogIssues(catalog)).toEqual([]);
       expect(summary(catalog, passed(codes)), catalog.id).toMatchObject({ earned: 210, total: 210, complete: true });
       expect(summary(catalog, passed(codes.slice(1))).complete, catalog.id).toBe(false);
+      expect(load(catalog), catalog.id).toEqual(Array(7).fill(30));
     }
   });
 
@@ -100,6 +114,9 @@ describe("B.Sc. Pflege", () => {
     // 175 graded CP at 2,0 and 2 · 10 CP at 1,0: 370 / 195 = 1,897…, cut.
     const graded = passed(planCodes(po2025), (code) => (code === "PFL-4.1" ? 1 : 2));
     expect(overallGrade(po2025, graded, "open").grade).toBe(1.8);
+    // 172 graded CP at 2,0 and 2 · 9 CP at 4,0: 416 / 190 = 2,189…, cut; the thesis once would be 2,09….
+    const older = passed([...planCodes(po2020), ...WAHL], (code) => (code === "PFL20-5.1" ? 4 : 2));
+    expect(overallGrade(po2020, older, "open").grade).toBe(2.1);
   });
 
   it("dates the three modules the ordinance wants by the end of semester 3", () => {
@@ -109,7 +126,10 @@ describe("B.Sc. Pflege", () => {
       met: false,
     });
     expect(summary(po2025, passed(["PFL-1.02", "PFL-1.03", "PFL-3.2"])).orientation?.met).toBe(true);
-    expect(summary(po2020, passed(["PFL20-1.02", "PFL20-1.05"])).orientation?.met).toBe(false);
+    expect(summary(po2020, passed(["PFL20-1.02", "PFL20-1.05"])).orientation).toMatchObject({
+      deadline: "2028-03-31",
+      met: false,
+    });
   });
 
   it("gives the parts of the state exam no day to withdraw, and every other Klausur the working day before", () => {

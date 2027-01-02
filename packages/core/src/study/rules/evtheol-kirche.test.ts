@@ -50,6 +50,9 @@ describe.each([
     ]);
     const all = { ...data(catalog, passed(planCodes)), courses: free };
     expect(ectsSummary(all, TODAY)).toMatchObject({ earned: 300, total: 300, complete: true });
+    const load = Array(10).fill(0) as number[];
+    for (const { studySemester, ects } of rules.modelPlan) load[studySemester - 1]! += ects;
+    expect(load).toEqual([33, 30, 32, 29, 30, 30, 32, 32, 28, 24]);
   });
 
   it("takes one Basismodul of each pair with the Proseminararbeit, never none or both", () => {
@@ -100,7 +103,7 @@ describe.each([
 
   it("names the three languages where they are a condition, and says nowhere that the right to be examined is lost", () => {
     const words = JSON.stringify([studyRulesOf(catalog.id), examProcedureOf(catalog.id), catalog]);
-    const title = studyRulesOf(catalog.id)?.further.map((entry) => entry.title);
+    const title = studyRulesOf(catalog.id)?.further?.map((entry) => entry.title);
     expect(title).toContain("Latinum, Graecum und Hebraicum");
     expect(words).toContain("Geschäftsstelle Examen");
     expect(words).not.toMatch(/Prüfungsanspruch|verlierst|erlischt/);
