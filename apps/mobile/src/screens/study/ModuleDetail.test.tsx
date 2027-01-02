@@ -39,15 +39,16 @@ const shown = (study: StudyData, enrollments: EnrollmentCheck | null = null) => 
   return cleanText(renderUi(<ModuleDetail code="B180" />).text());
 };
 
+const refused = (dates: string[]): EnrollmentCheck => ({
+  on: "2027-01-18",
+  state: "entries",
+  semester: "WS 2026/27",
+  exams: [
+    { title: "B180", moduleCode: "B180", status: "other", statusText: "nicht zugelassen", semester: null, dates },
+  ],
+});
+
 it("the module page says Alma's refusal in place of the student's own \"angemeldet\"", () => {
-  const refused = (dates: string[]): EnrollmentCheck => ({
-    on: "2027-01-18",
-    state: "entries",
-    semester: "WS 2026/27",
-    exams: [
-      { title: "B180", moduleCode: "B180", status: "other", statusText: "nicht zugelassen", semester: null, dates },
-    ],
-  });
   for (const check of [refused(["2027-01-30"]), refused([])]) {
     for (const central of [[examOn("B180", "2027-01-30")], []]) {
       const study = registrationStudy([registered("B180")], central);
@@ -56,6 +57,12 @@ it("the module page says Alma's refusal in place of the student's own \"angemeld
       expect(shown(withPage(study, check), check)).not.toContain("angemeldet");
     }
   }
+});
+
+it("the module page says of its exam what Prüfungen says: a refusal for the Nachholtermin isn't the Haupttermin's", () => {
+  const study = registrationStudy([registered("B180")], [examOn("B180", "2027-01-30")]);
+  const check = refused(["2027-04-06"]);
+  expect(shown(withPage(study, check), check)).toContain("angemeldet");
 });
 
 it("the module page promises a date for an exam, and none for a Hausarbeit, also once registered", () => {

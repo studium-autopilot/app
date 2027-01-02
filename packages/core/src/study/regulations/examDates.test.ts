@@ -5,6 +5,7 @@ import {
   examForm,
   examFormOf,
   mayHaveExamDate,
+  namesExam,
   retakeDeadline,
   withdrawalDeadline,
 } from "./examDates";
@@ -112,6 +113,7 @@ describe("exam dates", () => {
       "Elektronische Prüfung",
     ];
     for (const form of [undefined, ...open]) expect(as(form), form).toBe("written");
+    for (const form of open) expect(namesExam(form), form).toBeNull();
     // A form of its own that the app can't place may have an earlier day than the catalog's.
     for (const strange of ["Lehrprobe", "praktische Prüfung", "Kolloquium"]) expect(as(strange), strange).toBe("other");
   });

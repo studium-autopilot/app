@@ -17,7 +17,7 @@ import { seasonMarkState } from "../ui/charts/examSeason";
 import { entryKey } from "./almaExams";
 import { withEarlier } from "./enrollments";
 import { remindedDates } from "./notificationPlan";
-import { DAY, entry, exam, geographie, page, study, TODAY } from "./testing/almaStudy";
+import { DAY, entry, exam, geographie, page, running, study, TODAY } from "./testing/almaStudy";
 
 /**
  * The rule: each registration is claimed by at most one date per source, and an entry leaves "Weitere Belegungen in Alma" only when
@@ -189,6 +189,45 @@ describe("the cases by name", () => {
       expect(rows).toMatchObject([{ says: `central ${day} angemeldet`, withdrawBy: "2027-02-09" }]);
       expect(left[0]?.dates).toEqual([DAY, "2027-02-17"]);
     }
+  });
+
+  it("a date takes no entry of another module, another form or another day", () => {
+    const own = exam("own", "2027-02-11", { moduleCode: undefined });
+    const modules = ["GEO 14", "GEO 15"].map((code) => ({ ...running, code }));
+    for (const [patch, date, rows] of [
+      [{}, exam("central", DAY, { moduleCode: "GEO 15" }), [`alma ${DAY} angemeldet`, `central ${DAY} –`]],
+      [{ form: "Hausarbeit" }, exam("central", DAY), [`central ${DAY} –`]],
+      [{}, own, [`alma ${DAY} angemeldet`, "own 2027-02-11 –"]],
+    ] as const) {
+      const check = page([entry(patch)]);
+      const data = study({ enrollments: check, modules, [date.source]: [date] });
+      expect([...says(data, check)].sort()).toEqual(rows);
+      expect(titles(data, check)).toEqual("form" in patch ? ["GEO 14 Wissenschaftstheorie"] : []);
+    }
+  });
+
+  it("a module refused once and registered anew is registered, whichever Alma lists first", () => {
+    const central = [exam("central", DAY)];
+    const anew = [entry(refused), entry()];
+    for (const exams of [anew, [...anew].reverse()]) {
+      const check = page(exams);
+      const data = study({ enrollments: check, central });
+      expect(says(data, check)).toEqual([`central ${DAY} angemeldet`]);
+      expect(pruefungen(data, check).left.map((item) => item.status)).toEqual(["nicht zugelassen"]);
+    }
+  });
+
+  it("a refusal without a day concerns no exam of another semester, and none beside a registration", () => {
+    const undated = (patch: Partial<AlmaExamEntry> = {}) => second({ ...refused, dates: [], ...patch });
+    const last = page([undated({ semester: "SS 2026" })]);
+    const central = [exam("central", DAY)];
+    expect(says(study({ enrollments: last, central, modules: [ticked] }), last)).toEqual([`central ${DAY} angemeldet`]);
+    const beside = page([entry(), undated()]);
+    const both = [...central, exam("central", "2027-02-17")];
+    expect(says(study({ enrollments: beside, central: both }), beside)).toEqual([
+      `central ${DAY} angemeldet`,
+      "central 2027-02-17 –",
+    ]);
   });
 
   it("the same row read again without any semester is one exam", () => {
