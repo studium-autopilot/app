@@ -82,7 +82,7 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_BED_GEO, ref: "§ 9 S. 2", page: "S. 157" }],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {

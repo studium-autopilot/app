@@ -36,6 +36,7 @@ describe("Alma's page Belegungen", () => {
             statusText: "zugelassen",
             semester: "WS 2040/41",
             dates: ["2041-03-14"],
+            form: "Klausur",
           },
         ],
         others: [],
@@ -67,6 +68,17 @@ describe("Alma's page Belegungen", () => {
     expect(course.signature).toMatch(/;exams=0;others=1$/);
     const noStatus = readEnrollments(parseHtml(exam.replace("Ihr aktueller Status:", "Ihr Stand:")));
     expect(noStatus).toMatchObject({ kind: "ok", value: { exams: [], others: [{ title: CAPTION }] } });
+  });
+
+  it("reads the form Alma names for the day, and none where the row names two", () => {
+    const FORM = "<div>Prüfungsform: Klausur</div>";
+    const formOf = (html: string) => {
+      const read = readEnrollments(parseHtml(html));
+      return read.kind === "ok" && read.value.kind === "entries" ? read.value.exams[0]?.form : null;
+    };
+    expect(formOf(exam.replace(FORM, "<div>Prüfungsform: Hausarbeit</div>"))).toBe("Hausarbeit");
+    expect(formOf(exam.replace(FORM, ""))).toBeUndefined();
+    expect(formOf(exam.replace(FORM, `${FORM}<div>Prüfungsform: Hausarbeit</div>`))).toBeUndefined();
   });
 
   it("reads a semester or day it doesn't know as none, never as a guess", () => {

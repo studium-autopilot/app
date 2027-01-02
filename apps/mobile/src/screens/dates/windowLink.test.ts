@@ -23,6 +23,14 @@ describe("a registration window's page leads to where one registers", () => {
     expect(link(study, GENERAL, "2027-01-19")).toBeNull();
   });
 
+  it("one several subjects share to the checklist too, whichever of them that lists", () => {
+    const first = { ...GENERAL, id: "central:geschichte" };
+    const shared = { ...first, sharedBy: [first, GENERAL].map((event) => ({ subject: event.id, event })) };
+    const row = registrationRow(study, "2027-01-14", GENERAL.id);
+    const checklist = registrationChecklist(study, examOverview(study, "2027-01-14"), "2027-01-14", null);
+    expect(windowLink(shared, row, checklist)).toEqual({ kind: "checklist" });
+  });
+
   it("one the checklist doesn't list to Alma", () => {
     expect(windowLink(GENERAL, registrationRow(study, "2027-01-14", GENERAL.id), null)).toEqual({
       kind: "alma",
