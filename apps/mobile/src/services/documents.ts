@@ -65,10 +65,11 @@ export function indexForSearch(rt: Runtime): Promise<void> {
       }
     } catch (error) {
       rt.deps.onError?.(error, "search");
-    } finally {
-      rt.docs.indexing = null;
     }
-  })();
+    // Not in the pass's own `finally`: in the background it ends before `??=` keeps its promise, and the finished one stayed.
+  })().finally(() => {
+    rt.docs.indexing = null;
+  });
   return rt.docs.indexing;
 }
 

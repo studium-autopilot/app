@@ -1,6 +1,6 @@
 /**
  * The passes that read PDFs for the search, in the whole store: signing out waits for a running one, so each has to end whatever
- * the rows say, and a PDF whose reading failed gets another try at the next start.
+ * the rows say, a PDF whose reading failed gets another try at the next start, and a pass in the background holds no later one up.
  */
 import { afterEach, expect, it } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
@@ -71,4 +71,21 @@ it("finds a word in a PDF at the next start when its reading failed (bug: not un
   await next.close();
   stores.pop();
   expect(await found(await started(env.deps(MONDAY)))).toBeGreaterThan(0);
+});
+
+it("finds a word after a refresh that ended in the background (bug: no PDF was read until the next start)", async () => {
+  const env = createTestEnvironment();
+  let foreground = false;
+  const store = await started({ ...env.deps(MONDAY), inForeground: () => foreground });
+  await store.actions.account.saveUniLogin("demo", "egal");
+  await store.actions.account.refresh();
+  foreground = true;
+  await store.actions.account.refresh();
+  const found = async () => {
+    const result = await store.actions.documents.searchDocuments("gewinnfunktion");
+    if (result.kind !== "ok") return expect.fail(result.kind);
+    expect(result.unindexed).toBe(0);
+    return result.hits.length;
+  };
+  expect(await until(found)).toBeGreaterThan(0);
 });
