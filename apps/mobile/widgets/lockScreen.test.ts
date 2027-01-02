@@ -112,6 +112,14 @@ describe("lock-screen Lernen", () => {
     });
   });
 
+  it("asks for the setup when nobody has set up the app, also days later", () => {
+    const nobody: WidgetLearning = { plan: [], cards: [] };
+    for (const day of ["2026-11-09", "2026-11-12"])
+      expect(learnAt(nobody, ms(day, "09:30"), colours)).toMatchObject({ value: "einrichten", cards: "" });
+    const later = ms("2026-11-15", "09:30");
+    expect(learnAt({ ...learning, cards: [] }, later, colours).value).toBe("nichts eingeplant");
+  });
+
   it('keeps the line above the clock whole: hours as h:mm (review 13.12.: "13 Ka…")', () => {
     expect(clockMinutes(25)).toBe("25 Min.");
     expect(clockMinutes(155)).toBe("2:35");

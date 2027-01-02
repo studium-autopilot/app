@@ -10,6 +10,8 @@ import { count, joinParts, minutes } from "../src/ui/text";
 import type { LearnProps, WidgetColours } from "./props";
 
 const NOTHING: PlanTotals = { today: [], spent: 0 };
+/** A student's plan always has today: no day at all means that nobody has set up the app, and "nichts eingeplant" would claim to know. */
+const NOT_SET_UP: PlanTotals = { ...NOTHING, asks: true };
 
 /**
  * Open study time as the line above the clock writes it: "2:35" from an hour on, "25 Min." below. The lock screen cuts that line
@@ -76,7 +78,7 @@ export function learnProps(plan: PlanTotals, cards: number, colours: WidgetColou
 /** The plan of `ms`'s Berlin date and the cards of the learning day it falls in. */
 export function learnAt(learning: WidgetLearning, ms: number, colours: WidgetColours): LearnProps {
   const date = toBerlin(ms).date;
-  const plan = learning.plan.find((day) => day.date === date) ?? NOTHING;
+  const plan = learning.plan.find((day) => day.date === date) ?? (learning.plan.length ? NOTHING : NOT_SET_UP);
   let cards = learning.cards[0]?.count ?? 0;
   for (const entry of learning.cards) if (entry.from <= ms) cards = entry.count;
   return learnProps(plan, cards, colours);
