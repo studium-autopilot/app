@@ -6,7 +6,14 @@
 import * as v from "valibot";
 import type { HttpBytes } from "@studium-autopilot/core";
 import type { DownloadResponse, TextResponse } from "@studium-autopilot/uni";
-import type { DesktopConnector, DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
+import type {
+  DesktopConnector,
+  DesktopFiles,
+  DesktopFolderPick,
+  DesktopFolderState,
+  DesktopZoom,
+  Wired,
+} from "@studium-autopilot/bridge";
 import type {
   CodeOutcome,
   CreateOutcome,
@@ -100,6 +107,8 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.fileCloseWriter]: oneId,
   [CHANNELS.fileOpen]: args(fileUriSchema),
   [CHANNELS.fileReveal]: args(fileUriListSchema),
+  [CHANNELS.folderState]: noArgs,
+  [CHANNELS.folderPick]: noArgs,
 
   [CHANNELS.mailOpen]: args(mailServerSchema),
   [CHANNELS.mailWrite]: args(positiveIdSchema, bytesSchema),
@@ -180,6 +189,8 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.fileCloseWriter]: void;
   [CHANNELS.fileOpen]: Awaited<ReturnType<DesktopFiles["open"]>>;
   [CHANNELS.fileReveal]: Awaited<ReturnType<DesktopFiles["reveal"]>>;
+  [CHANNELS.folderState]: DesktopFolderState;
+  [CHANNELS.folderPick]: DesktopFolderPick;
 
   [CHANNELS.mailOpen]: Wired<number>;
   [CHANNELS.mailWrite]: Wired<null>;

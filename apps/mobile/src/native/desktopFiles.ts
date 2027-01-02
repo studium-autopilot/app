@@ -1,6 +1,6 @@
 /**
  * The Windows app only (docs/desktop.md): `AppFileSystem` over the bridge. The files are real files in the student's folder
- * (`Documents\Studium Autopilot`), which the main process keeps every path inside; `uri` names them as `file://` URIs for
+ * (`Documents\Studium Autopilot` or the one they picked), which the main process keeps every path inside; `uri` names them as `file://` URIs for
  * opening and showing in Explorer, and so are the Postfach's opened attachments in their own folder (`DESKTOP_ATTACHMENTS`).
  * There is no iCloud Drive here: `Documents/…` is always that folder.
  */
@@ -62,13 +62,15 @@ export function createDesktopFiles(bridge: DesktopBridge): AppFileSystem {
   const { files } = bridge;
   // The adds one after the other (`addPicked`): each checks its name once the one before is in place.
   let adding: Promise<unknown> = Promise.resolve();
+  let documents = bridge.documentsFolder;
+  bridge.folder.onChange((state) => (documents = state.folder));
   return {
     uri(path) {
       const [top = "", ...rest] = path.split("/");
       if (path.startsWith(`${DESKTOP_ATTACHMENTS}/`))
         return fileUri(bridge.attachmentsFolder, path.slice(DESKTOP_ATTACHMENTS.length + 1).split("/"));
       // Only the student's folder and the attachments have a place the student can open; downloads in flight don't.
-      return top === "Documents" || top === "Device" ? fileUri(bridge.documentsFolder, rest) : "";
+      return top === "Documents" || top === "Device" ? fileUri(documents, rest) : "";
     },
     setDocumentsRoot: () => undefined,
     exists: (path) => files.exists(path),

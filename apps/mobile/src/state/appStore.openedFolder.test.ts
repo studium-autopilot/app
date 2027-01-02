@@ -214,6 +214,41 @@ it("counts no file as deleted when the student picked another folder on Android 
   expect(await counts(env)).toEqual({ deleted: 0, local });
 });
 
+it("names the files in their new folder as soon as the Windows app's folder moved, without a refresh", async () => {
+  const env = createTestEnvironment();
+  let folder = "file:///C:/Alt#0";
+  let moved = () => undefined as void;
+  const { files } = env.deps(clock);
+  const store = await student(env, {
+    files: { ...files, uri: (path) => `${folder}/${path}` },
+    deviceMarker: { present: async () => true, set: async () => true, folder: async () => folder },
+    onFolderChange: (listener) => void (moved = listener),
+  });
+  await store.actions.account.refresh();
+  const { local } = await counts(env);
+  const shown = withFiles(store);
+  expect(shown.files().some((file) => file.uri?.startsWith("file:///C:/Alt"))).toBe(true);
+
+  folder = "file:///D:/Neu#1";
+  moved();
+  await until(() => expect(shown.files().filter((file) => file.uri?.startsWith("file:///C:/Alt"))).toEqual([]));
+  expect(shown.files().some((file) => file.uri?.startsWith("file:///D:/Neu"))).toBe(true);
+  expect(await counts(env)).toEqual({ deleted: 0, local });
+});
+
+it("signs out while the folder can't be reached, and leaves the files in it alone", async () => {
+  const env = createTestEnvironment();
+  let there = true;
+  const folder = async () => (there ? "file:///D:/Uni#1" : null);
+  const store = await student(env, { deviceMarker: { present: async () => true, set: async () => true, folder } });
+  await store.actions.account.refresh();
+  await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-out")));
+  there = false;
+  await store.actions.account.signOut();
+  expect((await counts(env)).local).toBe(0);
+  expect(existsSync(join(env.root, "Documents-out"))).toBe(true);
+});
+
 it("counts no file as deleted while Android can't read the folder (an SD card taken out), and says so in a refresh", async () => {
   const env = createTestEnvironment();
   let there = true;

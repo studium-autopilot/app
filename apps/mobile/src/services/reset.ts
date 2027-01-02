@@ -41,10 +41,12 @@ export async function reloadAll(rt: Runtime): Promise<void> {
 /**
  * Deletes the downloaded documents and any download in flight; what the student put into the folder or edited stays. With
  * `keepInICloud` (signing out) files in iCloud Drive stay too: deleting them there would take them off the student's other
- * devices, and a later sign-in takes them over without a second copy.
+ * devices, and a later sign-in takes them over without a second copy. So do files in a folder that can't be reached now (Windows: on a
+ * drive that is unplugged).
  */
 export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Promise<void> {
-  if (!keepInICloud || rt.device.documentStorage.active !== "icloud")
+  const reachable = (await rt.deps.deviceMarker?.folder?.()) !== null;
+  if (reachable && (!keepInICloud || rt.device.documentStorage.active !== "icloud"))
     await removeDownloads(rt.docs.store, rt.deps.files);
   await rt.docs.indexing;
   await rt.docs.search.clear();

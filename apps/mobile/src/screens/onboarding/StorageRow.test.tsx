@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { renderUi } from "../../ui/testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../../ui/testing/rnMocks")).rnMocks.reactNative);
@@ -8,14 +8,44 @@ vi.mock("expo-haptics", async () => (await import("../../ui/testing/rnMocks")).r
 vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoRouter);
 vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
-vi.mock("../../native/desktopPlatform", () => ({ desktopScreens: () => false }));
+let pc = false;
+vi.mock("../../native/desktopPlatform", () => ({ desktopScreens: () => pc }));
 
+import type { FolderPick } from "./FolderStep";
 import { StorageRow } from "./StorageRow";
 
 const row = (locked: boolean) =>
-  renderUi(<StorageRow value="icloud" locked={locked} onChange={() => undefined} />).findAllByType("Pressable");
+  renderUi(<StorageRow value="icloud" locked={locked} folder={null} onChange={() => undefined} />).findAllByType(
+    "Pressable",
+  );
+
+afterEach(() => void (pc = false));
 
 it("takes no other place while the sign-in runs, whose first download goes where the row says", () => {
   expect(row(false).some((node) => node.props.onPress && !node.props.disabled)).toBe(true);
   expect(row(true).some((node) => node.props.onPress && !node.props.disabled)).toBe(false);
+});
+
+it("opens the folder dialog on Windows, but not while the sign-in runs or the documents move", () => {
+  pc = true;
+  const pick = vi.fn(async () => undefined);
+  const folder = (moving: boolean): FolderPick => ({
+    state: {
+      kind: "ready",
+      uri: "file:///D:/Uni/Studium%20Autopilot#1",
+      name: "D:\\Uni\\Studium Autopilot",
+      ...(moving ? { moving } : {}),
+    },
+    problem: null,
+    pick,
+  });
+  const press = (locked: boolean, moving: boolean) =>
+    renderUi(<StorageRow value="device" locked={locked} folder={folder(moving)} onChange={() => undefined} />)
+      .findAllByType("Pressable")[0]
+      ?.props.onPress?.();
+  press(true, false);
+  press(false, true);
+  expect(pick).not.toHaveBeenCalled();
+  press(false, false);
+  expect(pick).toHaveBeenCalledOnce();
 });

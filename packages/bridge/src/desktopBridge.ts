@@ -182,6 +182,33 @@ export interface DesktopFiles {
 }
 
 /**
+ * Where the documents are. "lost": the folder can't be reached (a drive unplugged, the folder renamed or deleted), until it is back or the
+ * student picks one. `picks` counts their choices: the same path picked again may be another drive.
+ */
+export interface DesktopFolderState {
+  folder: string;
+  /** False: the folder in Windows' Documents, where they start. */
+  chosen: boolean;
+  picks: number;
+  status: "ready" | "moving" | "lost";
+}
+
+/**
+ * How a pick ended: "picked" once everything is in the new folder; "same" and "cancelled" changed nothing; "refused" is a place the
+ * documents can't go (the app's own folders, the folder in itself); "full" and "failed" left everything where it was.
+ */
+export type DesktopFolderPick = "picked" | "same" | "cancelled" | "refused" | "full" | "failed";
+
+/** The student's folder as a choice (`apps/desktop/src/main/files/home.ts`). The page never names a path: Windows' folder dialog does. */
+export interface DesktopFolder {
+  state(): Promise<DesktopFolderState>;
+  /** Opens Windows' folder dialog and moves the documents; resolves when they are there. */
+  pick(): Promise<DesktopFolderPick>;
+  /** Runs `listener` with the new state when a move starts, when the folder changes and when it ends. Returns the unsubscribe. */
+  onChange(listener: (state: DesktopFolderState) => void): () => void;
+}
+
+/**
  * Our sync relay (docs/relay.md), run by the main process: it holds the space key S and the device token T in its own secrets,
  * seals and opens every file and sends every request, so neither ever crosses to the renderer; the renderer's sync
  * (`desktopRelay.ts`) sends and gets the files' plain text. The calls are `SyncBackend`'s, each bounded by the relay's time
@@ -285,7 +312,7 @@ export interface DesktopBridge {
   readonly version: 1;
   /** The app's own version ("1.0.11"), as the phones know theirs. */
   readonly appVersion: string;
-  /** The student's folder in Explorer (`Documents\Studium Autopilot`), for `file://` URIs; `Documents/…` paths land here. */
+  /** The student's folder in Explorer as the page loads, for `file://` URIs; `Documents/…` paths land here. It can move (`folder`). */
   readonly documentsFolder: string;
   /** The folder of `DESKTOP_ATTACHMENTS` on disk, for the `file://` URIs of opened mail attachments. */
   readonly attachmentsFolder: string;
@@ -296,6 +323,7 @@ export interface DesktopBridge {
   readonly db: DesktopDb;
   readonly secrets: DesktopSecrets;
   readonly files: DesktopFiles;
+  readonly folder: DesktopFolder;
   readonly mail: DesktopMail;
   readonly relay: DesktopRelay;
   readonly notifications: DesktopNotifications;

@@ -6,7 +6,7 @@
  * the page gave, without the event (which names the sender).
  */
 import { contextBridge, ipcRenderer } from "electron";
-import type { DesktopBridge, LiveState } from "@studium-autopilot/bridge";
+import type { DesktopBridge, DesktopFolderState, LiveState } from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { IpcInput, IpcResult } from "../main/ipcSchemas";
 
@@ -33,6 +33,14 @@ function listenLive(run: (state: LiveState) => void): () => void {
     run({ connected: state.connected, others: state.others, left: state.left, leftOn: state.leftOn });
   ipcRenderer.on(CHANNELS.relayLiveState, listener);
   return () => void ipcRenderer.removeListener(CHANNELS.relayLiveState, listener);
+}
+
+/** As `listen`, for where the documents are now. */
+function listenFolder(run: (state: DesktopFolderState) => void): () => void {
+  const listener = (_event: unknown, state: DesktopFolderState) =>
+    run({ folder: state.folder, chosen: state.chosen, picks: state.picks, status: state.status });
+  ipcRenderer.on(CHANNELS.folderChanged, listener);
+  return () => void ipcRenderer.removeListener(CHANNELS.folderChanged, listener);
 }
 
 const bridge: DesktopBridge = {
@@ -99,6 +107,11 @@ const bridge: DesktopBridge = {
     closeWriter: call(CHANNELS.fileCloseWriter),
     open: call(CHANNELS.fileOpen),
     reveal: (uris) => invoke(CHANNELS.fileReveal, [...uris]),
+  },
+  folder: {
+    state: call(CHANNELS.folderState),
+    pick: call(CHANNELS.folderPick),
+    onChange: listenFolder,
   },
   mail: {
     open: call(CHANNELS.mailOpen),
