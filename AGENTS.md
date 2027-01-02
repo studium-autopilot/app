@@ -17,9 +17,10 @@ what they can't: fix the code, never disable a rule or weaken a test to get gree
   shows a fallback row on the platforms it hasn't reached, never a broken or silent screen.
 - **Student data leaves the device only after that feature's consent**, only to the one host it is allowed, sealed where its
   design says so. Passwords and keys live only in the Keychain (Windows: the main process's vault) and in the one request that
-  needs them, never in a log. Lock screens never show course or assignment titles, mail subjects or senders. University access
-  keeps its host allowlist, throttle, lock and pause rules. Tests in `packages/uni`, `packages/relay`, `apps/connector` and
-  `apps/mobile` hold these; a change that needs one of them changed needs Philip's OK.
+  needs them, never in a log. Lock screens never show course or assignment titles, mail subjects or senders; titles of the
+  student's own entries and of exams may stand there. University access keeps its host allowlist, throttle, lock and pause rules.
+  Tests in `packages/uni`, `packages/relay`, `apps/connector` and `apps/mobile` hold these; a change that needs one of them
+  changed needs Philip's OK.
 - No note editor, no AI inside the app. The Obsidian plugin this app replaces is a reference, not a template: build the
   simplest thing that gives students the same, and say what you left out.
 
