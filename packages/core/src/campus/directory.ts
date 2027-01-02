@@ -91,6 +91,23 @@ function forDegree(contact: Contact, degrees: ReadonlySet<Degree>): Contact {
   return { ...contact, hours: contact.hours.filter(matches), ...(people ? { people } : {}) };
 }
 
+/** Every entry of the university and of the student's departments, for their degrees and programmes. */
+function entriesFor(programme: DirectoryInput): CampusDirectory {
+  const scope = scopeOf(programme);
+  const own = ofDepartments(scope.departments);
+  return {
+    contacts: CONTACTS.filter(own)
+      .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
+      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
+      .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+    places: PLACES.filter(own),
+    links: STUDY_LINKS.filter(own)
+      .filter((link) => shownTo(degreesFor(scope, link.department))(link))
+      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),
+    portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),
+  };
+}
+
 /** Two subjects at one office (the Prüfungsamt of the Geisteswissenschaften): one entry with the people of both. */
 function oneOffice(contacts: readonly Contact[]): Contact[] {
   const offices = new Map<string, Contact>();
@@ -115,23 +132,8 @@ const oncePerPage = (links: readonly Portal[]): Portal[] =>
  * the university's entries only. What two subjects share stands once.
  */
 export function campusDirectory(programme: DirectoryInput): CampusDirectory {
-  const scope = scopeOf(programme);
-  const own = ofDepartments(scope.departments);
-  return {
-    contacts: oneOffice(
-      CONTACTS.filter(own)
-        .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
-        .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
-        .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
-    ),
-    places: PLACES.filter(own),
-    links: oncePerPage(
-      STUDY_LINKS.filter(own)
-        .filter((link) => shownTo(degreesFor(scope, link.department))(link))
-        .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),
-    ),
-    portals: oncePerPage(PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal))),
-  };
+  const { contacts, places, links, portals } = entriesFor(programme);
+  return { contacts: oneOffice(contacts), places, links: oncePerPage(links), portals: oncePerPage(portals) };
 }
 
 /** Weekdays (1 = Monday, ascending) that share the same hours. */

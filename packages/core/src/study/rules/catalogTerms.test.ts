@@ -4,11 +4,14 @@
  * it, nor its place in a model plan. Study semesters count from the winter, when the programmes start.
  */
 import { describe, expect, it } from "vitest";
-import { offeredIn } from "../catalog/terms";
-import type { ProgrammeCatalog } from "./types";
+import type { ModuleFacts, ProgrammeCatalog } from "./types";
 
 const files = import.meta.glob<{ default: unknown }>("../../../data/catalogs/*.json", { eager: true });
 const catalogs = Object.values(files).map((file) => file.default as ProgrammeCatalog);
+
+/** Whether the module runs in study semester `semester`; yes where its source names no term. */
+const offeredIn = ({ offered }: ModuleFacts, semester: number) =>
+  offered.length === 0 || offered.includes(semester % 2 === 1 ? "winter" : "summer");
 
 /** Where the sources themselves disagree and no reading fits them all: the reason, which the catalog's gaps explain at length. */
 const PRINTED_SO: Readonly<Record<string, string>> = {
