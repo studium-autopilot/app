@@ -6,13 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  links:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [installer]
-    runs-on: windows-2025
-    timeout-minutes: 45
+  screens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -20,10 +16,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "24", cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/${{ matrix.part }}.ps1
-        env:
-          TEMP: ${{ runner.temp }}
-          TMP: ${{ runner.temp }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/web-journeys.mjs --build --jobs 3 --name all
+      - if: always()
+        run: |
+          for d in "" --desktop; do
+            node scripts/web-shot.mjs --name "code$d" --date 2026-11-16 --time 10:00 --viewport ipad,iphone $d --connector plan --route /einstellungen/ki \
+              --tap "Assistenten verbinden" --tap-exact Claude --tap "Zustimmen und verbinden" --role button --tap-exact Weiter --role button --tap-exact Weiter --expect "Ohne Code"
+          done
+          mkdir -p out && cp -r artifacts/web/code* out/
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "links-${{ matrix.part }}", path: out, retention-days: 7 }
+        with: { name: screens, path: out, retention-days: 7 }
