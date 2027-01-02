@@ -183,7 +183,7 @@ describe("campusDirectory", () => {
     expect(advisers("ma-cultures-of-the-global-south-po2022", "romanistik")).toEqual(["cgs"]);
     expect(advisers("ma-romanische-sprachwissenschaft-po2022", "romanistik")).toEqual(["sprachwissenschaft"]);
     const teaching = campusDirectory("bed-spanisch-po2022").contacts.filter((c) => c.department === "romanistik");
-    expect(ids(teaching)).toContain("romanistik-studienfachberatung");
+    expect(ids(teaching)[0]).toBe("romanistik-studienfachberatung");
     expect(ids(teaching)).not.toContain("romanistik-ba-studienfachberatung");
     expect(advisers("hf-griechisch-po2020", "klassische-philologie")).toEqual(["griechisch"]);
     expect(advisers("med-latein-po2018", "klassische-philologie")).not.toContain("griechisch");
