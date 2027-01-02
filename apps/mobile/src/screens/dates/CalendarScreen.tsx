@@ -44,7 +44,10 @@ export function CalendarScreen() {
   const { regular, wide, gap, edge } = useLayout();
   const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
-  const focus = useWindowFocus(!regular || rest.value !== null);
+  const { scale, selected } = page;
+  const rail = wide && scale !== "semester";
+  // Beside a week or a month the agenda scrolls in a column of its own, which begins below the status bar.
+  const focus = useWindowFocus({ ready: !regular || rest.value !== null, covered: rail ? 0 : insets.top });
   const swipe = useDaySwipe(page.stepDay);
   const show = (next: DatesView) => {
     setView(next);
@@ -70,8 +73,6 @@ export function CalendarScreen() {
       },
     );
 
-  const { scale, selected } = page;
-  const rail = wide && scale !== "semester";
   const day = (
     <View {...swipe}>
       <Arrive id={selected} towards={page.towards} how="slide">
