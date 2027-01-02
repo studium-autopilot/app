@@ -626,9 +626,12 @@
     {
       "id": "offered",
       "modules": [
+        "LAT-BE-FD-1",
+        "LAT-BE-6",
+        "LAT-BE-7",
         "LAT-BE-8"
       ],
-      "note": "The handbook gives only 'mindestens einmal pro Studienjahr' (LAT-BE-8: every third semester), no term. `offered` is the term of the recommended semester for a start in winter."
+      "note": "The handbook gives only 'mindestens einmal pro Studienjahr' (LAT-BE-8: every third semester), no term. `offered` is the term of the recommended semester for a start in winter. LAT-BE-FD-1, LAT-BE-6 and LAT-BE-7 run over two semesters (BT § 3 Abs. 2, S. 557: semesters 2-3, 4-5 and 5-6): `offered` is the term they start in."
     }
   ],
   "unchecked": [

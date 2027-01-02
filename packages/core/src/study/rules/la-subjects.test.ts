@@ -191,6 +191,17 @@ describe.each(SUBJECTS)("$id", ({ id, plan, thesis, mistake, grades, fachnote })
     expect(overallGrade(catalog, passed(grades), "withThesis").grade).toBe(fachnote);
   });
 
+  it("starts each module in a term it is offered", () => {
+    const start = (code: string, recommended: number) =>
+      Object.values(catalog.rules).map(({ modelPlan }) => {
+        const semesters = modelPlan.flatMap((e) => (e.kind === "module" && e.code === code ? [e.studySemester] : []));
+        return semesters.length > 0 ? Math.min(...semesters) : recommended;
+      });
+    for (const m of catalog.modules)
+      for (const semester of [m.recommendedSemester, ...start(m.code, m.recommendedSemester)])
+        expect(m.offered, `${m.code} in semester ${semester}`).toContain(semester % 2 === 1 ? "winter" : "summer");
+  });
+
   it("knows its codes as module codes", () => {
     for (const m of catalog.modules) expect(isModuleCode(m.code), m.code).toBe(true);
   });
