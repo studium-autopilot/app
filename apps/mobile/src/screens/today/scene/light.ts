@@ -74,6 +74,6 @@ export function lightAt({ altitude, rising }: Pick<Sun, "altitude" | "rising">):
   };
 }
 
-/** What stands in a room is nearer than any haze and keeps some of its colour at night. */
+/** What a lamp lights is nearer than any haze and keeps some of its colour at night. */
 export const inside = (light: Light, colour: string, lit = 0.35) =>
   light.dark ? mix(colour, light.paint(colour), lit) : light.paint(colour);

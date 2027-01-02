@@ -17,10 +17,7 @@ type Transform = Exclude<Animated.WithAnimatedValue<ViewStyle["transform"]>, str
 /** How long one run of each kind's movement takes. */
 const RUN: Readonly<Record<Move["kind"], number>> = {
   rope: 5200,
-  steam: 5200,
-  breath: 5200,
   flag: 2600,
-  pen: 2600,
   arm: 9000,
   birds: 19_000,
 };
@@ -32,12 +29,6 @@ function moveOf({ kind, mirrored }: Move, run: Animated.Value, s: number): Exclu
       return [{ rotate: swing(run, -2.4, 2.4, "deg") }];
     case "flag":
       return [{ skewY: swing(run, -2, 4, "deg") }, { scaleX: swing(run, 1, 0.9) }];
-    case "pen":
-      return [{ rotate: swing(run, -2, 1.6, "deg") }];
-    case "steam":
-      return [{ translateY: swing(run, 0.8 * s, -1.6 * s) }, { scaleX: swing(run, 0.8, 1.15) }];
-    case "breath":
-      return [{ scaleY: swing(run, 1, 1.05) }];
     case "birds":
       return [{ translateX: swing(run, 0, 22 * s) }, { translateY: swing(run, 0, -6 * s) }];
     case "arm":
