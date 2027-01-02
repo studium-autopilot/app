@@ -1,12 +1,12 @@
 import { matchFont, Skia, useTypeface } from "@shopify/react-native-skia";
 import { useCallback, useMemo } from "react";
-import { PixelRatio, useWindowDimensions } from "react-native";
+import { PixelRatio, Platform, useWindowDimensions } from "react-native";
 import vollkorn from "../../../../../assets/fonts/VollkornLF-Medium.ttf";
 import { SPACE, textScale, useLayout, useTheme } from "../../../../ui";
 import { hourAtSize, hourAxis } from "../../../../ui/charts/pure";
 import { useNow } from "../../../model/useNow";
 import { sideBySide, weekGridWidth } from "../../../today/todayLayout";
-import type { WorldFonts } from "../world/fonts";
+import { systemFace, type WorldFonts } from "../world/fonts";
 import { worldInk } from "../world/ink";
 import type { Measure } from "../world/names";
 import { worldPaints } from "../world/paints";
@@ -33,7 +33,7 @@ export function useLook() {
     (face, size) => {
       if (face === "display" && serif) return Skia.Font(serif, size);
       const fontWeight = face === "display" ? "500" : face === "bold" ? "600" : "400";
-      return matchFont({ fontFamily: "System", fontSize: size, fontWeight });
+      return matchFont({ fontFamily: systemFace(Platform.OS), fontSize: size, fontWeight });
     },
     [serif],
   );
