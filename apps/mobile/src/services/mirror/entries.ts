@@ -9,6 +9,7 @@ import {
   MIRROR_MAX_BYTES,
   mirrorEntry,
   mirrorDocuments,
+  stillListed,
   withinMirrorLimit,
   type MirrorCandidate,
   type MirrorDocuments,
@@ -25,15 +26,7 @@ export interface DiskEntries extends Pick<MirrorDocuments, "deleted" | "replaced
   hashes: Hashes;
 }
 
-/**
- * False once a refresh changed the file's row after it was listed: what was read there may be ILIAS's next version, which taken
- * for the student's notes would push out the ones the server holds. Left out, it goes with the next push.
- */
-async function asListed({ docs }: Runtime, { id, synced, downloadedAt }: MirrorCandidate): Promise<boolean> {
-  // In the queue of what changes files and rows: a file goes into place before its row says so.
-  const row = await docs.placing.local(() => docs.store.document(id));
-  return row?.sha256 === synced.sha256 && (row.downloadedAt ?? row.firstSeenAt) === downloadedAt;
-}
+const asListed = ({ docs }: Runtime, one: MirrorCandidate) => stillListed(docs.placing, docs.store, one);
 
 export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const { files } = rt.deps;
@@ -84,8 +77,8 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
 
 /**
  * The bytes to upload for `entry`, and the entry as those bytes are: a file changed since it was hashed goes under its new hash,
- * never a wrong one, and the cache learns it. Null when the file can't be read (gone, iCloud didn't hand it over) or is another
- * download by now.
+ * never a wrong one, and the cache learns it. Null when the file can't be read (gone, iCloud didn't hand it over) or is no
+ * longer the file that was listed.
  */
 export async function blobOf(
   rt: Runtime,

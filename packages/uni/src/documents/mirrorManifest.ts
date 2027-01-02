@@ -7,6 +7,7 @@
 import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
 import { AUTO_DOWNLOAD_MAX_BYTES } from "./download";
 import { DOCUMENTS_DIR } from "./fileSystem";
+import { onTree, type Placing } from "./placing";
 import { iliasUrlOf } from "./queries";
 import type { DocumentStore } from "./store";
 import { documentPath, isGone, loadTree, type DocumentTree } from "./tree";
@@ -105,6 +106,23 @@ export function mirrorCandidatesOf(rows: {
 export async function mirrorCandidates(store: DocumentStore): Promise<MirrorCandidate[]> {
   const [tree, states] = await Promise.all([loadTree(store), store.states()]);
   return mirrorCandidatesOf({ tree, states });
+}
+
+/**
+ * False once a refresh changed or moved the file after it was listed: what is read at its path may be ILIAS's next version or
+ * another file, which taken for the student's notes would push out the ones the server holds. It goes with the next push.
+ */
+export function stillListed(
+  placing: Placing,
+  store: DocumentStore,
+  { id, path, synced, downloadedAt }: MirrorCandidate,
+): Promise<boolean> {
+  // In the queue of what changes files and rows: a file goes into place before its row says so.
+  return onTree(placing, store, (tree) => {
+    const row = tree.documents.get(id);
+    const same = row?.sha256 === synced.sha256 && (row.downloadedAt ?? row.firstSeenAt) === downloadedAt;
+    return same && documentPath(tree, id) === path;
+  });
 }
 
 /** The files to copy, and what became of the others, by the ids ILIAS has for them. */

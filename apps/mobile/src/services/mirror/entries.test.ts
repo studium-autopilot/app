@@ -37,8 +37,8 @@ const row: DocumentRow = {
   deletedAt: null,
 };
 
-/** One file on the device; `meanwhile` runs when its bytes are read. */
-async function device(text: string, meanwhile?: "a refresh") {
+/** One file on the device. With `meanwhile`, a refresh changes its row so when it is read, and something else is at its path. */
+async function device(text: string, meanwhile?: Partial<DocumentRow>) {
   const db = openNodeDb();
   await migrate(db);
   const store = await openDocumentStore(db);
@@ -86,7 +86,7 @@ async function device(text: string, meanwhile?: "a refresh") {
       // As a download does it: the file is in place before its row says so.
       void placing.local(async () => {
         await new Promise((resolve) => setTimeout(resolve, 5));
-        await store.putDocument({ ...row, sha256: "sha of next", fileModifiedAt: 2, downloadedAt: 2 });
+        await store.putDocument({ ...row, ...meanwhile });
       });
     }
     return disk.text;
@@ -114,15 +114,18 @@ describe("the files of a push", () => {
     expect(entry && (await blobOf(rt, { ...entry, sha256: "sha of fewer notes" }, {}))?.entry).toEqual(entry);
   });
 
-  it("never take ILIAS's next version for the student's notes when a refresh brings it meanwhile", async () => {
-    const listing = await diskEntries(await device("first", "a refresh"));
+  it.each([
+    ["ILIAS's next version", { sha256: "sha of next", fileModifiedAt: 2, downloadedAt: 2 }],
+    ["the file that has its name after ILIAS renamed it", { name: "Folien Teil 1.pdf" }],
+  ])("never take %s for the student's notes when a refresh runs meanwhile", async (_, refresh) => {
+    const listing = await diskEntries(await device("first", refresh));
     expect(listing).toMatchObject({ entries: [], hashes: {} });
 
     const [first] = (await diskEntries(await device("first"))).entries;
     expect(first).toMatchObject({ sha256: "sha of first", edited: false });
     const hashes = {};
     const entry = first && mirrorEntry(first, { sha256: first.sha256, size: first.size });
-    expect(entry && (await blobOf(await device("first", "a refresh"), entry, hashes))).toBeNull();
+    expect(entry && (await blobOf(await device("first", refresh), entry, hashes))).toBeNull();
     expect(hashes).toEqual({});
   });
 });
