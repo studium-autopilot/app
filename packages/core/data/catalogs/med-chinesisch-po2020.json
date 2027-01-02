@@ -1,0 +1,415 @@
+{
+  "id": "med-chinesisch-po2020",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Chinesisch",
+  "university": "Universität Tübingen",
+  "department": "sinologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "chinesisch",
+    "name": "Chinesisch",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 3",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT II 3 M.Ed. Lehramt Gymnasium, Chinesisch (AmtlBek 2018 Nr. 20, S. 839-843; geändert 2019 Nr. 16, S. 481-482)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "btBed",
+      "title": "BT II 3 B.Ed. Lehramt Gymnasium, Chinesisch (AmtlBek 2016 Nr. 2, S. 43-46; geändert 2019 Nr. 16, S. 472-473 und 2020 Nr. 19, S. 325-326)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Chinesisch (10.12.2017)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SIN-ME-1",
+      "title": "Fachdidaktik Chinesisch II",
+      "titleEn": "Fachdidaktik Chinesisch II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-ME-2",
+      "title": "Aufbaumodul Sprachmittlung Chinesisch",
+      "titleEn": "Aufbaumodul Sprachmittlung Chinesisch",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-ME-3",
+      "title": "Ausbaumodul Sinologie/Chinese Studies",
+      "titleEn": "Ausbaumodul Sinologie/Chinese Studies",
+      "ects": 7,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15 bis 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-ME-4",
+      "title": "Vertiefungsmodul Sprachmittlung Chinesisch",
+      "titleEn": "Vertiefungsmodul Sprachmittlung Chinesisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-ME-5",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (rund 60 Seiten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Chinesisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Chinesisch",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-ME-1"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Sprachmittlung und Sinologie",
+          "ects": {
+            "min": 22,
+            "max": 22
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-ME-2",
+              "SIN-ME-3",
+              "SIN-ME-4"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "didactics",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-ME-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SIN-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SIN-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SIN-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SIN-ME-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SIN-ME-4"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Chinesisch",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-ME-1"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Sprachmittlung und Sinologie",
+          "ects": {
+            "min": 22,
+            "max": 22
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-ME-2",
+              "SIN-ME-3",
+              "SIN-ME-4"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-ME-5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "didactics",
+              "subject"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "SIN-ME-5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-ME-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SIN-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SIN-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SIN-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SIN-ME-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SIN-ME-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "SIN-ME-5"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "handbook2017",
+      "modules": [
+        "SIN-ME-2",
+        "SIN-ME-3"
+      ],
+      "note": "The handbook on the exam office's page is still that of 10.12.2017 (checked 02.01.2027): SIN-ME-2 with 7 CP and SIN-ME-3 with 9. The ordinance of 2019 and the B.Ed. amendment of 2020 say 9 and 7; they win. The exams are the handbook's."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Students with Chinese as mother tongue take substitutes for SIN-ME-2 and 4, fixed in a learning agreement.",
+      "source": "BT § 3 Abs. 2 S. 4 (2019) (S. 481)"
+    },
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Missing the deadline (end of the 8th Fachsemester) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
+      "source": "AT § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; 1st semester when starting in winter, 2nd when starting in summer) lies outside the subject; it must be passed before the Masterarbeit.",
+      "source": "AT § 3a, § 15"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT § 1 (4) S. 4-6"
+    }
+  ]
+}

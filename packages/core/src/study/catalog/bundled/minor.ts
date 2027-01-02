@@ -19,6 +19,7 @@ import nfGermanistik2012 from "../../../../data/catalogs/nf-germanistik-po2012.j
 import nfGeschichtswissenschaft2012 from "../../../../data/catalogs/nf-geschichtswissenschaft-po2012.json";
 import nfGeschichtswissenschaft from "../../../../data/catalogs/nf-geschichtswissenschaft-po2024.json";
 import nfInternationaleLiteraturen from "../../../../data/catalogs/nf-internationale-literaturen-po2022.json";
+import nfJapanologie from "../../../../data/catalogs/nf-japanologie-po2020.json";
 import nfKoreanistik2019 from "../../../../data/catalogs/nf-koreanistik-po2019.json";
 import nfKunstgeschichte2020 from "../../../../data/catalogs/nf-kunstgeschichte-po2020.json";
 import nfMedienwissenschaft2019 from "../../../../data/catalogs/nf-medienwissenschaft-po2019.json";
@@ -29,6 +30,9 @@ import nfPolitik2018 from "../../../../data/catalogs/nf-politikwissenschaft-po20
 import nfPolitik2019 from "../../../../data/catalogs/nf-politikwissenschaft-po2019.json";
 import nfPolitik from "../../../../data/catalogs/nf-politikwissenschaft-po2024.json";
 import nfRechtswissenschaft from "../../../../data/catalogs/nf-rechtswissenschaft-po2020.json";
+import nfSinologie from "../../../../data/catalogs/nf-sinologie-po2020.json";
+import nfSlavistik2012 from "../../../../data/catalogs/nf-slavistik-po2012.json";
+import nfSlavistik2026 from "../../../../data/catalogs/nf-slavistik-po2026.json";
 import nfSoziologie2018 from "../../../../data/catalogs/nf-soziologie-po2018.json";
 import nfSoziologie from "../../../../data/catalogs/nf-soziologie-po2023.json";
 import nfUfg2021 from "../../../../data/catalogs/nf-ufg-po2021.json";
@@ -54,6 +58,7 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfGeschichtswissenschaft),
   programme("minor", nfGeschichtswissenschaft2012),
   programme("minor", nfInternationaleLiteraturen),
+  programme("minor", nfJapanologie),
   programme("minor", nfKoreanistik2019),
   programme("minor", nfKunstgeschichte2020),
   programme("minor", nfMedienwissenschaft2026),
@@ -64,6 +69,9 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfPolitik2019),
   programme("minor", nfPolitik2018),
   programme("minor", nfRechtswissenschaft),
+  programme("minor", nfSinologie),
+  programme("minor", nfSlavistik2026),
+  programme("minor", nfSlavistik2012),
   programme("minor", nfSoziologie),
   programme("minor", nfSoziologie2018),
   programme("minor", nfUfg2021),

@@ -43,6 +43,7 @@ const SHORT_FORMS: Readonly<Record<string, readonly string[]>> = {
   wiwi: ["wirtschaftswissenschaft", "economics", "business"],
   ecoba: ["economics and business administration"],
   ekw: ["empirische kulturwissenschaft"],
+  pgo: ["politik und gesellschaft ostasiens"],
   pir: ["peace research and international relations"],
   klipp: ["klinische psychologie und psychotherapie"],
   mppsc: ["public policy and social change"],

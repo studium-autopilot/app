@@ -1,0 +1,1732 @@
+{
+  "id": "ma-sinologie-po2020",
+  "programme": "M.A. Sinologie/Chinese Studies",
+  "university": "Universität Tübingen",
+  "department": "sinologie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Sinologie/Chinese Studies (AmtlBek 2019 Nr. 16, S. 474-480)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Sinologie/Chinese Studies (03.07.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT M.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 17, S. 1322-1341; zuletzt geändert 2019 Nr. 14, S. 382-384)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Masterprofillinie Digital Humanities (30.03.2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SIN-MA-1",
+      "title": "Interkulturelle Sprachpraxis Modernes Chinesisch",
+      "titleEn": "Interkulturelle Sprachpraxis Modernes Chinesisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-2",
+      "title": "Fachsprachliche Kompetenz Vormodernes Chinesisch",
+      "titleEn": "Fachsprachliche Kompetenz Vormodernes Chinesisch",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-3",
+      "title": "China im Prozess der Globalisierung: Vormoderne Perspektiven",
+      "titleEn": "China im Prozess der Globalisierung: Vormoderne Perspektiven",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-4",
+      "title": "China im Prozess der Globalisierung: Moderne Perspektiven",
+      "titleEn": "China im Prozess der Globalisierung: Moderne Perspektiven",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-5",
+      "title": "Wissenschaftliche Arbeitsweisen Vormodernes China",
+      "titleEn": "Wissenschaftliche Arbeitsweisen Vormodernes China",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-6",
+      "title": "Forschungsansätze und Arbeitsweisen Modernes China",
+      "titleEn": "Forschungsansätze und Arbeitsweisen Modernes China",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-7",
+      "title": "Neue Horizonte des Wissens und der Forschung über China",
+      "titleEn": "Neue Horizonte des Wissens und der Forschung über China",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-8",
+      "title": "China in der Globalisierung: Reichtum und Macht (16.–19. Jh.)",
+      "titleEn": "China in der Globalisierung: Reichtum und Macht (16.–19. Jh.)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-9",
+      "title": "China in der Globalisierung: Wissen und Sinn (16.–19. Jh.)",
+      "titleEn": "China in der Globalisierung: Wissen und Sinn (16.–19. Jh.)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-10",
+      "title": "China in der Globalisierung: Konflikt und Kooperation (20.–21. Jh.)",
+      "titleEn": "China in der Globalisierung: Konflikt und Kooperation (20.–21. Jh.)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-11",
+      "title": "China in der Globalisierung: Institutioneller und gesellschaftlicher Wandel (20.–21. Jh.)",
+      "titleEn": "China in der Globalisierung: Institutioneller und gesellschaftlicher Wandel (20.–21. Jh.)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-12",
+      "title": "Taiwan in der Globalisierung: Institutioneller und gesellschaftlicher Wandel (20.–21. Jh.)",
+      "titleEn": "Taiwan in der Globalisierung: Institutioneller und gesellschaftlicher Wandel (20.–21. Jh.)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-13",
+      "title": "Chinesische Weltliteratur – globales Zeitgeschehen",
+      "titleEn": "Chinesische Weltliteratur – globales Zeitgeschehen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-14",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP, 67 %) und mündliche Prüfung (60 Min., 10 CP, 33 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-MA-15",
+      "title": "Globalgeschichtlicher Kontext",
+      "titleEn": "Globalgeschichtlicher Kontext",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B110",
+      "title": "Einführung in die Betriebswirtschaftslehre",
+      "titleEn": "Introduction to Business Administration",
+      "short": "BWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min, mit Unterlagen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B130",
+      "title": "Internes Rechnungswesen",
+      "titleEn": "Cost Accounting",
+      "short": "Rechnungswesen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E130",
+      "title": "Makroökonomik I",
+      "titleEn": "Macroeconomics I",
+      "short": "Makro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E230",
+      "title": "Macroeconomics II",
+      "titleEn": "Macroeconomics II",
+      "short": "Makro II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S100",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "titleEn": "Mathematics for Economics and Business Administration",
+      "short": "Mathe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S110",
+      "title": "Explorative Datenanalyse",
+      "titleEn": "Explorative Data Analysis",
+      "short": "Datenanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S111",
+      "title": "Wahrscheinlichkeit und Risiko",
+      "titleEn": "Risk and Probability",
+      "short": "Wahrscheinlichkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S220",
+      "title": "Quantitative Methods in Economics and Business Administration",
+      "titleEn": "Quantitative Methods in Economics and Business Administration",
+      "short": "Quant. Methoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B320",
+      "title": "Market Research",
+      "titleEn": "Market Research",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B321",
+      "title": "Aspects of Marketing Management 1",
+      "titleEn": "Aspects of Marketing Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B322",
+      "title": "Aspects of Marketing Management 2",
+      "titleEn": "Aspects of Marketing Management 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B323",
+      "title": "Aspects of Marketing Management 3",
+      "titleEn": "Aspects of Marketing Management 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330A",
+      "title": "Accounting Information and Strategic Cost Management 1",
+      "titleEn": "Accounting Information and Strategic Cost Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330B",
+      "title": "Accounting Information and Strategic Cost Management 2",
+      "titleEn": "Accounting Information and Strategic Cost Management 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B350",
+      "title": "Grundlagen der Besteuerung",
+      "titleEn": "Basics of Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E320",
+      "title": "Economics in Action",
+      "titleEn": "Economics in Action",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E324",
+      "title": "Internationale Wirtschaftsorganisationen",
+      "titleEn": "International Economic Organizations",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E361",
+      "title": "Wirtschaftsgeschichte der Welt: neue Forschungsansätze",
+      "titleEn": "Economic History of the World: New Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E363",
+      "title": "International Development Economics and Economic History",
+      "titleEn": "International Development Economics and Economic History",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "J200",
+      "title": "Privatrecht",
+      "titleEn": "Civil Law",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S321",
+      "title": "Applied Econometrics",
+      "titleEn": "Applied Econometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "modern",
+      "name": "Vertiefungsausrichtung Modernes China"
+    },
+    {
+      "id": "premodern",
+      "name": "Vertiefungsausrichtung Vormodernes China"
+    },
+    {
+      "id": "digitalHumanities",
+      "name": "Profillinie Digital Humanities"
+    },
+    {
+      "id": "economics",
+      "name": "Profillinie Wirtschaft (Vormodernes China)"
+    }
+  ],
+  "undecidedTrack": "modern",
+  "rules": {
+    "modern": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-1",
+              "SIN-MA-2",
+              "SIN-MA-3",
+              "SIN-MA-4"
+            ]
+          }
+        },
+        {
+          "id": "horizons",
+          "name": "Neue Horizonte und Weltliteratur",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-7",
+              "SIN-MA-13"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Arbeitsweisen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-5",
+              "SIN-MA-6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Konflikt und Kooperation",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-10"
+            ]
+          }
+        },
+        {
+          "id": "specialisation2",
+          "name": "Institutioneller Wandel: China oder Taiwan",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-11",
+              "SIN-MA-12"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-14"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "core",
+              "horizons",
+              "methods",
+              "specialisation",
+              "specialisation2"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SIN-MA-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-MA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SIN-MA-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 8,
+          "blocks": [
+            "specialisation2"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SIN-MA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "SIN-MA-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 7,
+          "blocks": [
+            "specialisation2"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SIN-MA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SIN-MA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 25,
+          "code": "SIN-MA-14"
+        }
+      ]
+    },
+    "premodern": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-1",
+              "SIN-MA-2",
+              "SIN-MA-3",
+              "SIN-MA-4"
+            ]
+          }
+        },
+        {
+          "id": "horizons",
+          "name": "Neue Horizonte und Weltliteratur",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-7",
+              "SIN-MA-13"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Arbeitsweisen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-5",
+              "SIN-MA-6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Vormodernes China",
+          "ects": {
+            "min": 15,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-8",
+              "SIN-MA-9"
+            ]
+          }
+        },
+        {
+          "id": "studienauge",
+          "name": "Studienauge „Modernes China“ oder „Globalgeschichte“",
+          "ects": {
+            "min": 0,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-10",
+              "SIN-MA-11",
+              "SIN-MA-12",
+              "SIN-MA-15"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-14"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "id": "specialisations",
+          "blocks": [
+            "specialisation",
+            "studienauge"
+          ],
+          "min": 30,
+          "max": 30
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "core",
+              "horizons",
+              "methods",
+              "specialisation",
+              "studienauge"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SIN-MA-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-MA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 11,
+          "blocks": [
+            "specialisation",
+            "studienauge"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SIN-MA-13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 19,
+          "blocks": [
+            "specialisation",
+            "studienauge"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SIN-MA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SIN-MA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 25,
+          "code": "SIN-MA-14"
+        }
+      ]
+    },
+    "digitalHumanities": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-1",
+              "SIN-MA-2",
+              "SIN-MA-3",
+              "SIN-MA-4"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Arbeitsweisen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-5",
+              "SIN-MA-6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "China in der Globalisierung (eines aus fünf)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-8",
+              "SIN-MA-9",
+              "SIN-MA-10",
+              "SIN-MA-11",
+              "SIN-MA-12"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "digitalHumanities",
+          "name": "Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-14"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "core",
+              "methods",
+              "specialisation",
+              "digitalHumanities"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SIN-MA-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 4,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 11,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SIN-MA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 25,
+          "code": "SIN-MA-14"
+        }
+      ]
+    },
+    "economics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-1",
+              "SIN-MA-2",
+              "SIN-MA-3",
+              "SIN-MA-4"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Arbeitsweisen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-5",
+              "SIN-MA-6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Vormodernes China (eines aus zwei)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SIN-MA-8",
+              "SIN-MA-9"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "economics",
+          "name": "Wirtschaftswissenschaft",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B110",
+              "B130",
+              "E130",
+              "E230",
+              "S100",
+              "S110",
+              "S111",
+              "S220",
+              "B320",
+              "B321",
+              "B322",
+              "B323",
+              "B330A",
+              "B330B",
+              "B350",
+              "E320",
+              "E324",
+              "E361",
+              "E363",
+              "J200",
+              "S321"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-MA-14"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "core",
+              "methods",
+              "specialisation",
+              "economics"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SIN-MA-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "economics"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SIN-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "SIN-MA-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "economics"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "economics"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 15,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SIN-MA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 25,
+          "code": "SIN-MA-14"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "economicsPool",
+      "modules": [],
+      "note": "Profillinie Wirtschaft: of the ordinance's two lists the modules that exist today with the same code and CP form the pool. Left out: B300, B301, B310, B270, E310, E371, E373 (no longer offered), B180, B250, B380, E210, S310 (another title today), E170 and E330 (other CP). The lists differ by prior knowledge (a: none, b: a Nebenfach BWL or VWL); the pool holds both."
+    },
+    {
+      "id": "digitalHumanities",
+      "modules": [
+        "MA-DiHu-02"
+      ],
+      "note": "MA-DiHu-02 stands for 02.1 to 02.3, as in the other Masters with this profile."
+    },
+    {
+      "id": "oneTrack",
+      "modules": [],
+      "note": "The Profillinie Digital Humanities may be combined with either Vertiefungsausrichtung; one track covers both, since it keeps only one of SIN-MA-8 to SIN-MA-12."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 18 Abs. 1 S. 1 (2019) (S. 383)"
+    },
+    {
+      "note": "Students with Chinese as mother tongue take substitutes for SIN-MA-1 and 13, fixed in a learning agreement.",
+      "source": "BT § 3 Abs. 2 S. 4 (S. 476)"
+    },
+    {
+      "note": "List a) of the economics modules is for students without prior knowledge of economics, list b) for those with a Nebenfach BWL or VWL.",
+      "source": "BT § 3 Abs. 4 S. 2 a) (S. 477)"
+    },
+    {
+      "note": "Exams imported from other programmes follow those programmes' rules for withdrawal, absence and illness: the modules of the Profillinien Wirtschaft and Digital Humanities. An oral exam there may need six working days to withdraw (BRPO/MRPO 2021) instead of this general part's three; a written one needs one in both.",
+      "source": "AT § 25 Abs. 5 (S. 1339)"
+    }
+  ]
+}

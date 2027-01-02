@@ -1,0 +1,697 @@
+{
+  "id": "ma-koreanistik-po2019",
+  "programme": "M.A. Koreanistik/Korean Studies",
+  "university": "Universität Tübingen",
+  "department": "koreanistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Koreanistik/Korean Studies (AmtlBek 2014 Nr. 9, S. 326-329; geändert 2016 Nr. 7, S. 138-141 und 2019 Nr. 17, S. 505-507)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Koreanistik/Korean Studies (Juli 2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT M.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 17, S. 1322-1341; zuletzt geändert 2019 Nr. 14, S. 382-384)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KOR-MA-01",
+      "title": "Grundlagenmodul I",
+      "titleEn": "Grundlagenmodul I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten) oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-02",
+      "title": "Grundlagenmodul II",
+      "titleEn": "Grundlagenmodul II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Übersetzungskurs, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-03",
+      "title": "Aufbaumodul I",
+      "titleEn": "Aufbaumodul I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten) oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-04",
+      "title": "Aufbaumodul II",
+      "titleEn": "Aufbaumodul II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Übersetzungskurs, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-05",
+      "title": "Berufsqualifizierung",
+      "titleEn": "Berufsqualifizierung",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht (10 bis 15 Seiten) und Zeugnis, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-06",
+      "title": "Vertiefungsmodul I",
+      "titleEn": "Vertiefungsmodul I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten) oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-07",
+      "title": "Vertiefungsmodul II",
+      "titleEn": "Vertiefungsmodul II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Übersetzungskurs, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-MA-08",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 LP) und mündliche Prüfung (60 Min., 10 LP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-01",
+      "title": "Grundlagenmodul I",
+      "titleEn": "Grundlagenmodul I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten) oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-02",
+      "title": "Grundlagenmodul II",
+      "titleEn": "Grundlagenmodul II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Übersetzungskurs, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-03",
+      "title": "Freies Modul",
+      "titleEn": "Freies Modul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht (10 bis 15 Seiten) und Zeugnis, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-04",
+      "title": "Aufbaumodul I",
+      "titleEn": "Aufbaumodul I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten) oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-05",
+      "title": "Aufbaumodul II",
+      "titleEn": "Aufbaumodul II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20 bis 25 Seiten); Übersetzungskurs, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-06",
+      "title": "Vertiefungsmodul I",
+      "titleEn": "Vertiefungsmodul I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeiten, benotet (Seoul)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-07",
+      "title": "Vertiefungsmodul II",
+      "titleEn": "Vertiefungsmodul II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeiten, benotet (Seoul)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-08",
+      "title": "Vertiefungsmodul III",
+      "titleEn": "Vertiefungsmodul III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "drei Hausarbeiten, benotet (Seoul)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAKES-09",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (21 LP); Dissertation Research, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Koreanistik (Monomaster)"
+    },
+    {
+      "id": "makes",
+      "name": "MAKES – Dual Degree Master of Korean European Studies"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Grundlagen, Aufbau und Vertiefung",
+          "ects": {
+            "min": 81,
+            "max": 81
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-MA-01",
+              "KOR-MA-02",
+              "KOR-MA-03",
+              "KOR-MA-04",
+              "KOR-MA-06",
+              "KOR-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "professional",
+          "name": "Berufsqualifizierung",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-MA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "KOR-MA-08",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KOR-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "KOR-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "KOR-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "KOR-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "KOR-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "KOR-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "KOR-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "KOR-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KOR-MA-08"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "makes": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Grundlagen, Aufbau und Vertiefung",
+          "ects": {
+            "min": 90,
+            "max": 90
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAKES-01",
+              "MAKES-02",
+              "MAKES-04",
+              "MAKES-05",
+              "MAKES-06",
+              "MAKES-07",
+              "MAKES-08"
+            ]
+          }
+        },
+        {
+          "id": "professional",
+          "name": "Freies Modul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAKES-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAKES-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "MAKES-09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MAKES-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "MAKES-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MAKES-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MAKES-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "MAKES-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "MAKES-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MAKES-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "MAKES-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MAKES-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "MAKES-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 21,
+          "code": "MAKES-09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codeSpelling",
+      "modules": [
+        "MAKES-01",
+        "MAKES-02",
+        "MAKES-04",
+        "MAKES-05"
+      ],
+      "note": "The ordinance prints the MAKES codes as MAKES-nn, the handbook's module pages as KOR-MAKES-01, 02 and 04, as KOR-MA-05 for MAKES-05 (a misprint: that code is Berufsqualifizierung) and as MAKES-nn for the rest; the ordinance's form is used."
+    },
+    {
+      "id": "title",
+      "modules": [
+        "KOR-MA-04"
+      ],
+      "note": "The ordinance's table prints 'Aufbaumodulmodul II' for KOR-MA-04 (a misprint)."
+    },
+    {
+      "id": "thesisParts",
+      "modules": [
+        "KOR-MA-08"
+      ],
+      "note": "The ordinance (§ 3, § 8) gives the Masterarbeit 20 and the oral exam 10 of the module's 30 CP, the handbook of July 2019 21 and 9. The ordinance's split is shown; the Gesamtnote takes the whole module."
+    },
+    {
+      "id": "noAlternative",
+      "modules": [
+        "MAKES-07"
+      ],
+      "note": "MAKES-07 is called Wahlpflicht, but there is no alternative module; what is chosen are its courses."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "MAKES-08"
+      ],
+      "note": "The module page of MAKES-08 says 'Jedes Wintersemester', the plan puts it in semester 4, a summer for everyone who starts in winter. The plan is used."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 18 Abs. 1 S. 1 (2019) (S. 383)"
+    },
+    {
+      "note": "MAKES: at least 60 CP at each university; marks from Seoul are converted by the ordinance's table.",
+      "source": "BT § 10a Abs. 1 S. 5 (2016) (S. 139)"
+    },
+    {
+      "note": "Students in the dual degree write the thesis in Korean.",
+      "source": "BT § 9 S. 2 (S. 329)"
+    }
+  ]
+}

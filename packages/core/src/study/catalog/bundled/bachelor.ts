@@ -40,6 +40,7 @@ import hfGermanistik from "../../../../data/catalogs/hf-germanistik-po2022.json"
 import hfGeschichtswissenschaft2012 from "../../../../data/catalogs/hf-geschichtswissenschaft-po2012.json";
 import hfGeschichtswissenschaft from "../../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
 import hfInternationaleLiteraturen from "../../../../data/catalogs/hf-internationale-literaturen-po2022.json";
+import hfJapanologie from "../../../../data/catalogs/hf-japanologie-po2020.json";
 import hfKoreanistik2019 from "../../../../data/catalogs/hf-koreanistik-po2019.json";
 import hfKunstgeschichte2020 from "../../../../data/catalogs/hf-kunstgeschichte-po2020.json";
 import hfMedienwissenschaft2019 from "../../../../data/catalogs/hf-medienwissenschaft-po2019.json";
@@ -50,6 +51,10 @@ import hfPolitik from "../../../../data/catalogs/hf-politikwissenschaft-po2024.j
 import hfRhetorik2019 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2019.json";
 import hfRhetorik2023 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2023.json";
 import hfRhetorik2026 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2026.json";
+import hfSinologie from "../../../../data/catalogs/hf-sinologie-po2020.json";
+import hfSinologieBerufspraktisch from "../../../../data/catalogs/hf-sinologie-berufspraktisch-po2020.json";
+import hfSlavistik2012 from "../../../../data/catalogs/hf-slavistik-po2012.json";
+import hfSlavistik2026 from "../../../../data/catalogs/hf-slavistik-po2026.json";
 import hfSoziologie2018 from "../../../../data/catalogs/hf-soziologie-po2018.json";
 import hfSoziologie from "../../../../data/catalogs/hf-soziologie-po2023.json";
 import hfSprachwissenschaft from "../../../../data/catalogs/hf-allgemeine-sprachwissenschaft-po2013.json";
@@ -77,11 +82,16 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", hfGeschichtswissenschaft),
   programme("bachelor", hfGeschichtswissenschaft2012),
   programme("bachelor", hfInternationaleLiteraturen),
+  programme("bachelor", hfJapanologie),
   programme("bachelor", hfPhil2026),
   programme("bachelor", hfPhil2021),
   programme("bachelor", hfPolitik),
   programme("bachelor", hfPolitik2019),
   programme("bachelor", hfPolitik2018),
+  programme("bachelor", hfSinologie),
+  programme("bachelor", hfSinologieBerufspraktisch),
+  programme("bachelor", hfSlavistik2026),
+  programme("bachelor", hfSlavistik2012),
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", hfSoziologie),
   programme("bachelor", hfSoziologie2018),

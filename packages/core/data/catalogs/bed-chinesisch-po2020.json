@@ -1,0 +1,748 @@
+{
+  "id": "bed-chinesisch-po2020",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Chinesisch",
+  "university": "Universität Tübingen",
+  "department": "sinologie",
+  "faculty": "phil",
+  "codePrefix": "SINBE-",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "chinesisch",
+    "name": "Chinesisch",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 3",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT II 3 B.Ed. Lehramt Gymnasium, Chinesisch (AmtlBek 2016 Nr. 2, S. 43-46; geändert 2019 Nr. 16, S. 472-473 und 2020 Nr. 19, S. 325-326)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Chinesisch (13.03.2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SIN-BA3-1",
+      "title": "Modernes Chinesisch I",
+      "titleEn": "Modernes Chinesisch I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-2",
+      "title": "Grundlagen Sinologie/Chinese Studies",
+      "titleEn": "Grundlagen Sinologie/Chinese Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (3000 bis 3600 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-3",
+      "title": "Modernes Chinesisch II",
+      "titleEn": "Modernes Chinesisch II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-4",
+      "title": "China in der Geschichte",
+      "titleEn": "China in der Geschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-5",
+      "title": "China in der Gegenwart",
+      "titleEn": "China in der Gegenwart",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-6",
+      "title": "Sprachaufbau Modernes Chinesisch I",
+      "titleEn": "Sprachaufbau Modernes Chinesisch I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-7",
+      "title": "Grundlagen chinesische Schriftsprache",
+      "titleEn": "Grundlagen chinesische Schriftsprache",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-8",
+      "title": "Sprachaufbau Modernes Chinesisch II",
+      "titleEn": "Sprachaufbau Modernes Chinesisch II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-10",
+      "title": "Sprachvertiefung Modernes Chinesisch",
+      "titleEn": "Sprachvertiefung Modernes Chinesisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); weitere Klausur, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BA3-13",
+      "title": "Vertiefungsmodul Sinologie/Chinese Studies",
+      "titleEn": "Vertiefungsmodul Sinologie/Chinese Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (15 bis 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SINBE-SIN-BA3-9",
+      "title": "Interkulturelle Kompetenz im berufsweltlichen Kontext Chinas",
+      "titleEn": "Interkulturelle Kompetenz im berufsweltlichen Kontext Chinas",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BE-1",
+      "title": "Fachdidaktik Chinesisch I",
+      "titleEn": "Fachdidaktik Chinesisch I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (rund 20 Seiten, 6000 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SIN-BE-2",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (20 bis 25 Seiten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Chinesisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Sprache",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BA3-1",
+              "SIN-BA3-3",
+              "SIN-BA3-6",
+              "SIN-BA3-7",
+              "SIN-BA3-8",
+              "SIN-BA3-10"
+            ]
+          }
+        },
+        {
+          "id": "studies",
+          "name": "Sinologie/Chinese Studies",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BA3-2",
+              "SIN-BA3-4",
+              "SIN-BA3-5",
+              "SIN-BA3-13"
+            ]
+          }
+        },
+        {
+          "id": "intercultural",
+          "name": "Interkulturelle Kompetenz",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SINBE-SIN-BA3-9"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Chinesisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BE-1"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "studies",
+              "intercultural",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SIN-BA3-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-BA3-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SIN-BA3-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-BA3-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SIN-BA3-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SIN-BA3-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SIN-BA3-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SIN-BA3-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SIN-BA3-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SIN-BA3-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SIN-BA3-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SINBE-SIN-BA3-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SIN-BA3-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "SIN-BA3-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SIN-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SIN-BA3-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "SIN-BA3-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SIN-BE-1"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Sprache",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BA3-1",
+              "SIN-BA3-3",
+              "SIN-BA3-6",
+              "SIN-BA3-7",
+              "SIN-BA3-8",
+              "SIN-BA3-10"
+            ]
+          }
+        },
+        {
+          "id": "studies",
+          "name": "Sinologie/Chinese Studies",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BA3-2",
+              "SIN-BA3-4",
+              "SIN-BA3-5",
+              "SIN-BA3-13"
+            ]
+          }
+        },
+        {
+          "id": "intercultural",
+          "name": "Interkulturelle Kompetenz",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SINBE-SIN-BA3-9"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Chinesisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BE-1"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SIN-BE-2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "language",
+              "studies",
+              "intercultural",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "SIN-BE-2",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SIN-BA3-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SIN-BA3-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SIN-BA3-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SIN-BA3-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SIN-BA3-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SIN-BA3-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SIN-BA3-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SIN-BA3-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SIN-BA3-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SIN-BA3-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SIN-BA3-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SINBE-SIN-BA3-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SIN-BA3-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "SIN-BA3-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SIN-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SIN-BA3-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "SIN-BA3-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SIN-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SIN-BE-2"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "sharedModule",
+      "modules": [
+        "SINBE-SIN-BA3-9"
+      ],
+      "note": "SIN-BA3-9 has 6 CP in the Hauptfach and counts 3 CP in the B.Ed.; the other 3 CP are the course 'Beruf und Professionalität I' of the Bildungswissenschaften. The catalog writes it SINBE-SIN-BA3-9 (codePrefix), so each code names one module."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Because of FS 4 in Beijing the second subject can't be studied with its usual load; the handbook asks students to see that subject's adviser at the very start.",
+      "source": "MHB 2 (S. 4)"
+    },
+    {
+      "note": "Students with Chinese as mother tongue take substitutes for SIN-BA3-1, 3, 6, 8, 9 and 10, fixed in a learning agreement.",
+      "source": "BT § 3 Abs. 2 S. 3 (2019) (S. 472)"
+    },
+    {
+      "note": "One course of SIN-BA3-9 (3 CP, taken in Beijing) replaces 'Beruf und Professionalität I' in the Bildungswissenschaften.",
+      "source": "BT § 3 Abs. 2, * (2019) (S. 472)"
+    },
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    },
+    {
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: SIN-ME-2, SIN-ME-3 and SIN-ME-4 of the M.Ed.; at most 24 CP in the whole degree.",
+      "source": "BT § 3 Abs. 3 (2020) (S. 325)"
+    }
+  ]
+}

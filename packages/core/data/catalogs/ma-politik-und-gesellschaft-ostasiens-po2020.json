@@ -1,0 +1,790 @@
+{
+  "id": "ma-politik-und-gesellschaft-ostasiens-po2020",
+  "programme": "M.A. Politik und Gesellschaft Ostasiens",
+  "university": "Universität Tübingen",
+  "department": "sinologie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Politik und Gesellschaft Ostasiens (AmtlBek 2012 Nr. 13, S. 625-628; geändert 2016 Nr. 6, S. 127-128 und 2019 Nr. 16, S. 483-485)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Politik und Gesellschaft Ostasiens (23.05.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT M.A. Politik und Gesellschaft Ostasiens (AmtlBek 2012 Nr. 13, S. 609-624; geändert 2019 Nr. 14, S. 385-387)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PGO-MA-1",
+      "title": "Einführung in Politik und Gesellschaft Ostasiens",
+      "titleEn": "Einführung in Politik und Gesellschaft Ostasiens",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (rund 25 Seiten, 7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-2",
+      "title": "Grundlagen der sozialwissenschaftlichen Analyse politischer und gesellschaftlicher Prozesse",
+      "titleEn": "Grundlagen der sozialwissenschaftlichen Analyse politischer und gesellschaftlicher Prozesse",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-3",
+      "title": "Regionalwissenschaftliche Sprachkompetenz Japanisch: Mittelstufe",
+      "titleEn": "Regionalwissenschaftliche Sprachkompetenz Japanisch: Mittelstufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-4",
+      "title": "Regionalwissenschaftliche Sprachkompetenz Chinesisch: Mittelstufe",
+      "titleEn": "Regionalwissenschaftliche Sprachkompetenz Chinesisch: Mittelstufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-5",
+      "title": "Regionalwissenschaftliche Sprachkompetenz Koreanisch: Mittelstufe",
+      "titleEn": "Regionalwissenschaftliche Sprachkompetenz Koreanisch: Mittelstufe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-6.1",
+      "title": "Regionalwissenschaftliche Vertiefung I: Greater China in der Globalisierung",
+      "titleEn": "Regionalwissenschaftliche Vertiefung I: Greater China in der Globalisierung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-6.2",
+      "title": "Regionalwissenschaftliche Vertiefung II: Japan in der Globalisierung",
+      "titleEn": "Regionalwissenschaftliche Vertiefung II: Japan in der Globalisierung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-6.3",
+      "title": "Regionalwissenschaftliche Vertiefung III: Korea in der Globalisierung",
+      "titleEn": "Regionalwissenschaftliche Vertiefung III: Korea in der Globalisierung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (7500 Wörter)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.1",
+      "title": "Sozialwissenschaftliche Vertiefung I: Globales Regieren",
+      "titleEn": "Sozialwissenschaftliche Vertiefung I: Globales Regieren",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.2",
+      "title": "Sozialwissenschaftliche Vertiefung II: Analyse bewaffneter Konflikte",
+      "titleEn": "Sozialwissenschaftliche Vertiefung II: Analyse bewaffneter Konflikte",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung) oder Hausarbeit (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.3",
+      "title": "Sozialwissenschaftliche Vertiefung III: Internationale politische Ökonomie",
+      "titleEn": "Sozialwissenschaftliche Vertiefung III: Internationale politische Ökonomie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.4",
+      "title": "Sozialwissenschaftliche Vertiefung IV: United Nations",
+      "titleEn": "Sozialwissenschaftliche Vertiefung IV: United Nations",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.5",
+      "title": "Sozialwissenschaftliche Vertiefung V: Forschungsschwerpunkt Migration, Bildung und Lebensverlauf",
+      "titleEn": "Sozialwissenschaftliche Vertiefung V: Forschungsschwerpunkt Migration, Bildung und Lebensverlauf",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "in zwei Seminaren je Hausarbeit oder Referat (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.6",
+      "title": "Sozialwissenschaftliche Vertiefung VI: Forschungsschwerpunkt soziale Ungleichheit und Institutionen",
+      "titleEn": "Sozialwissenschaftliche Vertiefung VI: Forschungsschwerpunkt soziale Ungleichheit und Institutionen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "in zwei Seminaren je Hausarbeit oder Referat (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.7",
+      "title": "Sozialwissenschaftliche Vertiefung VII: Vergleichende Politikwissenschaft",
+      "titleEn": "Sozialwissenschaftliche Vertiefung VII: Vergleichende Politikwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.8",
+      "title": "Sozialwissenschaftliche Vertiefung VIII: The EU in International Relations",
+      "titleEn": "Sozialwissenschaftliche Vertiefung VIII: The EU in International Relations",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.9",
+      "title": "Sozialwissenschaftliche Vertiefung IX: United Nations (kleines Modul)",
+      "titleEn": "Sozialwissenschaftliche Vertiefung IX: United Nations (kleines Modul)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.10",
+      "title": "Sozialwissenschaftliche Vertiefung X: Friedenspädagogik",
+      "titleEn": "Sozialwissenschaftliche Vertiefung X: Friedenspädagogik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.11",
+      "title": "Sozialwissenschaftliche Vertiefung XI: Conflict Settlement und Peace Consolidation",
+      "titleEn": "Sozialwissenschaftliche Vertiefung XI: Conflict Settlement und Peace Consolidation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-7.12",
+      "title": "Berufspraxis",
+      "titleEn": "Berufspraxis",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht (5 Seiten), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-8",
+      "title": "Regionalwissenschaftliche Sprachkompetenz und Fachsprache Japanisch: Oberstufe",
+      "titleEn": "Regionalwissenschaftliche Sprachkompetenz und Fachsprache Japanisch: Oberstufe",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-9",
+      "title": "Regionalwissenschaftliche Sprachkompetenz und Fachsprache Chinesisch: Oberstufe",
+      "titleEn": "Regionalwissenschaftliche Sprachkompetenz und Fachsprache Chinesisch: Oberstufe",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-10",
+      "title": "Regionalwissenschaftliche Sprachkompetenz und Fachsprache Koreanisch: Oberstufe",
+      "titleEn": "Regionalwissenschaftliche Sprachkompetenz und Fachsprache Koreanisch: Oberstufe",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-11",
+      "title": "M.A.-Kolloquium",
+      "titleEn": "M.A.-Kolloquium",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGO-MA-12",
+      "title": "Masterprüfung",
+      "titleEn": "Masterprüfung",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (rund 50 Seiten, 20 LP, 83 %) und mündliche Prüfung (60 Min., 4 LP, 17 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Politik und Gesellschaft Ostasiens"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Einführung und Grundlagen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PGO-MA-1",
+              "PGO-MA-2"
+            ]
+          }
+        },
+        {
+          "id": "language",
+          "name": "Sprachkompetenz Mittelstufe (eine Sprache)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PGO-MA-3",
+              "PGO-MA-4",
+              "PGO-MA-5"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "regional",
+          "name": "Regionalwissenschaftliche Vertiefung (zwei aus drei)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PGO-MA-6.1",
+              "PGO-MA-6.2",
+              "PGO-MA-6.3"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "social",
+          "name": "Sozialwissenschaftliche Vertiefung (mindestens ein Modul mit 12 CP)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PGO-MA-7.1",
+              "PGO-MA-7.2",
+              "PGO-MA-7.3",
+              "PGO-MA-7.4",
+              "PGO-MA-7.5",
+              "PGO-MA-7.6",
+              "PGO-MA-7.7",
+              "PGO-MA-7.8",
+              "PGO-MA-7.9",
+              "PGO-MA-7.10",
+              "PGO-MA-7.11",
+              "PGO-MA-7.12"
+            ]
+          }
+        },
+        {
+          "id": "advancedLanguage",
+          "name": "Fachsprache Oberstufe (dieselbe Sprache)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PGO-MA-8",
+              "PGO-MA-9",
+              "PGO-MA-10"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "M.A.-Kolloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PGO-MA-11"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterprüfung",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PGO-MA-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "basics",
+              "language",
+              "regional",
+              "social",
+              "advancedLanguage"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "PGO-MA-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "PGO-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "PGO-MA-2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "language"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "regional"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "social"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 4,
+          "blocks": [
+            "advancedLanguage"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "regional"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "social"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 8,
+          "blocks": [
+            "advancedLanguage"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "PGO-MA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "PGO-MA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "PGO-MA-12"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codeSpelling",
+      "modules": [
+        "PGO-MA-2"
+      ],
+      "note": "The handbook prints PGO-MA-02 on that module's page and in the requirements, PGO-MA-2 in its tables; the ordinance PGO-MA-2."
+    },
+    {
+      "id": "internship",
+      "modules": [
+        "PGO-MA-7.12"
+      ],
+      "note": "The ordinance lists PGO-MA-7.12 (Berufspraxis) with the Sozialwissenschaftliche Vertiefung, the handbook's note on S. 8 counts only 7.1 to 7.11; its plan (S. 7) names 7.12 too. It is in the pool, ungraded."
+    },
+    {
+      "id": "department",
+      "modules": [],
+      "note": "Sinologie, Japanologie, Koreanistik and Politikwissenschaft run the degree together; it stands with Sinologie, whose pages carry it."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 18 Abs. 1 S. 1 (2019) (S. 386)"
+    },
+    {
+      "note": "Of the 24 CP Sozialwissenschaftliche Vertiefung at least one module has 12 CP: two of 12, or one of 12 and two of 6 (four of 6 don't count).",
+      "source": "MHB 2.2, * (S. 8)"
+    },
+    {
+      "note": "The Oberstufe needs the Mittelstufe of the same language (8 after 3, 9 after 4, 10 after 5).",
+      "source": "MHB PGO-MA-8, Teilnahmevoraussetzungen (S. 35)"
+    },
+    {
+      "note": "The modules 7.1 to 7.12 need PGO-MA-2, the modules 6.1 to 6.3 PGO-MA-1.",
+      "source": "MHB PGO-MA-7.4, Teilnahmevoraussetzungen (S. 21)"
+    },
+    {
+      "note": "Exams imported from other programmes follow those programmes' rules for withdrawal, absence and illness: the modules PGO-MA-7.1 to 7.11 that Politikwissenschaft and Soziologie run. An oral exam there may need six working days to withdraw (BRPO/MRPO 2021) instead of this general part's three; a written one needs one in both.",
+      "source": "AT § 25 Abs. 5 (S. 623)"
+    }
+  ]
+}

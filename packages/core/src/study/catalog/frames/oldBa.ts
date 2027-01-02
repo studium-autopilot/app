@@ -1,7 +1,7 @@
 /**
  * Older Fachbereich general parts for three-year B.A. combinations before KRPO 2021: one Hauptfach of 99 CP (with the 12-CP
  * Bachelorarbeit) plus 21 CP überfachliche Kompetenzen, one Nebenfach of 60 CP of any frame, and the Gesamtnote weighted
- * 5 : 3 (Hauptfach : Nebenfach), cut to two decimals.
+ * 5 : 3 (Hauptfach : Nebenfach), cut to two decimals. A four-year combination has a larger Hauptfach and its own weights.
  */
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
@@ -15,6 +15,7 @@ export interface OldBaFrameInput {
   slotSources: readonly RuleSource[];
   gradeSources: readonly RuleSource[];
   gradeWording?: string;
+  weights?: { major: number; minor: number };
 }
 
 export function oldBaFrame(input: OldBaFrameInput): Frame {
@@ -30,7 +31,7 @@ export function oldBaFrame(input: OldBaFrameInput): Frame {
     },
     thesis: { roles: ["major"], weight: null },
     grade: {
-      weights: { major: 5, minor: 3 },
+      weights: input.weights ?? { major: 5, minor: 3 },
       decimals: 2,
       cut: true,
       wording: input.gradeWording ?? DEFAULT_GRADE_WORDING,

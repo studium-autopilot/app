@@ -158,6 +158,23 @@ export const PHIL_LINKS_B: readonly Portal[] = [
     "Auslandsstudium & TUCKU",
     "Informationen zum obligatorischen Auslandsjahr in Seoul",
     `${KOR}/tucku/`,
+    ["bachelor", "minor"],
+  ),
+  deptLink(
+    "koreanistik",
+    "master",
+    "M.A. Koreanistik",
+    "Studienaufbau und freiwilliges Auslandsjahr",
+    `${KOR}/studium/studiengaenge/ma-koreanistik-korean-studies/`,
+    ["master"],
+  ),
+  deptLink(
+    "koreanistik",
+    "makes",
+    "MAKES (Seoul)",
+    "Schwerpunkt mit zweitem Jahr an der Seoul National University",
+    `${KOR}/studium/studiengaenge/makes-dual-degree-master/`,
+    ["master"],
   ),
   ...philZpaLinks("koreanistik"),
   deptLink(

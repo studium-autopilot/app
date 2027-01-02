@@ -1,0 +1,396 @@
+{
+  "id": "nf-slavistik-po2012",
+  "programme": "Nebenfach Slavistik (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "slavistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "neuphil2017",
+    "role": "minor",
+    "subject": "slavistik",
+    "name": "Slavistik",
+    "sources": [
+      {
+        "doc": "BT B.A. Slavistik, Änderung 2015",
+        "ref": "§ 3 Abs. 3",
+        "page": "S. 398",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "AT B.A. Neuphilologie 2017",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1",
+        "page": "S. 176 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT B.A. Slavistik (AmtlBek 2012 Nr. 14, S. 875-882; berichtigt 2013 Nr. 17, S. 877; geändert 2015 Nr. 12, S. 397-399 und 2017 Nr. 7, S. 215)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2026",
+      "title": "BT Hauptfach Slavistik (AmtlBek 2026 Nr. 11, S. 171-175)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2026",
+      "title": "BT Nebenfach Slavistik (AmtlBek 2026 Nr. 11, S. 176-179)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Slavistik (1. August 2024)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT B.A. Neuphilologie (AmtlBek 2017 Nr. 7, S. 175-196)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SLA_BA_01",
+      "title": "Grundlagenmodul Erstsprache",
+      "titleEn": "Grundlagenmodul Erstsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_02",
+      "title": "Grundlagenmodul Sprachwissenschaft",
+      "titleEn": "Grundlagenmodul Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_03",
+      "title": "Grundlagenmodul Literaturwissenschaft",
+      "titleEn": "Grundlagenmodul Literaturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_04",
+      "title": "Aufbaumodul Erstsprache",
+      "titleEn": "Aufbaumodul Erstsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 bis 120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_05",
+      "title": "Aufbaumodul Sprachwissenschaft",
+      "titleEn": "Aufbaumodul Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_06",
+      "title": "Aufbaumodul Literaturwissenschaft",
+      "titleEn": "Aufbaumodul Literaturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SLA_BA_10",
+      "title": "Wissenschaftliche Kompetenzen",
+      "titleEn": "Wissenschaftliche Kompetenzen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "drei Protokolle zu Vorträgen, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule (Orientierungsprüfung)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_BA_01",
+              "SLA_BA_02",
+              "SLA_BA_03"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule (Zwischenprüfung)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_BA_04",
+              "SLA_BA_05",
+              "SLA_BA_06"
+            ]
+          }
+        },
+        {
+          "id": "competences",
+          "name": "Wissenschaftliche Kompetenzen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SLA_BA_10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basics",
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "SLA_BA_01",
+          "SLA_BA_02",
+          "SLA_BA_03"
+        ],
+        "requiredEcts": 27,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SLA_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SLA_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "SLA_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SLA_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SLA_BA_04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SLA_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SLA_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "SLA_BA_04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SLA_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SLA_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SLA_BA_10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SLA_BA_10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codeSpelling",
+      "modules": [],
+      "note": "The ordinance writes SLA_BA_ in the tables and SLA-BA- in its text; the handbook SLA_BA_, which is used. The numbering is that of 2015: in 2012 the same codes meant other modules."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "SLA_BA_01",
+        "SLA_BA_02",
+        "SLA_BA_03"
+      ],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the exam procedure gives the AT's two retakes, so for these modules the app counts one attempt more than the student has."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Zwischenprüfung (SLA_BA_04, 05 and 06) is due after FS 4 and lost after FS 6; the app shows no deadline for it.",
+      "source": "AT § 13 S. 3 (S. 182)"
+    },
+    {
+      "note": "English at B1 and one more language at A2 have to be proven by the Orientierungsprüfung.",
+      "source": "BT § 2 Abs. 3 S. 1 (2015) (S. 397)"
+    },
+    {
+      "note": "Who already knows a Slavic language skips SLA_BA_01 (or 01 and 04) by the placement test; in the Nebenfach the Muttersprachlerkurs, an Oberkurs and the Grundlagenmodul of a second language replace both.",
+      "source": "BT § 3 Abs. 5 S. 2 (2017) (S. 215)"
+    },
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once; all others twice.",
+      "source": "AT § 9 S. 2 (S. 181)"
+    },
+    {
+      "note": "The PO of 2026 is open to these students on application until 31.03.2027.",
+      "source": "BT Nebenfach 2026 § 10 S. 4 (2026) (S. 179)"
+    }
+  ]
+}

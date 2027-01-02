@@ -26,11 +26,13 @@ import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
 import { MEDIENWISSENSCHAFT_SHAPES } from "./codeShapes/medienwissenschaft";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
+import { OSTASIEN_SHAPES } from "./codeShapes/ostasien";
 import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
 import { POLITIK_2018_SHAPES } from "./codeShapes/politik2018";
 import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
+import { SLAVISTIK_SHAPES } from "./codeShapes/slavistik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
 import { SPORT_BACHELOR_SHAPES } from "./codeShapes/sportBachelor";
@@ -295,9 +297,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,
   ...KOREANISTIK_SHAPES,
+  ...OSTASIEN_SHAPES,
   ...POLITIK_SHAPES,
   ...POLITIK_2019_SHAPES,
   ...POLITIK_2018_SHAPES,
+  ...SLAVISTIK_SHAPES,
   ...SOZIOLOGIE_SHAPES,
   ...SOZIOLOGIE_2018_SHAPES,
   ...UFG_SHAPES,

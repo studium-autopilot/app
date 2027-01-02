@@ -1,0 +1,800 @@
+{
+  "id": "hf-japanologie-po2020",
+  "programme": "B.A. Japanologie/Japanese Studies",
+  "university": "Universität Tübingen",
+  "department": "japanologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow8-2012",
+    "role": "major",
+    "subject": "japanologie",
+    "name": "Japanologie",
+    "sources": [
+      {
+        "doc": "BT B.A. Japanologie/Japanese Studies, Änderung 2019",
+        "ref": "§ 3 Abs. 1 S. 1",
+        "page": "S. 494",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      },
+      {
+        "doc": "AT B.A. Asien- und Orientwissenschaften, vierjährig, 2012",
+        "ref": "§ 1 Abs. 5 und 7, § 3 Abs. 2 S. 1",
+        "page": "S. 1139 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT B.A. Japanologie/Japanese Studies (AmtlBek 2012 Nr. 15, S. 1159-1164; geändert 2015 Nr. 12, S. 410 und 2019 Nr. 17, S. 494-496)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Japanologie, Haupt- und Nebenfach (Februar 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "AT B.A. Asien- und Orientwissenschaften, vierjährig (AmtlBek 2012 Nr. 15, S. 1138-1158; geändert 2015 Nr. 12, S. 411 und 2019 Nr. 14, S. 379-381)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "JP-BA-01",
+      "title": "Sprachmodul Japanisch I",
+      "titleEn": "Sprachmodul Japanisch I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min., je 50 %): Grammatik, Schrift und Wortschatz; Test und mündliche Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-02",
+      "title": "Sprachmodul Japanisch II",
+      "titleEn": "Sprachmodul Japanisch II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min., je 50 %): Grammatik, Schrift und Wortschatz; Test und mündliche Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-03",
+      "title": "Sprachmodul Japanisch III",
+      "titleEn": "Sprachmodul Japanisch III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (je 90 Min., je 50 %): Grammatik, Schrift und Wortschatz; Test und mündliche Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-04",
+      "title": "Orientierungsmodul Japanologie",
+      "titleEn": "Orientierungsmodul Japanologie",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Test (90 Min.), Referat und Aufgaben, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-05",
+      "title": "Grundlagenmodul Politik und Gesellschaft",
+      "titleEn": "Grundlagenmodul Politik und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Proseminar; Test (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-06",
+      "title": "Grundlagenmodul Religion und Kultur",
+      "titleEn": "Grundlagenmodul Religion und Kultur",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Proseminar; Test (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-07",
+      "title": "Grundlagenmodul Sprache und Kommunikation",
+      "titleEn": "Grundlagenmodul Sprache und Kommunikation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Proseminar; Aufgaben, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-08",
+      "title": "Sprachmodul Japanisch IV",
+      "titleEn": "Sprachmodul Japanisch IV",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Klausur Leseverständnis (90 Min., 50 %) und mündliche Prüfung Konversation (60 Min., 50 %); Tests, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-09",
+      "title": "Sprachmodul Japanisch V",
+      "titleEn": "Sprachmodul Japanisch V",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [],
+      "assessment": "Klausur Leseverständnis (90 Min., 50 %) und mündliche Prüfung Konversation (60 Min., 50 %); Tests, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-10",
+      "title": "Aufbaumodul Stadt und Gesellschaft",
+      "titleEn": "Aufbaumodul Stadt und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat; Aufgaben in der Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-11",
+      "title": "Aufbaumodul Stadt und Geschichte",
+      "titleEn": "Aufbaumodul Stadt und Geschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat; Aufgaben in der Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-12",
+      "title": "Praxismodul Angewandte Japanologie",
+      "titleEn": "Praxismodul Angewandte Japanologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; Referat, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-13",
+      "title": "Aufbaumodul Klassisches Japanisch",
+      "titleEn": "Aufbaumodul Klassisches Japanisch",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Tests und Aufgaben, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-14",
+      "title": "Vertiefungsmodul Religion in der Gesellschaft",
+      "titleEn": "Vertiefungsmodul Religion in der Gesellschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Aufgaben in der Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-15",
+      "title": "Vertiefungsmodul Modernes Japan",
+      "titleEn": "Vertiefungsmodul Modernes Japan",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Aufgaben in der Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-16",
+      "title": "Vertiefungsmodul Sprache in der Gesellschaft",
+      "titleEn": "Vertiefungsmodul Sprache in der Gesellschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar; Aufgaben in der Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-17",
+      "title": "Prüfungsmodul Bachelor-Arbeit",
+      "titleEn": "Prüfungsmodul Bachelor-Arbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (höchstens 40 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-18",
+      "title": "BQ Modul Sprachpraxis",
+      "titleEn": "BQ Modul Sprachpraxis",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Tests, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "JP-BA-19",
+      "title": "BQ Modul Japanologie in der Praxis",
+      "titleEn": "BQ Modul Japanologie in der Praxis",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 8,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "language",
+          "name": "Sprachmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-BA-01",
+              "JP-BA-02",
+              "JP-BA-03",
+              "JP-BA-08",
+              "JP-BA-09"
+            ]
+          }
+        },
+        {
+          "id": "foundation",
+          "name": "Orientierungs- und Grundlagenmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-BA-04",
+              "JP-BA-05",
+              "JP-BA-06",
+              "JP-BA-07"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbau- und Praxismodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-BA-10",
+              "JP-BA-11",
+              "JP-BA-12",
+              "JP-BA-13"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Vertiefungsmodule (zwei aus drei)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "JP-BA-14",
+              "JP-BA-15",
+              "JP-BA-16"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "kyotoSkills",
+          "name": "BQ-Module in Kyōto",
+          "ects": {
+            "min": 0,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "JP-BA-18",
+              "JP-BA-19"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Studium Professionale",
+          "ects": {
+            "min": 0,
+            "max": 24
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul Bachelor-Arbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "JP-BA-17"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "id": "skills",
+          "blocks": [
+            "kyotoSkills",
+            "keySkills"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "language",
+              "foundation",
+              "advanced",
+              "specialisation"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "JP-BA-01",
+          "JP-BA-02"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "JP-BA-17",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "JP-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "JP-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "JP-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "JP-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "JP-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "JP-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "JP-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "JP-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "JP-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "JP-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "JP-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "JP-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "JP-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 12,
+          "blocks": [
+            "kyotoSkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "JP-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "JP-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "JP-BA-12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "kyotoSkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 8,
+          "code": "JP-BA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "JP-BA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 4,
+          "code": "JP-BA-13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 12,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 8,
+          "ects": 12,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 12,
+          "code": "JP-BA-17"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "keySkills",
+      "modules": [
+        "JP-BA-18",
+        "JP-BA-19"
+      ],
+      "note": "The ordinance's table has 156 CP of the subject and two BQ modules of 12 CP (Wahlpflicht). The AT still asks for 21 CP of überfachliche Kompetenzen (159 + 21); 156 + 24 is the same 180 and is used. The BQ modules exist only in Kyōto; other courses of the Studium Professionale take their place."
+    },
+    {
+      "id": "projectTerms",
+      "modules": [
+        "JP-BA-12"
+      ],
+      "note": "The module page says one semester and 'nur im SS', the handbook's plan 'Jahresmodul 5. + 6. Semester' with the project in FS 5 (Kyōto). The plan is used, with both terms."
+    },
+    {
+      "id": "languageParts",
+      "modules": [
+        "JP-BA-08",
+        "JP-BA-09"
+      ],
+      "note": "The module pages of JP-BA-08 and 09 swap the CP of Grammatik (3 or 2) and Konversation (2 or 3) against the plan; the module's 9 CP are the same."
+    },
+    {
+      "id": "orientationByTitle",
+      "modules": [
+        "JP-BA-01",
+        "JP-BA-02"
+      ],
+      "note": "The BT of 2012 names the Orientierungsprüfung by title, not by code; the titles are those of JP-BA-01 and 02 (JP-BA-20 in the Nebenfach)."
+    },
+    {
+      "id": "admissionEcts",
+      "modules": [
+        "JP-BA-17"
+      ],
+      "note": "§ 10 Abs. 1 Nr. 2 speaks of 159 CP; since 2019 the Hauptfach has 156. The 124 CP hold as printed."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "The AT cuts the Bachelor-Note after two decimals (§ 29 Abs. 2 S. 2); no sentence says so for the Fachnote. Read as cutting the Fachnote too, as the app cuts every average; cut before the degree weighs it, it can move the Gesamtnote's last decimal."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "BT § 4a: two semesters in Kyōto in the fourth and fifth semester. It is compulsory, and the app's milestone for a semester abroad reads as voluntary, so the plan names none."
+    },
+    {
+      "id": "minorLastSemester",
+      "modules": [],
+      "note": "Some Nebenfächer set a last semester that moves two semesters later beside an eight-semester Hauptfach (BWL and VWL 9 to 11, Erziehungswissenschaft 2026 10 to 12, Englisch and Geschichte 12 to 14, Philosophie 15 to 17). The rules say so in words, but the day shown is the Nebenfach's own, so it lies two semesters early: a rule for it has yet to be built."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "JP-BA-01",
+        "JP-BA-02"
+      ],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the exam procedure gives the AT's two retakes, so for these modules the app counts one attempt more than the student has."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once, in the next semester; all others twice.",
+      "source": "AT § 9 S. 2 (S. 1144)"
+    },
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 26 Abs. 1 S. 1 (2019) (S. 380)"
+    },
+    {
+      "note": "The admission to the thesis also needs the courses of the fourth year (as the ordinance words it) and 21 CP of überfachliche Kompetenzen.",
+      "source": "BT § 10 Abs. 1 Nr. 1 (S. 1163)"
+    },
+    {
+      "note": "JP-BA-01 expects Hiragana and Katakana on the first day.",
+      "source": "MHB JP-BA-01 (S. 11)"
+    },
+    {
+      "note": "The Vertiefungsmodule need JP-BA-12.",
+      "source": "MHB JP-BA-14, Teilnahmevoraussetzungen (S. 24)"
+    }
+  ]
+}
