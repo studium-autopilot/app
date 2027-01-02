@@ -106,6 +106,12 @@ describe("poMeta", () => {
     expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
     expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
   });
+
+  it("says that an old PO is only for those who applied to stay in it", () => {
+    expect(
+      poMeta({ name: "PO 2020", from: "WS 2021/22", until: null, onApplicationBy: "2025-03-31", sources: [] }),
+    ).toBe("Seit WS 2021/22 · nur mit Antrag bis 31.03.2025");
+  });
 });
 
 describe("the part step", () => {
