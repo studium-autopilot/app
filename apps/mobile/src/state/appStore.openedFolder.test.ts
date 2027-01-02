@@ -214,46 +214,35 @@ it("counts no file as deleted when the student picked another folder on Android 
   expect(await counts(env)).toEqual({ deleted: 0, local });
 });
 
-it("names the files in their new folder as soon as the Windows app's folder moved, without a refresh", async () => {
+it("follows the Windows app's folder without a refresh, and signs out while it can't be reached", async () => {
   const env = createTestEnvironment();
-  let folder = "file:///C:/Alt#0";
+  let folder: string | null = "file:///C:/Alt#0";
   let moved = () => undefined as void;
   const { files } = env.deps(clock);
+  // The main process refuses each call for a drive that is gone.
+  const size = (path: string) =>
+    folder || path.startsWith("tmp/") ? files.size(path) : Promise.reject(new Error("gone"));
   const store = await student(env, {
-    files: { ...files, uri: (path) => `${folder}/${path}` },
+    files: { ...files, size, uri: (path) => `${folder}/${path}` },
     deviceMarker: { present: async () => true, set: async () => true, folder: async () => folder },
     onFolderChange: (listener) => void (moved = listener),
   });
   await store.actions.account.refresh();
   const { local } = await counts(env);
   const shown = withFiles(store);
-  expect(shown.files().some((file) => file.uri?.startsWith("file:///C:/Alt"))).toBe(true);
+  const filesIn = (place: string) => shown.files().filter((file) => file.uri?.startsWith(place)).length;
+  const before = filesIn("file:///C:/Alt");
+  expect(before).toBeGreaterThan(0);
 
   folder = "file:///D:/Neu#1";
   moved();
-  await until(() => expect(shown.files().filter((file) => file.uri?.startsWith("file:///C:/Alt"))).toEqual([]));
-  expect(shown.files().some((file) => file.uri?.startsWith("file:///D:/Neu"))).toBe(true);
+  await until(() => expect(filesIn("file:///D:/Neu")).toBe(before));
   expect(await counts(env)).toEqual({ deleted: 0, local });
-});
 
-it("signs out while the folder can't be reached, and leaves the files in it alone", async () => {
-  const env = createTestEnvironment();
-  let there = true;
-  const folder = async () => (there ? "file:///D:/Uni#1" : null);
-  const { files } = env.deps(clock);
-  // As the Windows app's main process answers for a drive that is gone.
-  const size = (path: string) =>
-    there || path.startsWith("tmp/") ? files.size(path) : Promise.reject(new Error("gone"));
-  const store = await student(env, {
-    files: { ...files, size },
-    deviceMarker: { present: async () => true, set: async () => true, folder },
-  });
-  await store.actions.account.refresh();
-  await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-out")));
-  there = false;
+  folder = null;
   await store.actions.account.removeUniLogin();
   expect((await counts(env)).local).toBe(0);
-  expect(existsSync(join(env.root, "Documents-out"))).toBe(true);
+  expect(existsSync(join(env.root, "Documents"))).toBe(true);
 });
 
 it("counts no file as deleted while Android can't read the folder (an SD card taken out), and says so in a refresh", async () => {
