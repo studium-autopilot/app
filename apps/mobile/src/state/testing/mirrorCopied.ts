@@ -41,6 +41,10 @@ export async function copied({ inCloud = false } = {}) {
     losesAnswerTo: null as string | null,
     onUpload: null as (() => void) | null,
     refusesDelete: false,
+    /** The next upload breaks off: the server keeps what arrived, as rclone does; with "late" the push's time is over too. */
+    cutsUpload: null as "lost" | "late" | null,
+    /** HEAD answers without a size. */
+    tellsNoSize: false,
     /** Files iCloud only shows a placeholder of. */
     placeholder: null as string | null,
   };
@@ -82,6 +86,13 @@ export async function copied({ inCloud = false } = {}) {
           if (state.refusesDelete && request === "DELETE blob") return { status: 503, url, text: async () => "" };
           if (request === "PUT blob") state.onUpload?.();
           const answer = await server.fetch(url, init);
+          if (state.tellsNoSize && init.method === "HEAD") return { ...answer, headers: { get: () => null } };
+          if (state.cutsUpload && request === "PUT blob") {
+            if (state.cutsUpload === "late") state.now += HOUR;
+            state.cutsUpload = null;
+            cutShort(server, url.slice(url.lastIndexOf("/") + 1));
+            throw new TypeError("Network request failed");
+          }
           if (state.losesAnswerTo !== request) return answer;
           // It arrives, and the time for the push is over before its answer comes.
           state.losesAnswerTo = null;
@@ -112,6 +123,12 @@ export async function copied({ inCloud = false } = {}) {
   expect(before.blobs).toContain(notes);
   expect(before.manifest?.files.length).toBeGreaterThan(20);
   return { env, store, state, server, open, documents, annotated, notes, before };
+}
+
+/** The server has only the beginning of this blob. */
+export function cutShort(server: { files: Map<string, Uint8Array> }, sha: string): void {
+  const path = `studium-autopilot/blobs/${sha}`;
+  server.files.set(path, (server.files.get(path) ?? new Uint8Array()).slice(0, 5));
 }
 
 export const refreshed = async (store: AppStoreHandle, state: { now: number }) => {

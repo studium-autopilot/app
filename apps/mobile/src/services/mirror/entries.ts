@@ -26,6 +26,16 @@ export interface DiskEntries extends Pick<MirrorDocuments, "deleted" | "replaced
   hashes: Hashes;
 }
 
+/**
+ * The folder the files are in now: the device's, an iCloud account's, or the one picked on Android; null while that one can't be
+ * read.
+ */
+export async function placeOf(rt: Runtime): Promise<string | null> {
+  const { active, account } = rt.device.documentStorage;
+  const picked = await rt.deps.deviceMarker?.folder?.();
+  return picked === null ? null : [active, account ?? "", picked ?? ""].join(" ");
+}
+
 const asListed = ({ docs }: Runtime, one: MirrorCandidate) => stillListed(docs.placing, docs.store, one);
 
 export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
