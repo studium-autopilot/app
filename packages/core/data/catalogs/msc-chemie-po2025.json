@@ -1,0 +1,892 @@
+{
+  "id": "msc-chemie-po2025",
+  "programme": "M.Sc. Chemie",
+  "university": "Universität Tübingen",
+  "department": "chemie",
+  "faculty": "mathnat",
+  "codePrefix": "CHE-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Chemie, Besonderer Teil (AmtlBek 2/2025, S. 14)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-msc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Chemie (Stand 28.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/chemie/lehre/waehrend-des-studiums/studiengaenge/master-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ACH",
+      "title": "Anorganische Chemie (Haupt-Modul)",
+      "titleEn": "Anorganische Chemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "AC"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ACN",
+      "title": "Anorganische Chemie (Neben-Modul)",
+      "titleEn": "Anorganische Chemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "AC"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ACMP",
+      "title": "Anorganische Chemie (Laborpraktikum)",
+      "titleEn": "Anorganische Chemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OCH",
+      "title": "Organische Chemie (Haupt-Modul)",
+      "titleEn": "Organische Chemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "OC"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OCN",
+      "title": "Organische Chemie (Neben-Modul)",
+      "titleEn": "Organische Chemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "OC"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OCMP",
+      "title": "Organische Chemie (Laborpraktikum)",
+      "titleEn": "Organische Chemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PCH",
+      "title": "Physikalische Chemie (Haupt-Modul)",
+      "titleEn": "Physikalische Chemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "PC"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PCN",
+      "title": "Physikalische Chemie (Neben-Modul)",
+      "titleEn": "Physikalische Chemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "PC"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PCMP",
+      "title": "Physikalische Chemie (Laborpraktikum)",
+      "titleEn": "Physikalische Chemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ANH",
+      "title": "Analytische Chemie (Haupt-Modul)",
+      "titleEn": "Analytische Chemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ANN",
+      "title": "Analytische Chemie (Neben-Modul)",
+      "titleEn": "Analytische Chemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ANMP",
+      "title": "Analytische Chemie (Laborpraktikum)",
+      "titleEn": "Analytische Chemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH",
+      "title": "Biochemie (Haupt-Modul)",
+      "titleEn": "Biochemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCN",
+      "title": "Biochemie (Neben-Modul)",
+      "titleEn": "Biochemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCMP",
+      "title": "Biochemie (Laborpraktikum)",
+      "titleEn": "Biochemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MWH",
+      "title": "Materialwissenschaften (Haupt-Modul)",
+      "titleEn": "Materialwissenschaften (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MWN",
+      "title": "Materialwissenschaften (Neben-Modul)",
+      "titleEn": "Materialwissenschaften (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MWMP",
+      "title": "Materialwissenschaften (Laborpraktikum)",
+      "titleEn": "Materialwissenschaften (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MCH",
+      "title": "Medizinische Chemie (Haupt-Modul)",
+      "titleEn": "Medizinische Chemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MCN",
+      "title": "Medizinische Chemie (Neben-Modul)",
+      "titleEn": "Medizinische Chemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MCMP",
+      "title": "Medizinische Chemie (Laborpraktikum)",
+      "titleEn": "Medizinische Chemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SCH",
+      "title": "Synthesechemie (Haupt-Modul)",
+      "titleEn": "Synthesechemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SCN",
+      "title": "Synthesechemie (Neben-Modul)",
+      "titleEn": "Synthesechemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SCMP",
+      "title": "Synthesechemie (Laborpraktikum)",
+      "titleEn": "Synthesechemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "TCH",
+      "title": "Theoretische Chemie (Haupt-Modul)",
+      "titleEn": "Theoretische Chemie (Haupt-Modul)",
+      "ects": 15,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "TCN",
+      "title": "Theoretische Chemie (Neben-Modul)",
+      "titleEn": "Theoretische Chemie (Neben-Modul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "WF"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (45 min, zwei Prüfende)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "TCMP",
+      "title": "Theoretische Chemie (Laborpraktikum)",
+      "titleEn": "Theoretische Chemie (Laborpraktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll und Vortrag (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-ZQM",
+      "title": "Zusatzqualifikationen",
+      "titleEn": "Zusatzqualifikationen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-MA",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "AC",
+      "name": "Anorganische Chemie",
+      "tags": []
+    },
+    {
+      "id": "OC",
+      "name": "Organische Chemie",
+      "tags": []
+    },
+    {
+      "id": "PC",
+      "name": "Physikalische Chemie",
+      "tags": []
+    },
+    {
+      "id": "WF",
+      "name": "Wahlpflichtfach",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Chemie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "subjects",
+          "name": "Zwei Haupt-Module und zwei Neben-Module",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 4,
+              "max": 4
+            },
+            "perArea": {
+              "min": 9,
+              "max": 15
+            },
+            "required": [
+              "AC",
+              "OC",
+              "PC",
+              "WF"
+            ]
+          }
+        },
+        {
+          "id": "practicalsCore",
+          "name": "Praktikums-Module in AC, OC und PC",
+          "ects": {
+            "min": 24,
+            "max": 36
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ACMP",
+              "OCMP",
+              "PCMP"
+            ]
+          }
+        },
+        {
+          "id": "practicalsElective",
+          "name": "Praktikums-Modul im Wahlpflichtfach",
+          "ects": {
+            "min": 0,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ANMP",
+              "BCMP",
+              "MWMP",
+              "MCMP",
+              "SCMP",
+              "TCMP"
+            ]
+          }
+        },
+        {
+          "id": "softSkills",
+          "name": "Zusatzqualifikation",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "CHE-ZQM"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CHE-MA"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "practicalsCore",
+            "practicalsElective"
+          ],
+          "min": 36,
+          "max": 36
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "subjects",
+              "practicalsCore",
+              "practicalsElective",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "CHE-MA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "CHE-ZQM"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 24,
+          "blocks": [
+            "subjects"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 24,
+          "blocks": [
+            "subjects"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "practicalsCore",
+            "practicalsElective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "practicalsCore",
+            "practicalsElective"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "CHE-MA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "CHE-MA",
+        "CHE-ZQM"
+      ],
+      "note": "The handbook prints MA and ZQM; the catalog puts CHE- before them (codePrefix)."
+    },
+    {
+      "id": "semesters",
+      "modules": [],
+      "note": "The handbook recommends semesters 1-3 for every subject and practical. The catalog starts the subjects in FS 1 and the practicals in FS 3, where its plan (2.2) has most of their CP."
+    },
+    {
+      "id": "practicals",
+      "modules": [
+        "ACMP",
+        "OCMP",
+        "PCMP"
+      ],
+      "note": "The ordinance wants three practicals from three different ones of AC, OC, PC and the elective subject: two or three of the first block, at most one of the second, 36 CP together."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "Neither the ordinance nor the handbook recommends a semester for studying abroad; the department takes applications until 31 March."
+    },
+    {
+      "id": "ordinanceTable",
+      "modules": [],
+      "note": "The ordinance's table prints placeholders (HM1, NM1, PM1); the modules behind them stand only in the handbook."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The thesis starts at most six weeks after the last module exam or practical.",
+      "source": "MHB 28.10.2026, Masterarbeit, p. 7"
+    },
+    {
+      "note": "The lectures examined add up to at least 12 CP in a main and 6 CP in a minor module, and no lecture is examined in two modules.",
+      "source": "MHB 28.10.2026, Haupt- und Neben-Module, p. 5"
+    },
+    {
+      "note": "At most half of the soft-skill CP may come from elective subjects the student did not choose.",
+      "source": "MHB 28.10.2026, ZQM, p. 77"
+    },
+    {
+      "note": "Invitation to study advice if HM1, HM2, NM1 or NM2 is missing at the end of FS 3; the right to the exams is not lost.",
+      "source": "BT 2025 § 13, AmtlBek S. 19"
+    },
+    {
+      "note": "Neither the BT nor the MRPO sets an Orientierungsprüfung.",
+      "source": "BT 2025 §§ 10–13, AmtlBek S. 18 f."
+    },
+    {
+      "note": "Masterarbeit: 6 months processing time.",
+      "source": "BT 2025 § 10 Abs. 2, AmtlBek S. 18"
+    },
+    {
+      "note": "Module exams are registered with a form at the secretariats of the institutes (AC, OC, PC), ideally five weeks before.",
+      "source": "Prüfungsamt page of the Fachbereich Chemie, 02.01.2027"
+    }
+  ]
+}

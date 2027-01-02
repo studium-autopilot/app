@@ -1,0 +1,701 @@
+{
+  "id": "msc-nano-science-po2014",
+  "programme": "M.Sc. Nano-Science",
+  "university": "Universität Tübingen",
+  "department": "nano-science",
+  "faculty": "mathnat",
+  "codePrefix": "NANO-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Nano-Science, Besonderer Teil, Lesefassung (AmtlBek 4/2014, 5/2016, 14/2018)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/nano-science-msc/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Sc. Nano-Science, Allgemeiner Teil (AmtlBek 3/2014, S. 112)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/nano-science-msc/"
+    },
+    {
+      "id": "bt2025",
+      "title": "Studien- und Prüfungsordnung M.Sc. Nano-Science 2025, Besonderer Teil, § 14 Übergang (AmtlBek 5/2025, S. 100)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/nano-science-msc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Nano-Science (Stand WS 2018/19) und Listen für die Focus Modules",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/studium/nano-science/master-nano-science/ordnungen/"
+    },
+    {
+      "id": "seminar",
+      "title": "Bekanntmachung zum Masterseminar (M9)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/studium/nano-science/master-nano-science/masterseminar/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "NANO-M1",
+      "title": "Basic Module Biology",
+      "titleEn": "Basic Module Biology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO-M2",
+      "title": "Basic Module Chemistry",
+      "titleEn": "Basic Module Chemistry",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO-M3",
+      "title": "Basic Module Physics",
+      "titleEn": "Basic Module Physics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO-M7",
+      "title": "Nano-Science IV",
+      "titleEn": "Nano-Science IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO-M8",
+      "title": "Independent Studies",
+      "titleEn": "Independent Studies",
+      "ects": 27,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO-M9",
+      "title": "Master Seminar",
+      "titleEn": "Master Seminar",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Abschlussklausur (Benotung nicht bestätigt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO-M10",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWMA",
+      "title": "Focus Module Biology A",
+      "titleEn": "Focus Module Biology A",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "biology"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWMB",
+      "title": "Focus Module Biology B",
+      "titleEn": "Focus Module Biology B",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "biology"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWMC",
+      "title": "Focus Module Biology C",
+      "titleEn": "Focus Module Biology C",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "biology"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminarpräsentation (unbewertet), Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CWMA",
+      "title": "Focus Module Chemistry A",
+      "titleEn": "Focus Module Chemistry A",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "chemistry"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CWMB",
+      "title": "Focus Module Chemistry B",
+      "titleEn": "Focus Module Chemistry B",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "chemistry"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CWMC",
+      "title": "Focus Module Chemistry C",
+      "titleEn": "Focus Module Chemistry C",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "chemistry"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PWMA",
+      "title": "Focus Module Physics A",
+      "titleEn": "Focus Module Physics A",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "physics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PWMB",
+      "title": "Focus Module Physics B",
+      "titleEn": "Focus Module Physics B",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "physics"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PWMC",
+      "title": "Focus Module Physics C",
+      "titleEn": "Focus Module Physics C",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "physics"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bericht zum Laborpraktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CWMD",
+      "title": "Focus Module Chemistry D",
+      "titleEn": "Focus Module Chemistry D",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "chemistry"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CWME",
+      "title": "Focus Module Chemistry E",
+      "titleEn": "Focus Module Chemistry E",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "chemistry"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminarpräsentation, Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PWMD",
+      "title": "Focus Module Physics D",
+      "titleEn": "Focus Module Physics D",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "physics"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminarpräsentationen, Projektbericht",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "biology",
+      "name": "Biologie",
+      "tags": []
+    },
+    {
+      "id": "chemistry",
+      "name": "Chemie",
+      "tags": []
+    },
+    {
+      "id": "physics",
+      "name": "Physik",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Nano-Science"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basic",
+          "name": "Basic Modules und Nano-Science IV",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NANO-M1",
+              "NANO-M2",
+              "NANO-M3",
+              "NANO-M7"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Focus Modules",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 2,
+              "max": 3
+            },
+            "perArea": {
+              "min": 9,
+              "max": 18
+            }
+          }
+        },
+        {
+          "id": "independent",
+          "name": "Independent Studies und Master Seminar",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NANO-M8",
+              "NANO-M9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NANO-M10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "basic",
+              "focus",
+              "independent"
+            ],
+            "weight": 0.6
+          }
+        ],
+        "weighting": "share"
+      },
+      "thesis": "NANO-M10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "NANO-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "NANO-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NANO-M7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "NANO-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NANO-M7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 18,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 27,
+          "code": "NANO-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "NANO-M9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "NANO-M10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "NANO-M9"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "NANO-M1",
+        "NANO-M2",
+        "NANO-M3",
+        "NANO-M7",
+        "NANO-M8",
+        "NANO-M9",
+        "NANO-M10"
+      ],
+      "note": "The handbook prints M1 to M10; the catalog puts NANO- before them (codePrefix)."
+    },
+    {
+      "id": "focusSemesters",
+      "modules": [],
+      "note": "The handbook recommends semesters 1-2 for every Focus Module and plans one in FS 1 and two in FS 2: the A modules stand in FS 1, B to E in FS 2."
+    },
+    {
+      "id": "seminarGrade",
+      "modules": [
+        "NANO-M9"
+      ],
+      "note": "The handbook gives M9 an exam and doesn't say whether it is graded; § 10 leaves only M8 out of the grade. The department's notice on the Masterseminar has its parts only confirmed, and PO 2025 marks it ungraded, so it counts as ungraded and is shown as not confirmed."
+    },
+    {
+      "id": "physicsD",
+      "modules": [
+        "PWMD"
+      ],
+      "note": "The handbook prints BWMD for Focus Module Physics D, a slip for PWMD."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "BWMA",
+        "CWMA",
+        "NANO-M8",
+        "NANO-M10"
+      ],
+      "note": "The German handbook says every academic year, its English version every semester; the catalog names both terms."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "The handbook names Independent Studies as the module for a stay abroad; the milestone is its semester."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An imported exam follows the programme it comes from, its last day to withdraw included: 'Werden Prüfungsleistungen aus anderen Studiengängen importiert, so gelten für die Abmeldung, Versäumnis, Rücktritt, Täuschung und Ordnungsverstoß hinsichtlich dieser Prüfungsleistungen die Bestimmungen des Studienganges, aus dem die Prüfung stammt.' The Focus Modules are made of courses of Biologie, Chemie and Physik, whose ordinances ask for six working days before an oral exam, so the general part names no day for an oral one.",
+      "source": "AT 2014 § 25 Abs. 5, AmtlBek S. 127"
+    },
+    {
+      "note": "M8 needs M1 to M3 and two Focus Modules first.",
+      "source": "MHB WS 2018/19, M8"
+    },
+    {
+      "note": "A module already taken in the bachelor's degree can't be taken again.",
+      "source": "BT Lesefassung § 3 Abs. 3"
+    },
+    {
+      "note": "At least half of a Focus Module's 9 CP must be examined and graded.",
+      "source": "Listen Fokusmodul Physik und Chemie (2026)"
+    },
+    {
+      "note": "Neither the BT nor the AT sets an Orientierungsprüfung, a last study semester or a limit for additional modules; PO 2014 itself ends on 30.09.2028.",
+      "source": "BT Lesefassung §§ 7–11; BT 2025 § 14 S. 3"
+    },
+    {
+      "note": "Masterarbeit: 6 months processing time.",
+      "source": "MHB WS 2018/19, M10"
+    }
+  ]
+}
