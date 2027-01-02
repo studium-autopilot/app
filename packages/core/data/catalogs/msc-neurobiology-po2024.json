@@ -1,0 +1,378 @@
+{
+  "id": "msc-neurobiology-po2024",
+  "programme": "M.Sc. Neurobiology",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Neurobiology, Besonderer Teil (AmtlBek 2024 Nr. 3, S. 72)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module handbook M.Sc. Neurobiology (October 2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "NEU-001",
+      "title": "Integrative Neurobiology",
+      "titleEn": "Integrative Neurobiology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NEU-002",
+      "title": "Scientific Computing for Neuroscientists",
+      "titleEn": "Scientific Computing for Neuroscientists",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Solution of a data-analysis problem (grading not confirmed)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NEU-003",
+      "title": "Laboratory Animal Science",
+      "titleEn": "Laboratory Animal Science",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NEU-004",
+      "title": "Key Classes in Neurobiology",
+      "titleEn": "Key Classes in Neurobiology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written or oral exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NEU-005",
+      "title": "Neurobiology Laboratory",
+      "titleEn": "Neurobiology Laboratory",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Protocols",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NEU-006",
+      "title": "Research Lab Course Neurobiology (Großpraktikum)",
+      "titleEn": "Research Lab Course Neurobiology (Großpraktikum)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Protocol",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NEU-100",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Master's thesis (6 months)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Neurobiology"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 75,
+            "max": 75
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NEU-001",
+              "NEU-002",
+              "NEU-003",
+              "NEU-004",
+              "NEU-005",
+              "NEU-006"
+            ]
+          }
+        },
+        {
+          "id": "interdisciplinary",
+          "name": "Study Area – Interdisciplinary",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "biology",
+          "name": "Study Area – Biology/Neurobiology",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NEU-100"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "interdisciplinary",
+              "biology"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "thesis": "NEU-100",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "NEU-001"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "NEU-002"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NEU-003"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "NEU-004"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "interdisciplinary"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "NEU-004"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "NEU-005"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "interdisciplinary"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "biology"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 30,
+          "code": "NEU-006"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "NEU-100"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "plan",
+      "modules": [
+        "NEU-004"
+      ],
+      "note": "The handbook leaves 9 CP (semester 1) and 18 CP (semester 2) open between the Key Classes and the two study areas; the split is the catalog's."
+    },
+    {
+      "id": "studyAreas",
+      "modules": [],
+      "note": "Neither source gives the two study areas a module number, so their courses are the student's own entries."
+    },
+    {
+      "id": "formative",
+      "modules": [
+        "NEU-002"
+      ],
+      "note": "'foP' in the ordinance, 'solution of a data-analysis problem' in the handbook, neither graded nor ungraded. Counted as graded, as BEE-004 is, and shown as not confirmed."
+    },
+    {
+      "id": "thesisTerm",
+      "modules": [
+        "NEU-100"
+      ],
+      "note": "The handbook calls the thesis's cycle 'flexible': both terms."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At most 12 CP of the two study areas may be ungraded.",
+      "source": "MHB 2025 2.4 Nr. 1, S. 15"
+    },
+    {
+      "note": "Only courses of the University of Tübingen or of an official semester abroad count, no external internships, and no module already on the bachelor's transcript.",
+      "source": "MHB 2025 2.4 Nr. 2-4, S. 15"
+    },
+    {
+      "note": "The Biology/Neurobiology area takes courses of the department's masters; further Key Classes or Neurobiology Laboratory courses count in both areas.",
+      "source": "MHB 2025 2.4.1, S. 15"
+    },
+    {
+      "note": "Neither part of the ordinance sets an Orientierungsprüfung for this degree.",
+      "source": "BT 2024 §§ 11–13, AmtlBek S. 76"
+    }
+  ]
+}

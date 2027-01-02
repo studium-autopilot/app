@@ -1,0 +1,1559 @@
+{
+  "id": "bsc-molekulare-medizin-po2017",
+  "programme": "B.Sc. Molekulare Medizin",
+  "university": "Universität Tübingen",
+  "department": "molekulare-medizin",
+  "faculty": "med",
+  "codePrefix": "MM17-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Molekulare Medizin, Besonderer Teil (AmtlBek 2017 Nr. 7, S. 240)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Sc. Molekulare Medizin, Allgemeiner Teil (AmtlBek 2017 Nr. 7, S. 218)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+    },
+    {
+      "id": "bt2023",
+      "title": "Studien- und Prüfungsordnung B.Sc. Molekulare Medizin 2023, Besonderer Teil, § 13 Übergang (AmtlBek 2023 Nr. 3, S. 48)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Molekulare Medizin, PO 2017 (WS 2022/23, Stand 01.10.2022)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/molekulare-medizin-bachelor-mono/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MM17-1",
+      "title": "Einführung in die Chemie",
+      "titleEn": "Einführung in die Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); alle Praktikumsprotokolle",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-2",
+      "title": "Medizinische Physik",
+      "titleEn": "Medizinische Physik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); akzeptierte Praktikumsprotokolle und Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-3",
+      "title": "Ringvorlesung BMZ und MM",
+      "titleEn": "Ringvorlesung BMZ und MM",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); mindestens 80 % Teilnahme an der Ringvorlesung Molekulare Medizin",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-4",
+      "title": "Grundlagen der Anatomie",
+      "titleEn": "Grundlagen der Anatomie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Teilnahme am Neuroanatomieseminar (im Sommersemester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-5.1",
+      "title": "Molekularbiologie I",
+      "titleEn": "Molekularbiologie I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-5.2",
+      "title": "Molekularbiologie II",
+      "titleEn": "Molekularbiologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); alle Praktikumsprotokolle",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-6",
+      "title": "Präsentationstechniken",
+      "titleEn": "Präsentationstechniken",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Präsentation (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-7",
+      "title": "Biomathematik",
+      "titleEn": "Biomathematik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-8",
+      "title": "Physikalische Chemie",
+      "titleEn": "Physikalische Chemie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur in Form von zwei Teilklausuren à 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-9.1",
+      "title": "Biochemie I",
+      "titleEn": "Biochemie I",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-9.2",
+      "title": "Biochemie II",
+      "titleEn": "Biochemie II",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zweiteilige Klausur (90 Min.); Eingangstestate/Protokoll zum Praktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-10",
+      "title": "Versuchstierkunde und forschungsethische Fragen",
+      "titleEn": "Versuchstierkunde und forschungsethische Fragen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.); Teilnahme am Seminar Versuchstierkunde",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-11",
+      "title": "Pathologie/Neuropathologie",
+      "titleEn": "Pathologie/Neuropathologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren (Pathologie, Neuropathologie)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-12",
+      "title": "Journal Club/Paper fit",
+      "titleEn": "Journal Club/Paper fit",
+      "ects": 2,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminar und Übung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-13",
+      "title": "Oral Communication",
+      "titleEn": "Oral Communication",
+      "ects": 2,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-14.1",
+      "title": "Biostatistik",
+      "titleEn": "Biostatistik",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-14.2",
+      "title": "Biometrie/Epidemiologie",
+      "titleEn": "Biometrie/Epidemiologie",
+      "ects": 2,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-15",
+      "title": "Medizinische Mikrobiologie",
+      "titleEn": "Medizinische Mikrobiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Präsentation der Versuchsergebnisse",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-16.1",
+      "title": "Zellbiologie I",
+      "titleEn": "Zellbiologie I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-16.2",
+      "title": "Zellbiologie II",
+      "titleEn": "Zellbiologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Referat, Praktikumsprotokoll",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-17",
+      "title": "Vegetative Physiologie",
+      "titleEn": "Vegetative Physiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Seminarteilnahme und Vortrag",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-18",
+      "title": "Human- und Molekulargenetik",
+      "titleEn": "Human- und Molekulargenetik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Praktikum mit Protokoll",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-19",
+      "title": "Grundlagen Medizinischer Labordiagnostik",
+      "titleEn": "Grundlagen Medizinischer Labordiagnostik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.); 80 % Anwesenheit im Praktikum, Kurzpräsentation im Team",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-20",
+      "title": "Immunologie",
+      "titleEn": "Immunologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Referat (20 Min., 50 %); Praktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-21",
+      "title": "Neurophysiologie",
+      "titleEn": "Neurophysiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Seminarteilnahme und Vortrag",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-22",
+      "title": "Biologische Sicherheit",
+      "titleEn": "Biologische Sicherheit",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-23.1",
+      "title": "Auslandsaufenthalt I",
+      "titleEn": "Auslandsaufenthalt I",
+      "ects": 30,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach belegtem Modul (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-23.2",
+      "title": "Auslandsaufenthalt II",
+      "titleEn": "Auslandsaufenthalt II",
+      "ects": 30,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach belegtem Modul (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-24",
+      "title": "Neurobiologie",
+      "titleEn": "Neurobiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-25",
+      "title": "Pharmakologie/Toxikologie",
+      "titleEn": "Pharmakologie/Toxikologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min., 80 %) und Präsentation (20 Min., 20 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-26",
+      "title": "Literaturrecherche und wissenschaftliches Schreiben",
+      "titleEn": "Literaturrecherche und wissenschaftliches Schreiben",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar und Übung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-27",
+      "title": "Virologie",
+      "titleEn": "Virologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-28.1",
+      "title": "Onkologie I",
+      "titleEn": "Onkologie I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "gemeinsame Klausur für Onkologie I und II (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-28.2",
+      "title": "Onkologie II",
+      "titleEn": "Onkologie II",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "gemeinsame Klausur für Onkologie I und II (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-29",
+      "title": "Bioinformatik",
+      "titleEn": "Bioinformatik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-30.1",
+      "title": "Projektmodul",
+      "titleEn": "Projektmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikum (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-30.2",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (11 Wochen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-31",
+      "title": "Überfachliche Kompetenzen",
+      "titleEn": "Überfachliche Kompetenzen",
+      "ects": 10,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "nach Wahl (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 1",
+      "title": "Strahlenbiologie/Strahlenschutz",
+      "titleEn": "Strahlenbiologie/Strahlenschutz",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.); Praktikum/Seminar mit Protokollen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 2",
+      "title": "Medizinische Bildgebung",
+      "titleEn": "Medizinische Bildgebung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 3",
+      "title": "Varianzanalyse",
+      "titleEn": "Varianzanalyse",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.); Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 4",
+      "title": "Statistik Klinischer Studien",
+      "titleEn": "Statistik Klinischer Studien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit; Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 5.1",
+      "title": "Massenspektrometrie in Diagnostik und Therapiemonitoring (V)",
+      "titleEn": "Massenspektrometrie in Diagnostik und Therapiemonitoring (V)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 5.2",
+      "title": "Massenspektrometrie in Diagnostik und Therapiemonitoring (P)",
+      "titleEn": "Massenspektrometrie in Diagnostik und Therapiemonitoring (P)",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 6",
+      "title": "Spezielle Mikrobiologie",
+      "titleEn": "Spezielle Mikrobiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Seminarteilnahme und Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 7",
+      "title": "Hämatologie",
+      "titleEn": "Hämatologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 8",
+      "title": "Klinische Chemie",
+      "titleEn": "Klinische Chemie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 9",
+      "title": "Parasitologie",
+      "titleEn": "Parasitologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Praktikum mit Protokollen, Exkursion",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 10",
+      "title": "Spezielle Virologie",
+      "titleEn": "Spezielle Virologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.); Praktikum im 7. FS mit Protokoll",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 11",
+      "title": "Krebs bei Kindern",
+      "titleEn": "Krebs bei Kindern",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Anwesenheit (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 12",
+      "title": "Ausgewählte Themen der Onkologie",
+      "titleEn": "Ausgewählte Themen der Onkologie",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "aktive Teilnahme (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 13",
+      "title": "Versuchstierkunde",
+      "titleEn": "Versuchstierkunde",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 14",
+      "title": "Infektiologie",
+      "titleEn": "Infektiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (45 Min.) und mündliche Mitarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 15",
+      "title": "Ausgewählte Themen der Neurobiologie",
+      "titleEn": "Ausgewählte Themen der Neurobiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "nach gewähltem Modul des GTC",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 16",
+      "title": "Personalisierte Medizin",
+      "titleEn": "Personalisierte Medizin",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "80 % Anwesenheit, aktive Teilnahme (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MM17-WPM 17",
+      "title": "Pharmakologische/toxikologische Prinzipien bei Diabetes und Adipositas – from bench to bedside",
+      "titleEn": "Pharmakologische/toxikologische Prinzipien bei Diabetes und Adipositas – from bench to bedside",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.); Anwesenheit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Molekulare Medizin"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 240,
+      "regularStudySemesters": 8,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 126,
+            "max": 126
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MM17-1",
+              "MM17-2",
+              "MM17-3",
+              "MM17-4",
+              "MM17-5.1",
+              "MM17-7",
+              "MM17-8",
+              "MM17-9.1",
+              "MM17-11",
+              "MM17-5.2",
+              "MM17-14.1",
+              "MM17-15",
+              "MM17-9.2",
+              "MM17-16.1",
+              "MM17-17",
+              "MM17-18",
+              "MM17-14.2",
+              "MM17-19",
+              "MM17-20",
+              "MM17-16.2",
+              "MM17-21",
+              "MM17-24",
+              "MM17-25",
+              "MM17-27",
+              "MM17-28.1",
+              "MM17-29",
+              "MM17-28.2"
+            ]
+          }
+        },
+        {
+          "id": "abroad",
+          "name": "Bereich Auslandsaufenthalt",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MM17-23.1",
+              "MM17-23.2"
+            ]
+          }
+        },
+        {
+          "id": "electivesA",
+          "name": "Wahlpflichtbereich A",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MM17-WPM 1",
+              "MM17-WPM 2",
+              "MM17-WPM 3",
+              "MM17-WPM 4",
+              "MM17-WPM 5.1",
+              "MM17-WPM 5.2",
+              "MM17-WPM 6",
+              "MM17-WPM 13",
+              "MM17-WPM 16",
+              "MM17-WPM 17"
+            ]
+          }
+        },
+        {
+          "id": "electivesB",
+          "name": "Wahlpflichtbereich B",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MM17-WPM 7",
+              "MM17-WPM 8",
+              "MM17-WPM 9",
+              "MM17-WPM 10",
+              "MM17-WPM 11",
+              "MM17-WPM 12",
+              "MM17-WPM 14",
+              "MM17-WPM 15"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen in Fachmodulen",
+          "ects": {
+            "min": 14,
+            "max": 14
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MM17-6",
+              "MM17-10",
+              "MM17-12",
+              "MM17-13",
+              "MM17-22",
+              "MM17-26"
+            ]
+          }
+        },
+        {
+          "id": "uebkFree",
+          "name": "Überfachliche Kompetenzen",
+          "ects": {
+            "min": 10,
+            "max": 10
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MM17-31"
+          }
+        },
+        {
+          "id": "project",
+          "name": "Projektmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MM17-30.1"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MM17-30.2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "electivesA",
+              "electivesB",
+              "uebk",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "MM17-1",
+          "MM17-2",
+          "MM17-3",
+          "MM17-4",
+          "MM17-5.1",
+          "MM17-6",
+          "MM17-7",
+          "MM17-8",
+          "MM17-9.1",
+          "MM17-10",
+          "MM17-11",
+          "MM17-5.2",
+          "MM17-13"
+        ],
+        "requiredEcts": 59,
+        "deadlineStudySemester": 2
+      },
+      "thesis": "MM17-30.2",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MM17-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MM17-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MM17-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MM17-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MM17-5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "MM17-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MM17-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MM17-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "MM17-9.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MM17-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MM17-5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MM17-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "MM17-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "MM17-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MM17-14.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MM17-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MM17-9.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MM17-16.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MM17-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MM17-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "MM17-14.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MM17-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MM17-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MM17-16.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MM17-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MM17-22"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 4,
+          "blocks": [
+            "uebkFree"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 30,
+          "code": "MM17-23.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 30,
+          "code": "MM17-23.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "MM17-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 6,
+          "code": "MM17-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "MM17-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "MM17-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "MM17-28.1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 6,
+          "blocks": [
+            "electivesA"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 6,
+          "blocks": [
+            "uebkFree"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 3,
+          "code": "MM17-29"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 6,
+          "code": "MM17-30.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 12,
+          "code": "MM17-30.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 3,
+          "code": "MM17-28.2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 8,
+          "ects": 6,
+          "blocks": [
+            "electivesB"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "The ordinance and the handbook print bare numbers (1, 5.1, WPM 3); the catalog puts MM17- before it (codePrefix), since other programmes print the same numbers."
+    },
+    {
+      "id": "noEnglishTitle",
+      "modules": [],
+      "note": "The university prints no English title for these modules, so titleEn repeats the German one."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "MM17-31"
+      ],
+      "note": "The plan gives the 10 free CP no semesters; the catalog puts 4 and 6 CP into semesters 4 and 7. The ordinance prints no number for them, the plan calls them module 31."
+    },
+    {
+      "id": "electivesToday",
+      "modules": [],
+      "note": "The elective areas A and B follow the last handbook for PO 2017 (WS 2022/23). Today's handbook has no areas: WPM 5.1, 5.2, 8, 14 and 17 are gone, 18 to 21 are new, 6 and 9 changed CP or semester. How the examination office books a new course for PO 2017 isn't published."
+    },
+    {
+      "id": "successors",
+      "modules": [
+        "MM17-12",
+        "MM17-26",
+        "MM17-19"
+      ],
+      "note": "Journal Club and Literaturrecherche became module 35 of PO 2023; Grundlagen Medizinischer Labordiagnostik is the elective WPM 18 today."
+    },
+    {
+      "id": "oncology",
+      "modules": [
+        "MM17-28.1",
+        "MM17-28.2"
+      ],
+      "note": "One exam after the second part; its grade counts for both modules."
+    },
+    {
+      "id": "thesisLength",
+      "modules": [
+        "MM17-30.2"
+      ],
+      "note": "The ordinance gives 11 weeks; the handbook says project module and thesis together take three months."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: twelve modules by the end of FS 4, at the latest two semesters later.",
+      "source": "AT 2017 § 8b, S. 226"
+    },
+    {
+      "note": "In each elective area at least 3 ECTS must be graded, and exactly 6 ECTS are taken.",
+      "source": "BT 2017 § 3 Abs. 4 S. 4, S. 243"
+    },
+    {
+      "note": "The thesis can be repeated once.",
+      "source": "AT 2017 § 22 Abs. 1, S. 234"
+    },
+    {
+      "note": "A failed exam of the Orientierungsprüfung can be repeated once only, in the next semester; the two retakes of § 21 don't apply to it. Every student of this PO is past it (semester 9 or later).",
+      "source": "AT 2017 § 7b, AmtlBek S. 225"
+    },
+    {
+      "note": "An imported exam follows the programme it comes from, its last day to withdraw included: 'Werden Prüfungsleistungen aus anderen Studiengängen importiert, so gelten für die Abmeldung, Versäumnis, Rücktritt, Täuschung und Ordnungsverstoß hinsichtlich dieser Prüfungsleistungen die Bestimmungen des Studienganges, aus dem die Prüfung stammt.' ",
+      "source": "AT 2017 § 27 Abs. 5, AmtlBek S. 236"
+    },
+    {
+      "note": "The ordinance sets no last study semester and no limit for additional modules; PO 2017 itself ends on 30.09.2030.",
+      "source": "AT and BT 2017; BT 2023 § 13 S. 3, AmtlBek S. 48"
+    }
+  ]
+}

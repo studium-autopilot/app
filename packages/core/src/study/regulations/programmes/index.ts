@@ -8,6 +8,7 @@ import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
+import { BIOMEDICAL_TECHNOLOGIES_RULES } from "./biomedicalTechnologies";
 import { CHEMIE_RULES } from "./chemie";
 import { DEUTSCH_OLD_RULES } from "./deutschOld";
 import { DEUTSCH_RULES } from "./deutsch";
@@ -22,6 +23,7 @@ import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
+import { HEBAMMENWISSENSCHAFT_RULES } from "./hebammenwissenschaft";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
@@ -30,7 +32,10 @@ import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
+import { MOLEKULARE_MEDIZIN_RULES } from "./molekulareMedizin";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
+import { NEUROWISSENSCHAFTEN_RULES } from "./neurowissenschaften";
+import { PHARMAZIE_RULES } from "./pharmazie";
 import { PHILOSOPHIE_RULES } from "./philosophie";
 import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
@@ -73,6 +78,11 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...CHEMIE_RULES,
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
+  ...NEUROWISSENSCHAFTEN_RULES,
+  ...MOLEKULARE_MEDIZIN_RULES,
+  ...BIOMEDICAL_TECHNOLOGIES_RULES,
+  ...PHARMAZIE_RULES,
+  ...HEBAMMENWISSENSCHAFT_RULES,
   ...GEOGRAPHIE_RULES,
   ...ANGLISTIK_AMERIKANISTIK_RULES,
   ...BILDUNGSWISSENSCHAFTEN_RULES,

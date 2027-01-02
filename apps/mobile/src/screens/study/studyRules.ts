@@ -6,6 +6,7 @@
 import {
   studyRulesOf,
   thesisRulesOf,
+  trackByStart,
   type Milestone,
   type MilestoneKind,
   type PartAdditional,
@@ -60,7 +61,7 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const add = (title: string, text: string, rule: Sourced) => groups.push({ title, lines: [ruleLine(text, rule)] });
 
   const track = rules.trackChoice;
-  if (track && study.catalog.tracks.length > 1) {
+  if (track && study.catalog.tracks.length > 1 && !trackByStart(study.catalog)) {
     const text = track.wording ?? `Bis zum Beginn des ${track.studySemester}. Fachsemesters`;
     add(milestoneName("chooseTrack"), `${text}${when(milestone("chooseTrack"), false)}`, track);
   }

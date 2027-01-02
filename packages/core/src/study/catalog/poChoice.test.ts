@@ -53,6 +53,14 @@ describe("poChoices and defaultPo", () => {
     expect(defaultPo(family, "WS 2024/25", "2028-10-01")).toBe("bsc-test-po2026");
   });
 
+  it("put an earlier start under the new PO where staying under the old one had to be asked for, and still offer the old", () => {
+    const asked = { ...OLD, po: { ...OLD.po, onRequestBy: "2026-03-31" as IsoDate } };
+    const [onRequest] = programmeFamilies([asked, NEW]);
+    if (!onRequest) throw new Error("no family");
+    expect(ids(poChoices(onRequest, "WS 2024/25", TODAY))).toEqual(["bsc-test-po2026", "bsc-test-po2021"]);
+    expect(defaultPo(onRequest, "WS 2024/25", TODAY)).toBe("bsc-test-po2026");
+  });
+
   it("take the newest without a study start, and the oldest running one for a start before every PO the app has", () => {
     expect(defaultPo(family, null, TODAY)).toBe("bsc-test-po2026");
     expect(defaultPo(family, "WS 2019/20", TODAY)).toBe("bsc-test-po2021");

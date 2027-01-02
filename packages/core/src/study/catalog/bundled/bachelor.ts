@@ -13,11 +13,15 @@ import bscBiologie from "../../../../data/catalogs/bsc-biologie-po2024.json";
 import bscChemie2014 from "../../../../data/catalogs/bsc-chemie-po2014.json";
 import bscChemie2025 from "../../../../data/catalogs/bsc-chemie-po2025.json";
 import bscGeographie from "../../../../data/catalogs/bsc-geographie-po2021.json";
+import bscHebammen2020 from "../../../../data/catalogs/bsc-hebammenwissenschaft-po2020.json";
+import bscHebammen2024 from "../../../../data/catalogs/bsc-hebammenwissenschaft-po2024.json";
 import bscIba from "../../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../../data/catalogs/bsc-ie-po2023.json";
 import bscInformatik from "../../../../data/catalogs/bsc-informatik-po2021.json";
 import bscKognitionswissenschaft from "../../../../data/catalogs/bsc-kognitionswissenschaft-po2022.json";
 import bscMedieninformatik from "../../../../data/catalogs/bsc-medieninformatik-po2021.json";
+import bscMolMed2017 from "../../../../data/catalogs/bsc-molekulare-medizin-po2017.json";
+import bscMolMed2023 from "../../../../data/catalogs/bsc-molekulare-medizin-po2023.json";
 import bscPhysik2013 from "../../../../data/catalogs/bsc-physik-po2013.json";
 import bscPhysik2022 from "../../../../data/catalogs/bsc-physik-po2022.json";
 import bscPsy2021 from "../../../../data/catalogs/bsc-psychologie-po2021.json";
@@ -85,6 +89,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscChemie2014),
   programme("bachelor", ecoba),
   programme("bachelor", bscGeographie),
+  programme("bachelor", bscHebammen2024),
+  programme("bachelor", bscHebammen2020),
   programme("bachelor", bscInformatik),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
@@ -94,6 +100,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscMedieninformatik),
   programme("bachelor", hfMedienwissenschaft2026),
   programme("bachelor", hfMedienwissenschaft2019),
+  programme("bachelor", bscMolMed2023),
+  programme("bachelor", bscMolMed2017),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
   programme("bachelor", bscPsy2026),

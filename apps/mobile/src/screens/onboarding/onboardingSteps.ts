@@ -4,7 +4,7 @@ import { parseSemesterName, type SemesterName, type SourceGroup } from "@studium
  * The first start as a sequence of screens, one decision each (Philip, 11.11.: "a real onboarding, consisting of several
  * screens"). A short welcome, then the steps that apply: the degree's second part only after a programme that heads a degree made
  * of parts (the Nebenfach after a Hauptfach, the second Lehramt subject), the Prüfungsordnung only where the study start leaves
- * two, the Variante only for a programme with several, the groups only once
+ * two, the Variante only for a programme with several to choose from, the groups only once
  * the central data brought them (offline the step stays away; Einstellungen › Quellen und Interessen has them later), the folder
  * for the documents only on Android (elsewhere the place is set and stands as a row on the login's page: `StorageRow`). "Über
  * dich" asks the Vorname for Heute's greeting and the Zielnote, both optional, as Obsidian's Einrichtung did.

@@ -1,0 +1,832 @@
+{
+  "id": "bsc-hebammenwissenschaft-po2024",
+  "programme": "B.Sc. Hebammenwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "hebammenwissenschaft",
+  "faculty": "med",
+  "codePrefix": "HEB-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Hebammenwissenschaft, Besonderer Teil (AmtlBek 2024 Nr. 14, S. 248)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Sc. Hebammenwissenschaft, Allgemeiner Teil (AmtlBek 2024 Nr. 14, S. 222)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Hebammenwissenschaft (02.12.2026)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/hebammenwissenschaft-bachelor-mono/"
+    },
+    {
+      "id": "web",
+      "title": "Medizinische Fakultät: Hebammenwissenschaft B.Sc.",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/hebammenwissenschaft"
+    }
+  ],
+  "modules": [
+    {
+      "code": "HEB-1.1",
+      "title": "Einführung in die Hebammenwissenschaft",
+      "titleEn": "Einführung in die Hebammenwissenschaft",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-1.2",
+      "title": "Grundlagen der Anatomie und Physiologie",
+      "titleEn": "Grundlagen der Anatomie und Physiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-1.3",
+      "title": "Gesundheits-/Hebammenwissenschaftliche Methodenkompetenz I",
+      "titleEn": "Gesundheits-/Hebammenwissenschaftliche Methodenkompetenz I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-1.4",
+      "title": "Naturwissenschaftliche Grundlagen",
+      "titleEn": "Naturwissenschaftliche Grundlagen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-1.5",
+      "title": "Einführung in die Hebammentätigkeit und Pflege",
+      "titleEn": "Einführung in die Hebammentätigkeit und Pflege",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (67 %), Reflexionspaper (33 %); Teilnahmenachweis Praxis (240 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-2.1",
+      "title": "Medizinische Kompetenz, Notfallmedizin und Pharmakologie",
+      "titleEn": "Medizinische Kompetenz, Notfallmedizin und Pharmakologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-2.2",
+      "title": "Mikrobiologie, Virologie und Hygiene",
+      "titleEn": "Mikrobiologie, Virologie und Hygiene",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-2.3",
+      "title": "Grundlagen der Hebammentätigkeit",
+      "titleEn": "Grundlagen der Hebammentätigkeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlicher Teil (33 %) und praktische Prüfung (67 %), vom praktischen Teil abmelden bis 14 Tage vorher; Teilnahmenachweis Praxis (320 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-3.1",
+      "title": "Geburtshilfe, Gynäkologie und Frauengesundheit",
+      "titleEn": "Geburtshilfe, Gynäkologie und Frauengesundheit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-3.2",
+      "title": "Prävention und Gesundheitsförderung",
+      "titleEn": "Prävention und Gesundheitsförderung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-3.3",
+      "title": "Gesundheits- und Versorgungssysteme im Kontext der Hebammentätigkeit",
+      "titleEn": "Gesundheits- und Versorgungssysteme im Kontext der Hebammentätigkeit",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-3.4",
+      "title": "Angewandte Physiologie für Hebammen",
+      "titleEn": "Angewandte Physiologie für Hebammen",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlicher Teil (33 %) und praktische Prüfung (67 %), vom praktischen Teil abmelden bis 14 Tage vorher; Protokoll im Praktikum; Teilnahmenachweis Praxis (320 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-4.1",
+      "title": "Bindungsförderung und psychosoziale Begleitung",
+      "titleEn": "Bindungsförderung und psychosoziale Begleitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-4.2",
+      "title": "Gesundheits-/Hebammenwissenschaftliche Methodenkompetenz II",
+      "titleEn": "Gesundheits-/Hebammenwissenschaftliche Methodenkompetenz II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-4.3",
+      "title": "Versorgung von Wöchnerinnen und Neugeborenen",
+      "titleEn": "Versorgung von Wöchnerinnen und Neugeborenen",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlicher Teil (40 %) und praktische Prüfung (60 %), vom praktischen Teil abmelden bis 14 Tage vorher; Teilnahmenachweis Praxis (240 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-4.4",
+      "title": "Die physiologische und die regelwidrige Schwangerschaft",
+      "titleEn": "Die physiologische und die regelwidrige Schwangerschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlicher Teil (33 %) und praktische Prüfung (67 %), vom praktischen Teil abmelden bis 14 Tage vorher; Teilnahmenachweis Praxis (160 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-5.1",
+      "title": "Gesundheits-/Hebammenwissenschaftliche Methodenkompetenz III",
+      "titleEn": "Gesundheits-/Hebammenwissenschaftliche Methodenkompetenz III",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-5.2",
+      "title": "Evidenz und klinische Entscheidungsfindung",
+      "titleEn": "Evidenz und klinische Entscheidungsfindung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung als Posterpräsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-5.3",
+      "title": "Die physiologische und die regelwidrige Geburt",
+      "titleEn": "Die physiologische und die regelwidrige Geburt",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlicher Teil (40 %) und praktische Prüfung (60 %), vom praktischen Teil abmelden bis 14 Tage vorher; Teilnahmenachweis Praxis (320 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-6.1",
+      "title": "Interprofessionell handeln, kommunizieren und ethisch bewerten im deutschen Gesundheitssystem",
+      "titleEn": "Interprofessionell handeln, kommunizieren und ethisch bewerten im deutschen Gesundheitssystem",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag (120 CP, Tätigkeitsnachweis): schriftlicher Teil (120 Min.) und mündliche Prüfung (45 Min.); nur einmal wiederholbar, nach der Zulassung keine Abmeldung ohne wichtigen Grund",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-6.2",
+      "title": "Operative Versorgung in Geburtshilfe und Gynäkologie",
+      "titleEn": "Operative Versorgung in Geburtshilfe und Gynäkologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Teilnahmenachweis Praxis (80 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-6.3",
+      "title": "Überwachen, diagnostizieren und versorgen im ambulanten Versorgungsbereich",
+      "titleEn": "Überwachen, diagnostizieren und versorgen im ambulanten Versorgungsbereich",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Tätigkeitsbericht (Reflexionspaper); Teilnahmenachweis Praxis (480 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-7.1",
+      "title": "Interventionen in standardisierten und komplexen Situationen",
+      "titleEn": "Interventionen in standardisierten und komplexen Situationen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Staatliche Prüfung auf eigenen Antrag (120 CP, Tätigkeitsnachweis): schriftlicher Teil (120 Min., 33 %) und praktische Prüfung (360 Min., 67 %); nur einmal wiederholbar, nach der Zulassung keine Abmeldung ohne wichtigen Grund; Teilnahmenachweis Praxis (160 Std., Dienstplan vom Einsatzort)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-7.2",
+      "title": "Wahlfach: Erweiterte Hebammenkompetenz",
+      "titleEn": "Wahlfach: Erweiterte Hebammenkompetenz",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "ggf. Referat, Reflexionspaper oder Portfolio (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HEB-7.3",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (11 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Hebammenwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 210,
+      "regularStudySemesters": 7,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 180,
+            "max": 180
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HEB-1.1",
+              "HEB-1.2",
+              "HEB-1.3",
+              "HEB-1.4",
+              "HEB-1.5",
+              "HEB-2.1",
+              "HEB-2.2",
+              "HEB-2.3",
+              "HEB-3.1",
+              "HEB-3.2",
+              "HEB-3.3",
+              "HEB-3.4",
+              "HEB-4.1",
+              "HEB-4.2",
+              "HEB-4.3",
+              "HEB-4.4",
+              "HEB-5.1",
+              "HEB-5.2",
+              "HEB-5.3",
+              "HEB-6.2",
+              "HEB-6.3",
+              "HEB-7.2"
+            ]
+          }
+        },
+        {
+          "id": "staatspruefung",
+          "name": "Module der staatlichen Prüfung",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HEB-6.1",
+              "HEB-7.1"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "HEB-7.3"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "staatspruefung",
+              "abschluss"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "HEB-1.2",
+          "HEB-1.3",
+          "HEB-2.3"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "HEB-7.3",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "HEB-1.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "HEB-1.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "HEB-1.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "HEB-1.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "HEB-1.5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "HEB-2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "HEB-2.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "HEB-2.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "HEB-3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "HEB-3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "HEB-3.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 18,
+          "code": "HEB-3.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "HEB-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "HEB-4.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "HEB-4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "HEB-4.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "HEB-4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "HEB-5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "HEB-5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 18,
+          "code": "HEB-5.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "HEB-6.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "HEB-6.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 18,
+          "code": "HEB-6.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 9,
+          "code": "HEB-7.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 6,
+          "code": "HEB-7.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 15,
+          "code": "HEB-7.3"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "The ordinance and the handbook print bare numbers (1.1, 7.3); the catalog puts HEB- before it (codePrefix), since other programmes print the same numbers."
+    },
+    {
+      "id": "noEnglishTitle",
+      "modules": [],
+      "note": "The university prints no English title for these modules, so titleEn repeats the German one."
+    },
+    {
+      "id": "stateExam",
+      "modules": [
+        "HEB-6.1",
+        "HEB-7.1"
+      ],
+      "note": "The state exam sits inside these modules. Its parts can be repeated once, without a deadline, and after the admission a student withdraws only for an important reason; the general part's two retakes and its withdrawal day don't apply. Their wording speaks of a written part, not of a Klausur, so that no day is dated for them."
+    },
+    {
+      "id": "practicalExams",
+      "modules": [
+        "HEB-2.3",
+        "HEB-3.4",
+        "HEB-4.3",
+        "HEB-4.4",
+        "HEB-5.3"
+      ],
+      "note": "Written and practical exam have different last days to withdraw (14 days for the practical one), and the app dates one per module: the wording names the earlier one and no day is dated."
+    },
+    {
+      "id": "newborns",
+      "modules": [
+        "HEB-4.3"
+      ],
+      "note": "Runs over semesters 4 and 5 with 9 and 6 CP (handbook p. 24)."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "HEB-4.4",
+        "HEB-6.2"
+      ],
+      "note": "The handbook's pages say winter, the ordinance and the plan put them in semesters 4 and 6, which are summer semesters. The catalog keeps the semester and names no term."
+    },
+    {
+      "id": "m51",
+      "modules": [
+        "HEB-5.1"
+      ],
+      "note": "The handbook's page prints 13 CP, the ordinance 3; only 3 gives 210."
+    },
+    {
+      "id": "m63",
+      "modules": [
+        "HEB-6.3"
+      ],
+      "note": "The ordinance's table says written exam, the handbook a report on the placement; the handbook's word is used, so no day to withdraw is dated."
+    },
+    {
+      "id": "practice",
+      "modules": [],
+      "note": "At least 2,200 hours of practice (2,320 in the modules) in the hospitals and with midwives outside. Rosters, places and the hospital's times stand in no public page, so the app shows only the hours per module."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A practical exam's last day to withdraw: 'spätestens vierzehn Tage vor dem ersten Tag des Prüfungstermins'.",
+      "source": "AT 2024 § 23 Abs. 1, AmtlBek S. 233"
+    },
+    {
+      "note": "State exam (in 6.1 and 7.1): each part can be repeated once, without a deadline; who fails a practical part needs another placement first.",
+      "source": "AT 2024 § 40, AmtlBek S. 242"
+    },
+    {
+      "note": "State exam: after the admission no withdrawal without an important reason, reported at once, for illness with a qualified certificate.",
+      "source": "AT 2024 § 38, § 23 Abs. 5, AmtlBek S. 234, 241"
+    },
+    {
+      "note": "State exam: an application of its own, 120 CP and the record of the practice.",
+      "source": "AT 2024 § 36, AmtlBek S. 240"
+    },
+    {
+      "note": "3.4 before 4.3 and 4.4, 4.4 before 5.3, 5.3 before 6.2.",
+      "source": "BT 2024 § 9, AmtlBek S. 253"
+    },
+    {
+      "note": "90 % attendance in every module with practice.",
+      "source": "AT 2024 § 9 Abs. 3"
+    }
+  ]
+}

@@ -73,6 +73,7 @@ export function ContactRow({ contact, now }: { contact: Contact; now: BerlinTime
 /** Hours, people and address. */
 function ContactFacts({ contact, now }: { contact: Contact; now: BerlinTime }) {
   const { colors } = useTheme();
+  const { address } = contact;
   const audiences = showsAudiences(contact.hours);
   return (
     <>
@@ -107,19 +108,21 @@ function ContactFacts({ contact, now }: { contact: Contact; now: BerlinTime }) {
       {contact.people?.map((person) => (
         <PersonLine key={person.name} person={person} />
       ))}
-      <Pressable
-        onPress={() => void openAddress(contact.address, Platform.OS, (url) => Linking.openURL(url))}
-        accessibilityRole="link"
-        accessibilityHint={mapsHint(Platform.OS)}
-        hitSlop={{ top: SPACE.xs, bottom: SPACE.xs }}
-        style={({ pressed }) => [styles.address, pressed ? { opacity: PRESSED_OPACITY } : null]}
-      >
-        <Icon name="mappin.and.ellipse" size={ICON.symbol} color={colors.muted} />
-        <Txt variant="meta" style={styles.addressText}>
-          {addressLine(contact.address, contact.room)}
-        </Txt>
-        <Icon name="map" size={ICON.symbol} color={colors.faint} />
-      </Pressable>
+      {address ? (
+        <Pressable
+          onPress={() => void openAddress(address, Platform.OS, (url) => Linking.openURL(url))}
+          accessibilityRole="link"
+          accessibilityHint={mapsHint(Platform.OS)}
+          hitSlop={{ top: SPACE.xs, bottom: SPACE.xs }}
+          style={({ pressed }) => [styles.address, pressed ? { opacity: PRESSED_OPACITY } : null]}
+        >
+          <Icon name="mappin.and.ellipse" size={ICON.symbol} color={colors.muted} />
+          <Txt variant="meta" style={styles.addressText}>
+            {addressLine(address, contact.room)}
+          </Txt>
+          <Icon name="map" size={ICON.symbol} color={colors.faint} />
+        </Pressable>
+      ) : null}
     </>
   );
 }

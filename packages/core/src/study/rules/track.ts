@@ -3,7 +3,7 @@
  * where a module sits in the plan. Every other rule (ECTS, areas, grade) builds on `assignment`.
  */
 import type { ModuleCode } from "../../moduleCode";
-import { chosenTrack, forTrack } from "../catalog/lookup";
+import { chosenTrack, forTrack, trackByStart } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import type { SemesterName } from "../semester/semesterName";
 import type { StudyTimeline } from "../semester/studySemesters";
@@ -151,6 +151,12 @@ function modelPlanSemester(rules: TrackRules, code: ModuleCode): number | null {
     entry.kind === "module" && entry.code === code ? [entry.studySemester] : [],
   );
   return semesters.length ? Math.min(...semesters) : null;
+}
+
+/** The study semester a module's facts name: where the study start decides the plan, that plan's, else the recommended one. */
+export function plannedStudySemester(catalog: ProgrammeCatalog, module: ModuleFacts, choice: TrackChoice): number {
+  const planned = trackByStart(catalog) ? modelPlanSemester(trackRules(catalog, choice), module.code) : null;
+  return planned ?? module.recommendedSemester;
 }
 
 export interface Placement {

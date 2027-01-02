@@ -117,6 +117,11 @@ export interface PoValidity extends Sourced {
   name: string;
   from: SemesterName | null;
   until: IsoDate | null;
+  /**
+   * Students who started under this PO stay on it only if they asked for it in writing by this day (Schulforschung und
+   * Schulentwicklung: BT 2025 § 14 S. 3 and 4); the others are under the next one. Absent where they stay without asking.
+   */
+  onRequestBy?: IsoDate;
 }
 
 /** A part's own extension or exception on a composed degree's shared `allExamsBy` deadline. */

@@ -140,6 +140,8 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-aktuelles", "newspaper"],
   ["-bibliothek", "book"],
   ["-urm", "laptopcomputer"],
+  ["-kliniken", "briefcase"],
+  ["-institut", "building.columns"],
   ["-beratung", "person.3"],
   ["-ausland", "person.3"],
   ["-fachschaft", "person.3"],

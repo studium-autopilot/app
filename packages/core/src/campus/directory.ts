@@ -6,7 +6,7 @@ import { PLACES, PORTALS } from "./places";
 import type { CampusDirectory, Contact, WeeklySlot } from "./types";
 
 /**
- * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
+ * Hosts the directory may link to: the university, its Graduate Training Centre of Neuroscience, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
  * never bare `wordpress.com` or `github.io`), the Studierendenwerk and the booking services the Studienfachberatungen use. Every
  * link the page opens passes `isAllowedLink` with these.
  */
@@ -26,6 +26,10 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "fs-philo.de",
   "rhetnet.wordpress.com",
   "fs-linguistics.github.io",
+  "molmed-tuebingen.de",
+  "fs-medtech.de",
+  "fsneuro.github.io",
+  "neuroschool-tuebingen.de",
 ];
 
 type DirectoryInput = ProgrammeId | Pick<ProgrammeCatalog, "id" | "department" | "composition">;
@@ -97,7 +101,9 @@ export function campusDirectory(programme: DirectoryInput): CampusDirectory {
   const scope = scopeOf(programme);
   const own = ofDepartments(scope.departments);
   return {
-    contacts: CONTACTS.filter(own).map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+    contacts: CONTACTS.filter(own)
+      .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
+      .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
     places: PLACES.filter(own),
     links: STUDY_LINKS.filter(own).filter((link) => shownTo(degreesFor(scope, link.department))(link)),
     portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),

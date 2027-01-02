@@ -23,6 +23,7 @@ import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 import { LA_PHYSIK_SHAPES } from "./codeShapes/laPhysik";
 import { LA_ROMANISTIK_SHAPES } from "./codeShapes/laRomanistik";
 import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
+import { LIFE_SCIENCES_SHAPES } from "./codeShapes/lifeSciences";
 import { MEDIENWISSENSCHAFT_SHAPES } from "./codeShapes/medienwissenschaft";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
@@ -269,11 +270,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   ...LA_BIOLOGIE_SHAPES,
   {
-    // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
+    // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009, NEU-100).
     department: "biologie",
-    pattern: "(?:CIB|MIB|BEE)-[0-9]{3}",
+    pattern: "(?:CIB|MIB|BEE|NEU)-[0-9]{3}",
     inText: true,
-    examples: ["CIB-004", "MIB-100", "BEE-009"],
+    examples: ["CIB-004", "MIB-100", "BEE-009", "NEU-100"],
   },
   {
     // Geographisches Institut, B.Sc. Geographie: "GEO", a space, and two digits or IMP (GEO 21, GEO IMP).
@@ -289,6 +290,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
+  ...LIFE_SCIENCES_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,

@@ -1,0 +1,494 @@
+{
+  "id": "msc-molekulare-medizin-po2017",
+  "programme": "M.Sc. Molekulare Medizin",
+  "university": "Universität Tübingen",
+  "department": "molekulare-medizin",
+  "faculty": "med",
+  "codePrefix": "MMM-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Molecular Medicine, Besonderer Teil (AmtlBek 2017 Nr. 7, S. 264)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Sc. Molecular Medicine, Allgemeiner Teil (AmtlBek 2017 Nr. 7, S. 247)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Molecular Medicine (winter semester 2026/27)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/molekulare-medizin-master/"
+    },
+    {
+      "id": "web",
+      "title": "Faculty of Medicine: Molecular Medicine M.Sc.",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/molecular-medicine-master"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MMM-1.1",
+      "title": "Advanced Immunology",
+      "titleEn": "Advanced Immunology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-1.2",
+      "title": "Advanced Neurosciences",
+      "titleEn": "Advanced Neurosciences",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-1.3",
+      "title": "Advanced Oncology",
+      "titleEn": "Advanced Oncology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-1.4",
+      "title": "Advanced Infection Biology",
+      "titleEn": "Advanced Infection Biology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-2.1",
+      "title": "Laboratory Rotation Immunology A",
+      "titleEn": "Laboratory Rotation Immunology A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-2.2",
+      "title": "Laboratory Rotation Neurosciences A",
+      "titleEn": "Laboratory Rotation Neurosciences A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-2.3",
+      "title": "Laboratory Rotation Oncology A",
+      "titleEn": "Laboratory Rotation Oncology A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-2.4",
+      "title": "Laboratory Rotation Infection Biology A",
+      "titleEn": "Laboratory Rotation Infection Biology A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-3.1",
+      "title": "Laboratory Rotation Immunology B",
+      "titleEn": "Laboratory Rotation Immunology B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-3.2",
+      "title": "Laboratory Rotation Neurosciences B",
+      "titleEn": "Laboratory Rotation Neurosciences B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-3.3",
+      "title": "Laboratory Rotation Oncology B",
+      "titleEn": "Laboratory Rotation Oncology B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-3.4",
+      "title": "Laboratory Rotation Infection Biology B",
+      "titleEn": "Laboratory Rotation Infection Biology B",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written report and oral presentation of the project (graded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-4",
+      "title": "Seminar Meet the Expert",
+      "titleEn": "Seminar Meet the Expert",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Attendance of at least 15 seminars and a 10-minute talk on a laboratory rotation (ungraded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MMM-5",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Master's thesis (six months), graded by two referees; oral presentation, not graded",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Molecular Medicine"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 2,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "lectures",
+          "name": "Advanced Lectures in Molecular Medicine",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MMM-1.1",
+              "MMM-1.2",
+              "MMM-1.3",
+              "MMM-1.4"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "rotationA",
+          "name": "Laboratory Rotation A",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MMM-2.1",
+              "MMM-2.2",
+              "MMM-2.3",
+              "MMM-2.4"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "rotationB",
+          "name": "Laboratory Rotation B",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MMM-3.1",
+              "MMM-3.2",
+              "MMM-3.3",
+              "MMM-3.4"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "seminar",
+          "name": "Seminar Meet the Expert",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MMM-4"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MMM-5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "lectures",
+              "rotationA",
+              "rotationB",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MMM-5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MMM-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "lectures"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "rotationA"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "rotationB"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 27,
+          "code": "MMM-5"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [],
+      "note": "The ordinance and the handbook print bare numbers (1.1, 2.3, 4); the catalog puts MMM- before it (codePrefix), since other programmes print the same numbers."
+    },
+    {
+      "id": "seminarSemester",
+      "modules": [
+        "MMM-4"
+      ],
+      "note": "The seminar runs over both semesters; the plan puts its 3 CP into the first, which gives the handbook's 33 CP."
+    },
+    {
+      "id": "rotationName",
+      "modules": [
+        "MMM-3.3"
+      ],
+      "note": "'Laboratory Rotation Oncology B' in the ordinance and the overview, 'Laboratory Rotation Molecular Oncology B' on its page."
+    },
+    {
+      "id": "rotationTerm",
+      "modules": [],
+      "note": "The handbook offers the rotations throughout the year, so they name both terms."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The two laboratory rotations must belong to the two focus areas chosen with the lectures; both may be in one of them.",
+      "source": "BT 2017 § 3 Abs. 2 S. 3, S. 266"
+    },
+    {
+      "note": "The seminar runs over both semesters.",
+      "source": "MHB 2026/27 Module 4, S. 33"
+    },
+    {
+      "note": "Neither part of the ordinance sets an Orientierungsprüfung for this degree.",
+      "source": "AT and BT 2017, AmtlBek 2017 Nr. 7, S. 247–268"
+    },
+    {
+      "note": "Neither sets a last study semester or a limit for additional modules.",
+      "source": "AT and BT 2017, AmtlBek 2017 Nr. 7, S. 247–268"
+    }
+  ]
+}
