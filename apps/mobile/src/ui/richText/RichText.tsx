@@ -1,6 +1,6 @@
 import { plainLines, type RichLine, type RichPart } from "@studium-autopilot/core";
 import { useMemo, type ReactNode } from "react";
-import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Txt, textMiddle, textSize, type TextVariant } from "../primitives/Text";
 import { typeset } from "../text/typeset";
 import { SPACE } from "../tokens/theme";
@@ -11,8 +11,9 @@ import { centredOn, rowBox, spaceBefore, type FormulaStyle } from "./formulaBox"
 import { lettersWider } from "./formulaFont";
 import { FormulaRow, type FormulaColours } from "./FormulaView";
 import { breakable, richUnits, type RichUnit, type UnitPart } from "./richUnits";
+import { ShrinkToFit } from "./ShrinkToFit";
 
-/** What a formula's line may take of the window before it scrolls by itself: the page's margins and the card's padding off. */
+/** What a formula's line may take of the window before it is made to fit: the page's margins and the card's padding off. */
 const SIDES = 96;
 const WIDEST = 620;
 
@@ -53,16 +54,21 @@ export function RichText({
           );
         // The serif letters look smaller than the text's at the same size.
         const style: FormulaStyle = { size: size * 1.08, display: block.kind === "display" };
+        const said = plainLines([block.line]);
         return (
           <View
             key={i}
             accessible
             accessibilityRole="text"
-            accessibilityLabel={plainLines([block.line])}
+            accessibilityLabel={said}
             style={[styles.line, center ? styles.centre : null]}
           >
             {block.units.map((unit, j) => (
-              <Unit key={j} unit={unit} {...{ variant, tone, style, colours, mark, size, room, selectable }} />
+              <Unit
+                key={j}
+                unit={unit}
+                {...{ said, center, variant, tone, style, colours, mark, size, room, selectable }}
+              />
             ))}
           </View>
         );
@@ -130,6 +136,8 @@ function runs(parts: readonly RichPart[], variant: TextVariant, tone: TextTone, 
 
 function Unit({
   unit,
+  said,
+  center,
   variant,
   tone,
   style,
@@ -140,6 +148,9 @@ function Unit({
   selectable,
 }: {
   unit: RichUnit;
+  /** The line it is on, in words. */
+  said: string;
+  center: boolean | undefined;
   variant: TextVariant;
   tone: TextTone;
   style: FormulaStyle;
@@ -149,10 +160,13 @@ function Unit({
   room: number;
   selectable: boolean | undefined;
 }) {
-  const row = (
+  // Nothing breaks inside a unit, so all of it has to fit, text and formulas together.
+  const wide = unit.parts.some((part) => part.kind === "formula") && unitWidth(unit, size, style) > room;
+  const row = (formulas: FormulaStyle) => (
     <View
       style={[
         styles.unit,
+        wide ? null : styles.within,
         unit.space ? { marginRight: size * (unit.parts.at(-1)?.kind === "formula" ? 0.3 : 0.25) } : null,
       ]}
     >
@@ -167,28 +181,24 @@ function Unit({
             style={[
               centredOn(
                 textMiddle(variant) * size,
-                rowBox(part.formula, style),
-                part.gap === "answer" ? rowBox(part.whole, style) : undefined,
+                rowBox(part.formula, formulas),
+                part.gap === "answer" ? rowBox(part.whole, formulas) : undefined,
               ),
               part.gap === "answer" ? { backgroundColor: colours.mark } : null,
               style.display ? null : { marginLeft: spaceBefore(part.formula) * size },
             ]}
           >
-            <FormulaRow items={part.formula} style={style} colours={colours} />
+            <FormulaRow items={part.formula} style={formulas} colours={colours} />
           </View>
         ),
       )}
     </View>
   );
-  // Nothing breaks inside a unit, so all of it has to fit, text and formulas together.
-  const wide = unit.parts.some((part) => part.kind === "formula") && unitWidth(unit, size, style) > room;
-  return wide ? (
-    // It may be that the formula just fits: then it stands still.
-    <ScrollView horizontal alwaysBounceHorizontal={false} style={styles.scroll}>
-      {row}
-    </ScrollView>
-  ) : (
-    row
+  if (!wide) return row(style);
+  return (
+    <ShrinkToFit key={`${style.size} ${said}`} center={center}>
+      {(share) => row({ ...style, size: style.size * share })}
+    </ShrinkToFit>
   );
 }
 
@@ -202,8 +212,8 @@ const styles = StyleSheet.create({
   stack: { gap: SPACE.xs },
   line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", rowGap: SPACE.xs },
   centre: { justifyContent: "center" },
-  unit: { flexDirection: "row", alignItems: "center", maxWidth: "100%" },
-  scroll: { maxWidth: "100%", flexGrow: 0 },
+  unit: { flexDirection: "row", alignItems: "center" },
+  within: { maxWidth: "100%" },
   italic: { fontStyle: "italic" },
   code: {
     fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "ui-monospace, Consolas, monospace" }),

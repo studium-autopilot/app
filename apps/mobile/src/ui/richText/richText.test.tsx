@@ -9,6 +9,7 @@ import { centredOn, heightOf, nodeBox, rowBox, scriptPlace, scriptStyle, spaceBe
 import { FORMULA_FONT } from "./formulaFont";
 import { RichText } from "./RichText";
 import { breakable, richUnits } from "./richUnits";
+import { shareToFit } from "./ShrinkToFit";
 
 const parts = (text: string): readonly RichPart[] => {
   const [line] = parseRichText(text);
@@ -207,7 +208,7 @@ describe("RichText", () => {
     }
   });
 
-  it("scrolls only a formula too wide for the page", () => {
+  it("gives only a formula too wide for the page a line to shrink on", () => {
     const scrolls = (text: string) =>
       renderUi(<RichText lines={parseRichText(text)} />, { width: 320 }).findAllByType("ScrollView").length;
     expect(scrolls("$a = b$")).toBe(0);
@@ -218,7 +219,24 @@ describe("RichText", () => {
     expect(scrolls(`$${tied}$-${"Verteilungsfunktion".repeat(2)}`)).toBe(1);
   });
 
-  it("lets a formula scroll sooner on Android, whose letters are wider", () => {
+  it("draws a formula too wide for its line smaller, and lets it scroll only once it would be too small to read", () => {
+    expect(shareToFit(300, 290)).toBe(1);
+    expect(shareToFit(300, 400)).toBe(0.75);
+    expect(300 * 1.1 * shareToFit(300, 330)).toBeLessThanOrEqual(300);
+    expect(shareToFit(300, 3000)).toBe(0.6);
+    // Before the first layout nothing is known.
+    expect([shareToFit(0, 400), shareToFit(300, 0)]).toEqual([1, 1]);
+  });
+
+  it("measures a wide formula against the whole line, whatever is in it", () => {
+    const tree = renderUi(<RichText lines={parseRichText(`$\\frac{${"a + ".repeat(30)}b}{c}$`)} />, { width: 320 });
+    const line = tree.findByType("ScrollView");
+    expect(line.style).toMatchObject({ width: "100%" });
+    // A width of its own would follow the formula as it shrinks, and shrink it again.
+    expect(line.style).not.toHaveProperty("maxWidth");
+  });
+
+  it("takes a formula for wide sooner on Android, whose letters are wider", () => {
     const scrolls = (os: "ios" | "android") =>
       renderUi(<RichText lines={parseRichText(`$${"a".repeat(20)}$`)} />, { width: 320, os }).findAllByType(
         "ScrollView",
