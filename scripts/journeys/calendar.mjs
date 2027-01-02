@@ -19,7 +19,7 @@ export const calendarJourneys = [
         "4 Prüfungen nicht angemeldet · noch 4 Tage",
         "2 von 6 angemeldet",
         "Erst in Alma anmelden, dann hier abhaken.",
-        "laut Alma · Termin folgt",
+        "laut Alma · Mi 10.02. · in 27 Tagen",
       ),
       "--role",
       "checkbox",
