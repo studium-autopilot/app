@@ -135,7 +135,10 @@ export function milestones(
   }
   rules.furtherDeadlines?.forEach((rule, index) => {
     const entry = bySemester(rule.deadlineStudySemester);
-    add("furtherDeadline", entry, entry?.semester.end, ects.furtherDeadlines?.[index]?.met ?? false, { index });
+    const met = ects.furtherDeadlines?.[index]?.met ?? false;
+    // Whoever learns a language during the study has longer, which the app can't know: over, never missed.
+    const unknown = !met && rule.languageSemesters !== undefined && entry !== undefined && entry.semester.end < today;
+    add("furtherDeadline", entry, entry?.semester.end, unknown ? null : met, { index });
   });
   exams.forEach(({ applyBy, latest }, index) => {
     const applying = timeline.semesters.find(

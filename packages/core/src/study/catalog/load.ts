@@ -29,6 +29,7 @@ const ModuleSchema = v.object({
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
+  taughtAt: v.exactOptional(v.literal("partner")),
 });
 
 const PoolSchema = v.variant("kind", [
@@ -58,6 +59,7 @@ const OrientationSchema = v.object({
   deadlineStudySemester: count,
   dueStudySemester: v.exactOptional(count),
   repeatWithinSemesters: v.exactOptional(count),
+  languageSemesters: v.exactOptional(count),
   groups: v.exactOptional(v.array(v.object({ modules: v.array(code), requiredEcts: ects }))),
 });
 

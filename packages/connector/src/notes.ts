@@ -32,6 +32,11 @@ export const NOTES = {
     "student that semester too where it ends before the date; after a failed part it can be the same day. The app doesn't know in " +
     "which semester a part was failed and counts from the Studienplan or today: after a failed part never call the date the last " +
     "possible day, say that it can be earlier and that the Prüfungsamt knows it.",
+  languageSemesters:
+    "The date of intermediateExam is the last day for the Zwischenprüfung without languages to catch up on: each of Latinum, Graecum " +
+    "and Hebraicum learnt during the study moves it a semester, two at most. It is meant for the end of study semester 4, needs all " +
+    "three languages, and is registered at the Geschäftsstelle Examen, not in Alma. Never say what happens after the date: the " +
+    "Prüfungsausschuss decides, and the Studiendekanat helps.",
   noOverall:
     "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
     "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",

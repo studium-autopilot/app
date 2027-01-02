@@ -73,7 +73,7 @@ const deadlines = (modules: ModuleState[], today: string, without: string | null
     procedureOf,
     today,
     registered,
-    withdrawBy: (e) => withdrawDay(procedureOf(e), data.catalog, e, registered(e), today),
+    withdrawBy: (e) => withdrawDay(procedureOf(e), data.catalog, e, registered(e), today, undefined),
   }).map((d) => `${d.date} ${d.kind}${"exam" in d && d.exam ? ` ${d.exam.moduleCode}` : ""}`);
 };
 

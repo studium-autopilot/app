@@ -132,7 +132,7 @@ export function ExamsScreen() {
         procedure?.retake.maxAttempts,
       ),
       inResitGroup: period?.sitting === "resit",
-      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
+      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today, state?.attempt),
       retakeBy:
         (!exam.interimTest &&
           exam.moduleCode &&
@@ -266,7 +266,10 @@ export function ExamsScreen() {
     procedureOf,
     today,
     registered: registeredNow,
-    withdrawBy: (exam) => withdrawDay(procedureOf(exam), study.catalog, exam, registeredNow(exam), today),
+    withdrawBy: (exam) => {
+      const attempt = exam.moduleCode && stateOf(study.modules, exam.moduleCode)?.attempt;
+      return withdrawDay(procedureOf(exam), study.catalog, exam, registeredNow(exam), today, attempt || undefined);
+    },
   });
   // The checklist is the season card's own part (one card for what the season asks: never a second one saying the same).
   const timeline = season ? (

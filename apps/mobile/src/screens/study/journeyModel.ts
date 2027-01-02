@@ -187,12 +187,18 @@ export function milestoneLine(
   const exam = milestoneOrientation(progress, milestone);
   const meta = milestoneMeta(milestone, exam?.kind, unit);
   if (!exam || exam.met || exam.due === undefined) return meta;
-  const { due, last } = ORIENTATION_LABEL[exam.kind];
+  const { due, last } = orientationWords(exam);
   const until = exam.assumed
     ? `Wiederholung nur im Fachsemester nach dem Fehlversuch, längstens ${meta}`
-    : `${last} ${meta}`;
+    : exam.languageSemesters
+      ? `${last} ${meta}, mit nachgeholten Sprachen bis zu ${count(exam.languageSemesters, "Semester", "Semester")} später`
+      : `${last} ${meta}`;
   return joinParts(dueAhead(exam, today) && `${due} bis ${fullDate(exam.due)}`, until);
 }
+
+/** A Zwischenprüfung whose last semester isn't only for its repeat (theology's) is worded like an Orientierungsprüfung. */
+const orientationWords = (exam: OrientationStatus) =>
+  ORIENTATION_LABEL[exam.languageSemesters ? "orientationExam" : exam.kind];
 
 /** Whether the semester the ordinance names before the last one still lies ahead of an exam that isn't passed. */
 function dueAhead(exam: OrientationStatus, today: IsoDate): exam is OrientationStatus & { due: IsoDate } {
@@ -354,7 +360,7 @@ export function journeyView(
     const name = milestoneName(milestone.kind, milestone.part, milestone.index);
     const exam = milestoneOrientation(progress, milestone);
     return exam && dueAhead(exam, today)
-      ? `${name}: ${ORIENTATION_LABEL[exam.kind].due} ${distance(exam.due, today)}`
+      ? `${name}: ${orientationWords(exam).due} ${distance(exam.due, today)}`
       : `${name} ${distance(milestone.date, today)}`;
   }
 

@@ -16,7 +16,7 @@ import { shortDate } from "../../ui/text";
 
 /**
  * While it is ahead: the day for a registered exam still to write, with a published date (before registering there is nothing
- * to withdraw from, and an estimated date gives no day); null where the rules give none for its form or programme.
+ * to withdraw from, and an estimated date gives no day); null where the rules give none for its form, its attempt or programme.
  */
 export function withdrawDay(
   procedure: ExamProcedure | null,
@@ -24,10 +24,11 @@ export function withdrawDay(
   exam: Exam,
   registered: boolean,
   today: IsoDate,
+  attempt: number | undefined,
 ): IsoDate | null {
   if (!procedure || !registered || !exam.open || exam.interimTest || exam.estimated) return null;
   const form = examForm((exam.moduleCode && catalogModule(catalog, exam.moduleCode)?.assessment) || "");
-  const day = withdrawalDeadline(procedure, exam.date, form);
+  const day = withdrawalDeadline(procedure, exam.date, form, attempt);
   return day && day >= today ? day : null;
 }
 

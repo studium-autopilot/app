@@ -32,6 +32,7 @@ import {
   remindsStudent,
   semesterBounds,
   semesterOfDate,
+  stateOf,
   withdrawalDeadline,
   writesExam,
   type Exam,
@@ -149,7 +150,8 @@ function withdrawDay(exam: Exam, data: StudyData): IsoDate | undefined {
   const procedure = moduleProcedureOf(data.catalog, exam.moduleCode);
   if (!procedure || exam.moduleStatus !== "registered" || exam.interimTest || exam.estimated) return undefined;
   const form = examForm((exam.moduleCode && catalogModule(data.catalog, exam.moduleCode)?.assessment) || "");
-  return withdrawalDeadline(procedure, exam.date, form) ?? undefined;
+  const attempt = exam.moduleCode ? stateOf(data.modules, exam.moduleCode)?.attempt : undefined;
+  return withdrawalDeadline(procedure, exam.date, form, attempt) ?? undefined;
 }
 
 export type PlannedKind =
