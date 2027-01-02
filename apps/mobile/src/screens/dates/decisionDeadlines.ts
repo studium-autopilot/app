@@ -69,7 +69,10 @@ export function decisionDeadlines({
   // general part's weeks, where it dates the application.
   const applications = exams.flatMap((exam) => {
     const rule = procedureOf(exam)?.disadvantage;
-    const weeks = (exam.moduleCode && rule?.weeksBeforeOf?.[exam.moduleCode]) ?? rule?.weeksBefore;
+    const own = exam.moduleCode ? rule?.weeksBeforeOf?.[exam.moduleCode] : undefined;
+    // A state exam's papers are one exam: the weeks count from its first day, never again from the next paper's.
+    if (own !== undefined && exams.some((e) => e.moduleCode === exam.moduleCode && e.date < exam.date)) return [];
+    const weeks = own ?? rule?.weeksBefore;
     const date = weeks ? addDays(exam.date, -7 * weeks) : null;
     return weeks && date && !exam.estimated && date >= today
       ? [{ kind: "disadvantage" as const, date, exam, weeks }]

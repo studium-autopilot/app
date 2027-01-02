@@ -155,6 +155,6 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
     weeksBeforeOf: { StP: 4 },
     wording:
       "Antrag möglichst frühzeitig, mindestens eine Woche vor der Prüfung. Für die Staatsprüfung gelten eigene Regeln (Studium, Regeln und Fristen)",
-    sources: [studPro("§ 31 Abs. 3", "S. 17")],
+    sources: [studPro("§ 31 Abs. 3", "S. 17"), ljpa("Abschnitt 4")],
   },
 };

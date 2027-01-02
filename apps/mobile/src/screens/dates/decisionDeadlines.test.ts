@@ -160,24 +160,26 @@ describe("decisionDeadlines", () => {
 
   it("dates a law student's application four weeks before the Staatsprüfung, one before the faculty's exams", () => {
     const law = bundledCatalog("stex-rechtswissenschaft-po2019");
-    const row = (code: string) => {
+    const row = (code: string, today = "2026-12-10") => {
       const data = {
         catalog: law,
         profile: { studyStart: "WS 2022/23", track: "winter", leaveSemesters: [] },
         calendar,
         modules: [{ code, status: "registered" }],
-        events: [{ ...exam(code, "2027-03-03"), source: "own" }],
+        events: ["2027-03-03", "2027-03-04"].map((day) => ({ ...exam(code, day), id: day, source: "own" })),
         eventStates: [],
       } as unknown as StudyData;
       return decisionDeadlines({
-        overview: examOverview(data, "2026-12-10"),
+        overview: examOverview(data, today),
         procedureOf: (e) => moduleProcedureOf(law, e.moduleCode),
-        today: "2026-12-10",
+        today,
         registered: () => true,
         withdrawBy: () => null,
       });
     };
     expect(row("StP")).toMatchObject([{ kind: "disadvantage", date: "2027-02-03", weeks: 4 }]);
+    // Two papers, one application: the day after it is over, not due for the second paper.
+    expect(row("StP", "2027-02-04")).toEqual([]);
     expect(row("OP GL")).toMatchObject([{ kind: "disadvantage", date: "2027-02-24", weeks: 1 }]);
   });
 });
