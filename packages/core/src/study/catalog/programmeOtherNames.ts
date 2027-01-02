@@ -58,7 +58,8 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   // "Reli", as students say, finds them after the names that start with it.
   theologie: "religion",
   // The faculty's own name for it is "Magister theologiae (Theologische Hauptprüfung)".
-  "theologische hauptprüfung": "magister theologiae kirchlicher abschluss diözese diözesantheologen priesteramtskandidaten",
+  "theologische hauptprüfung":
+    "magister theologiae kirchlicher abschluss diözese diözesantheologen priesteramtskandidaten",
   "ur und frühgeschichtliche archäologie": "prehistoric archaeology",
   volkswirtschaftslehre: "economics",
   // English names, and what they are called in German.
