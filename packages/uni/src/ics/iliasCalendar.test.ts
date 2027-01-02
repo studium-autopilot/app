@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { iliasDeadlineEvents } from "@studium-autopilot/core";
+import { iliasDateEvents, iliasDeadlineEvents } from "@studium-autopilot/core";
 import iliasFeed from "../../fixtures/ics/ilias-calendar.ics?raw";
 import { iliasCalendar } from "./iliasCalendar";
 import { calendar } from "./testing";
@@ -42,6 +42,35 @@ describe("iliasCalendar", () => {
     expect(JSON.stringify(events)).not.toContain("Fuchs77");
   });
 
+  it("keeps each entry's full description as the event's info, without a join password", () => {
+    const long = "Beispieltext zum Ablauf des Kurses. ".repeat(12).trim();
+    const feed = calendar([
+      [...event("701", "20261012T101500", "Beispielkurs (Kursbeginn)", `${GOTO}/crs/7501`), `DESCRIPTION:${long}`],
+      [
+        ...event("702", "20261015T120000", "Tutorium 1 (Beginn der Anmeldung)", `${GOTO}/grp/7301`),
+        "DESCRIPTION:Mo 10 Uhr",
+      ],
+      [
+        ...event("703", "20261020T120000", "Tutorium 1 (Ende der Anmeldung)", `${GOTO}/grp/7301`),
+        "DESCRIPTION:Mo 10 Uhr",
+      ],
+      [...event("704", "20261103T235500", "Blatt 3 (Abgabetermin)", `${GOTO}/exc/9001`), "DESCRIPTION:Als PDF"],
+      [...event("705", "20261012T120000", "Kurs B", `${GOTO}/crs/7502`), "DESCRIPTION:Raum 3\\nPasswort: Fuchs77"],
+      event("706", "20261013T120000", "Kurs C", `${GOTO}/crs/7503`),
+    ]);
+    const result = iliasCalendar(feed, { until: "2027-03-31" });
+    if (result.kind !== "calendar") throw new Error("no calendar");
+    const events = [...iliasDateEvents(result.windows, result.entries), ...iliasDeadlineEvents(result.deadlines)];
+    expect(Object.fromEntries(events.map((e) => [e.title, e.info]))).toEqual({
+      "Beispielkurs (Kursbeginn)": long,
+      "Tutorium 1": "Mo 10 Uhr",
+      "Blatt 3": "Als PDF",
+      "Kurs B": "Raum 3",
+      "Kurs C": undefined,
+    });
+    expect(JSON.stringify(result)).not.toContain("Fuchs77");
+  });
+
   it("reads the ILIAS fixture feed without dropping entries and detects dead/cut-off feeds", () => {
     const real = iliasCalendar(iliasFeed, { until: "2027-03-31" });
     if (real.kind !== "calendar") throw new Error(real.kind);
@@ -51,6 +80,7 @@ describe("iliasCalendar", () => {
       title: "Beispielgruppe 13",
       until: "2026-10-26",
       untilMinute: 0,
+      description: "Beispielbeschreibung, kurz\nOrt: Beispielraum 1\nTutorin: Beispielperson",
       url: `${GOTO}/grp/9013`,
     });
     expect(real.entries.filter((e) => e.type === "sess")).toMatchObject([
