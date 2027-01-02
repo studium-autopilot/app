@@ -4,8 +4,6 @@ import type * as StartLink from "./startLink";
 
 const platform = vi.hoisted(() => ({ OS: "android" }));
 vi.mock("react-native", () => ({ Platform: platform }));
-const linking = vi.hoisted(() => ({ newest: null as string | null }));
-vi.mock("expo-linking", () => ({ getLinkingURL: () => linking.newest }));
 
 let redirectSystemPath: typeof NativeIntent.redirectSystemPath;
 let takeStartLink: typeof StartLink.takeStartLink;
@@ -14,7 +12,6 @@ const READY = { key: "stack-root" };
 
 beforeEach(async () => {
   platform.OS = "android";
-  linking.newest = null;
   vi.resetModules();
   ({ redirectSystemPath } = await import("../../app/+native-intent"));
   ({ takeStartLink, startLinkShown } = await import("./startLink"));
@@ -33,15 +30,6 @@ describe("external links and connector approval routing", () => {
     expect(takeStartLink(READY)).toEqual(["/termine/own%3Aabc"]);
     expect(redirectSystemPath({ path: "studiumautopilot://stundenplan", initial: false })).toBe("");
     expect(takeStartLink(READY)).toEqual(["/"]);
-  });
-
-  it("opens the page tapped last when Android brings the app back after ending its process, and no old one from the app icon", () => {
-    linking.newest = "studiumautopilot://lernplan";
-    expect(redirectSystemPath({ path: "studiumautopilot://termine/own%3Aabc", initial: true })).toBe("/");
-    expect(takeStartLink(READY)?.at(-1)).toBe("/lernplan");
-
-    redirectSystemPath({ path: "studiumautopilot:///", initial: true });
-    expect(takeStartLink(READY)).toEqual([]);
   });
 
   it("passes the Obsidian plugin's old link to the router on Android, whose guard opens Heute or the first start", () => {

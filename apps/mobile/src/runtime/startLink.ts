@@ -15,29 +15,14 @@ interface HeldLink {
 }
 
 let held: HeldLink | null = null;
-// Whether the student has seen the app's pages since its process started. A tap after Android ended the process reaches the
-// router as a link to the running app (Android hands it the restored activity's old link as the start one), so the router's own
-// flag can't tell a start from a running app; this can.
+// Whether the student has seen the app's pages since its process started. The router's own flag says only which way a link came:
+// one can also reach the app as a running one while it still starts.
 let shown = false;
 const listeners = new Set<() => void>();
 
 /** A link's route: `studiumautopilot://studium/B180`, `studiumautopilot:///studium/B180` and `/studium/B180` alike. */
 export function routeOfLink(link: string): string {
   return link.replace(/^[a-z][\w+.-]*:\/\//i, "/").replace(/^\/+/, "/");
-}
-
-let started = false;
-
-/**
- * The link a start on Android is for. After Android ended the process it brings the old activity back and hands it the tapped link
- * before JavaScript listens, while the router still asks for the link that activity was made with: a tap on a widget opened Heute,
- * or the page of an earlier tap. expo-linking keeps the newest one (`newest`). Only for the process's first start: later it may be
- * one the student has long opened, and the app icon would open it again.
- */
-export function linkOfStart(link: string, newest: string | null): string {
-  const first = !started;
-  started = true;
-  return first ? (newest ?? link) : link;
 }
 
 export function holdStartLink(link: string): void {
