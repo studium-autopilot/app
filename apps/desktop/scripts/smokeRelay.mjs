@@ -29,12 +29,10 @@ export async function checkFirstStartAndRelay({ executablePath, here, firstStart
       fail("the bridge's relay calls");
     }
     if (!relay.secret.includes("main process")) fail("the page read a relay secret");
-    // A build without the relay's deps doesn't offer to join (F5): the welcome shows its first start, without the third button.
-    await first.getByRole("button", { name: "Los geht’s" }).waitFor({ timeout: 60_000 });
-    const joinOffered = await first
-      .getByRole("button", { name: "Ich nutze die App schon auf einem anderen Gerät" })
-      .count();
-    step(`the welcome ${joinOffered ? "offers" : "doesn't offer"} "Ich nutze die App schon auf einem anderen Gerät"`);
+    // A build without the relay's deps doesn't offer to join (F5): the first page has no second way.
+    await first.getByRole("button", { name: "Mit der Uni verbinden" }).waitFor({ timeout: 60_000 });
+    const joinOffered = await first.getByRole("button", { name: "Mit deinen Geräten verbinden" }).count();
+    step(`the first page ${joinOffered ? "offers" : "doesn't offer"} "Mit deinen Geräten verbinden"`);
     if (joinOffered !== 0) fail("a build without the relay offers to join");
     console.log("smoke: ok");
   } finally {
