@@ -21,8 +21,13 @@ import type { DocumentRow } from "./types";
 export interface SearchIndex {
   /** The indexed version (sha256) of every document. */
   versions(): Promise<Map<string, string>>;
-  /** Replaces a document's pages (1-based in order); no pages records a file without text, so it isn't read again. */
+  /**
+   * Replaces a document's pages (1-based in order); no pages records a file that gave no text, so it is read again only once per
+   * start of the app (`withoutText`).
+   */
   put(documentId: string, sha256: string, pages: readonly string[]): Promise<void>;
+  /** The documents recorded without a page: nothing to read in them, or their reading failed. A scan has its empty pages. */
+  withoutText(): Promise<Set<string>>;
   remove(documentId: string): Promise<void>;
   clear(): Promise<void>;
   /** Indexed words (folded as `foldForSearch` does) that contain `part`, those on the most pages first. */
@@ -73,7 +78,7 @@ export type SearchResult =
       complete: boolean;
       /** Query words that occur nowhere, and the indexed word searched for instead. */
       corrected: { term: string; word: string }[];
-      /** Downloaded PDFs whose text isn't in the index yet. */
+      /** Downloaded PDFs whose text isn't in the index yet; none the index can't read (`updateSearchIndex`). */
       unindexed: number;
     };
 
@@ -187,13 +192,15 @@ export async function searchDocuments(store: DocumentStore, index: SearchIndex, 
   }
   // A match in the title first; the sort is stable, so each part keeps its page rank order.
   const ordered = [...hits.values()].sort((a, b) => Number(b.titleMatch) - Number(a.titleMatch));
+  const waiting = rows.filter((row) => indexable(row) && versions.get(row.id) !== row.sha256);
+  const tree = waiting.length > 0 ? await loadTree(store) : null;
   return {
     kind: "ok",
     hits: ordered.slice(0, MAX_HITS),
     more: Math.max(0, ordered.length - MAX_HITS),
     complete: pages.length < MAX_PAGES,
     corrected,
-    unindexed: rows.filter((row) => indexable(row) && versions.get(row.id) !== row.sha256).length,
+    unindexed: tree ? waiting.filter((row) => documentPath(tree, row.id) !== null).length : 0,
   };
 }
 
@@ -208,29 +215,45 @@ export interface UpdateSearchIndexDeps {
   clock: Clock;
   /** Milliseconds this call may read PDFs for; what is left waits for the next call. */
   budgetMs: number;
+  /** The PDFs read since the app started, by document id; the caller keeps it from call to call. */
+  tried: Set<string>;
 }
 
 /**
  * Brings the index in line with the files on the device: drops documents that are gone or replaced, then reads the text of
- * downloaded PDFs it doesn't have yet, newest downloads first. Returns how many are still waiting.
+ * downloaded PDFs it doesn't have yet, newest downloads first. Returns how many of those are still waiting.
+ *
+ * Callers repeat this until none is, so only what a later call can read counts. A PDF without a path doesn't: its folders form a
+ * circle, or the row of its folder or course is missing. Once a listing puts that right, it is read. Nor does a PDF that gave no
+ * text before. That may have been a crash, the reader's time limit or a file still in iCloud, so it is read once more per start,
+ * in the time the new ones leave.
  */
 export async function updateSearchIndex(deps: UpdateSearchIndexDeps): Promise<{ indexed: number; pending: number }> {
   const deadline = deps.clock.now() + deps.budgetMs;
-  const [tree, versions] = await Promise.all([loadTree(deps.store), deps.index.versions()]);
+  const [tree, versions, withoutText] = await Promise.all([
+    loadTree(deps.store),
+    deps.index.versions(),
+    deps.index.withoutText(),
+  ]);
   const wanted = [...tree.documents.values()].filter(indexable);
   const current = new Map(wanted.map((row) => [row.id, row.sha256]));
   for (const [id, sha] of versions) if (current.get(id) !== sha) await deps.index.remove(id);
-  const queue = wanted
-    .filter((row) => versions.get(row.id) !== row.sha256)
+  const readable = wanted
+    .flatMap((row) => {
+      const path = documentPath(tree, row.id);
+      return path === null || row.sha256 === null ? [] : [{ ...row, path, sha256: row.sha256 }];
+    })
     .sort((a, b) => (b.downloadedAt ?? 0) - (a.downloadedAt ?? 0));
+  const isNew = (row: DocumentRow) => versions.get(row.id) !== row.sha256;
+  const fresh = readable.filter(isNew);
+  const again = readable.filter((row) => !isNew(row) && withoutText.has(row.id) && !deps.tried.has(row.id));
   let indexed = 0;
-  for (const row of queue) {
+  for (const row of [...fresh, ...again]) {
     if (deps.clock.now() >= deadline) break;
-    const path = documentPath(tree, row.id);
-    if (path === null || row.sha256 === null) continue;
-    const texts = await deps.pageTexts(path).catch(() => "unavailable" as const);
+    deps.tried.add(row.id);
+    const texts = await deps.pageTexts(row.path).catch(() => "unavailable" as const);
     await deps.index.put(row.id, row.sha256, texts === "unavailable" ? [] : texts);
     indexed++;
   }
-  return { indexed, pending: queue.length - indexed };
+  return { indexed, pending: Math.max(0, fresh.length - indexed) };
 }
