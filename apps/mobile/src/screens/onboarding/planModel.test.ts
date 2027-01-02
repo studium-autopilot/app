@@ -76,11 +76,14 @@ describe("the plan on the first start's stage", () => {
     expect(planOf(ecoba, "economics").flatMap((semester) => semester.blocks.filter((b) => b.brief))).toEqual([]);
   });
 
-  it("names a Staatsexamen's blocks only in columns wide enough, and every other degree's as before", () => {
+  it("names a Staatsexamen's blocks only where a name has the width and the height, and every other degree's as before", () => {
     const law = planOf(study("stex-rechtswissenschaft-po2019"), "winter");
+    const fits = (width: number, height: number, fontScale = 1) => namesFit(law, { width, height }, "proof", fontScale);
     // The app's default window on Windows, and a large iPad.
-    expect([namesFit(law, 530, "proof"), namesFit(law, 618, "proof")]).toEqual([false, true]);
-    expect(namesFit(planOf(ecoba, "economics"), 200, "ects")).toBe(true);
+    expect([fits(530, 400), fits(618, 400)]).toEqual([false, true]);
+    // An upright iPad's card: wide enough, but each block too low for a line (they stood blank); and larger text on the large one.
+    expect([fits(760, 270), fits(760, 300), fits(760, 300, 1.35)]).toEqual([false, true, false]);
+    expect(namesFit(planOf(ecoba, "economics"), { width: 200, height: 100 }, "ects", 1)).toBe(true);
   });
 
   it("fits a Staatsexamen's fullest semester into a phone's card, and says \"jetzt\" only where it stands whole", () => {

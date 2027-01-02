@@ -24,7 +24,7 @@ import { Button, SPACE, Txt, useLayout, useReduceMotion, useTheme } from "../../
 import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { afterFrames, holdInFront } from "./coverHold";
-import { PlanChart } from "./PlanChart";
+import { numbersRow, PlanChart } from "./PlanChart";
 import { namesFit, planOf, semesterLine } from "./planModel";
 import { StageCard } from "./StageCards";
 import { useStageRoom } from "./stageRoom";
@@ -159,7 +159,7 @@ export function Cover({
 /** The student's plan as they just made it; nothing for a programme without one. */
 function ArrivalPlan() {
   const { regular } = useLayout();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const roomy = useStageRoom();
   const { today } = useNow();
   const study = useSnapshotSelector((s) => s.study);
@@ -169,18 +169,13 @@ function ArrivalPlan() {
   const plan = planOf(study, study.profile.track ?? "open");
   if (!plan) return null;
   const unit = unitOf(study.catalog);
-  const named = regular && namesFit(plan, Math.min(WIDEST, width - 2 * SPACE.xl) - 2 * SPACE.m, unit);
+  const tall = regular ? Math.min(420, height - WORDS) : 190;
+  const area = { width: Math.min(WIDEST, width - 2 * SPACE.xl) - 2 * SPACE.m, height: tall - numbersRow(fontScale) };
+  const named = regular && namesFit(plan, area, unit, fontScale);
   const line = named ? null : semesterLine(plan, n ?? 1);
   return (
     <StageCard label={programme} end={n ? `${n}. Fachsemester` : undefined}>
-      <PlanChart
-        plan={plan}
-        id="arrival"
-        now={n}
-        height={regular ? Math.min(420, height - WORDS) : 190}
-        names={named}
-        unit={unit}
-      />
+      <PlanChart plan={plan} id="arrival" now={n} height={tall} names={named} unit={unit} />
       {line ? (
         <Txt variant="small" hyphens={false}>
           {line}
