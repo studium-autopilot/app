@@ -129,7 +129,8 @@
       ],
       "recommendedSemester": 1,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de",
@@ -149,7 +150,8 @@
       ],
       "recommendedSemester": 2,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de",
@@ -189,7 +191,8 @@
       ],
       "recommendedSemester": 1,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de",
@@ -209,7 +212,8 @@
       ],
       "recommendedSemester": 2,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de",
@@ -249,7 +253,8 @@
       ],
       "recommendedSemester": 1,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de",
@@ -269,7 +274,8 @@
       ],
       "recommendedSemester": 2,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de",

@@ -404,7 +404,7 @@
         "internationalBusiness",
         "hrmAndOrganization"
       ],
-      "recommendedSemester": 2,
+      "recommendedSemester": 1,
       "offered": [
         "winter"
       ],
@@ -1711,6 +1711,12 @@
         },
         {
           "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B441"
+        },
+        {
+          "kind": "module",
           "studySemester": 2,
           "ects": 9,
           "code": "CM5_07"
@@ -1720,12 +1726,6 @@
           "studySemester": 2,
           "ects": 9,
           "code": "S422"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 6,
-          "code": "B441"
         },
         {
           "kind": "module",
@@ -2136,12 +2136,6 @@
           "kind": "module",
           "studySemester": 3,
           "ects": 6,
-          "code": "B421"
-        },
-        {
-          "kind": "module",
-          "studySemester": 3,
-          "ects": 6,
           "code": "B441"
         },
         {
@@ -2151,6 +2145,12 @@
           "blocks": [
             "electives"
           ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "B421"
         },
         {
           "kind": "module",
@@ -2252,6 +2252,14 @@
       "id": "gradeTruncation",
       "modules": [],
       "note": "MRPO § 35 (2) applies § 19 (2) (grade bands with two decimals) and § 19 (3) S. 2 (ECTS weighting) to the Gesamtnote but doesn't cite § 19 (3) S. 3, which keeps two decimals and cuts the rest. Read as cutting after two decimals, as for module grades and as in EcoBA; rounding would change at most the second decimal. Unconfirmed by the Prüfungsamt."
+    },
+    {
+      "id": "planTerms",
+      "modules": [
+        "B421",
+        "B441"
+      ],
+      "note": "The example curriculum without Sprache und Kultur (MHB p. 70) puts B441 into the 2nd semester, a summer, but its description and the module lists say WS: the catalog plans it for the 1st (33 + 27 CP instead of 27 + 33). The incoming double degree's plan gives only \"3.–4. Semester\"; B421 (SS) stands in the 4th."
     }
   ],
   "unchecked": [

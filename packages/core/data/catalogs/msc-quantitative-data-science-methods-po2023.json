@@ -344,7 +344,7 @@
       "areas": [],
       "recommendedSemester": 1,
       "offered": [
-        "summer"
+        "winter"
       ],
       "languages": [
         "en"
@@ -1829,7 +1829,7 @@
         "QDS-PS6",
         "QDS-PS7"
       ],
-      "note": "QDS-PS7 is winter in the MHB overview and the BT (FS 1, 3) but summer in its description; QDS-PS6 is summer in the overview but irregular in its description. The catalog uses the descriptions; the example plans put QDS-PS7 in semester 1."
+      "note": "QDS-PS7 is a winter module in the MHB's overview, in the BT (FS 1, 3) and in three example plans (FS 1); only its description says summer. The catalog goes by the former. QDS-PS6 is summer in the overview but irregular in its description, which the catalog uses."
     },
     {
       "id": "modelPlanMisprints",

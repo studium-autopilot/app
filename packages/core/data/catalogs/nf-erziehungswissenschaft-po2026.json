@@ -192,7 +192,7 @@
       "ects": 9,
       "graded": false,
       "areas": [],
-      "recommendedSemester": 6,
+      "recommendedSemester": 5,
       "offered": [
         "winter"
       ],
@@ -309,15 +309,21 @@
         },
         {
           "kind": "module",
-          "studySemester": 6,
-          "ects": 9,
-          "code": "SAW-14"
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EWNF-7a"
         },
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 12,
-          "code": "EWNF-7a"
+          "ects": 6,
+          "code": "SAW-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SAW-14"
         }
       ]
     },
@@ -414,12 +420,6 @@
         },
         {
           "kind": "module",
-          "studySemester": 6,
-          "ects": 9,
-          "code": "SAW-14"
-        },
-        {
-          "kind": "module",
           "studySemester": 5,
           "ects": 6,
           "code": "EWNF-7b"
@@ -429,6 +429,18 @@
           "studySemester": 5,
           "ects": 6,
           "code": "EWNF-8b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SAW-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SAW-14"
         }
       ]
     }
@@ -464,7 +476,7 @@
       "modules": [
         "SAW-14"
       ],
-      "note": "The BT plans module 9 (SAW-14) in FS 6 (§ 3, Tabellen A and B), a summer semester for students who start in the winter; the B.A.'s handbook offers SAW-14 in the winter only. The catalog keeps the B.A.'s facts and the BT's FS 6."
+      "note": "The BT plans module 9 (SAW-14) for FS 6 (§ 3, Tabellen A and B). The B.A.'s handbook lets the same module run over two semesters, starting every winter, and splits it 6 + 3 (MHB S. 15 f.): the catalog starts it in FS 5, so it ends in the BT's FS 6."
     },
     {
       "id": "noOrientation",
