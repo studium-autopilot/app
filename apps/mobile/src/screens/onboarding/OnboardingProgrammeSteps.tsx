@@ -16,7 +16,7 @@ import {
   type SemesterName,
 } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
 import { Button, RADIUS, Row, RowGroup, SearchField, Segmented, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
@@ -224,9 +224,9 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
 /**
  * The study starts as a table of study years (`studyYears`): winter semesters on the left, the summer semester after each on
  * the right, newest first, so a student finds the year they began in before the term; "Frühere Jahre" opens six more years at a
- * time. Under it the Fachsemester the choice makes of today, so the pick says what it does, and for a start older than every PO
- * the app has of the programme (or of a part of the degree) that it has none for it. Also the Studienbeginn sheet of
- * Einstellungen, where the Urlaubssemester (`leave`) count.
+ * time. Under it the Fachsemester the choice makes of today, so the pick says what it does. For a start older than every PO the
+ * app has of the programme (or of a part of the degree) the year says so right under it, where a long list can't hide it. Also
+ * the Studienbeginn sheet of Einstellungen, where the Urlaubssemester (`leave`) count.
  */
 export function StartStep({
   value,
@@ -253,10 +253,19 @@ export function StartStep({
     <View style={styles.stack}>
       <View style={styles.table} accessibilityRole="radiogroup">
         {studyYears(choices).map((year) => (
-          <View key={year.winter ?? year.summer} style={styles.year}>
-            <SemesterCell name={year.winter} chosen={value} onChange={onChange} />
-            <SemesterCell name={year.summer} chosen={value} onChange={onChange} />
-          </View>
+          <Fragment key={year.winter ?? year.summer}>
+            <View style={styles.year}>
+              <SemesterCell name={year.winter} chosen={value} onChange={onChange} />
+              <SemesterCell name={year.summer} chosen={value} onChange={onChange} />
+            </View>
+            {value !== null && (year.winter === value || year.summer === value)
+              ? notes.map((note) => (
+                  <Txt key={note} variant="meta" tone="muted">
+                    {note}
+                  </Txt>
+                ))
+              : null}
+          </Fragment>
         ))}
       </View>
       <Button label="Frühere Jahre" onPress={() => setOpened(earlier)} />
@@ -265,11 +274,6 @@ export function StartStep({
           {number ? `Jetzt im ${number}. Fachsemester` : `1. Fachsemester ab ${value}`}
         </Txt>
       ) : null}
-      {notes.map((note) => (
-        <Txt key={note} variant="meta" tone="muted">
-          {note}
-        </Txt>
-      ))}
     </View>
   );
 }
