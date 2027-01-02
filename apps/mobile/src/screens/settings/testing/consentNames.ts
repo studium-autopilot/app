@@ -13,7 +13,7 @@ export const NAMED = {
     "dein Fachsemester": ["profile.studySemester"],
     "Deine Module mit Status": ["modules.code", "modules.name", "modules.status"],
     Noten: ["modules.grade", "modules.points"],
-    ECTS: ["modules.ects"],
+    "ECTS oder Leistungen": ["modules.ects"],
     Versuch: ["modules.attempt"],
     "geplantem Semester": ["modules.semester"],
     "dem Bereich, in dem sie zählen": ["modules.countsIn"],
