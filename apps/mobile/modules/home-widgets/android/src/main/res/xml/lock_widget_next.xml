@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For the lock screen's widgets page (Pixel phones since Android 16's second update), which offers only what a home screen has
+     too: with keyguard alone no place offers it (Android 17's emulator, 02.01.2027). Widgets there are about 4 by 3 cells. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/lock_widget_next_description"
+  android:initialLayout="@layout/home_widget_root"
+  android:minWidth="250dp"
+  android:minHeight="130dp"
+  android:minResizeWidth="250dp"
+  android:minResizeHeight="130dp"
+  android:previewImage="@drawable/lock_widget_next_preview"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellWidth="4"
+  android:targetCellHeight="3"
+  android:updatePeriodMillis="0"
+  android:widgetCategory="home_screen|keyguard" />

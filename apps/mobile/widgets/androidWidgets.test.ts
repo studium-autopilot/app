@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { berlinToUtc, type WidgetSnapshot } from "@studium-autopilot/core";
+import { berlinToUtc, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import config from "../app.config";
 import { androidWidgets } from "./androidWidgets";
@@ -86,6 +86,51 @@ describe("Android's widget entries", () => {
   });
 });
 
+describe("Android's lock-screen entries", () => {
+  const session: WidgetSession = {
+    date: "2026-11-09",
+    startMinute: 615,
+    endMinute: 705,
+    moduleCode: "B110",
+    moduleName: "Unternehmensführung",
+    kind: "lecture",
+    room: "Kupferbau HS 25",
+    colour: 1,
+    online: false,
+    cancelReason: null,
+    exception: true,
+    placeholder: false,
+  };
+  const exam = { id: "exam:b110", kind: "exam" as const, start: "2026-11-10", end: "2026-11-10", startMinute: 600 };
+  const { lockNext, lockClass, learn } = androidWidgets(
+    {
+      ...snapshot,
+      weeks: [{ monday: "2026-11-09", isoWeek: 46, empty: null, sessions: [session] }],
+      due: [{ ...exam, moduleCode: "B110", moduleName: "Unternehmensführung", estimated: false, resit: false }],
+    },
+    undefined,
+    undefined,
+    NONE,
+  );
+
+  it("say what iPhone's lock screen says, and hold no module's name", () => {
+    expect(lockNext[0]?.entries[0]?.props.items).toEqual([
+      { head: "Prüfung B110", countdown: "morgen, 10:00", stamp: "Di 10.11., 10:00", route: "/termine/exam%3Ab110" },
+    ]);
+    expect(lockClass[0]?.entries[0]?.props.items).toEqual([
+      { title: "B110 · Vorlesung", when: "heute 10:15–11:45", room: "Kupferbau HS 25", changed: true },
+    ]);
+    expect(JSON.stringify([lockNext, lockClass, learn])).not.toContain("Unternehmensführung");
+  });
+
+  it("move on when a session starts and ends", () => {
+    const { entries } = lockClass[0]!;
+    const at = (minute: number) => entries.find((entry) => entry.at === berlinToUtc("2026-11-09", minute))?.props;
+    expect(at(615)?.items[0]?.when).toBe("jetzt bis 11:45");
+    expect(at(705)).toEqual({ items: [], empty: "Keine Lehrveranstaltungen" });
+  });
+});
+
 interface IosWidget {
   name: string;
   displayName: string;
@@ -95,16 +140,25 @@ interface IosWidget {
 describe("Android's widget declarations", () => {
   const res = join(import.meta.dirname, "../modules/home-widgets/android/src/main/res");
   const strings = readFileSync(join(res, "values/home_widgets.xml"), "utf8");
-  const providers = readdirSync(join(res, "xml")).map((name) => readFileSync(join(res, "xml", name), "utf8"));
+  const providers = Object.fromEntries(
+    readdirSync(join(res, "xml")).map((name) => [name, readFileSync(join(res, "xml", name), "utf8")]),
+  );
 
-  it("keep every home-screen widget off the lock screen, which never shows module names (Android 16 and later)", () => {
-    expect(providers.length).toBeGreaterThan(0);
-    for (const xml of providers) expect(xml).toContain('android:widgetCategory="home_screen|not_keyguard"');
+  it("put on the lock screen only what names no module there, and keep the others off it (Android 16 and later)", () => {
+    const category = (xml: string) => /android:widgetCategory="([^"]+)"/.exec(xml)?.[1];
+    expect(Object.fromEntries(Object.entries(providers).map(([name, xml]) => [name, category(xml)]))).toEqual({
+      "home_widget_next.xml": "home_screen|not_keyguard",
+      "home_widget_today.xml": "home_screen|not_keyguard",
+      "home_widget_week.xml": "home_screen|not_keyguard",
+      "home_widget_learn.xml": "home_screen|keyguard",
+      "lock_widget_next.xml": "home_screen|keyguard",
+      "lock_widget_class.xml": "home_screen|keyguard",
+    });
   });
 
   it("say their smallest size so that a launcher keeps to it: Android ignores one above the default size", () => {
     const size = (xml: string, name: string) => Number(new RegExp(`android:${name}="(\\d+)dp"`).exec(xml)?.[1]);
-    for (const xml of providers)
+    for (const xml of Object.values(providers))
       for (const side of ["Width", "Height"])
         expect(size(xml, `minResize${side}`)).toBeLessThanOrEqual(size(xml, `min${side}`));
   });
@@ -120,6 +174,7 @@ describe("Android's widget declarations", () => {
       ["learn", "LearnWidget"],
       ["today", "TodayWidget"],
       ["week", "WeekWidget"],
+      ["class", "NextClassWidget"],
     ]) {
       const widget = ios.find((entry) => entry.name === name);
       expect([text(`home_widget_${id}`), text(`home_widget_${id}_description`)]).toEqual([

@@ -34,5 +34,22 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/home_widget_week" />
     </receiver>
+    <!-- For the lock screen, so from Android 16 on alone: before it, no phone has the place. -->
+    <receiver android:name=".LockNextWidget" android:label="@string/lock_widget_next" android:enabled="@bool/lock_widgets" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/lock_widget_next" />
+    </receiver>
+    <receiver android:name=".LockClassWidget" android:label="@string/home_widget_class" android:enabled="@bool/lock_widgets" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/lock_widget_class" />
+    </receiver>
   </application>
 </manifest>
