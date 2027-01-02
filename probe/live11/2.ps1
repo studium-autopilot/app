@@ -1,3 +1,4 @@
 param([string]$Out, [string]$Probe)
-. "$Probe\data.ps1"; Clear-Desk; Meter $true; Start-App; Uni-Steps; foreach ($i in 1..4) { Start-Sleep 10; Loaded 'signed in, metered' }; Shot '1-after-login'
-Meter $false; Front; Press '^Aktualisieren$' (App); foreach ($i in 1..4) { Start-Sleep 10; Loaded 'no longer metered, refreshed by hand' }; Shot '2-free'
+. "$Probe\data.ps1"; Clear-Desk; Meter $false; Close-App; Remove-Item -Recurse -Force "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -ErrorAction SilentlyContinue; Get-AppxPackage *StudiumAutopilot* | Remove-AppxPackage; Install; Rate 6000000; Start-App; Tall; Uni-Steps
+foreach ($i in 1..120) { if (@(Files) -match 'Skript knapp') { break }; Start-Sleep -Milliseconds 200 }; Rate 300000; "$(Get-Date -Format HH:mm:ss) small files are in, slow line"; Shot '1-loading'; Meter $true; "$(Get-Date -Format HH:mm:ss) metered"; Cost
+foreach ($i in 1..8) { Start-Sleep 10; "$(Get-Date -Format HH:mm:ss) $((Files | ? { $_ -match 'Zusatz|Scan|gross' } | % { $_.Trim() }) -join '; ')" }; Shot '2-later'
