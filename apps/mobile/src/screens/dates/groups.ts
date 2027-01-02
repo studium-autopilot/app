@@ -58,6 +58,8 @@ export function groupIntro(course: CourseGroups): string {
   if (course.mine?.via === "ilias") return `Laut ILIAS bist du in ${name}. Das gilt, solange ILIAS es so zeigt.`;
   if (course.mine?.via === "choice") return "Du hast diese Gruppe gewählt. Nennt ILIAS später deine Gruppe, gilt die.";
   if (course.declined) return "Du hast angegeben, keine dieser Gruppen zu besuchen.";
+  if (new Set(course.candidates).size === 1)
+    return "Laut ILIAS könnte es die markierte Gruppe sein. Wähle deine, dann zeigt deine Woche nur sie.";
   if (course.candidates.length)
     return "Laut ILIAS ist es eine der markierten Gruppen. Wähle deine, dann zeigt deine Woche nur sie.";
   return "Wähle deine Gruppe, dann zeigt deine Woche nur sie.";
@@ -72,7 +74,10 @@ export function groupPills(course: CourseGroups, offer: GroupOffer): { label: st
   if (offer.cancelled) pills.push({ label: "fällt aus", tone: "warn" });
   if (myGroupOf(course, offer.seriesId)?.via === "ilias") pills.push({ label: "laut ILIAS", tone: "good" });
   if (!offer.cancelled && course.candidates.includes(offer.seriesId))
-    pills.push({ label: "eine von diesen", tone: "neutral" });
+    pills.push({
+      label: new Set(course.candidates).size === 1 ? "vielleicht diese" : "eine von diesen",
+      tone: "neutral",
+    });
   return pills;
 }
 

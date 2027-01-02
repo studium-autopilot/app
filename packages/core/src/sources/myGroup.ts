@@ -34,6 +34,14 @@ export interface GroupSlot {
   room?: string;
 }
 
+/** A slot and where its text names it: its first weekday (`from`), its time (`time` up to `to`). */
+export interface ReadSlot {
+  slot: GroupSlot;
+  from: number;
+  time: number;
+  to: number;
+}
+
 export type GroupMatch =
   | { kind: "matched"; seriesId: string }
   | { kind: "ambiguous"; candidates: string[] }
@@ -72,21 +80,30 @@ const SHORT_DAYS: Readonly<Record<string, number>> = {
   fri: 5,
   sat: 6,
 };
-const LONG_DAY =
-  /(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)s?/gi;
-/** Short names only right before a time ("Mi. 8:00"), so "Do" in other words doesn't count. */
-const SHORT_DAY = /\b(Mo|Di|Mi|Do|Fr|Sa|Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat)\b\.?(?=\s*,?\s*\d)/gi;
+const LONG =
+  "(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)s?";
+const SHORT = "\\b(Mo|Di|Mi|Do|Fr|Sa|Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat)\\b\\.?";
+const LONG_DAY = new RegExp(LONG, "gi");
+/** Short names only before a time, alone ("Mi. 8:00") or with the next day ("Di/Do 10 Uhr"), so "Do" in other words doesn't count. */
+const SHORT_DAY = new RegExp(
+  `${SHORT}(?=(?:\\s?(?:[/+&,–-]|und|and|oder|or|bis|to)\\s?(?:${SHORT}|${LONG}))*\\s*,?\\s*\\d)`,
+  "gi",
+);
 const SPAN =
   /(\d{1,2})(?:\s?([:.])\s?(\d{2}))?\s*(?:Uhr\s*)?([ap]\.?m\.?)?\s*(?:-|–|—|bis|to)\s*(\d{1,2})(?:\s?([:.])\s?(\d{2}))?(?!\d|\.\d)(?:\s*([ap]\.?m\b)\.?)?/gi;
+/** "2 pm", "10 a.m."; not the German "am" ("10:15 am Beispielplatz"), which a place or a date follows. */
+const HALF = "(?:p\\.?m\\b|a\\.m\\b|am\\b(?!\\s(?!(?:in|at|to|and|or)\\b)[A-Za-zÄÖÜäöüß\\d]))\\.?";
 /** A start alone: "10:15", or a bare hour only with its word ("10 Uhr", "2 pm"). */
-const START =
-  /(?<![\d.:])(?:(\d{1,2})\s?([:.])\s?(\d{2})(?![\d.])|(\d{1,2})(?=\s*(?:Uhr|[ap]\.?m\b)))(?:\s*([ap])\.?m\b\.?)?/gi;
+const START = new RegExp(
+  `(?<![\\d.:])(?:(\\d{1,2})\\s?([:.])\\s?(\\d{2})(?![\\d.])|(\\d{1,2})(?=\\s*(?:Uhr|${HALF})))(?:\\s*(${HALF}))?`,
+  "gi",
+);
 const QUARTERS = ["00", "15", "30", "45"];
-const ROOM_WORD = /(?:Hörsaal|Hoersaal|Seminarraum|Übungsraum|Raum|HS|SR)(?![A-Za-zÄÖÜäöüß])/i;
+const ROOM_WORD = /(?:Hörsaal|Hoersaal|Seminarraum|Übungsraum|Raum|Room|HS|SR)(?![A-Za-zÄÖÜäöüß])/i;
 const ROOM_NUMBER = /[A-Z]?\s?\d+(?:[.,]\d+)?[A-Z]?/i;
 /** A room without its word right after the time ("14 - 16, E02"): only with a letter, or it could be any number. */
 const BARE_ROOM =
-  /^[\s,;:–—-]*(?:Uhr\b)?[\s,;:–—-]*(?:[cs]\.?\s?t\.?)?[\s,;:–—-]*([A-Z]\s?\d+(?:[.,]\d+)?[A-Z]?)(?![A-Za-z\d])/;
+  /^[\s,;:–—-]*(?:Uhr\b[\s,;:–—-]*)?(?:[cs]\.?\s?t\b\.?[\s,;:–—-]*)?([A-Z]\s?\d+(?:[.,]\d+)?[A-Z]?)(?![A-Za-z\d])/;
 /** What may stand between the weekday and a start without making it unclear: a date ("ab 20.10.") and a room ("HS 21"). */
 const DATE = /\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?/g;
 const ROOM = new RegExp(`${ROOM_WORD.source}\\s*${ROOM_NUMBER.source}`, "gi");
@@ -99,15 +116,15 @@ const NAME = new RegExp(`^\\s*${NAME_WORD}\\s*(?:Nr\\.?\\s*)?(\\d{1,3}[a-zA-Z]?)
 const NUMBER_FIRST = new RegExp(`^\\s*0*(\\d{1,3})\\s*[-–—.:]\\s*${NAME_WORD}(?![A-Za-zÄÖÜäöüß])`, "i");
 
 /**
- * Weekday, time and room from an ILIAS group's title and description. Brackets are dropped first (they hold tutors' names, and
- * "Montag" can be a surname). Exactly one weekday and one plausible span (07:00–22:00, 30 min to 4 h) must remain, or without
- * any span one start ("Dienstag 10 Uhr"), with no other hour it could mean ("8 oder 10 Uhr", or "8 - 13 Uhr", too long for a
- * span); a dotted time only counts on the quarter hour, so "14.10 - 16.12" stays a date range.
+ * Weekday, time and room from an ILIAS group's text without its brackets (`plainText`). It must have exactly one weekday and one
+ * plausible span (07:00–22:00, 30 min to 4 h), or without any span one start ("Dienstag 10 Uhr"), with no other hour it could
+ * mean ("8 oder 10 Uhr", or "8 - 13 Uhr", too long for a span); a dotted time only counts on the quarter hour, so
+ * "14.10 - 16.12" stays a date range.
  * English titles too ("Thursday 2 pm - 4 pm"): the courses held in English name their groups so.
  */
-export function parseGroupSlot(text: string): GroupSlot | null {
-  const plain = text.replace(/\([^()]*\)|\[[^\]]*\]/g, " ").replace(/\s+/g, " ");
+export function parseGroupSlot(plain: string): ReadSlot | null {
   const days = new Set<number>();
+  let firstDay = -1;
   let firstDayEnd = -1;
   for (const [pattern, names] of [
     [LONG_DAY, LONG_DAYS],
@@ -118,26 +135,42 @@ export function parseGroupSlot(text: string): GroupSlot | null {
       if (day === undefined) continue;
       days.add(day);
       const end = (match.index ?? 0) + match[0].length;
-      if (firstDayEnd < 0 || end < firstDayEnd) firstDayEnd = end;
+      if (firstDayEnd >= 0 && end >= firstDayEnd) continue;
+      firstDay = match.index ?? 0;
+      firstDayEnd = end;
     }
   }
   if (days.size !== 1 || firstDayEnd < 0) return null;
 
-  const spans = new Map<string, { start: number; end: number; after: number }>();
+  const spans = new Map<string, { start: number; end: number; time: number; to: number }>();
   for (const match of plain.slice(firstDayEnd).matchAll(SPAN)) {
     const span = spanOf(match);
-    if (span)
-      spans.set(`${span.start}-${span.end}`, { ...span, after: firstDayEnd + (match.index ?? 0) + match[0].length });
+    const time = firstDayEnd + (match.index ?? 0);
+    if (span) spans.set(`${span.start}-${span.end}`, { ...span, time, to: time + match[0].length });
   }
   const weekday = [...days][0] ?? 0;
-  if (!spans.size) return startOnly(weekday, plain.slice(firstDayEnd));
+  if (!spans.size) {
+    const start = startOnly(weekday, plain.slice(firstDayEnd));
+    return start && { slot: start.slot, from: firstDay, time: firstDayEnd + start.from, to: firstDayEnd + start.to };
+  }
   const [span] = [...spans.values()];
   if (spans.size !== 1 || !span) return null;
-  const room = roomIn(plain.slice(span.after));
-  return { weekday, startMinute: span.start, endMinute: span.end, ...(room ? { room } : {}) };
+  const room = roomIn(plain.slice(span.to));
+  const slot = { weekday, startMinute: span.start, endMinute: span.end, ...(room ? { room } : {}) };
+  return { slot, from: firstDay, time: span.time, to: span.to };
 }
 
-function startOnly(weekday: number, text: string): GroupSlot | null {
+/** A text without its brackets: they hold tutors' names, and "Montag" can be a surname. */
+export function plainText(text: string): string {
+  return text
+    .replace(/\([^()]*\)|\[[^\]]*\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function startOnly(weekday: number, whole: string): { slot: GroupSlot; from: number; to: number } | null {
+  // A room's number is no hour ("Raum 10.15"); blanked, so the places stay.
+  const text = whole.replace(ROOM, (room) => " ".repeat(room.length));
   const starts = new Map<number, { from: number; to: number }>();
   for (const match of text.matchAll(START)) {
     const [, h, separator, m = "00", bare, half] = match;
@@ -150,11 +183,9 @@ function startOnly(weekday: number, text: string): GroupSlot | null {
   const [only] = [...starts];
   if (starts.size !== 1 || !only) return null;
   const [startMinute, { from, to }] = only;
-  const before = text.slice(0, from).replace(DATE, " ").replace(ROOM, " ");
-  const after = text.slice(to);
-  if (/\d/.test(before) || SECOND_HOUR.test(after)) return null;
-  const room = roomIn(after);
-  return { weekday, startMinute, ...(room ? { room } : {}) };
+  if (/\d/.test(text.slice(0, from).replace(DATE, " ")) || SECOND_HOUR.test(text.slice(to))) return null;
+  const room = roomIn(whole.slice(to));
+  return { slot: { weekday, startMinute, ...(room ? { room } : {}) }, from, to };
 }
 
 /** A dated session of a group ("2026-10-20, 10:15 - 11:45"), as ILIAS lists it inside the group. */
@@ -252,9 +283,11 @@ function matchAmong(
 function spanOf(match: RegExpMatchArray): { start: number; end: number } | null {
   const [, h1 = "", sep1, m1 = "00", half1, h2 = "", sep2, m2 = "00", half2] = match;
   if ((sep1 === "." && !QUARTERS.includes(m1)) || (sep2 === "." && !QUARTERS.includes(m2))) return null;
-  const end = minuteOf(h2, m2, half2);
+  // Behind the end only "pm" says something: "am" leaves the hour, and is a German word too ("14 - 16 am Beispielplatz").
+  const late = half2 && /^p/i.test(half2) ? half2 : undefined;
+  const end = minuteOf(h2, m2, late);
   // "2 - 4 pm" starts in the afternoon too, "11 - 1 pm" before noon.
-  const alike = minuteOf(h1, m1, half1 ?? half2);
+  const alike = minuteOf(h1, m1, half1 ?? late);
   const start = !half1 && alike !== null && end !== null && alike >= end ? minuteOf(h1, m1, "am") : alike;
   if (start === null || end === null || start < FIRST_START || end > LAST_END) return null;
   return end - start >= 30 && end - start <= 240 ? { start, end } : null;
@@ -272,7 +305,7 @@ function minuteOf(hour: string, minute: string, half: string | undefined): numbe
 }
 
 /** The room a text names after its time: behind a room word, else a number with a letter right there. */
-function roomIn(text: string): string {
+export function roomIn(text: string): string {
   const word = ROOM_WORD.exec(text);
   if (!word) return normaliseNumber(BARE_ROOM.exec(text)?.[1] ?? "");
   const number = ROOM_NUMBER.exec(text.slice(word.index + word[0].length).trimStart());
