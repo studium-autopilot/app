@@ -63,4 +63,19 @@ describe("the biggest file the network may load", () => {
     expect(local()).toHaveLength(1);
     expect(h.store.dump().documents).toHaveLength(3);
   });
+
+  it("holds a big file back when the network changed since the last answer, and goes on with the small ones", async () => {
+    const { h, local } = world();
+    let known = Number.POSITIVE_INFINITY;
+    const asked: number[] = [];
+    const mayLoad = async (bytes: number) => {
+      asked.push(bytes);
+      if (bytes > 10_000_000) known = 10_000_000;
+      return bytes <= known;
+    };
+    const report = await syncDocuments({ ...h, budget: { ms: HOUR }, parallel: 1, fileMaxBytes: () => known, mayLoad });
+    expect(local()).toEqual(["20"]);
+    expect(asked.filter((bytes) => bytes > 10_000_000)).toHaveLength(1);
+    expect(report).toMatchObject({ stop: null, pending: { downloads: 0 } });
+  });
 });
