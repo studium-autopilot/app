@@ -1,9 +1,9 @@
 // The rows of Skia for scripts/licenses.mjs: the library behind @shopify/react-native-skia, prebuilt for iPhone, iPad and Android
-// (the packages react-native-skia-*) and as WebAssembly in the Windows app (canvaskit-wasm), and the parts built into it. Parts
-// the list has already (FreeType, libjpeg-turbo, zlib) aren't here. Versions are those Skia's DEPS pins at this milestone: check
-// them when react-native-skia-* changes its version. `text`: a path on GitHub, `file`: one in this repo.
+// (the packages react-native-skia-*), and the parts built into it. Parts the list has already (FreeType, libjpeg-turbo, zlib)
+// aren't here. Versions are those Skia's DEPS pins at this milestone: check them when react-native-skia-* changes its version.
+// `text`: a path on GitHub, `file`: one in this repo.
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 const MILESTONE = "chrome/m154";
 /** The Apache licence names no copyright holder: Wuffs's copy is Piex's text too, which has no repository on GitHub. */
@@ -18,6 +18,7 @@ const SKIA = [
     license: "LicenseRef-Adobe-DNG-SDK",
     file: "scripts/licenses/dng-sdk.txt",
   },
+  { name: "cpu-features", version: "", license: "BSD-2-Clause", file: "scripts/licenses/cpu-features.txt" },
   {
     name: "Expat",
     version: "",
@@ -53,7 +54,7 @@ const SKIA = [
   { name: "Wuffs", version: "", license: "Apache-2.0", text: APACHE },
 ];
 
-/** Skia and its parts, in both phone apps' libraries and in the Windows app's; `textFor` as in scripts/licenses.mjs. */
+/** Skia and its parts, in both phone apps' libraries; `textFor` as in scripts/licenses.mjs. */
 export async function skiaEntries(root, textFor) {
   const entries = [];
   for (const { name, version, license, text, file } of SKIA) {
@@ -62,11 +63,4 @@ export async function skiaEntries(root, textFor) {
     entries.push({ name, version, license, text: found });
   }
   return entries;
-}
-
-/** The npm package with Skia as WebAssembly, which only the Windows app ships. */
-export function canvasKitEntry(require) {
-  const dir = dirname(require.resolve("canvaskit-wasm/package.json"));
-  const { name, version, license } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-  return { name, version, license, text: readFileSync(join(dir, "LICENSE"), "utf8") };
 }
