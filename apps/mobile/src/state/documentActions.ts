@@ -20,6 +20,8 @@ export interface DocumentActionDeps {
   runtime(): Promise<Runtime>;
   downloads: Set<Promise<unknown>>;
   waitUntilIdle(): Promise<void>;
+  /** Resolves once no sign-in or sign-out runs: what an opened folder's sync writes after a sign-out would stay on the device. */
+  accountSettled(): Promise<void>;
   /** "Datei hinzufügen" has the files to itself while it runs. */
   addingDone(): Promise<unknown>;
   holdAdding(run: Promise<unknown>): void;
@@ -45,11 +47,12 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
     }),
     visitFolders: async (folders) => {
       const r = await deps.runtime();
+      await deps.addingDone();
+      await deps.accountSettled();
       // The demo's documents change by its script alone, and a network found closed is asked by the refreshes, which wait longer.
       const closed = r.uni.refresh.problem === "vpn-required" || r.uni.refresh.problem === "offline";
       const access = r.device.demo || closed ? null : accessOf(r, "background");
       if (!access) return;
-      await deps.addingDone();
       const running = visitFolders(r, access.client, folders).catch((error: unknown) => {
         r.deps.onError?.(error, "documents");
         return false;

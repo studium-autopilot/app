@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { searchDocuments, updateSearchIndex } from "./search";
-import { syncDocuments } from "./sync";
 import {
   B110_FOLDER,
   createHarness,
@@ -68,23 +67,19 @@ describe("searchDocuments", () => {
 });
 
 describe("updateSearchIndex", () => {
-  it("ends when a PDF has no path: its folder moved into one it held (bug: pending for good, and the app's loop with it)", async () => {
+  it("ends when a PDF has no path, as its folders hold each other (bug: pending for good, and the app's loop with it)", async () => {
     const h = createHarness();
     const folder = (ref: string, title: string): PageItem => ({ ref, type: "fold", title });
-    oneCourse(h, [folder("30", "Semester")]);
-    serve(h, "30", "fold", [folder("20", "Folien")]);
+    oneCourse(h, [folder("20", "Folien")]);
     serve(h, "20", "fold", [folder("21", "Kapitel")]);
     serve(h, "21", "fold", [file("1001", "Skript")]);
     h.ilias.files.set("1001", pdf("Grenzkosten"));
     // As in the background, where files load but none is read for the search.
     await h.sync();
-    // The teacher puts "Kapitel" in the place of "Folien" and "Folien" into it; the student opens "Kapitel" before the folder above
-    // both is due again.
-    serve(h, "30", "fold", [folder("21", "Kapitel")]);
-    serve(h, "21", "fold", [file("1001", "Skript"), folder("20", "Folien")]);
-    serve(h, "20", "fold", []);
-    h.clock.advance(30 * 60_000);
-    await syncDocuments({ ...h, budget: { ms: 600_000 }, attention: { opened: new Set(["21"]), today: new Set() } });
+    // As versions before `settleCircles` stored it; the next sync opens it, and until then the search runs.
+    const moved = (await loadTree(h.store)).containers.get("20");
+    if (!moved) throw new Error("fixture: no folder");
+    await h.store.putContainer({ ...moved, parentId: "21" });
     const tree = await loadTree(h.store);
     expect(tree.documents.get("1001")?.sha256).toEqual(expect.any(String));
     expect(documentPath(tree, "1001")).toBeNull();
