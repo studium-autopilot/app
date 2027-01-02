@@ -190,6 +190,14 @@ export function poLabel(family: ProgrammeFamily, programme: Programme): string {
   return familyNames(family).length > 1 ? `${programme.po.name} (${programme.name})` : programme.po.name;
 }
 
+/** Under the Prüfungsordnung row: until when its student may ask for the next PO, else what the PO decides. */
+export function poDetail(po: PoValidity | undefined, today: IsoDate): string {
+  const change = po?.changeBy;
+  return change && today <= change.date
+    ? `Wechsel in die ${change.to} auf Antrag bis ${fullDate(change.date)}`
+    : "Nach ihr zählen Module, ECTS und Note";
+}
+
 /** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027"; null where the app knows neither. */
 export function poMeta(po: PoValidity): string | null {
   const line = joinParts(po.from ? `seit ${po.from}` : null, po.until ? `gilt bis ${fullDate(po.until)}` : null);
