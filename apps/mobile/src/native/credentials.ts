@@ -37,10 +37,11 @@ export function createCredentials(store: SecretStore): Credentials {
   return {
     userName: () => store.get(USER_NAME),
     async password(userName) {
-      // The name last: `save` writes it first and `clear` deletes it first, so a password just stored is never taken for the
-      // account's before it.
+      // The name before and after: while another account is stored, the password read in between may be either one's.
+      const isStored = async () => (await store.get(USER_NAME))?.trim() === userName.trim();
+      if (!(await isStored())) return null;
       const password = await store.get(PASSWORD);
-      return (await store.get(USER_NAME))?.trim() === userName.trim() ? password : null;
+      return (await isStored()) ? password : null;
     },
     async save(userName, password) {
       // Another account's password goes first: an app that ends between the two writes must not find it under the new name.

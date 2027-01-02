@@ -26,20 +26,35 @@ describe("the stored password", () => {
     expect(await credentials.password("")).toBeNull();
   });
 
-  it("is never the next account's while that one is stored, wherever the read falls", async () => {
-    for (let after = 0; after < 8; after++) {
-      const store = await storedBefore();
-      const credentials = createCredentials({
-        ...store,
-        // Each read and write takes a turn, so the two below mix differently with each round.
-        get: async (key) => (await Promise.resolve(), store.get(key)),
-      });
-      const saving = credentials.save("zxabc02", "second");
-      for (let turn = 0; turn < after; turn++) await Promise.resolve();
-      expect(["first", null], `after ${after} turns`).toContain(await credentials.password("zxabc01"));
-      await saving;
-      expect(await credentials.password("zxabc02")).toBe("second");
-    }
+  it("is never another account's while that one is stored, wherever the two meet", async () => {
+    // The read stops before one of its steps and the other account is stored meanwhile; and the other way round.
+    for (const stopped of ["read", "save"] as const)
+      for (let step = 0; step < 4; step++)
+        for (const [name, own] of [
+          ["zxabc01", "first"],
+          ["zxabc02", "second"],
+        ] as const) {
+          const store = await storedBefore();
+          let steps = 0;
+          let meanwhile = async () => {};
+          const stopping = async () => void (steps++ === step && (await meanwhile()));
+          const halting: SecretStore = {
+            get: async (key) => (await stopping(), store.get(key)),
+            set: async (key, value) => (await stopping(), store.set(key, value)),
+            delete: async (key) => (await stopping(), store.delete(key)),
+          };
+          const [slow, quick] = [createCredentials(halting), createCredentials(store)];
+          let read: string | null = null;
+          if (stopped === "read") {
+            meanwhile = () => quick.save("zxabc02", "second");
+            read = await slow.password(name);
+          } else {
+            meanwhile = async () => void (read = await quick.password(name));
+            await slow.save("zxabc02", "second");
+          }
+          expect([own, null], `${stopped} stopped at step ${step}, asked for ${name}`).toContain(read);
+          if (steps > step) expect(await quick.password("zxabc02")).toBe("second");
+        }
   });
 
   it("is not the account's before, when the app ends while another one is stored", async () => {

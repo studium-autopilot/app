@@ -165,11 +165,15 @@ export function rendererSecrets(vault: Vault, placeholder: string, onPasswordSav
   };
 }
 
-/** The stored login, or null without one. The name is read last, as it is written first: never the new password with the old name. */
+/**
+ * The stored login, or null without one. The name is read before and after the password: while another account is stored, the
+ * password read in between may be either one's.
+ */
 export async function storedLogin(vault: Vault): Promise<StoredLogin | null> {
-  const password = await vault.get(PASSWORD_KEY);
   const username = await vault.get(USERNAME_KEY);
-  return username && password ? { username, password } : null;
+  const password = await vault.get(PASSWORD_KEY);
+  const unchanged = (await vault.get(USERNAME_KEY)) === username;
+  return username && password && unchanged ? { username, password } : null;
 }
 
 /** The stored password for this user name; null when it was stored with another, or none is stored. */
