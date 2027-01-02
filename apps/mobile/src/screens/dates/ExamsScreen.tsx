@@ -1,5 +1,5 @@
 import {
-  oralExamWeeks,
+  stateExamApplications,
   moduleProcedureOf,
   moduleScale,
   stateOf,
@@ -42,7 +42,7 @@ import { examsModel, listsExam } from "./datesModel";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
-import { ExamRow, examTitle, withOralWeeks } from "./ExamRow";
+import { applicationAction, applyDay, ExamRow, examTitle, withStateDates } from "./ExamRow";
 import { ExamRulesCard } from "./ExamRulesCard";
 import { ExamSeasonCard } from "./ExamSeasonCard";
 import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
@@ -55,7 +55,7 @@ import { withdrawDay } from "./withdrawal";
 /**
  * Prüfungen: the exam season as a timeline under what it asks next (registration windows, exam periods, exams, today), while a
  * registration window is coming up or open its checklist under it (`RegistrationBlock`), the season's dated decisions ("Fristen"),
- * the exams and interim tests outside the periods under "Demnächst", then a card per exam period with its days, pins and exam rows, the modules still
+ * the exams and interim tests outside the periods with the state exams' applications under "Demnächst", then a card per exam period with its days, pins and exam rows, the modules still
  * without a date, and this semester's written exams. Each exam row says registration, attempt and how ready the student is, the last day to
  * withdraw and a failed module's retake semester; each period what to do when ill, the past exams when the inspection comes,
  * a row to the Prüfungsamt and the lecture halls on Kontakte & Orte (Obsidian's "Klausurräume → Kontakte & Links"), and the folded
@@ -97,6 +97,7 @@ export function ExamsScreen() {
     overview.periods.some(
       (p) => p.period.sitting === "main" && almaRegisteredIn(code, p.period, enrollments, study.catalog),
     );
+  const applications = stateExamApplications(study, today);
   const registeredNow = (exam: Exam) =>
     exam.moduleStatus === "registered" ||
     almaOf(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)?.kind === "registered";
@@ -132,6 +133,7 @@ export function ExamsScreen() {
         procedure?.retake.maxAttempts,
       ),
       inResitGroup: period?.sitting === "resit",
+      applyBy: applyDay(exam, overview, applications),
       withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
       retakeBy:
         (!exam.interimTest &&
@@ -172,15 +174,14 @@ export function ExamsScreen() {
   };
   const semesterList = [...new Set(overview.periods.map((p) => p.period.semester))];
 
-  const nothing = !season && overview.dateToFollow.length === 0 && model.past.length === 0;
+  const nothing = !season && applications.length === 0 && overview.dateToFollow.length === 0 && model.past.length === 0;
   const outside = group(overview.outsidePeriods, null);
-  const orals = oralExamWeeks(study, today);
-  const before =
-    overview.outsidePeriods.length || orals.length ? (
-      <RowGroup key="outside" label="Demnächst" accessory={orals.length ? undefined : outside.header}>
-        {withOralWeeks(outside.rows, outside.views, orals, today)}
-      </RowGroup>
-    ) : null;
+  const coming = withStateDates(outside.rows, outside.views, study, today);
+  const before = coming.length ? (
+    <RowGroup label="Demnächst" accessory={coming.length > outside.rows.length ? undefined : outside.header}>
+      {coming}
+    </RowGroup>
+  ) : null;
   // Every shown period has its card, also one without exams of the student's (its days and registration window, as Obsidian).
   const periods = overview.periods.map((entry) => {
     const rows = group(entry.exams, entry.period);
@@ -244,7 +245,8 @@ export function ExamsScreen() {
   // period counts every module it lists, the ones still without a date too, by the window they register in.
   const next = checklist && nextRegistration(checklist);
   const action = season
-    ? seasonAction(
+    ? (applicationAction(applications, season.next, today) ??
+      seasonAction(
         overview.periods.map((entry) => ({
           period: entry.period,
           registration: (checklist?.entry === entry && next?.window) || entry.registration,
@@ -258,7 +260,7 @@ export function ExamsScreen() {
         season.next,
         (exam) => examLabel(study.catalog, exam),
         today,
-      )
+      ))
     : null;
   const semesters = joinParts(...semesterList);
   const deadlines = decisionDeadlines({

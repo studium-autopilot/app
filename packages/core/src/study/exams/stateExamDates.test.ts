@@ -13,7 +13,7 @@ import { examOverview } from "../view/examOverview";
 import { examFrom } from "./exams";
 import { isRelevantEvent } from "./relevance";
 import { remindsStudent, writesExam } from "./reminders";
-import { oralExamWeeks, stateExamEvents } from "./stateExamDates";
+import { oralExamWeeks, stateExamApplications, stateExamEvents } from "./stateExamDates";
 
 const study = (programme: string, studyStart: string, modules: ModuleState[] = []) => {
   const catalog = bundledCatalog(programme);
@@ -37,6 +37,18 @@ describe("state exam dates", () => {
       "2027-03-17 M1 schriftlich, 2. Tag",
       "2027-03-22 M1 mündlich-praktisch (Zeitraum)",
     ]);
+  });
+
+  it("ask for the next application until it is ticked or the student is registered, not for one years ahead", () => {
+    const open = (modules: ModuleState[] = [], done: string[] = []) => {
+      const data = medicine("SS 2025", modules);
+      const eventStates = done.map((eventId) => ({ eventId, done: true, hidden: false, updatedAt: 0 }));
+      const events = stateExamEvents(data, "2027-01-04");
+      return stateExamApplications({ ...data, events, eventStates }, "2027-01-04");
+    };
+    expect(open().map((event) => `${event.start} ${event.title}`)).toEqual(["2027-01-10 Antrag auf Zulassung: M1"]);
+    expect(open([], [open()[0]?.id ?? ""])).toEqual([]);
+    expect(open([{ code: "HM-M1", status: "registered" }])).toEqual([]);
   });
 
   it("keep the M2's days once April has begun, though they lie in the next semester", () => {

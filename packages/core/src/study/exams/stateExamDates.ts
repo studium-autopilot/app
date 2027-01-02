@@ -6,10 +6,11 @@
  */
 import bundled from "../../../data/state-exam-dates.json";
 import type { EventCategory, StudyEvent } from "../../events/types";
-import type { IsoDate } from "../../time/isoDate";
+import { addDays, type IsoDate } from "../../time/isoDate";
 import type { StudyData } from "../data";
 import { isDone, stateOf } from "../plan/status";
 import { stateExams } from "../rules/stateExams";
+import { deadlines } from "./deadlines";
 import { visibleEvents, type EventData } from "./relevance";
 import { placement, trackRules } from "../rules/track";
 import { semesterOfDate, type SemesterName } from "../semester/semesterName";
@@ -43,6 +44,9 @@ interface ExamDates {
 const DATES: Readonly<Record<string, readonly ExamDates[] | undefined>> = bundled.programmes;
 
 const ID = "central:stateexam-";
+const APPLICATION = "-antrag-";
+/** As long as it is from one sitting to the next. */
+const HALF_A_YEAR = 183;
 
 /** One of these dates, whose source is the office that sets it and not the university. */
 export const isStateExamDate = (event: Pick<StudyEvent, "id">): boolean => event.id.startsWith(ID);
@@ -63,6 +67,23 @@ export function oralExamWeeks(data: EventData, today: IsoDate): StudyEvent[] {
       event.end >= today &&
       !isPassed(data, event.moduleCode),
   );
+}
+
+/**
+ * The state exams the student still has to apply for, the nearest first: each as the event of its application's last day. One the
+ * student ticked, or whose exam they say they are registered for, isn't among them, nor one years ahead of an exam without days.
+ */
+export function stateExamApplications(data: EventData, today: IsoDate): StudyEvent[] {
+  const printed = visibleEvents(data, today).filter((event) => isStateExamDate(event) && event.category === "exam");
+  const near = addDays(today, HALF_A_YEAR);
+  return deadlines(data, today)
+    .map(({ event }) => event)
+    .filter((event) => isStateExamDate(event) && event.id.includes(APPLICATION))
+    .filter(
+      (event) =>
+        event.start <= near ||
+        printed.some((exam) => exam.moduleCode === event.moduleCode && exam.semester === event.semester),
+    );
 }
 
 const isPassed = ({ modules }: Pick<EventData, "modules">, code: string | undefined): boolean => {
@@ -121,7 +142,7 @@ export function stateExamEvents(data: StateExamData, today: IsoDate): StudyEvent
       ...(application && applyBy !== undefined
         ? [
             event(semesterOfDate(applyBy), {
-              id: `${module.toLowerCase()}-antrag-${applyBy}`,
+              id: `${module.toLowerCase()}${APPLICATION}${applyBy}`,
               title: application.title,
               category: "deadline",
               start: applyBy,

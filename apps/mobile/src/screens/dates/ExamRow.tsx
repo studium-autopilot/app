@@ -1,9 +1,13 @@
 import {
   isStateExamDate,
+  oralExamWeeks,
+  stateExamApplications,
   type Exam,
+  type ExamOverview,
   type IsoDate,
   type ProgrammeCatalog,
   type SemesterName,
+  type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
@@ -64,6 +68,8 @@ export interface ExamRowProps {
   grade: string | undefined;
   /** The row stands in the Nachholtermin's card: only an exam of the other sitting names its sitting. */
   inResitGroup: boolean;
+  /** The last day to apply for a state exam the student hasn't applied for yet (`applyDay`). */
+  applyBy?: IsoDate | null;
   /** The last day to withdraw without a reason, while it is still ahead. */
   withdrawBy: IsoDate | null;
   /** A failed module's latest semester for the retake. */
@@ -85,7 +91,7 @@ export interface ExamRowPlace {
  * One exam as a dense row (about 48 pt), led by its day in the kind's colour (exam, interim test in the teaching colour). The
  * states as coloured words first: result or registration ("noch anmelden" while a window the card doesn't name is open, amber in
  * its last week), attempt, "geschätzt", the study plan's state; then distance · time · room · sitting where it differs from the
- * card · that window ("Anmeldung bis Mo 18.01.", "ab …", "vorbei") · the last day
+ * card · that window ("Anmeldung bis Mo 18.01.", "ab …", "vorbei"; a state exam's "Antrag bis So 10.01.") · the last day
  * to withdraw · a failed module's latest retake semester · share understood · cards due. Passed: the grade on the right. A tap
  * opens the details under it (the exam has no page of its own, Philip, 16.12.); closed and written without a result, the
  * module's status (`examRowView`).
@@ -101,6 +107,7 @@ export function ExamRow({
   result,
   grade: mark,
   inResitGroup,
+  applyBy,
   withdrawBy,
   retakeBy,
   focus,
@@ -131,6 +138,9 @@ export function ExamRow({
     ...pills,
     ...[guessState(exam)].filter((state) => state !== null),
     ...(toRegister ? [{ label: "noch anmelden", tone: windowSoon ? ("warn" as const) : ("neutral" as const) }] : []),
+    ...(applyBy
+      ? [{ label: "noch beantragen", tone: endsSoon(applyBy, today) ? ("warn" as const) : ("neutral" as const) }]
+      : []),
     ...(ready?.status ? [{ label: PLAN_STATUS_LABEL[ready.status], tone: PLAN_STATUS_TONE[ready.status] }] : []),
   ];
   const meta = joinParts(
@@ -140,6 +150,7 @@ export function ExamRow({
     examPlace(exam.event.place),
     sitting,
     windowText,
+    applyBy ? `Antrag bis ${shortDate(applyBy, today)}` : null,
     withdrawBy ? withdrawText(withdrawBy, today) : null,
     retakeBy ? `Wiederholung spätestens im ${semesterShort(retakeBy)}` : null,
     ready && ready.understood !== null ? `${percent(ready.understood)} verstanden` : null,
@@ -189,18 +200,63 @@ function OralWeeksRow({ event, today }: { event: StudyEvent; today: IsoDate }) {
   );
 }
 
-/** The exams' rows with the oral weeks (`oralExamWeeks`) among them, by day. */
-export function withOralWeeks(
+/** The last day to apply for a state exam, led by it in the deadline's colour; its page says where the application goes. */
+function ApplicationRow({ event, today }: { event: StudyEvent; today: IsoDate }) {
+  const kindColour = useKindColour();
+  const soon = endsSoon(event.start, today);
+  return (
+    <DenseRow
+      title={eventTitle(event)}
+      date={{ date: event.start, color: kindColour("deadline") }}
+      states={soon ? [{ label: distance(event.start, today), tone: "warn" }] : []}
+      meta={soon ? "" : distance(event.start, today)}
+      end={{ kind: "chevron" }}
+      onPress={() => router.push(eventHref(event.id))}
+    />
+  );
+}
+
+/**
+ * The last day to apply for the state exam this exam opens: on its first paper only, and only by the application for the same
+ * sitting. Past the day for this one, the next application is for a later exam.
+ */
+export function applyDay(
+  exam: Exam,
+  { outsidePeriods, periods }: Pick<ExamOverview, "outsidePeriods" | "periods">,
+  applications: readonly StudyEvent[],
+): IsoDate | null {
+  const same = (event: StudyEvent) =>
+    event.moduleCode === exam.moduleCode && event.semester !== undefined && event.semester === exam.event.semester;
+  const first = [...outsidePeriods, ...periods.flatMap((p) => p.exams)].find((other) => same(other.event));
+  return (first === exam && applications.find(same)?.start) || null;
+}
+
+/** What the season asks next where it is a state exam's application: due before the next exam, it comes first. */
+export function applicationAction(
+  [due]: readonly StudyEvent[],
+  next: Exam | null,
+  today: IsoDate,
+): { text: string; warn: boolean } | null {
+  if (!due || (next && next.date <= due.start)) return null;
+  return { text: `${eventTitle(due)} ${distance(due.start, today)}`, warn: endsSoon(due.start, today) };
+}
+
+/** The exams' rows with the state exams' oral weeks (`oralExamWeeks`) and applications (`stateExamApplications`) among them, by day. */
+export function withStateDates(
   rows: readonly { exam: Exam }[],
   views: readonly ReactNode[],
-  weeks: readonly StudyEvent[],
+  study: StudyData,
   today: IsoDate,
 ): ReactNode[] {
   return [
     ...rows.map(({ exam }, i) => ({ date: exam.date, view: views[i] })),
-    ...weeks.map((event) => ({
+    ...oralExamWeeks(study, today).map((event) => ({
       date: event.start,
       view: <OralWeeksRow key={event.id} event={event} today={today} />,
+    })),
+    ...stateExamApplications(study, today).map((event) => ({
+      date: event.start,
+      view: <ApplicationRow key={event.id} event={event} today={today} />,
     })),
   ]
     .sort((a, b) => a.date.localeCompare(b.date))

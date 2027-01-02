@@ -141,7 +141,7 @@ export {
 } from "./rules/gradeScale";
 export type { PartGrade } from "./rules/gradeParts";
 export { stateExams, type StateExamStatus } from "./rules/stateExams";
-export { isStateExamDate, oralExamWeeks, stateExamEvents } from "./exams/stateExamDates";
+export { isStateExamDate, oralExamWeeks, stateExamApplications, stateExamEvents } from "./exams/stateExamDates";
 export { planCheck, type BlockPlan, type PlanCheck } from "./rules/plan";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";
 
