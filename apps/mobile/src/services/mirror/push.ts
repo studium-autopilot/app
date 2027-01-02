@@ -235,7 +235,11 @@ async function contact(
   }
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
-  const head = (sha: string) => http({ method: "HEAD", path: `blobs/${sha}`, signal });
+  let { falseSizes } = m;
+  const head = async (sha: string) => {
+    const answer = await http({ method: "HEAD", path: `blobs/${sha}`, signal });
+    return answer && falseSizes ? { ...answer, size: undefined } : answer;
+  };
   const asked = await askForBlobs({
     entries,
     server,
@@ -247,7 +251,7 @@ async function contact(
     over,
   });
   if (asked.problem) return stop(asked.problem, { contactAt, known: [...known] });
-  const { gone } = asked;
+  const { gone, odd } = asked;
   const current: MirrorEntry[] = [...entries];
   let { unnamed, mine } = underNewIds(m, replaced);
   const keep = () => keepOnServer({ entries: current, server, unnamed, deleted, replaced, known, gone, mine });
@@ -293,10 +297,17 @@ async function contact(
     if (problem) return stop(problem, { contactAt, known: [...known] });
     known.add(blob.entry.sha256);
     gone.delete(blob.entry.sha256);
+    // It went up again for its size. Still another one, now that the server took it whole: its sizes are no reason to send
+    // anything, or this file would go up at every push.
+    if (odd.has(blob.entry.sha256) && !falseSizes) {
+      const size = (await head(blob.entry.sha256))?.size;
+      falseSizes = size !== undefined && size !== blob.bytes.length;
+    }
     // The status line counts along ("Kopiert … · 12 von 46 Unterlagen").
     const { files, pending } = keep();
     await write({
       known: [...known],
+      falseSizes,
       contactAt: rt.deps.clock.now(),
       files: files.length,
       total: files.length + pending,

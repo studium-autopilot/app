@@ -45,6 +45,8 @@ export async function copied({ inCloud = false } = {}) {
     cutsUpload: null as "lost" | "late" | null,
     /** HEAD answers without a size. */
     tellsNoSize: false,
+    /** HEAD answers with another size than the file has. */
+    tellsFalseSizes: false,
     /** Files iCloud only shows a placeholder of. */
     placeholder: null as string | null,
   };
@@ -87,6 +89,8 @@ export async function copied({ inCloud = false } = {}) {
           if (request === "PUT blob") state.onUpload?.();
           const answer = await server.fetch(url, init);
           if (state.tellsNoSize && init.method === "HEAD") return { ...answer, headers: { get: () => null } };
+          if (state.tellsFalseSizes && init.method === "HEAD" && answer.status === 200)
+            return { ...answer, headers: { get: (name) => (name === "content-length" ? "100000" : null) } };
           if (state.cutsUpload && request === "PUT blob") {
             if (state.cutsUpload === "late") state.now += HOUR;
             state.cutsUpload = null;

@@ -40,6 +40,11 @@ export interface MirrorValues {
   unnamed: readonly MirrorUnnamed[];
   /** What the manifest last sent names: should it be cut off on its way, nothing else knows the files only the server has. */
   named: readonly ManifestFile[];
+  /**
+   * The server tells other sizes than its files have: it took one whole and then named another size for it. What it tells counts
+   * for nothing from then on, as if it told none.
+   */
+  falseSizes: boolean;
   /** The annotated files this device put there (`mirrorKeep.ts`), from the folder `place` only. */
   mine: MirrorMine;
   /** The folder `mine` is about (`placeOf`): in another one, the same download's file holds other notes. */
@@ -74,6 +79,7 @@ export const NO_MIRROR: MirrorValues = {
   drops: [],
   unnamed: [],
   named: [],
+  falseSizes: false,
   mine: {},
   place: null,
   hashes: {},
@@ -95,6 +101,7 @@ export const FRESH_SERVER: Pick<
   | "drops"
   | "unnamed"
   | "named"
+  | "falseSizes"
   | "mine"
   | "files"
   | "completeAt"
@@ -108,6 +115,7 @@ export const FRESH_SERVER: Pick<
   drops: [],
   unnamed: [],
   named: [],
+  falseSizes: false,
   mine: {},
   files: 0,
   completeAt: null,

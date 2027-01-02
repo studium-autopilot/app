@@ -30,7 +30,10 @@ interface BlobQuestion {
   over(): boolean;
 }
 
-/** Asks for every blob not in `known`, and for those of `again`. In `gone`: what isn't there, or only as a part nothing can complete. */
+/**
+ * Asks for every blob not in `known`, and for those of `again`. In `gone`: what isn't there, or only as a part nothing can
+ * complete. In `odd`: what is there with another size than it has.
+ */
 export async function askForBlobs({
   entries,
   server,
@@ -40,8 +43,9 @@ export async function askForBlobs({
   again,
   head,
   over,
-}: BlobQuestion): Promise<{ gone: Set<string>; problem: AnswerProblem | null }> {
+}: BlobQuestion): Promise<{ gone: Set<string>; odd: Set<string>; problem: AnswerProblem | null }> {
   const gone = new Set<string>();
+  const odd = new Set<string>();
   // One that is there, but not whole, or nothing says that it is, is neither known, so it goes up again and replaces nothing, nor gone.
   const asked = new Set<string>();
   const here = new Set(entries.map((entry) => entry.sha256));
@@ -53,7 +57,7 @@ export async function askForBlobs({
     const answer = await head(sha);
     if (answer === null && over()) break;
     const problem = problemOf(answer, [200, 404]);
-    if (problem) return { gone, problem };
+    if (problem) return { gone, odd, problem };
     asked.add(sha);
     // Some servers keep what arrived of an upload that was cut off (rclone). One that names no size is taken at its word only for
     // what it confirmed before: what a manifest names, or an upload of a push that ended before its manifest.
@@ -64,6 +68,7 @@ export async function askForBlobs({
       continue;
     }
     known.delete(sha);
+    if (answer?.status === 200 && answer.size !== undefined) odd.add(sha);
     if (answer?.status !== 200) gone.add(sha);
     // No list names it, and this device has the file with other content or not at all: nothing can complete a part. Without a
     // size it may be the whole one, which counts only while the file is out of reach.
@@ -74,5 +79,5 @@ export async function askForBlobs({
     )
       gone.add(sha);
   }
-  return { gone, problem: null };
+  return { gone, odd, problem: null };
 }

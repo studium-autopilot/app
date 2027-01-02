@@ -207,3 +207,59 @@ it("names notes only the server has again when its list is gone", async () => {
   expect(held(server, notes)).toBe("the student's notes");
   expect(named(server)).toContain(notes);
 });
+
+describe("a server that tells false sizes", () => {
+  it("gets no file again and again while an old version waits to be deleted (bug: all with notes, at every refresh)", async () => {
+    const { env, store, state, server, documents, notes } = await copied();
+    // Notes only the server has: nothing on this device can show that they are whole.
+    await until(() => renameSync(documents, join(env.root, "Documents-out")));
+    mkdirSync(documents);
+    state.folder = "B";
+    await refreshed(store, state);
+    await refreshed(store, state);
+    const [one = "", two = ""] = pdfs(documents).sort().slice(1);
+    for (const file of [one, two]) writeFileSync(file, `notes in ${basename(file)}`);
+    await refreshed(store, state);
+    Object.assign(state, { tellsFalseSizes: true, refusesDelete: true });
+    writeFileSync(one, MORE);
+    await refreshed(store, state);
+    state.refusesDelete = false;
+    for (let i = 0; i < 4; i++) await refreshed(store, state);
+    expect(onServer(server).blobs).not.toContain(shaOf(`notes in ${basename(one)}`));
+    expect(held(server, notes)).toBe("the student's notes");
+    const asked = server.requests.length;
+    await refreshed(store, state);
+    expect(server.requests.slice(asked)).toEqual([]);
+  });
+
+  it("still gets an upload again that broke off", async () => {
+    const { store, state, server, documents, annotated, notes } = await copied();
+    state.tellsFalseSizes = true;
+    // Every blob is asked for, goes up again for its size, and the server is known for what it tells.
+    server.files.set("studium-autopilot/manifest.json", new TextEncoder().encode("{"));
+    writeFileSync(pdfs(documents).sort()[1] ?? "", "other notes");
+    for (let i = 0; i < 2; i++) await refreshed(store, state);
+    expect(store.getSnapshot().mirror.problem).toBeNull();
+    state.cutsUpload = "lost";
+    writeFileSync(annotated, MORE);
+    await refreshed(store, state);
+    expect(onServer(server).blobs).toContain(notes);
+    await refreshed(store, state);
+    expect(held(server, shaOf(MORE))).toBe(MORE);
+    expect(onServer(server).blobs).not.toContain(notes);
+  });
+});
+
+it("forgets a copy with notes the student deleted on the server together with the list", async () => {
+  const { store, state, server, documents, annotated, notes, before } = await copied();
+  const other = pdfs(documents).sort()[1] ?? "";
+  rmSync(annotated);
+  await refreshed(store, state);
+  expect(named(server)).toContain(notes);
+  server.files.delete(`studium-autopilot/blobs/${notes}`);
+  server.files.delete("studium-autopilot/manifest.json");
+  writeFileSync(other, "other notes");
+  await refreshed(store, state);
+  expect(named(server)).not.toContain(notes);
+  expect(named(server).length).toBe((before.manifest?.files.length ?? 0) - 1);
+});
