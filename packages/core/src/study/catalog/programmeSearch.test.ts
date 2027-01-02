@@ -125,6 +125,10 @@ describe("searchProgrammes", () => {
       expect(names(query)).toContain("B.Sc. Economics and Business Administration");
       expect(names(query).at(-1)).toMatch(/Lehramt .* Wirtschaftswissenschaft$/);
     }
+    expect(names("health promotion")).toEqual(["B.Sc. Sportwissenschaft mit dem Profil Gesundheitsförderung"]);
+    // The Profil's name until the PO 2018, which its older students still use.
+    expect(names("Sportpublizistik")).toEqual(["B.Sc. Sportwissenschaft mit dem Profil Medien und Kommunikation"]);
+    expect(names("sports science")).toContain("B.Sc. Sportwissenschaft mit dem Profil Coaching im Sport");
     // The subject as a whole word only: Schulpsychologie is none.
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });
