@@ -13,6 +13,6 @@ while ($true) {
   $i++; Clear-Desk; foreach ($try in 1..3) { if (Seen) { break }; Keys 0x5B, 0x57; Start-Sleep 5 }; Note "open $i, seen: $(Seen)"; Shot "drive-$i"
   foreach ($k in 1..6) { if (Test-Path C:\net\hold) { break }; Wheel 190 700 -6; Start-Sleep 12; Wheel 190 700 20; Start-Sleep 12 }
   if (Test-Path C:\net\ours) { $f = (Get-AppxPackage Probe.Real).PackageFamilyName; Invoke-CommandInDesktopPackage -PackageFamilyName $f -AppId App -Command C:\real\app\app.exe -Args "write C:\net\words-$($i % 2).json"; Start-Sleep 70
-    if (-not (Test-Path C:\net\hold)) { Note "tap $(Press 'Termin öffnen|Quarzlibelle' (Board))"; Start-Sleep 5; Shot "drive-$i-tapped" } }
+    if (-not (Test-Path C:\net\hold)) { if (-not (Seen)) { Keys 0x5B, 0x57; Start-Sleep 5 }; Wheel 190 700 30; $at = @(770, 400, 1100)[$i % 3]; Note "tap at $at, seen: $(Seen)"; Click 190 $at; Start-Sleep 5; Note "app: $((Get-Content C:\ProgramData\sa-probe\app.log -Tail 1).Substring(0, 60))"; Shot "drive-$i-tapped" } }
   if (Test-Path C:\net\hold) { continue }
   Note "before closing, seen: $(Seen)"; if (Seen) { Keys 0x5B, 0x57 }; Note "closed $i"; Connections; Start-Sleep 25 }
