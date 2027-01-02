@@ -113,8 +113,15 @@ describe("courseGroups and withMyGroups", () => {
     const [x100] = courseGroups(CENTRAL, NO_ALMA, [guess], new Map(), SEMESTER);
     expect(x100).toMatchObject({ mine: null, candidates: ["central:x100-t5"] });
     const gone = { ...ilias("Gruppe 3", "Y200"), description: "Wir treffen uns donnerstags 10 - 12 Uhr." };
-    const [, y200] = courseGroups(CENTRAL, NO_ALMA, [gone], new Map(), SEMESTER);
-    expect(y200).toMatchObject({ mine: null, candidates: [] });
+    const second = series("central:y200-u4", "exercise", { moduleCode: "Y200", group: "4", cancelled: true });
+    const twice: Timetable = {
+      series: [...CENTRAL.series, second],
+      sessions: [...CENTRAL.sessions, session(second.id, "2026-10-22", 615, 705, { status: "cancelled" })],
+    };
+    for (const central of [CENTRAL, twice]) {
+      const [, y200] = courseGroups(central, NO_ALMA, [gone], new Map(), SEMESTER);
+      expect(y200).toMatchObject({ mine: null, candidates: [] });
+    }
   });
 
   it("doesn't take an earlier semester's sessions for this one's", () => {

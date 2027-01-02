@@ -128,11 +128,12 @@ export function courseGroups(
     const dates = (group.dates ?? []).filter(({ date }) => semesterOfDate(date) === home);
     const read = slotOfGroup(group.title, group.description, dates);
     const match = matchMyGroup(read?.slot ?? null, group.moduleCode, home, offers);
-    if (match.kind === "ambiguous") for (const id of match.candidates) courseOf.get(id)?.course.candidates.push(id);
-    if (match.kind !== "matched") continue;
-    if (!read?.sure) {
-      const guess = courseOf.get(match.seriesId);
-      if (!guess?.offer.cancelled) guess?.course.candidates.push(match.seriesId);
+    if (match.kind !== "matched" && match.kind !== "ambiguous") continue;
+    if (match.kind === "ambiguous" || !read?.sure) {
+      const named = (match.kind === "matched" ? [match.seriesId] : match.candidates).map((id) => courseOf.get(id));
+      // A guess never tells the student that their group is cancelled.
+      for (const one of named)
+        if (one && (read?.sure || !one.offer.cancelled)) one.course.candidates.push(one.offer.seriesId);
       continue;
     }
     const found = courseOf.get(match.seriesId);
