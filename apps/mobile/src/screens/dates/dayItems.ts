@@ -16,6 +16,8 @@ import { lectureWords, type DayLecture } from "./dayLectures";
 const OPEN_LENGTH = 60;
 /** Where a day's axis ends: an earlier version saved own events until 24:30, which drew an hour of the next day. */
 export const MIDNIGHT = 24 * 60;
+/** The hours a day's axis always shows, as a timetable does: from a lone evening talk nobody saw where the day began. */
+export const DAY_HOURS = { start: 8 * 60, end: 18 * 60 };
 
 export interface TimedItem {
   key: string;
