@@ -51,7 +51,9 @@ vi.mock("expo-notifications", () => ({
   setNotificationHandler: () => undefined,
   setNotificationChannelAsync: async (id: string, channel: Record<string, unknown>) =>
     void expo.channels.set(id, channel),
-  getAllScheduledNotificationsAsync: async () => [...expo.scheduled],
+  // A date comes back as `value`, as expo's Android part writes it.
+  getAllScheduledNotificationsAsync: async () =>
+    expo.scheduled.map((one) => ({ ...one, trigger: { type: "date", value: one.trigger.date } })),
   cancelAllScheduledNotificationsAsync: () => change("remove all", () => void expo.scheduled.splice(0)),
   cancelScheduledNotificationAsync: (id: string) => change(`remove ${id}`, () => drop(id)),
   // Android keeps one alarm per id: setting it again replaces it.
@@ -195,8 +197,9 @@ it("says whether reminders ring on time, which Android asks about from version 1
 });
 
 describe("a new plan of the reminders", () => {
+  const LATER = Date.now() + 86_400_000;
   const plan = (...ids: string[]): ScheduledNotification[] =>
-    ids.map((id) => ({ id, at: 1_000_000, title: "Frist morgen", body: `${id} morgen`, target: reminderTarget(id) }));
+    ids.map((id) => ({ id, at: LATER, title: "Frist morgen", body: `${id} morgen`, target: reminderTarget(id) }));
   const pending = () => expo.scheduled.map((one) => one.identifier).sort();
 
   it("sets every reminder again in place, so that exact alarms count once allowed, and removes last", async () => {
@@ -217,6 +220,13 @@ describe("a new plan of the reminders", () => {
       await vi.waitFor(() => expect(expo.changes).toHaveLength(changes));
       expect(pending(), `after ${changes} changes`).toEqual(expect.arrayContaining(["a", "b"]));
     }
+  });
+
+  it("keeps a reminder that is due but that Android, without exact alarms, has not rung yet", async () => {
+    const [late] = plan("late").map((one) => ({ ...one, at: Date.now() - 300_000 }));
+    await createExpoNotifier().replaceScheduled([...(late ? [late] : []), ...plan("old")]);
+    await createExpoNotifier().replaceScheduled(plan("new"));
+    expect(pending()).toEqual(["late", "new"]);
   });
 
   it("clears everything when the student switches reminders off", async () => {
