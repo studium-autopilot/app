@@ -5,6 +5,15 @@ const CONSENT = '<html><body><form id="attributeRelease" action="/idp/x" method=
 const REJECTED = '<html><body><form action="/idp/profile/SAML2/Redirect/SSO?execution=e1s2" method="post"><p class="form-element form-error">The username or password you entered was incorrect.</p><input name="j_username"><input name="j_password" type="password"></form></body></html>';
 const state = { mode: "ok" as "ok" | "consent" | "rejected", passwords: [] as string[], last: 0, trace: [] as string[], count: 0 };
 const g = globalThis as any;
+// The Postfach dials the real mail server by itself: no connection leaves this process, each attempt is only noted.
+const net = process.getBuiltinModule("node:net") as any;
+g.saDialled = [] as string[];
+net.Socket.prototype.connect = function (this: any, ...args: any[]) {
+  const to = Array.isArray(args[0]) ? args[0][0] : args[0];
+  g.saDialled.push(`${to?.host ?? "?"}:${to?.port ?? "?"}`);
+  process.nextTick(() => this.destroy(Object.assign(new Error("offline"), { code: "ENETUNREACH" })));
+  return this;
+};
 g.saUni = state;
 g.fetch = async (input: unknown, init: any = {}) => {
   const url = String(input);

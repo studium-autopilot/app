@@ -23,7 +23,7 @@ try {
   await page.getByRole("textbox", { name: /Studiengang suchen/ }).fill("ecoba");
   await page.getByText("B.Sc. Economics and Business Administration", { exact: true }).first().click();
   for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Weiter", exact: true }).click(); await sleep(900); }
-  await page.getByRole("textbox", { name: "Benutzername" }).fill("zxabc01");
+  await page.getByRole("textbox", { name: "Benutzername" }).fill("zxprobe");
   await page.getByLabel("Passwort").first().fill("Geheim-4711");
   await page.getByRole("button", { name: "Verbinden", exact: true }).click();
   const button = page.getByRole("button", { name: "Aktualisieren", exact: true }); await button.waitFor({ timeout: 120_000 });
@@ -55,6 +55,7 @@ try {
   await uni("ok", true);
   for (let i = 1; i <= 3; i++) await sent(`a real click after the rejection, ${i}`, () => input("click"), 0);
   shot("4-locked");
+  say(`dialled, and stopped here: ${JSON.stringify(await app.evaluate(() => globalThis.saDialled))}`);
   say(`all: ${JSON.stringify(await app.evaluate(() => globalThis.saUni.passwords))}`);
 } catch (error) { say(`FAILED ${error.stack}`); bad++; shot("failed"); await page.screenshot({ path: "out/failed-app.png" }).catch(() => 0); }
 film.stdin.write("q"); await Promise.race([new Promise((r) => film.on("exit", r)), sleep(10_000)]);
