@@ -4,6 +4,7 @@
  * (its own AT, until 31.03.2030). Each with its paragraph and page of the Amtliche Bekanntmachungen (read 12.12.2026); what no
  * source says is null.
  */
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 import {
   AT_BIOCHEMIE_2014,
@@ -27,6 +28,11 @@ export const BIOCHEMIE_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "biochemie-bsc-at2014",
+    orientationRetake: orientationRetake(["BC-1", "BC-2"], ONCE_NEXT_SEMESTER, [
+      { ...AT_BIOCHEMIE_2014, ref: "§ 9 S. 2", page: "S. 214" },
+      { ...AT_BIOCHEMIE_2014, ref: "§ 24 Abs. 1 S. 1", page: "S. 223" },
+      { ...BT_BIOCHEMIE_2014, ref: "§ 8 Abs. 1", page: "S. 232" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {

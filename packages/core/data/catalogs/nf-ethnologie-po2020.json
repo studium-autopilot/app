@@ -638,14 +638,17 @@
   },
   "gaps": [
     {
+      "id": "orientationDeadline",
+      "modules": [
+        "ETH-EIN",
+        "ETH-LES-1"
+      ],
+      "note": "AT § 9 S. 1 and 3 (S. 1094): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
       "id": "gradeTruncation",
       "modules": [],
       "note": "BT § 12 Abs. 2 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29' of the AT, but AT § 29 Abs. 2 S. 2 applies § 22 Abs. 2 and Abs. 3 S. 2 (two decimals, the rest cut) only to the Bachelor-Gesamtnote. The catalog reads the Fachnote the same way and cuts it to two decimals; the rules leave the cut open (cut: null). Cutting the Fachnote before the Gesamtnote can move the Gesamtnote's last decimal. The same sentence cuts a module grade made of several graded exams, which the student enters as the module grade."
-    },
-    {
-      "id": "orientationRetake",
-      "modules": [],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for EIN, LES-1 (and in the Hauptfach METH-1) the app counts one attempt more than the student has: a failed retake there is final."
     },
     {
       "id": "noAdditionalRule",
