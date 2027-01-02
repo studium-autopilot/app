@@ -165,7 +165,7 @@ export function Bird({ frame, world, away, lift, errand, words, roofs, hidden, s
       if (one === "past")
         return comes
           ? { x: frame.width * 0.7, y: -SIZE, scale: 2.4 }
-          : { x: frame.width * 0.36, y: frame.height + SIZE * 1.4, scale: 3.4 };
+          : { x: frame.width * 0.36, y: frame.height + SIZE * 2, scale: 3.4 };
       // Under many words it is further off: smaller, and close over the roofs.
       const room = at - roofs - words.value;
       const far = Math.max(NEAR, Math.min(FAR, (room * 0.56) / SIZE));
