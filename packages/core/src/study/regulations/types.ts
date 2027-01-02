@@ -39,6 +39,8 @@ export interface WithdrawalRule extends Sourced {
   /** The same for an oral exam (BRPO 2021: 6), null where the ordinance has no own rule. */
   oralWorkingDays: number | null;
   saturdayCounts: boolean;
+  /** The rule in words where the numbers alone don't say it (a clause on other programmes' exams, two sources that differ). */
+  wording?: string;
 }
 
 /** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */
@@ -117,6 +119,11 @@ export interface PoValidity extends Sourced {
   name: string;
   from: SemesterName | null;
   until: IsoDate | null;
+  /**
+   * Students who started under this PO stay on it only if they asked for it in writing by this day (Schulforschung und
+   * Schulentwicklung: BT 2025 § 14 S. 3 and 4); the others are under the next one. Absent where they stay without asking.
+   */
+  onRequestBy?: IsoDate;
 }
 
 /** A part's own extension or exception on a composed degree's shared `allExamsBy` deadline. */

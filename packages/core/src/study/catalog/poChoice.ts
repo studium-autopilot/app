@@ -75,11 +75,15 @@ export function poChoices(family: ProgrammeFamily, studyStart: SemesterName | nu
 
 /**
  * The PO the study start puts a student under: the newest whose first semester isn't after the start, of those still running
- * (the oldest running one where the start's own PO has run out); without a study start the newest.
+ * (the oldest running one where the start's own PO has run out), passing over one its students had to ask to keep; without a
+ * study start the newest.
  */
 export function defaultPo(family: ProgrammeFamily, studyStart: SemesterName | null, today: IsoDate): ProgrammeId {
   const choices = poChoices(family, studyStart, today);
-  const chosen = studyStart === null ? choices[0] : choices[choices.length - 1];
+  const chosen =
+    studyStart === null
+      ? choices[0]
+      : ([...choices].reverse().find((programme) => !programme.po.onRequestBy) ?? choices[choices.length - 1]);
   return (chosen ?? family.pos[0])?.id ?? family.family;
 }
 
