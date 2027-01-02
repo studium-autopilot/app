@@ -59,6 +59,26 @@ export const PHIL_LINKS_A: readonly Portal[] = [
     "Prüfungsordnungen, Fristen und Formulare (ZPA)",
     `${ZPA_PHIL}/`,
   ),
+  {
+    ...deptLink(
+      "germanistik",
+      "linguistik-studium",
+      "M.A. Germanistische Linguistik",
+      "Studienverlauf, Modulhandbuch und Ansprechpersonen",
+      `${DS}/studiengaenge/ma-studiengaenge/ma-germanistische-linguistik/`,
+    ),
+    programmes: ["ma-germanistische-linguistik"],
+  },
+  {
+    ...deptLink(
+      "germanistik",
+      "literaturen-studium",
+      "M.A. Internationale Literaturen",
+      "Prüfungsordnung, Modulhandbuch und Hinweise zum Studium",
+      `${DS}/studiengaenge/ma-studiengaenge/ma-internationale-literaturen/`,
+    ),
+    programmes: ["ma-internationale-literaturen"],
+  },
   deptLink("germanistik", "aktuelles", "Deutsches Seminar", "Meldungen und Termine des Seminars", `${DS}/`),
 
   // Anglistik
@@ -90,6 +110,39 @@ export const PHIL_LINKS_A: readonly Portal[] = [
     "Aktuelle Belegungs-, Abmelde- und Prüfungsfristen",
     `${ES}/study/help-and-advice/dates-and-deadlines/`,
   ),
+  {
+    ...deptLink(
+      "anglistik",
+      "ias-studium",
+      "B.A. Interdisciplinary American Studies",
+      "Studienaufbau und das integrierte Auslandsjahr",
+      `${ES}/study/bachelor-programmes/ba-interdisciplinary-american-studies/`,
+    ),
+    programmes: [
+      "ba-interdisciplinary-american-studies",
+      "ba-interdisciplinary-american-studies-with-integrated-year-abroad",
+    ],
+  },
+  {
+    ...deptLink(
+      "anglistik",
+      "ams-studium",
+      "M.A. American Studies",
+      "Aufbau des Studiengangs und Auslandsaufenthalt",
+      `${ES}/study/master-programmes/ma-american-studies/`,
+    ),
+    programmes: ["ma-american-studies"],
+  },
+  {
+    ...deptLink(
+      "anglistik",
+      "eli-studium",
+      "M.A. English Linguistics",
+      "Profil und Aufbau des Studiengangs",
+      `${ES}/study/master-programmes/ma-english-linguistics/`,
+    ),
+    programmes: ["ma-english-linguistics"],
+  },
   ...philZpaLinks("anglistik"),
   deptLink("anglistik", "aktuelles", "Englisches Seminar", "Aktuelles, Termine und News", `${ES}/`),
 
@@ -244,6 +297,14 @@ export const PHIL_LINKS_A: readonly Portal[] = [
     "FAQ zum Master Rhetorik",
     "Häufige Fragen zum Masterstudium Allgemeine Rhetorik",
     `${RHET}/studium/master/faq-zum-master/`,
+    ["master"],
+  ),
+  deptLink(
+    "rhetorik",
+    "downloads-master",
+    "Studienverlauf Master Rhetorik",
+    "Modulplan, Modulhandbuch und Prüfungsordnung je PO",
+    `${RHET}/studium/master/studienverlauf/`,
     ["master"],
   ),
   deptLink(

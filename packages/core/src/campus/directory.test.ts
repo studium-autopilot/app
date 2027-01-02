@@ -162,6 +162,28 @@ describe("campusDirectory", () => {
     expect(ids(deptLinks)).toContain("neuphilologie-downloads-master");
   });
 
+  it("names each humanities programme only its own advisers", () => {
+    const people = (id: string, office: string) =>
+      campusDirectory(id)
+        .contacts.find((c) => c.id === office)
+        ?.people?.map((p) => p.name.split(" ").at(-1));
+    const english = "anglistik-programmberatung";
+    expect(people("ba-interdisciplinary-american-studies-po2022", english)).toEqual(["Gijswijt", "Schinko"]);
+    expect(people("ma-american-studies-po2021", english)).toEqual(["Klaiber", "Roering"]);
+    expect(people("ma-english-linguistics-po2021", english)).toEqual(["Kehl", "Benito"]);
+    expect(people("hf-english-and-american-studies-po2022", english)).toBeUndefined();
+
+    const german = "germanistik-studienfachberatung";
+    expect(people("ma-internationale-literaturen-po2022", german)).toEqual(["Roehl"]);
+    expect(people("ma-germanistische-linguistik-po2022", german)).toEqual(["Averintseva-Klisch", "Beratung"]);
+    expect(people("ma-deutsche-literatur-po2022", german)).toEqual(["Mülke"]);
+
+    const linguistics = "sprachwissenschaft-studienfachberatung";
+    expect(people("ma-allgemeine-sprachwissenschaft-po2013", linguistics)).toEqual(["Snider"]);
+    expect(people("nf-computerlinguistik-po2013", linguistics)).toEqual(["Saile"]);
+    expect(people("nf-allgemeine-sprachwissenschaft-po2013", linguistics)).toEqual(["Mažara"]);
+  });
+
   it("does not encode non-weekly meetings such as chemie-fachschaft as WeeklySlots", () => {
     const chemie = campusDirectory("bsc-chemie-po2025").contacts.find((c) => c.id === "chemie-fachschaft");
     expect(chemie).toBeDefined();

@@ -8,6 +8,11 @@ const DS = `${PHIL}/neuphilologie/deutsches-seminar`;
 const ES = `${PHIL}/neuphilologie/englisches-seminar`;
 const ROM = `${PHIL}/neuphilologie/romanisches-seminar`;
 
+const IAS = [
+  "ba-interdisciplinary-american-studies",
+  "ba-interdisciplinary-american-studies-with-integrated-year-abroad",
+];
+
 export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
   // ── Germanistik ────────────────────────────────────────────────────────────
   {
@@ -16,7 +21,26 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     name: "Studienfachberatung Deutsches Seminar",
     about: "Beratung für B.A. Germanistik, Internationale Literaturen, Lehramt Deutsch und M.A.",
     address: tuebingen("Wilhelmstraße 50"),
-    hours: [],
+    hours: [
+      {
+        kind: "office",
+        programmes: ["ma-internationale-literaturen"],
+        audience: "master",
+        slots: slots([4], "11:00", "12:00"),
+        room: "Raum 318",
+        who: "Dr. Max Roehl",
+      },
+      {
+        kind: "appointment",
+        programmes: ["ma-germanistische-linguistik"],
+        audience: "master",
+        slots: slots([4], "09:30", "10:30"),
+        room: "Raum 416",
+        who: "PD Dr. Maria Averintseva-Klisch",
+        online: true,
+        email: "maria.averintseva@uni-tuebingen.de",
+      },
+    ],
     people: [
       {
         name: "PD Dr. Ulrich Barton",
@@ -38,7 +62,29 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
         name: "Prof. Dr. Sandra Linden & Cornelius Mülke",
         role: "M.A. Deutsche Literatur",
         email: "literaturmaster@ds.uni-tuebingen.de",
-        for: ["master"],
+        programmes: ["ma-deutsche-literatur"],
+      },
+      {
+        name: "Dr. Max Roehl",
+        role: "M.A. Internationale Literaturen",
+        email: "max.roehl@uni-tuebingen.de",
+        phone: "+49 7071 29-78427",
+        room: "Raum 318",
+        programmes: ["ma-internationale-literaturen"],
+      },
+      {
+        name: "PD Dr. Maria Averintseva-Klisch",
+        role: "M.A. Germanistische Linguistik",
+        email: "maria.averintseva@uni-tuebingen.de",
+        phone: "+49 7071 29-73257",
+        room: "Raum 416",
+        programmes: ["ma-germanistische-linguistik"],
+      },
+      {
+        name: "Studentische Beratung",
+        role: "M.A. Germanistische Linguistik",
+        email: "linguistikmaster@ds.uni-tuebingen.de",
+        programmes: ["ma-germanistische-linguistik"],
       },
     ],
     web: `${DS}/studiengaenge/studienberatung/`,
@@ -107,6 +153,87 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     phone: "+49 7071 29-74542",
     web: `${ES}/study/help-and-advice/helpdesk/`,
     source: { url: `${ES}/study/help-and-advice/helpdesk/`, checked: CHECKED },
+  },
+  {
+    id: "anglistik-programmberatung",
+    department: "anglistik",
+    programmes: [...IAS, "ma-american-studies", "ma-english-linguistics"],
+    name: "Studienfachberatung Englisches Seminar",
+    about: "Studienfachberatung, Studiengangwechsel und Anerkennung",
+    address: tuebingen("Wilhelmstraße 50"),
+    hours: [
+      {
+        kind: "appointment",
+        programmes: ["ma-american-studies"],
+        slots: slots([4], "16:00", "18:00"),
+        room: "Raum 561",
+        who: "Dr. Isabell Klaiber",
+      },
+      {
+        kind: "office",
+        programmes: IAS,
+        slots: slots([2], "12:00", "13:30"),
+        room: "Zoom",
+        who: "PD Dr. Carsten Schinko",
+      },
+      {
+        kind: "appointment",
+        programmes: ["ma-english-linguistics"],
+        slots: slots([4], "15:00", "16:00"),
+        room: "Raum 407",
+        who: "Dr. Paula Menéndez Benito",
+        online: true,
+      },
+    ],
+    people: [
+      {
+        name: "Dr. Thomas Gijswijt",
+        role: "B.A. Interdisciplinary American Studies",
+        email: "thomas.gijswijt@uni-tuebingen.de",
+        phone: "+49 7071 29-72357",
+        room: "Raum 560",
+        programmes: IAS,
+      },
+      {
+        name: "PD Dr. Carsten Schinko",
+        role: "B.A. Interdisciplinary American Studies",
+        email: "carsten.schinko@uni-tuebingen.de",
+        phone: "+49 7071 29-72355",
+        room: "Raum 559",
+        programmes: IAS,
+      },
+      {
+        name: "Dr. Isabell Klaiber",
+        role: "M.A. American Studies",
+        email: "isabell.klaiber@uni-tuebingen.de",
+        phone: "+49 7071 29-75412",
+        room: "Raum 561",
+        programmes: ["ma-american-studies"],
+      },
+      {
+        name: "Dr. Johanna Roering",
+        role: "M.A. American Studies",
+        email: "johanna.roering@uni-tuebingen.de",
+        room: "Raum 507",
+        programmes: ["ma-american-studies"],
+      },
+      {
+        name: "Dr. Andreas Kehl",
+        role: "M.A. English Linguistics",
+        email: "andreas.kehl@uni-tuebingen.de",
+        room: "Raum 469",
+        programmes: ["ma-english-linguistics"],
+      },
+      {
+        name: "Dr. Paula Menéndez Benito",
+        role: "M.A. English Linguistics",
+        email: "paula.menendez-benito@uni-tuebingen.de",
+        room: "Raum 407",
+        programmes: ["ma-english-linguistics"],
+      },
+    ],
+    web: `${ES}/study/help-and-advice/`,
+    source: { url: `${ES}/study/help-and-advice/`, checked: "2027-01-02" },
   },
   philPruefungsamt("anglistik", [
     { name: "Natalia Bezede", role: "Englisches Seminar", phone: "+49 7071 29-72568", room: "Raum 1.24" },
