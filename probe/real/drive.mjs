@@ -9,7 +9,7 @@ const socket = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r) =
 let n = 0; const open = new Map(); socket.onmessage = (m) => { const d = JSON.parse(m.data); open.get(d.id)?.(d); };
 const send = (method, params = {}) => new Promise((r) => { open.set(++n, r); socket.send(JSON.stringify({ id: n, method, params })); });
 const run = async (expression) => { const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text); return result.result.value; };
-for (let i = 0; i < 120 && !(await run("document.documentElement.hasAttribute('data-sa-ready')")); i++) await sleep(1000);
+for (let i = 0; i < 120 && !(await run("!!document.documentElement?.hasAttribute('data-sa-ready')")); i++) await sleep(1000);
 if (what === "state") console.log(await run("JSON.stringify({ path: location.pathname, whenClosed: studiumDesktop.remindersWhenClosed, text: document.body.innerText.slice(0, 1500) })"));
 if (what === "shot") { const { result } = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(rest[0], Buffer.from(result.data, "base64")); console.log("picture", rest[0]); }
 if (what === "plan") {

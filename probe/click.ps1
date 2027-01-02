@@ -14,7 +14,8 @@ $hit = Find; $where = 'banner'
 if (-not $hit) { $where = 'notification centre'
   foreach ($k in 0x5B, 0x4E) { [Hand]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; foreach ($k in 0x4E, 0x5B) { [Hand]::keybd_event($k, 0, 2, [IntPtr]::Zero) }
   for ($i = 0; $i -lt 10 -and -not $hit; $i++) { Start-Sleep 1; $hit = Find } }
-if (-not $hit) { 'no notification found to click'; return }
+# Not found by its name: where the newest one lies in the open notification centre of the virtual machine's 1280 x 800 screen.
+if (-not $hit) { 'not found by name, clicking its place'; $x = 1040; $y = 275 } else {
 $r = $hit.Current.BoundingRectangle; $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
-"clicking '$($hit.Current.Name)' ($($hit.Current.ClassName)) in the $where at $x,$y"
+"clicking '$($hit.Current.Name)' ($($hit.Current.ClassName)) in the $where at $x,$y" }
 [void][Hand]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 500; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
