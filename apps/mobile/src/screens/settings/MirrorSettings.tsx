@@ -73,7 +73,7 @@ export function MirrorSettings() {
           <SettingRow
             symbol="arrow.triangle.swap"
             title="Dieses Gerät übernehmen"
-            detail="Die Kopie des anderen Geräts macht Platz für die von diesem"
+            detail="Dieses Gerät hält die Kopie ab jetzt aktuell. Was nur das andere hatte, bleibt"
             tone="accent"
             chevron={false}
             onPress={() => void actions.mirror.takeOverMirror()}

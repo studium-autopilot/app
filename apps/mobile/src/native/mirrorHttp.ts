@@ -29,7 +29,13 @@ export type MirrorFetch = (
     redirect: "error";
     signal: AbortSignal;
   },
-) => Promise<{ status: number; url: string; text(): Promise<string>; body?: { cancel(): Promise<void> } | null }>;
+) => Promise<{
+  status: number;
+  url: string;
+  headers?: { get(name: string): string | null };
+  text(): Promise<string>;
+  body?: { cancel(): Promise<void> } | null;
+}>;
 
 export interface MirrorRequest {
   method: MirrorMethod;
@@ -41,8 +47,15 @@ export interface MirrorRequest {
   signal?: AbortSignal;
 }
 
+export interface MirrorAnswer {
+  status: number;
+  body: string;
+  /** What a HEAD says the file's size is, when it says so. */
+  size?: number;
+}
+
 /** The server's answer; null when there was none (offline, timeout, a certificate iOS refused, a redirect, another address). */
-export type MirrorHttp = (request: MirrorRequest) => Promise<{ status: number; body: string } | null>;
+export type MirrorHttp = (request: MirrorRequest) => Promise<MirrorAnswer | null>;
 
 const ALLOWED_PATH = /^(?:|blobs\/|blobs\/[0-9a-f]{64}|manifest\.json|probe-[0-9a-z]{1,32}\.txt)$/;
 const HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[[0-9a-f:.]+\])$/;
@@ -107,6 +120,12 @@ export function basicAuthorization(user: string, password: string): string | nul
   return `Basic ${standard}${"=".repeat((4 - (standard.length % 4)) % 4)}`;
 }
 
+/** The size in a HEAD's answer; none when what it would send is compressed. */
+function sizeOf({ headers }: Awaited<ReturnType<MirrorFetch>>): { size?: number } {
+  const length = headers?.get("content-length");
+  return length && /^\d+$/.test(length) && !headers?.get("content-encoding") ? { size: Number(length) } : {};
+}
+
 /**
  * HTTP to `address` (as `parseMirrorAddress` gave it). `authorization` reads the Keychain at each request; null (the password
  * is gone) sends nothing.
@@ -146,7 +165,7 @@ export function mirrorHttp(
       if (method !== "GET") {
         // Nobody reads this body: cancelled, it doesn't keep the connection or the memory it would fill.
         void response.body?.cancel().catch(() => undefined);
-        return { status: response.status, body: "" };
+        return { status: response.status, body: "", ...(method === "HEAD" ? sizeOf(response) : {}) };
       }
       return { status: response.status, body: await untilAborted(response.text(), controller.signal) };
     } catch {
