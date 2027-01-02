@@ -14,7 +14,7 @@ vi.mock("react-native", () => ({
 const { useKeyboardCover } = await import("./useKeyboardCover");
 
 /** A sheet 800 high that begins 50 below the window's top; `layout`'s `y` is its place in the parent, 0. */
-function sheet(y = 50) {
+function useSheet(y = 50) {
   const { view, measure } = useKeyboardCover();
   const frame = { y };
   view.current = {
@@ -25,7 +25,7 @@ function sheet(y = 50) {
 const keyboardAt = (screenY: number) => phone.listeners.get("keyboardDidShow")?.({ endCoordinates: { screenY } });
 
 it("counts from the window's top, not the sheet's (bug: the room was short by what lies above the sheet)", () => {
-  sheet();
+  useSheet();
   keyboardAt(550);
   expect(phone.covered).toBe(300);
   phone.listeners.get("keyboardDidHide")?.();
@@ -33,7 +33,7 @@ it("counts from the window's top, not the sheet's (bug: the room was short by wh
 });
 
 it("measures again when the sheet moves with the keyboard up, and asks for no room above a keyboard it doesn't reach", () => {
-  const { frame, measure } = sheet(150);
+  const { frame, measure } = useSheet(150);
   keyboardAt(550);
   expect(phone.covered).toBe(400);
   frame.y = 50;
