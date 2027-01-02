@@ -7,9 +7,9 @@
  */
 import { MIRROR_MAX_BYTES, mirrorEntry, mirrorCandidates, type MirrorEntry } from "@studium-autopilot/uni";
 import type { Runtime } from "../runtime";
-import type { MirrorValues } from "./values";
+import type { FileHash, MirrorValues } from "./values";
 
-type Hashes = Record<string, { size: number; modifiedAt: number; sha256: string }>;
+type Hashes = Record<string, FileHash>;
 
 export interface DiskEntries {
   entries: MirrorEntry[];
@@ -28,8 +28,9 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const entries: MirrorEntry[] = [];
   for (const candidate of await mirrorCandidates(rt.docs.store)) {
     const info = await files.stat(candidate.path).catch(() => null);
-    const { synced } = candidate;
-    const cached = cache[candidate.id];
+    const { synced, downloadedAt } = candidate;
+    const last = cache[candidate.id];
+    const cached = last && (last.downloadedAt ?? downloadedAt) === downloadedAt ? last : undefined;
     if (info === null) {
       // Back as a placeholder, only this says that the student wrote into it.
       if (cached) hashes[candidate.id] = cached;
@@ -53,7 +54,7 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
       if (cached) hashes[candidate.id] = cached;
       continue;
     }
-    if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256 };
+    if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256, downloadedAt };
     entries.push(mirrorEntry(candidate, { sha256, size }));
   }
   const rows = await rt.docs.store.documents();
@@ -81,7 +82,12 @@ export async function blobOf(
   if (sha256 === entry.sha256) return { bytes, entry };
   const info = await rt.deps.files.stat(entry.path).catch(() => null);
   if (sha256 !== entry.synced.sha256 && info?.modifiedAt != null)
-    hashes[entry.id] = { size: bytes.length, modifiedAt: info.modifiedAt, sha256 };
+    hashes[entry.id] = {
+      size: bytes.length,
+      modifiedAt: info.modifiedAt,
+      sha256,
+      downloadedAt: entry.downloadedAt,
+    };
   else delete hashes[entry.id];
   return { bytes, entry: mirrorEntry(entry, { sha256, size: bytes.length }) };
 }

@@ -40,6 +40,7 @@ export async function copied({ inCloud = false } = {}) {
     full: false,
     losesAnswerTo: null as string | null,
     onUpload: null as (() => void) | null,
+    refusesDelete: false,
     /** Files iCloud only shows a placeholder of. */
     placeholder: null as string | null,
   };
@@ -78,6 +79,7 @@ export async function copied({ inCloud = false } = {}) {
           const request = `${init.method} ${url.includes("/blobs/") ? "blob" : "manifest"}`;
           if (state.full && request === "PUT manifest" && url.endsWith("manifest.json"))
             return { status: 507, url, text: async () => "" };
+          if (state.refusesDelete && request === "DELETE blob") return { status: 503, url, text: async () => "" };
           if (request === "PUT blob") state.onUpload?.();
           const answer = await server.fetch(url, init);
           if (state.losesAnswerTo !== request) return answer;

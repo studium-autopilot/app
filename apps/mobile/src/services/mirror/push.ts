@@ -202,7 +202,8 @@ async function contact(
     if (read === "newer" || (read && read.writer !== writer && !m.takeOver)) return stop("other-device", { contactAt });
     server = read?.files ?? m.named;
   }
-  if (remoteSha === null || remoteSha !== m.manifestSha) known = new Set();
+  // Without `named`, what is known comes from a version of the app that could take a deleted blob for one that is there.
+  if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0) known = new Set();
   // No manifest: the folder may be gone too (deleted on the server by hand).
   if (m.foldersAt !== m.address || remote.status === 404) {
     for (const path of ["", "blobs/"]) {
@@ -281,6 +282,9 @@ async function contact(
   const sha = await rt.deps.sha256(encoder.encode(text));
   const named = new Set(files.map((file) => file.sha256));
   const dropping = new Set([...m.drops, ...drops].filter((blob) => !named.has(blob)));
+  // What this manifest doesn't settle, read before the blobs it takes off count as unknown. One tried without an answer may have
+  // arrived, whatever the server said before it: the next push asks.
+  const open = unnamed.filter(({ file: { sha256: of } }) => !known.has(of) && (!gone.has(of) || tried.has(of)));
   // Before the manifest: once it is up, nothing else says which blobs it took off. They count as unknown from here on, since a
   // DELETE can arrive without its answer: a file that has these bytes again asks the server first.
   for (const blob of dropping) known.delete(blob);
@@ -308,8 +312,7 @@ async function contact(
     total: files.length + pending,
     hashes,
     treeSha,
-    // One tried without an answer may have arrived, whatever the server said before it: the next push asks.
-    unnamed: unnamed.filter(({ file: { sha256: of } }) => !known.has(of) && (!gone.has(of) || tried.has(of))),
+    unnamed: open,
     mine: mineAfter(mine, current, known),
   });
 

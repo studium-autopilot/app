@@ -9,6 +9,13 @@ import type { ManifestFile, MirrorMine, MirrorUnnamed } from "@studium-autopilot
 /** Why the last push stopped; `unreachable` only waits (offline, eduVPN on for a tailnet server, a certificate iOS refused). */
 export type MirrorProblem = "unreachable" | "login" | "server" | "full" | "other-device" | "app";
 
+export interface FileHash {
+  size: number;
+  modifiedAt: number;
+  sha256: string;
+  downloadedAt?: number;
+}
+
 export interface MirrorValues {
   /** Einstellungen › Unterlagen und Daten › Eigener Server: on only after the consent. */
   on: boolean;
@@ -35,8 +42,11 @@ export interface MirrorValues {
   named: readonly ManifestFile[];
   /** The annotated files this device put there (`mirrorKeep.ts`). */
   mine: MirrorMine;
-  /** Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. */
-  hashes: Readonly<Record<string, { size: number; modifiedAt: number; sha256: string }>>;
+  /**
+   * Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. Each
+   * counts only for the download it was made of (absent in those from before that was kept).
+   */
+  hashes: Readonly<Record<string, FileHash>>;
   /** Files the manifest names, and those with the ones still to go, after the last push. */
   files: number;
   total: number;

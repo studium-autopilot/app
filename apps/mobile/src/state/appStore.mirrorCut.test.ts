@@ -5,6 +5,7 @@
 import { renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { openNodeDb } from "../data/testing/nodeDb";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
 import { closeStores, copied, pdfs, refreshed, shaOf } from "./testing/mirrorCopied";
 import { onServer } from "./testing/mirrorStore";
@@ -95,6 +96,62 @@ describe("a push that is cut off", () => {
     writeFileSync(other, "the student's notes");
     await refreshed(store, state);
     expect(onServer(server).blobs).toContain(notes);
+    expectWhole(onServer(server));
+  });
+
+  it("brings back no version a later one replaced while its DELETE waits", async () => {
+    const { store, state, server, annotated, before } = await copied();
+    writeFileSync(annotated, "more");
+    state.full = true;
+    await refreshed(store, state);
+    state.full = false;
+    writeFileSync(annotated, "all of them");
+    state.refusesDelete = true;
+    await refreshed(store, state);
+    expect(onServer(server).blobs).toContain(shaOf("more"));
+
+    state.refusesDelete = false;
+    await refreshed(store, state);
+    expect(onServer(server).manifest?.files).toHaveLength(before.manifest?.files.length ?? 0);
+    expect(onServer(server).blobs).toContain(shaOf("all of them"));
+    expectWhole(onServer(server));
+  });
+
+  it("asks the server again for what an older version of the app took for known", async () => {
+    const { env, state, server, open, annotated } = await copied();
+    await closeStores();
+    const db = openNodeDb(env.dbPath);
+    const [row] = await db.all<{ value: string }>("SELECT value FROM device_value WHERE key = 'mirror'");
+    const { named: _, ...older } = JSON.parse(row?.value ?? "{}") as { named: unknown; known: string[] };
+    await db.run("UPDATE device_value SET value = ? WHERE key = 'mirror'", [
+      JSON.stringify({ ...older, known: [...older.known, shaOf("deleted there")] }),
+    ]);
+    await db.close();
+    writeFileSync(annotated, "deleted there");
+    await refreshed(await open(env), state);
+    expect(onServer(server).blobs).toContain(shaOf("deleted there"));
+    expectWhole(onServer(server));
+  });
+
+  it("takes the notes of an earlier download for no version of a new one iCloud only shows a placeholder of", async () => {
+    const { env, state, server, open, documents, annotated, notes } = await copied();
+    await closeStores();
+    const db = openNodeDb(env.dbPath);
+    const rows = await db.all<{ id: string; data: string }>("SELECT id, data FROM doc_document");
+    const old = rows.find((row) => annotated.endsWith((JSON.parse(row.data) as { name: string }).name));
+    const data = JSON.stringify({ ...JSON.parse(old?.data ?? "{}"), downloadedAt: state.now });
+    await db.run("UPDATE doc_document SET data = ? WHERE id = ?", [data, old?.id ?? ""]);
+    await db.close();
+
+    const again = await open(env);
+    state.placeholder = basename(annotated);
+    // Without a change elsewhere nothing would go.
+    writeFileSync(pdfs(documents).sort()[1] ?? "", "other notes");
+    await refreshed(again, state);
+    state.placeholder = null;
+    writeFileSync(annotated, "notes on the new one");
+    await refreshed(again, state);
+    expect(onServer(server).blobs).toEqual(expect.arrayContaining([notes, shaOf("notes on the new one")]));
     expectWhole(onServer(server));
   });
 
