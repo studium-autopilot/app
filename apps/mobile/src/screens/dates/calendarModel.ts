@@ -52,8 +52,8 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });
     else
       for (const day of daysOf(event)) {
-        const opens = isWindow(event) && end > event.start && day === event.start;
-        // A window's opening matters until it is open; from then on only its closing day asks something of the student.
+        const opens = isWindow(event) && (end > event.start || openEnded(event)) && day === event.start;
+        // A window's opening matters until it is open; from then on only its closing day, if it has one, asks something of the student.
         if (opens && day < today) continue;
         const minute = clockMinute(event, day);
         entries.push({

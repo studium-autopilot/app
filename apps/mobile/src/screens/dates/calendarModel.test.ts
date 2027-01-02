@@ -75,6 +75,17 @@ describe("Termine lists every window open today", () => {
     expect(marks(TODAY)).toEqual([["2027-01-18", undefined]]);
   });
 
+  it("nor does the month keep the opening of a window without an end once it is open", () => {
+    const endless = examWindow("ohne-ende", "2026-11-02", undefined, { title: "Anmeldung ohne Ende" });
+    const marks = (today: string) =>
+      monthEntries([endless], registrationStudy([], []), today).map(({ first, opens }) => [first, opens]);
+    expect(marks("2026-11-02")).toEqual([["2026-11-02", true]]);
+    expect(marks(TODAY)).toEqual([]);
+    // A deadline is its own day, however long ago: it opens nothing.
+    const deadline = { ...endless, registration: undefined } as StudyEvent;
+    expect(monthEntries([deadline], registrationStudy([], []), TODAY)).toHaveLength(1);
+  });
+
   it("one that opens and closes the same day is due when it closes", () => {
     const morning = { ...GENERAL, start: "2027-01-20", end: undefined, startMinute: 540, endMinute: 720 };
     const [mark, ...more] = monthEntries([morning as StudyEvent], registrationStudy([], []), TODAY);
