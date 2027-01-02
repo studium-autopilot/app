@@ -34,6 +34,10 @@ export function compact(row: Record<string, unknown>): Json {
   );
 }
 
+/** A result's notes as one, none where none applies. */
+export const noteOf = (...notes: readonly (string | undefined)[]): string | undefined =>
+  notes.filter((note) => note !== undefined).join(" ") || undefined;
+
 /** A personal result: `as_of` first, every text cleaned (`sanitize.ts`). */
 export const personal = (record: SnapshotRecord, now: number, body: Json): Json => ({
   as_of: asOf(record, now),

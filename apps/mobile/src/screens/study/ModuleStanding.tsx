@@ -105,6 +105,7 @@ export function ModuleStanding({
   headline,
   exam,
   examExpected,
+  examsIn,
   today,
   scale,
   gradeLacks,
@@ -116,6 +117,8 @@ export function ModuleStanding({
   headline: ModuleHeadline;
   exam: Exam | null;
   examExpected: boolean;
+  /** The portal the faculty's exam dates stand in, when the app doesn't have them (`planElsewhere`). */
+  examsIn?: string;
   today: IsoDate;
   /** Passed, and the module has a grade the student hasn't entered. */
   gradeLacks: boolean;
@@ -133,7 +136,9 @@ export function ModuleStanding({
         : headline.kind === "planned"
           ? `Geplant für ${headline.semester}`
           : headline.kind === "pending"
-            ? "Prüfung: Termin folgt"
+            ? examsIn
+              ? `Prüfung: siehe ${examsIn}`
+              : "Prüfung: Termin folgt"
             : null;
   const examWhen = (e: Exam) =>
     [shortDate(e.date, today), timeRange(e.startMinute, e.event.endMinute)].filter(Boolean).join(", ");

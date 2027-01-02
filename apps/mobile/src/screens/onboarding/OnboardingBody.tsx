@@ -33,7 +33,7 @@ export interface OnboardingBodyProps {
   step: OnboardingStep;
   other: boolean;
   unanswered: boolean;
-  mixedScales: boolean;
+  withGesamtnote: boolean;
   programmeId: ProgrammeId;
   studyStart: SemesterName;
   today: IsoDate;
@@ -65,7 +65,7 @@ export function OnboardingBody({
   step,
   other,
   unanswered,
-  mixedScales,
+  withGesamtnote,
   programmeId,
   studyStart,
   today,
@@ -124,7 +124,7 @@ export function OnboardingBody({
           onGrade={onTargetGrade}
           hint={targetHint(gradeScale)}
           gradeProblem={gradeProblem}
-          withGrade={!other && !mixedScales}
+          withGrade={!other && withGesamtnote}
         />
       );
     case "interests":

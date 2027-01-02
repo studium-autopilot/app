@@ -72,7 +72,7 @@ export function ModelPlanScreen() {
   const [others, setOthers] = useState(chosen === null || regular);
   const timeline = useMemo(() => timelineOf(study, today), [study, today]);
   const view = useMemo(() => modelPlanView(study, chosen, timeline), [chosen, study, timeline]);
-  const start = catalog.tracks.length > 1 ? commonStart(sharedStudySemesters(catalog)) : [];
+  const start = catalog.tracks.length > 1 && !trackByStart(catalog) ? commonStart(sharedStudySemesters(catalog)) : [];
   const inStart = (column: PlanColumn) => start.some((n) => column.title === `${n}. FS`);
   // Where the study start decides the plan, the other start's is none the student could follow.
   const planned =

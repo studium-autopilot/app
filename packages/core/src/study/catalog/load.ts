@@ -74,6 +74,16 @@ const TrackRulesSchema = v.object({
   }),
   orientation: v.exactOptional(OrientationSchema),
   furtherDeadlines: v.exactOptional(v.array(OrientationSchema)),
+  stateExams: v.exactOptional(
+    v.array(
+      v.object({
+        module: code,
+        requires: v.array(v.string()),
+        applyBy: v.pipe(v.array(v.pipe(v.string(), v.regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d)$/))), v.minLength(1)),
+        latest: v.exactOptional(v.object({ studySemester: count, applied: v.exactOptional(v.literal(true)) })),
+      }),
+    ),
+  ),
   thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
   milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),

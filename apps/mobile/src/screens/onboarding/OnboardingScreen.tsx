@@ -1,4 +1,5 @@
 import {
+  formsGesamtnote,
   familyOf,
   headedDegree,
   isOtherProgramme,
@@ -96,7 +97,7 @@ export function OnboardingScreen() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const tracks = study.catalog.tracks;
   const other = isOtherProgramme(study.profile);
-  const mixedScales = Boolean(study.catalog.composition?.parts.some((part) => part.scale));
+  const withGesamtnote = formsGesamtnote(study.catalog);
   // The programme step holds the student until they picked a programme, or named the one they miss (Philip, 05.12., 23.12.).
   const unanswered = study.profile.programme === undefined;
   const programmeOpen = unanswered || (other && requestableProgramme(missingName) === null);
@@ -179,7 +180,7 @@ export function OnboardingScreen() {
   const storeAbout = () => {
     const name = firstName.trim() || undefined;
     if (name !== study.profile.firstName) void actions.study.answerFirstStart({ firstName: name });
-    if (other || mixedScales || grade.kind === "invalid") return;
+    if (other || !withGesamtnote || grade.kind === "invalid") return;
     const next = grade.kind === "grade" ? grade.value : undefined;
     if (next !== study.profile.targetGrade) void actions.study.answerFirstStart({ targetGrade: next });
   };
@@ -220,7 +221,7 @@ export function OnboardingScreen() {
       step={step}
       other={other}
       unanswered={unanswered}
-      mixedScales={mixedScales}
+      withGesamtnote={withGesamtnote}
       programmeId={programmeId}
       studyStart={studyStart}
       today={today}
@@ -259,7 +260,7 @@ export function OnboardingScreen() {
       loginConnect={login.connect}
       folder={folder}
       continueDisabled={
-        (step === "about" && grade.kind === "invalid" && !other && !mixedScales) ||
+        (step === "about" && grade.kind === "invalid" && !other && withGesamtnote) ||
         (step === "programme" && programmeOpen)
       }
       onGo={go}
@@ -270,7 +271,7 @@ export function OnboardingScreen() {
     studyStart,
     track: track ?? "open",
     firstName,
-    targetGrade: !other && !mixedScales && grade.kind === "grade" ? grade.value : null,
+    targetGrade: !other && withGesamtnote && grade.kind === "grade" ? grade.value : null,
     ...(folder ? { folder: folder.state?.kind === "ready" ? folderPath(folder.state.uri) : "" } : {}),
     missingName,
   };
@@ -282,7 +283,7 @@ export function OnboardingScreen() {
         count: stepCount(steps, step),
         unanswered,
         started: step === "start" || answered.includes("start"),
-        withGrade: !other && !mixedScales,
+        withGrade: !other && withGesamtnote,
         draft,
         title: stepTitle(step, slot?.role),
         body,

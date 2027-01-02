@@ -7,6 +7,7 @@
  * The Alma series go along as `almaSeries`, so a central date of a module outside the catalog reaches a student who takes it.
  * A central date for one weekday's parallel groups (`fuer`) stays only for the student's own group (`forMyGroups`), by the same
  * courses and groups the timetable keeps (`groups`), so the week and the dates never disagree about which group is theirs.
+ * A Staatsexamen's state-exam dates come from the app's own data (`stateExamEvents`).
  */
 import {
   courseGroups,
@@ -20,6 +21,7 @@ import {
   isRelevantSeries,
   mergeTimetables,
   semesterOfDate,
+  stateExamEvents,
   withMyGroups,
   studyTimeline,
   trackRules,
@@ -159,10 +161,22 @@ export function createStudyView(): StudyView {
     ): readonly StudyEvent[] => [...central, ...offers, ...ilias].filter((event) => isFollowed(event, interests)),
   );
   const events = memo(
-    (dates: readonly StudyEvent[], own: readonly StudyEvent[], days: MyGroupDays): readonly StudyEvent[] => [
-      ...forMyGroups(dates, days),
-      ...own,
-    ],
+    (
+      dates: readonly StudyEvent[],
+      own: readonly StudyEvent[],
+      days: MyGroupDays,
+      state: readonly StudyEvent[],
+    ): readonly StudyEvent[] => [...forMyGroups(dates, days), ...state, ...own],
+  );
+  // A Staatsexamen's own dates: the student's, whatever groups they follow.
+  const stateDates = memo(
+    (
+      catalog: ProgrammeCatalog,
+      calendar: SemesterCalendar,
+      profile: StudyProfile,
+      modules: readonly ModuleState[],
+      today: IsoDate,
+    ): readonly StudyEvent[] => stateExamEvents({ catalog, calendar, profile, modules }, today),
   );
   // Every weekday's date of a sheet, also those `forMyGroups` left out: a tick switched off clears them too (`StudyData.groupDates`).
   const groupDates = memo((dates: readonly StudyEvent[]): readonly StudyEvent[] =>
@@ -250,7 +264,12 @@ export function createStudyView(): StudyView {
         input.today,
       );
       const dates = followed(input.central, input.offers, input.interests, input.ilias);
-      const all = events(dates, input.own, groupDays(courses, alma));
+      const all = events(
+        dates,
+        input.own,
+        groupDays(courses, alma),
+        stateDates(input.catalog, input.calendar, input.profile, input.modules, input.today),
+      );
       return study(
         input.catalog,
         input.calendar,

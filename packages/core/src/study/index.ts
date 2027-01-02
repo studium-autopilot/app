@@ -109,6 +109,7 @@ export {
   type Assignment,
   type CountsInChoice,
   type Placement,
+  semestersRunning,
 } from "./rules/track";
 export { semesterModules, type CourseMembership } from "./rules/semesterModules";
 export {
@@ -120,7 +121,14 @@ export {
   type OwnCourse,
   type PartEcts,
 } from "./rules/ects";
-export { gradeGroups, overallGrade, type GradeGroup, type GroupMean, type OverallGrade } from "./rules/grade";
+export {
+  formsGesamtnote,
+  gradeGroups,
+  overallGrade,
+  type GradeGroup,
+  type GroupMean,
+  type OverallGrade,
+} from "./rules/grade";
 export { targetOutlook, type TargetOutlook } from "./rules/targetOutlook";
 export {
   bestGrade,
@@ -132,6 +140,8 @@ export {
   type PointsScale,
 } from "./rules/gradeScale";
 export type { PartGrade } from "./rules/gradeParts";
+export { stateExams, type StateExamStatus } from "./rules/stateExams";
+export { isStateExamDate, oralExamWeeks, stateExamEvents } from "./exams/stateExamDates";
 export { planCheck, type BlockPlan, type PlanCheck } from "./rules/plan";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";
 

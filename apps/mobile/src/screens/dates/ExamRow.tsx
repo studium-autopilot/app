@@ -1,7 +1,15 @@
-import { type Exam, type IsoDate, type ProgrammeCatalog, type SemesterName } from "@studium-autopilot/core";
+import {
+  isStateExamDate,
+  type Exam,
+  type IsoDate,
+  type ProgrammeCatalog,
+  type SemesterName,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import { View, type HostInstance } from "react-native";
-import { examSittingLabel } from "../model/events";
+import { eventHref, eventTitle, examSittingLabel, weeksText } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import {
   count,
@@ -37,7 +45,7 @@ import {
  * Jahresabschluss"); an interim test, or an exam without a module, as its event is titled ("Zwischentest 1 S100 Mathe").
  */
 export function examTitle(exam: Exam, catalog: ProgrammeCatalog): string {
-  if (exam.interimTest || !exam.moduleCode) return exam.event.title;
+  if (exam.interimTest || !exam.moduleCode || isStateExamDate(exam.event)) return exam.event.title;
   return moduleLabel(catalog, exam.moduleCode).replace(" ", "\u00a0");
 }
 
@@ -165,4 +173,36 @@ export function ExamRow({
       {view.details ? <ExamDetails event={exam.event} onGrade={gradeDue ? enterGrade : undefined} /> : null}
     </View>
   );
+}
+
+/** The weeks of an oral state exam, whose day the office names later; its page says so. */
+function OralWeeksRow({ event, today }: { event: StudyEvent; today: IsoDate }) {
+  const kindColour = useKindColour();
+  return (
+    <DenseRow
+      title={eventTitle(event)}
+      date={{ date: event.start, color: kindColour("exam") }}
+      meta={weeksText(event, today)}
+      end={{ kind: "chevron" }}
+      onPress={() => router.push(eventHref(event.id))}
+    />
+  );
+}
+
+/** The exams' rows with the oral weeks (`oralExamWeeks`) among them, by day. */
+export function withOralWeeks(
+  rows: readonly { exam: Exam }[],
+  views: readonly ReactNode[],
+  weeks: readonly StudyEvent[],
+  today: IsoDate,
+): ReactNode[] {
+  return [
+    ...rows.map(({ exam }, i) => ({ date: exam.date, view: views[i] })),
+    ...weeks.map((event) => ({
+      date: event.start,
+      view: <OralWeeksRow key={event.id} event={event} today={today} />,
+    })),
+  ]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(({ view }) => view);
 }

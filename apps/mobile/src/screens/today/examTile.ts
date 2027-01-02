@@ -1,5 +1,22 @@
-import { daysBetween, type Exam, type IsoDate } from "@studium-autopilot/core";
+import {
+  daysBetween,
+  isStateExamDate,
+  oralExamWeeks,
+  type Exam,
+  type IsoDate,
+  type StudyData,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { distance, guessWord, joinParts, time } from "../../ui/text";
+
+/** The weeks of an oral state exam where they begin before the next exam with a day: then they are what comes next. */
+export function oralWeeksFirst(study: StudyData, exam: Exam | undefined, today: IsoDate): StudyEvent | undefined {
+  const weeks = oralExamWeeks(study, today).sort((a, b) => a.start.localeCompare(b.start))[0];
+  return weeks && (!exam || weeks.start <= exam.date) ? weeks : undefined;
+}
+
+export const nextExamLabel = (event: StudyEvent | undefined): string =>
+  event && isStateExamDate(event) ? "Nächste Staatsprüfung" : "Nächste Prüfung";
 
 /**
  * The time of the next exam, on the exam day and the day before: then it is the one fact that matters ("Mo 08.02. · heute ·

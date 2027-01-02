@@ -65,6 +65,7 @@ const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = {
   orientationExam: "orientierungspruefung",
   moduleDeadline: "module_deadlines",
   intermediateExam: "zwischenpruefung",
+  firstProof: "erster_leistungsnachweis",
 };
 
 /**
@@ -177,6 +178,11 @@ function resultNote(
     grade?.mixedScales ? NOTES.noOverall : "",
     punkte ? NOTES.punkte : "",
     key === "proofs" ? NOTES.proofs : "",
+    // A Staatsexamen without a grade group forms none (dentistry); with Fachnoten in Punkten `mixedScales` has said why.
+    key === "proofs" && grade && !grade.mixedScales && grade.groups.length === 0 ? NOTES.noGesamtnote : "",
+    milestones.some(({ kind }) => kind === "stateExamApplication" || kind === "stateExamLatest")
+      ? NOTES.stateExams
+      : "",
     milestones.some(({ kind }) => kind === "intermediateExam") ? NOTES.intermediateExam : "",
   ].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;

@@ -16,6 +16,7 @@ import type { FileSelection } from "../documents/FolderByKind";
 import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/ModuleIlias";
 import { newCount } from "../documents/treeModel";
 import { useTreeMemory } from "../documents/useTreeOpen";
+import { facultyExamines, planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { ModuleColumns, useSideBySide } from "./ModuleColumns";
 import { moduleHeadline } from "./moduleHeadline";
@@ -78,7 +79,9 @@ export function ModuleDetail({
   if (!module) return <Txt tone="muted">Dieses Modul steht nicht im Katalog.</Txt>;
 
   const hasCoursePage = documents.coursePages.some((page) => page.folderId === moduleFolderId(code));
-  const examExpected = hasExam(study.catalog, module);
+  const isStateExam = trackRules(study.catalog, study.profile.track).stateExams?.some((exam) => exam.module === code);
+  const examsIn = isStateExam ? undefined : planElsewhere(study.catalog).exams?.name;
+  const examExpected = hasExam(study.catalog, module) && (examsIn === undefined || facultyExamines(module));
   const exam = examExpected ? examOf(study, today, code) : null;
   const headline = moduleHeadline(state, exam, examExpected, running);
   const week = documents.coursePages.some(
@@ -126,6 +129,7 @@ export function ModuleDetail({
         headline={headline}
         exam={exam}
         examExpected={examExpected}
+        examsIn={examsIn}
         today={today}
         scale={moduleScale(study.catalog, code)}
         gradeLacks={state?.status === "passed" && module.graded && state.grade === undefined}

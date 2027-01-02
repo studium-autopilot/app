@@ -46,8 +46,9 @@ export function examDateSemester(date: IsoDate, sitting: ExamSitting, calendar: 
   return period?.semester ?? semesterOfDate(date);
 }
 
-/** The semester a central event belongs to: an enrollment window's course semester, an exam's period's, else its day's. */
+/** The semester a central event belongs to: its own or an enrollment window's course semester, an exam's period's, else its day's. */
 function eventSemester(event: StudyEvent, calendar: SemesterCalendar): SemesterName {
+  if (event.semester !== undefined) return event.semester;
   if (event.enrollsIn) return event.enrollsIn.semester;
   if (event.category === "exam") return examDateSemester(event.start, event.resit ? "resit" : "main", calendar);
   return semesterOfDate(event.start);
@@ -72,6 +73,8 @@ function relevantWithTimeline(
   if (event.cancelled) return false;
   // Own entries and ILIAS deadlines come from the student: they wrote them or are a member of the course.
   if (event.source === "own" || event.source === "ilias") return true;
+  // Chosen for this student already (`stateExamEvents`).
+  if (event.semester !== undefined) return true;
   if (
     event.orientationCohort !== undefined &&
     (!hasOrientationExam(data.catalog) || event.orientationCohort !== studyStartOf(data.profile, today))

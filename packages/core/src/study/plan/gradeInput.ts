@@ -23,11 +23,11 @@ export function isValidGrade(value: number, scale: GradeScale): boolean {
   return scale.steps.some((step) => Math.abs(step - value) < EPSILON);
 }
 
-/** "1,7", "1.7" or "2" → a grade on the scale; "1,1", "4,3" or "0,7" are not grades (BRPO § 19 (1)). Points: "11", "9,25". */
+/** "1,7", "1.7" or "2" → a grade on the scale; "1,1", "4,3" or "0,7" are not grades (BRPO § 19 (1)). "1,83" is one of the Z2, a mean of sixths. Points: "11", "9,25". */
 export function parseGrade(text: string, scale: GradeScale): GradeInput {
   const value = text.trim().replace(",", ".");
   if (value === "") return { kind: "empty" };
-  if (!(isPoints(scale) ? POINTS_PATTERN : /^\d(\.\d)?$/).test(value)) return { kind: "invalid" };
+  if (!(isPoints(scale) ? POINTS_PATTERN : /^\d(\.\d{1,2})?$/).test(value)) return { kind: "invalid" };
   const grade = Number(value);
   return isValidGrade(grade, scale) ? { kind: "grade", value: grade } : { kind: "invalid" };
 }

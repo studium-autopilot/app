@@ -1,4 +1,5 @@
 import {
+  oralExamWeeks,
   moduleProcedureOf,
   moduleScale,
   stateOf,
@@ -28,9 +29,11 @@ import {
   useTheme,
 } from "../../ui";
 import { eventHref } from "../model/events";
-import { moduleLabel } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
+import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
+import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { VpnNotice } from "../shared/VpnNotice";
 import { almaExamState, almaLeftOver, almaRegisteredIn, examTarget, seasonTargets } from "./almaEnrollments";
 import { AlmaLeftOverGroup } from "./AlmaLeftOverGroup";
@@ -39,7 +42,7 @@ import { examsModel, listsExam } from "./datesModel";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
-import { ExamRow, examTitle } from "./ExamRow";
+import { ExamRow, examTitle, withOralWeeks } from "./ExamRow";
 import { ExamRulesCard } from "./ExamRulesCard";
 import { ExamSeasonCard } from "./ExamSeasonCard";
 import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
@@ -68,6 +71,7 @@ export function ExamsScreen() {
   const { pad } = useLayout();
   const { colors, categories } = useTheme();
   const refresh = useRefresh();
+  const elsewhere = useMemo(() => planElsewhere(study.catalog), [study.catalog]);
   const model = useMemo(() => examsModel(study, today), [study, today]);
   const { overview, season, procedures } = model;
   const focus = useExamFocus();
@@ -170,11 +174,13 @@ export function ExamsScreen() {
 
   const nothing = !season && overview.dateToFollow.length === 0 && model.past.length === 0;
   const outside = group(overview.outsidePeriods, null);
-  const before = overview.outsidePeriods.length ? (
-    <RowGroup key="outside" label="Demnächst" accessory={outside.header}>
-      {outside.views}
-    </RowGroup>
-  ) : null;
+  const orals = oralExamWeeks(study, today);
+  const before =
+    overview.outsidePeriods.length || orals.length ? (
+      <RowGroup key="outside" label="Demnächst" accessory={orals.length ? undefined : outside.header}>
+        {withOralWeeks(outside.rows, outside.views, orals, today)}
+      </RowGroup>
+    ) : null;
   // Every shown period has its card, also one without exams of the student's (its days and registration window, as Obsidian).
   const periods = overview.periods.map((entry) => {
     const rows = group(entry.exams, entry.period);
@@ -250,7 +256,7 @@ export function ExamsScreen() {
                 ).length,
         })),
         season.next,
-        (exam) => (exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : exam.event.title),
+        (exam) => examLabel(study.catalog, exam),
         today,
       )
     : null;
@@ -280,7 +286,8 @@ export function ExamsScreen() {
     <Screen {...refresh} head={{ title: "Prüfungen" }} pinned={over} {...focus.page}>
       {/* As on Termine: while ILIAS or Alma are closed to this network, it says why the page shows their last state. */}
       <VpnNotice />
-      {nothing ? <EmptyState text="Keine Prüfungen geplant." /> : null}
+      <ElsewhereNote place="exams" />
+      {nothing && !elsewhere.exams ? <EmptyState text="Keine Prüfungen geplant." /> : null}
       {timeline}
       <DeadlineList deadlines={deadlines} catalog={study.catalog} today={today} />
       <AlmaLeftOverGroup items={leftOver} today={today} />
@@ -288,7 +295,10 @@ export function ExamsScreen() {
           periods first, the iPhone "Demnächst"): the nearest dates first, then the periods. */}
       {before}
       {periods}
-      <ToFollowGroup codes={overview.dateToFollow} study={study} today={today} almaOn={toFollowAlma} />
+      {/* No date will follow here for what the faculty's own portal holds. */}
+      {elsewhere.exams ? null : (
+        <ToFollowGroup codes={overview.dateToFollow} study={study} today={today} almaOn={toFollowAlma} />
+      )}
       {past}
       {nothing ? null : (
         <RowGroup>

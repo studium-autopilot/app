@@ -1,4 +1,5 @@
 import {
+  formsGesamtnote,
   choosesThesisPart,
   chosenTrack,
   degreeOf,
@@ -74,7 +75,7 @@ export function ProfileSettings() {
   const partName =
     partner === undefined ? PART_MISSING : (PROGRAMMES.find((p) => p.id === partner)?.part?.name ?? partner);
   const thesis = composed !== null && choosesThesisPart(composed.frame);
-  const mixedScales = Boolean(study.catalog.composition?.parts.some((part) => part.scale));
+  const withGesamtnote = formsGesamtnote(study.catalog);
   const bothPos = poOptions.length > 1 && partnerPoOptions.length > 1;
   return (
     <>
@@ -167,7 +168,7 @@ export function ProfileSettings() {
           onPress={() => router.push("/urlaubssemester")}
         />
         {/* A programme the app doesn't have yet, or a degree with a Fachnote in Punkten, has no Gesamtnote to aim at. */}
-        {other || mixedScales ? null : (
+        {other || !withGesamtnote ? null : (
           <SettingRow
             symbol="target"
             title="Zielnote"

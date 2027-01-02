@@ -33,6 +33,7 @@ import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
+import { STAATSEXAMEN_MEDIZIN_SHAPES } from "./codeShapes/staatsexamenMedizin";
 import { STAATSEXAMEN_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/staatsexamenRechtswissenschaft";
 import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
@@ -212,6 +213,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   ...NF_RECHTSWISSENSCHAFT_SHAPES,
   ...STAATSEXAMEN_RECHTSWISSENSCHAFT_SHAPES,
+  ...STAATSEXAMEN_MEDIZIN_SHAPES,
   {
     // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
     department: "physik",

@@ -14,7 +14,7 @@ export interface DayMilestone extends Milestone {
  * merged parts' indices and rules so neither another part's orientation nor a second rule is lost. Apart, each keeps its part.
  */
 export function onePerDay(milestones: readonly Milestone[]): DayMilestone[] {
-  const sameDay = (a: Milestone, b: Milestone) => a.kind === b.kind && a.date === b.date;
+  const sameDay = (a: Milestone, b: Milestone) => a.kind === b.kind && a.index === b.index && a.date === b.date;
   return milestones.flatMap((m, index): DayMilestone[] => {
     const same = milestones.filter((other) => sameDay(other, m));
     if (same.length < 2) return [m];

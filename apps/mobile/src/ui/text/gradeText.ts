@@ -9,14 +9,18 @@ import { averageGrade, decimal, freeGrade, grade, plural } from "./format";
 const points = (value: number) => decimal(value, 2);
 const pointsWord = (value: number) => plural(value, "Punkt", "Punkte");
 
+/** A grade with the decimals its scale writes it with: "2,3", and a Z2's "1,83" in full, never rounded. */
+const asStep = (value: number, scale: GradeScale) =>
+  scale.kind !== "points" && scale.steps.includes(value) ? freeGrade(value) : grade(value);
+
 /** A module's grade on its own (`moduleScale`): "Note 2,3", or "11 Punkte", "9,25 Punkte". */
 export function markLabel(value: number, scale: GradeScale): string {
-  return scale.kind === "points" ? `${points(value)} ${pointsWord(value)}` : `Note ${grade(value)}`;
+  return scale.kind === "points" ? `${points(value)} ${pointsWord(value)}` : `Note ${asStep(value, scale)}`;
 }
 
 /** A module's grade where its place names it (a plan cell, an exam row): "2,3", or "11 P.". */
 export function markValue(value: number, scale: GradeScale): string {
-  return scale.kind === "points" ? `${points(value)} P.` : grade(value);
+  return scale.kind === "points" ? `${points(value)} P.` : asStep(value, scale);
 }
 
 /** A grade the student typed (the Zielnote, a recognised grade) on its scale: "2,0", "1,85"; "12 Punkte", "9,5 Punkte". */

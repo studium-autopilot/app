@@ -26,12 +26,13 @@ export function orientationKind(rule: OrientationRule): OrientationKind {
 
 /**
  * The Orientierungsprüfung rule a module counts for: in a degree made of parts its part's own, whose kind may differ from the
- * other parts', else the track's, or the later exam with a deadline of its own (`furtherDeadlines`).
+ * other parts', else the track's, or the later exam with a deadline of its own (`furtherDeadlines`). None for a `firstProof`: any
+ * one of its modules meets it, so it marks none of them.
  */
 export function orientationRuleOf(rules: TrackRules, code: ModuleCode): OrientationRule | undefined {
   const own = rules.parts?.find((part) => part.orientation?.modules.includes(code))?.orientation;
   const track = [...(rules.orientation ? [rules.orientation] : []), ...(rules.furtherDeadlines ?? [])];
-  return own ?? track.find((rule) => rule.modules.includes(code));
+  return own ?? track.find((rule) => rule.kind !== "firstProof" && rule.modules.includes(code));
 }
 
 /** The rules of the student's track, or of `undecidedTrack` while the choice is open. */
@@ -146,11 +147,12 @@ export function mayBeAdditional(catalog: ProgrammeCatalog, module: ModuleFacts, 
   return trackRules(catalog, choice).additionalMaxEcts !== 0 && isOptionalModule(catalog, module, choice);
 }
 
+const planEntriesOf = (rules: TrackRules, code: ModuleCode) =>
+  rules.modelPlan.flatMap((entry) => (entry.kind === "module" && entry.code === code ? [entry] : []));
+
 /** Study semester of a module in the model plan of the student's track (the earliest, as SQ100 spans two), else null. */
 function modelPlanSemester(rules: TrackRules, code: ModuleCode): number | null {
-  const semesters = rules.modelPlan.flatMap((entry) =>
-    entry.kind === "module" && entry.code === code ? [entry.studySemester] : [],
-  );
+  const semesters = planEntriesOf(rules, code).map((entry) => entry.studySemester);
   return semesters.length ? Math.min(...semesters) : null;
 }
 
@@ -187,4 +189,32 @@ export function placement(
   if (studySemester === null || studySemester < 1) return null;
   const entry = timeline.semesters.find((s) => s.studySemester === studySemester);
   return entry ? { semester: entry.semester.name, source: "modelPlan" } : null;
+}
+
+/** The plan's semesters of a Leistung that runs over several before it is complete (entries of 0); none for any other module. */
+export function semestersRunning(rules: TrackRules, module: ModuleFacts): number[] {
+  const entries = planEntriesOf(rules, module.code);
+  return module.ects > 0 && entries.some((entry) => entry.ects === 0)
+    ? entries.map((entry) => entry.studySemester)
+    : [];
+}
+
+/**
+ * Every semester a module is worked on in: its `placement`, and where the plan has a Leistung run over several semesters before it is
+ * complete (entries of 0), all of them, unless the student scheduled it themselves.
+ */
+export function placedSemesters(
+  catalog: ProgrammeCatalog,
+  timeline: StudyTimeline,
+  module: ModuleFacts,
+  state: ModuleState | undefined,
+  choice: TrackChoice,
+): SemesterName[] {
+  const first = placement(catalog, timeline, module, state, choice);
+  if (!first) return [];
+  const running = first.source === "modelPlan" ? semestersRunning(trackRules(catalog, choice), module) : [];
+  if (running.length === 0) return [first.semester];
+  return timeline.semesters
+    .filter((s) => s.studySemester !== null && running.includes(s.studySemester))
+    .map((s) => s.semester.name);
 }

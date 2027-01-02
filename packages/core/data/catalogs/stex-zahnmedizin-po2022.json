@@ -1,0 +1,2644 @@
+{
+  "id": "stex-zahnmedizin-po2022",
+  "programme": "Staatsexamen Zahnmedizin",
+  "university": "Universität Tübingen",
+  "department": "zahnmedizin",
+  "faculty": "med",
+  "unit": "proof",
+  "sources": [
+    {
+      "id": "so",
+      "title": "Studienordnung Zahnmedizin (2022), Studienplan vom 24.04.2024",
+      "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/zahnmedizin/info-studierende"
+    },
+    {
+      "id": "zappro",
+      "title": "Approbationsordnung für Zahnärzte und Zahnärztinnen (ZApprO)",
+      "url": "https://www.gesetze-im-internet.de/zappro/"
+    },
+    {
+      "id": "lpa",
+      "title": "Landesprüfungsamt: Ausbildung in der Zahnmedizin",
+      "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/zahnmedizin/"
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "winter",
+      "name": "Studienbeginn im Wintersemester",
+      "start": "winter"
+    },
+    {
+      "id": "summer",
+      "name": "Studienbeginn im Sommersemester",
+      "start": "summer"
+    }
+  ],
+  "undecidedTrack": "winter",
+  "grades": {
+    "steps": [
+      1.0,
+      1.1,
+      1.16,
+      1.2,
+      1.3,
+      1.33,
+      1.4,
+      1.5,
+      1.6,
+      1.66,
+      1.7,
+      1.8,
+      1.83,
+      1.9,
+      2.0,
+      2.1,
+      2.16,
+      2.2,
+      2.3,
+      2.33,
+      2.4,
+      2.5,
+      2.6,
+      2.66,
+      2.7,
+      2.8,
+      2.83,
+      2.9,
+      3.0,
+      3.1,
+      3.16,
+      3.2,
+      3.3,
+      3.33,
+      3.4,
+      3.5,
+      3.6,
+      3.66,
+      3.7,
+      3.8,
+      3.83,
+      3.9,
+      4.0,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "proofCount",
+      "modules": [],
+      "note": "No source counts proofs. The 51 is this catalog's own count: every Leistungsnachweis of the ZApprO and the study plan, the practical times outside the university and the three state exams, one each. The app never calls it the ordinance's."
+    },
+    {
+      "id": "ownCodes",
+      "modules": [],
+      "note": "No source prints codes for these proofs. The numbers are those of the faculty's own course lists (e-Vorklinikheft and e-Klinikheft, Leitfaden Zahnmedizin); HM and ZM keep the two programmes' apart."
+    },
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "The faculty publishes no English names for these proofs, so titleEn repeats the German title."
+    },
+    {
+      "id": "practicalTimes",
+      "modules": [
+        "ZM-EH",
+        "ZM-PD",
+        "ZM-FAM",
+        "ZM-SK"
+      ],
+      "note": "No plan names a semester for these. They stand in every semester they can be done in and are complete in the last one before the state exam that asks for them."
+    },
+    {
+      "id": "creditPoints",
+      "modules": [],
+      "note": "The Leitfaden Zahnmedizin prints 300 Leistungspunkte, but no grade and no admission depends on them, so the app counts proofs as for every Staatsexamen."
+    },
+    {
+      "id": "gradeSteps",
+      "modules": [
+        "ZM-Z1",
+        "ZM-Z2",
+        "ZM-Z3"
+      ],
+      "note": "The state exams' grades are means cut after one decimal (Z1, Z3) or two (Z2, sixths); the university's own steps (1.0, 1.3, 1.7 …) lie among them."
+    },
+    {
+      "id": "thirdExamSemesters",
+      "modules": [
+        "ZM-Z3"
+      ],
+      "note": "The Dritter Abschnitt begins after study semester 10, whose application day counts for it, and ends in semester 11."
+    }
+  ],
+  "modules": [
+    {
+      "code": "ZM-02",
+      "title": "Praktikum der Physik für Studierende der Zahnmedizin",
+      "titleEn": "Praktikum der Physik für Studierende der Zahnmedizin",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Physik",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-03",
+      "title": "Praktikum der Chemie für Studierende der Zahnmedizin",
+      "titleEn": "Praktikum der Chemie für Studierende der Zahnmedizin",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Chemie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-04",
+      "title": "Praktikum der Physiologie",
+      "titleEn": "Praktikum der Physiologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vegetative Physiologie schriftliche Prüfung, Neurophysiologie schriftliche Prüfung (3. oder 4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-05",
+      "title": "Praktikum der Biochemie und Molekularbiologie",
+      "titleEn": "Praktikum der Biochemie und Molekularbiologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur Grundvorlesung Biochemie (2. Semester); Klausur Hauptvorlesung Biochemie (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-06",
+      "title": "Praktikum der makroskopischen Anatomie",
+      "titleEn": "Praktikum der makroskopischen Anatomie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Anatomie mündliche Prüfung 1, Anatomie mündliche Prüfung 2 (1. Semester); Makroskopische Anatomie mündliche Prüfung 1, Makroskopische Anatomie mündliche Prüfung 2, Makroskopische Anatomie schriftliche Prüfung (2. oder 3. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-07",
+      "title": "Praktikum der mikroskopischen Anatomie",
+      "titleEn": "Praktikum der mikroskopischen Anatomie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mikroskopische Anatomie mündliche Prüfung 1, Mikroskopische Anatomie mündliche Prüfung 2, Mikroskopische Anatomie schriftliche Prüfung (2. oder 3. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-08",
+      "title": "Praktikum der Berufsfelderkundung",
+      "titleEn": "Praktikum der Berufsfelderkundung",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Berufsfelderkundung (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-09",
+      "title": "Übung in medizinischer Terminologie",
+      "titleEn": "Übung in medizinischer Terminologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Terminologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-10",
+      "title": "Praktikum der Zahnmedizinischen Propädeutik mit Schwerpunkt Präventive Zahnheilkunde",
+      "titleEn": "Praktikum der Zahnmedizinischen Propädeutik mit Schwerpunkt Präventive Zahnheilkunde",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Präventive Zahnheilkunde",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-11",
+      "title": "Praktikum der Zahnmedizinischen Propädeutik mit Schwerpunkt Dentale Technologie",
+      "titleEn": "Praktikum der Zahnmedizinischen Propädeutik mit Schwerpunkt Dentale Technologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Dentale Technologie, Prüfung Dentale Technologie (4. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-01",
+      "title": "Vorlesung Biologie",
+      "titleEn": "Vorlesung Biologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Biologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-EH",
+      "title": "Ausbildung in Erster Hilfe",
+      "titleEn": "Ausbildung in Erster Hilfe",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung; beim Antrag für das Z1 höchstens drei Jahre alt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-PD",
+      "title": "Pflegedienst",
+      "titleEn": "Pflegedienst",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "1 Monat, vor dem Studium oder in der vorlesungsfreien Zeit vor dem Z1",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-13",
+      "title": "Praktikum der Zahnerhaltungskunde am Phantom",
+      "titleEn": "Praktikum der Zahnerhaltungskunde am Phantom",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Zahnerhaltungskunde, Prüfung Zahnerhaltungskunde am Phantom (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-14",
+      "title": "Praktikum der zahnärztlichen Prothetik am Phantom",
+      "titleEn": "Praktikum der zahnärztlichen Prothetik am Phantom",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Zahnersatzkunde, Prüfung Zahnersatzkunde am Phantom (5. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-15",
+      "title": "Praktikum der kieferorthopädischen Propädeutik und Prophylaxe",
+      "titleEn": "Praktikum der kieferorthopädischen Propädeutik und Prophylaxe",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Kieferorthopädische Propädeutik und Prophylaxe, Prüfung Kieferorthopädische Propädeutik und Prophylaxe (5. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-16",
+      "title": "Praktikum der zahnärztlich-chirurgischen Propädeutik und der Notfallmedizin",
+      "titleEn": "Praktikum der zahnärztlich-chirurgischen Propädeutik und der Notfallmedizin",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Zahnärztlich-chirurgische Propädeutik und Notfallmedizin, Prüfung Zahnärztlich-chirurgische Propädeutik und Notfallmedizin, Prüfung Zahnärztlich-chirurgische Propädeutik und Notfallmedizin - Instrumententestat (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-17",
+      "title": "Praktikum der zahnmedizinischen Diagnostik und Behandlungsplanung I",
+      "titleEn": "Praktikum der zahnmedizinischen Diagnostik und Behandlungsplanung I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Zahnmedizinische Diagnostik und Behandlungsplanung I (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-26",
+      "title": "Praktikum der zahnmedizinischen Diagnostik und Behandlungsplanung II",
+      "titleEn": "Praktikum der zahnmedizinischen Diagnostik und Behandlungsplanung II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Zahnmedizinische Diagnostik und Behandlungsplanung II (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-18",
+      "title": "Radiologisches Praktikum",
+      "titleEn": "Radiologisches Praktikum",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Radiologie (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-24",
+      "title": "Praktikum in der Klinik oder Poliklinik für Zahn-, Mund- und Kieferkrankheiten I",
+      "titleEn": "Praktikum in der Klinik oder Poliklinik für Zahn-, Mund- und Kieferkrankheiten I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie ZMK I (7. oder 8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-25",
+      "title": "Praktikum in der Klinik oder Poliklinik für Zahn-, Mund- und Kieferkrankheiten II",
+      "titleEn": "Praktikum in der Klinik oder Poliklinik für Zahn-, Mund- und Kieferkrankheiten II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie ZMK II, Prüfung ZMK II, Prüfung ZMK II - Epikrise (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-27",
+      "title": "Praktikum der kieferorthopädischen Diagnostik und Therapie I",
+      "titleEn": "Praktikum der kieferorthopädischen Diagnostik und Therapie I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Kieferorthopädie I, Prüfung Kieferorthopädie I (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-28",
+      "title": "Praktikum der kieferorthopädischen Diagnostik und Therapie II",
+      "titleEn": "Praktikum der kieferorthopädischen Diagnostik und Therapie II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Kieferorthopädie II, Prüfung Kieferorthopädie II (10. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-29",
+      "title": "Operationskurs I",
+      "titleEn": "Operationskurs I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Praktikum Operationskurs I (Phantom), Prüfung Praktikum Operationskurs I (Behandlung) (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-30",
+      "title": "Operationskurs II",
+      "titleEn": "Operationskurs II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Operationskurs II (7. oder 8. Semester); Prüfung Praktikum Operationskurs II (Phantom) (7. Semester); Prüfung Praktikum Operationskurs II (Behandlung) (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-31",
+      "title": "Integrierter Behandlungskurs I",
+      "titleEn": "Integrierter Behandlungskurs I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Integrierter Behandlungskurs I, Prüfung Integrierter Behandlungskurs I (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-32",
+      "title": "Integrierter Behandlungskurs II",
+      "titleEn": "Integrierter Behandlungskurs II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Integrierter Behandlungskurs II (schriftlich), Theorie Integrierter Behandlungskurs II (mündlich), Prüfung Integrierter Behandlungskurs II (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-33",
+      "title": "Integrierter Behandlungskurs III",
+      "titleEn": "Integrierter Behandlungskurs III",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Integrierter Behandlungskurs III (schriftlich), Theorie Integrierter Behandlungskurs III (mündlich), Prüfung Integrierter Behandlungskurs III (9. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-34",
+      "title": "Integrierter Behandlungskurs IV",
+      "titleEn": "Integrierter Behandlungskurs IV",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Integrierter Behandlungskurs IV, Prüfung Integrierter Behandlungskurs IV (10. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-20",
+      "title": "Pharmakologie und Toxikologie",
+      "titleEn": "Pharmakologie und Toxikologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Pharmakologie und Toxikologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-19",
+      "title": "Pathologie",
+      "titleEn": "Pathologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Pathologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-21",
+      "title": "Hygiene, Mikrobiologie und Virologie",
+      "titleEn": "Hygiene, Mikrobiologie und Virologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Hygiene, Mikrobiologie, Virologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-36",
+      "title": "Innere Medizin einschließlich Immunologie",
+      "titleEn": "Innere Medizin einschließlich Immunologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Innere Medizin einschließlich Immunologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-37",
+      "title": "Dermatologie und Allergologie",
+      "titleEn": "Dermatologie und Allergologie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Dermatologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-38",
+      "title": "Berufskunde und Praxisführung",
+      "titleEn": "Berufskunde und Praxisführung",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Berufskunde und Praxisführung (10. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-35",
+      "title": "Notfallmedizin",
+      "titleEn": "Notfallmedizin",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Notfallmedizin (8. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-40",
+      "title": "Schmerzmedizin",
+      "titleEn": "Schmerzmedizin",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 9,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Schmerzmedizin",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-41",
+      "title": "Medizin und Zahnmedizin des Alterns und des alten Menschen",
+      "titleEn": "Medizin und Zahnmedizin des Alterns und des alten Menschen",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Zahnmedizin des Alterns",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-12",
+      "title": "Klinische Werkstoffkunde",
+      "titleEn": "Klinische Werkstoffkunde",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Klinische Werkstoffkunde (7. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-42",
+      "title": "Orale Medizin und systemische Aspekte",
+      "titleEn": "Orale Medizin und systemische Aspekte",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Orale Medizin und systemische Aspekte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-43",
+      "title": "Erkrankungen im Kopf-Hals-Bereich",
+      "titleEn": "Erkrankungen im Kopf-Hals-Bereich",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie HNO",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-22",
+      "title": "Gesundheitswissenschaften",
+      "titleEn": "Gesundheitswissenschaften",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie Gesundheitswissenschaften",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-39",
+      "title": "Ethik und Geschichte der Medizin und der Zahnmedizin",
+      "titleEn": "Ethik und Geschichte der Medizin und der Zahnmedizin",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 2",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-23",
+      "title": "Wissenschaftliches Arbeiten",
+      "titleEn": "Wissenschaftliches Arbeiten",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Theorie QB 1 (6. Semester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-44",
+      "title": "Wahlfach (Klinik)",
+      "titleEn": "Wahlfach (Klinik)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfung Wahlfach",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-FAM",
+      "title": "Famulatur",
+      "titleEn": "Famulatur",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "4 Wochen ganztägig in der vorlesungsfreien Zeit nach dem Z1, mindestens zwei Wochen davon in derselben Praxis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-SK",
+      "title": "Sachkunde im Strahlenschutz",
+      "titleEn": "Sachkunde im Strahlenschutz",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Nachweis der Sachkunde im Strahlenschutz; beim Antrag für das Z3 nachzuweisen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-Z1",
+      "title": "Erster Abschnitt der Zahnärztlichen Prüfung (Z1)",
+      "titleEn": "Erster Abschnitt der Zahnärztlichen Prüfung (Z1)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündlich in vier Fächergruppen; Note eine Stelle nach dem Komma, ohne Rundung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-Z2",
+      "title": "Zweiter Abschnitt der Zahnärztlichen Prüfung (Z2)",
+      "titleEn": "Zweiter Abschnitt der Zahnärztlichen Prüfung (Z2)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündlich-praktisch in vier Fächern; Note zwei Stellen nach dem Komma, ohne Rundung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZM-Z3",
+      "title": "Dritter Abschnitt der Zahnärztlichen Prüfung (Z3)",
+      "titleEn": "Dritter Abschnitt der Zahnärztlichen Prüfung (Z3)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündlich-praktischer und schriftlicher Teil (Juni oder November); Note eine Stelle nach dem Komma",
+      "countsTowardDegree": true
+    }
+  ],
+  "rules": {
+    "winter": {
+      "totalEcts": 51,
+      "regularStudySemesters": 11,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "forZ1",
+          "name": "Leistungsnachweise für das Z1",
+          "ects": {
+            "min": 10,
+            "max": 10
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-02",
+              "ZM-03",
+              "ZM-04",
+              "ZM-05",
+              "ZM-06",
+              "ZM-07",
+              "ZM-08",
+              "ZM-09",
+              "ZM-10",
+              "ZM-11"
+            ]
+          }
+        },
+        {
+          "id": "biology",
+          "name": "Vorlesung Biologie",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-01"
+            ]
+          }
+        },
+        {
+          "id": "beforeZ1",
+          "name": "Erste Hilfe und Pflegedienst",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-EH",
+              "ZM-PD"
+            ]
+          }
+        },
+        {
+          "id": "forZ2",
+          "name": "Leistungsnachweise für das Z2",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-13",
+              "ZM-14",
+              "ZM-15",
+              "ZM-16"
+            ]
+          }
+        },
+        {
+          "id": "forZ3",
+          "name": "Leistungsnachweise für das Z3",
+          "ects": {
+            "min": 29,
+            "max": 29
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-17",
+              "ZM-26",
+              "ZM-18",
+              "ZM-24",
+              "ZM-25",
+              "ZM-27",
+              "ZM-28",
+              "ZM-29",
+              "ZM-30",
+              "ZM-31",
+              "ZM-32",
+              "ZM-33",
+              "ZM-34",
+              "ZM-20",
+              "ZM-19",
+              "ZM-21",
+              "ZM-36",
+              "ZM-37",
+              "ZM-38",
+              "ZM-35",
+              "ZM-40",
+              "ZM-41",
+              "ZM-12",
+              "ZM-42",
+              "ZM-43",
+              "ZM-22",
+              "ZM-39",
+              "ZM-23",
+              "ZM-44"
+            ]
+          }
+        },
+        {
+          "id": "beforeZ3",
+          "name": "Famulatur und Strahlenschutz",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-FAM",
+              "ZM-SK"
+            ]
+          }
+        },
+        {
+          "id": "stateExam",
+          "name": "Zahnärztliche Prüfung",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-Z1",
+              "ZM-Z2",
+              "ZM-Z3"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": []
+      },
+      "furtherDeadlines": [
+        {
+          "kind": "firstProof",
+          "modules": [
+            "ZM-02",
+            "ZM-03",
+            "ZM-04",
+            "ZM-05",
+            "ZM-06",
+            "ZM-07",
+            "ZM-08",
+            "ZM-09",
+            "ZM-10",
+            "ZM-11",
+            "ZM-Z1"
+          ],
+          "requiredEcts": 1,
+          "deadlineStudySemester": 2
+        }
+      ],
+      "stateExams": [
+        {
+          "module": "ZM-Z1",
+          "requires": [
+            "forZ1",
+            "beforeZ1"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ],
+          "latest": {
+            "studySemester": 8
+          }
+        },
+        {
+          "module": "ZM-Z2",
+          "requires": [
+            "forZ2"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ],
+          "latest": {
+            "studySemester": 12
+          }
+        },
+        {
+          "module": "ZM-Z3",
+          "requires": [
+            "forZ3",
+            "beforeZ3"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ],
+          "latest": {
+            "studySemester": 20,
+            "applied": true
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "ZM-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZM-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZM-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ZM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "ZM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-Z1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "ZM-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "ZM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-Z2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-29"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-36"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-29"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-41"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-39"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-37"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 0,
+          "code": "ZM-Z3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 11,
+          "ects": 1,
+          "code": "ZM-Z3"
+        }
+      ]
+    },
+    "summer": {
+      "totalEcts": 51,
+      "regularStudySemesters": 11,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "forZ1",
+          "name": "Leistungsnachweise für das Z1",
+          "ects": {
+            "min": 10,
+            "max": 10
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-02",
+              "ZM-03",
+              "ZM-04",
+              "ZM-05",
+              "ZM-06",
+              "ZM-07",
+              "ZM-08",
+              "ZM-09",
+              "ZM-10",
+              "ZM-11"
+            ]
+          }
+        },
+        {
+          "id": "biology",
+          "name": "Vorlesung Biologie",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-01"
+            ]
+          }
+        },
+        {
+          "id": "beforeZ1",
+          "name": "Erste Hilfe und Pflegedienst",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-EH",
+              "ZM-PD"
+            ]
+          }
+        },
+        {
+          "id": "forZ2",
+          "name": "Leistungsnachweise für das Z2",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-13",
+              "ZM-14",
+              "ZM-15",
+              "ZM-16"
+            ]
+          }
+        },
+        {
+          "id": "forZ3",
+          "name": "Leistungsnachweise für das Z3",
+          "ects": {
+            "min": 29,
+            "max": 29
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-17",
+              "ZM-26",
+              "ZM-18",
+              "ZM-24",
+              "ZM-25",
+              "ZM-27",
+              "ZM-28",
+              "ZM-29",
+              "ZM-30",
+              "ZM-31",
+              "ZM-32",
+              "ZM-33",
+              "ZM-34",
+              "ZM-20",
+              "ZM-19",
+              "ZM-21",
+              "ZM-36",
+              "ZM-37",
+              "ZM-38",
+              "ZM-35",
+              "ZM-40",
+              "ZM-41",
+              "ZM-12",
+              "ZM-42",
+              "ZM-43",
+              "ZM-22",
+              "ZM-39",
+              "ZM-23",
+              "ZM-44"
+            ]
+          }
+        },
+        {
+          "id": "beforeZ3",
+          "name": "Famulatur und Strahlenschutz",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-FAM",
+              "ZM-SK"
+            ]
+          }
+        },
+        {
+          "id": "stateExam",
+          "name": "Zahnärztliche Prüfung",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ZM-Z1",
+              "ZM-Z2",
+              "ZM-Z3"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": []
+      },
+      "furtherDeadlines": [
+        {
+          "kind": "firstProof",
+          "modules": [
+            "ZM-02",
+            "ZM-03",
+            "ZM-04",
+            "ZM-05",
+            "ZM-06",
+            "ZM-07",
+            "ZM-08",
+            "ZM-09",
+            "ZM-10",
+            "ZM-11",
+            "ZM-Z1"
+          ],
+          "requiredEcts": 1,
+          "deadlineStudySemester": 2
+        }
+      ],
+      "stateExams": [
+        {
+          "module": "ZM-Z1",
+          "requires": [
+            "forZ1",
+            "beforeZ1"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ],
+          "latest": {
+            "studySemester": 8
+          }
+        },
+        {
+          "module": "ZM-Z2",
+          "requires": [
+            "forZ2"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ],
+          "latest": {
+            "studySemester": 12
+          }
+        },
+        {
+          "module": "ZM-Z3",
+          "requires": [
+            "forZ3",
+            "beforeZ3"
+          ],
+          "applyBy": [
+            "01-10",
+            "06-10"
+          ],
+          "latest": {
+            "studySemester": 20,
+            "applied": true
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "ZM-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "ZM-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZM-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZM-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ZM-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-EH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-PD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "ZM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ZM-Z1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "ZM-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "ZM-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ZM-Z2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-29"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-36"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "ZM-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-30"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-35"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-41"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "ZM-39"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-26"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-27"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 1,
+          "code": "ZM-40"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-28"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-37"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-38"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-44"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "ZM-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 0,
+          "code": "ZM-Z3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 11,
+          "ects": 1,
+          "code": "ZM-Z3"
+        }
+      ]
+    }
+  },
+  "unchecked": [
+    {
+      "note": "Z1, Z2 and Z3 each keep their own grade; the ZApprO forms no Gesamtnote.",
+      "source": "ZApprO §§ 39, 55, 79, 81"
+    },
+    {
+      "note": "The courses for the Z2 need the Z1, those with patients the Z2 and the Radiologisches Praktikum; the Integrierte Behandlungskurse build on each other.",
+      "source": "ZApprO § 5 (3); SO ZM Anlage 3"
+    },
+    {
+      "note": "A Wahlfach before the Z1 is voluntary; once taken it is graded and stands on the certificate of the Z1.",
+      "source": "ZApprO § 10"
+    },
+    {
+      "note": "The faculty's page on the Staatsprüfungen says three months of Pflegedienst; the ordinance says one.",
+      "source": "ZApprO § 14 (4); SO ZM § 2"
+    },
+    {
+      "note": "The semester of a course is a recommendation and can be swapped within a Studienabschnitt.",
+      "source": "SO ZM 2022, Anlage 2"
+    },
+    {
+      "note": "Who began before WS 2021/22 studies under the ordinance of 1955, which this catalog is not.",
+      "source": "ZApprO § 133 (1)"
+    },
+    {
+      "note": "The degree has no thesis; the Doktorarbeit is voluntary and not part of it.",
+      "source": "ZApprO § 2"
+    }
+  ]
+}

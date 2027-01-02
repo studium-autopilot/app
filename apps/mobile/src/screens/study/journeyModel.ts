@@ -20,6 +20,7 @@ import {
 } from "@studium-autopilot/core";
 import { amount, completeText, count, decimal, distance, fullDate, joinParts, ORIENTATION_LABEL } from "../../ui/text";
 import { onePerDay, type DayMilestone } from "./milestoneDays";
+import { runningText } from "./runningModules";
 import { monthsText, ruleBasis } from "../model/rules";
 
 export interface StationView {
@@ -43,6 +44,8 @@ export interface StationView {
 export type DiamondState = "done" | "open" | "missed" | "option" | "passed";
 
 export interface MilestoneView {
+  /** One per diamond: a Staatsexamen has three of one kind. */
+  key: string;
   kind: MilestoneKind;
   date: IsoDate;
   /** Where the path draws it: a done step where it was reached (the Orientierungsprüfung passed a year early), else its date. */
@@ -130,6 +133,10 @@ export function milestoneMeta(
         return milestone.done ? completeText(unit) : date;
       case "allExams":
         return milestone.done ? completeText(unit) : `bis ${date}`;
+      case "stateExamApplication":
+        return `bis ${date}`;
+      case "stateExamLatest":
+        return milestone.done ? "erledigt" : `spätestens ${date}`;
     }
   })();
   const rules = milestone.rules ?? (milestone.rule ? [milestone.rule] : []);
@@ -241,13 +248,14 @@ export function journeyView(
     // A semester's share of the ECTS; Leistungen lie unevenly, so there it is what the plan has in the semester.
     const target = unit === "ects" ? share : Math.max(planned, earned);
     const when = semester.end < today ? "past" : semester.start <= today ? "current" : "future";
+    const running = progressed ? runningText(study, progressed) : null;
     const figure = leave
       ? "Urlaub"
       : when !== "future"
-        ? doneOf(earned, target, " / ")
+        ? (running ?? doneOf(earned, target, " / "))
         : planned
           ? `${decimal(planned)} geplant`
-          : "offen";
+          : (running ?? "offen");
     const name = semesterShort(semester.name);
     return {
       key: semester.name,
@@ -263,7 +271,9 @@ export function journeyView(
       accessibilityLabel: [
         studySemester ? `${studySemester}. Fachsemester` : leave ? "Urlaubssemester" : null,
         semester.name,
-        leave ? null : `${doneOf(earned, target, " von ")}${planned > earned ? `, ${decimal(planned)} geplant` : ""}`,
+        leave
+          ? null
+          : (running ?? `${doneOf(earned, target, " von ")}${planned > earned ? `, ${decimal(planned)} geplant` : ""}`),
         extra ? "länger als die Regelstudienzeit" : null,
         when === "current" ? "du bist hier" : null,
       ]
@@ -292,6 +302,7 @@ export function journeyView(
     (m): MilestoneView => {
       const orientation = milestoneOrientation(progress, m);
       return {
+        key: [m.kind, m.part, m.index].filter((x) => x !== undefined).join("-"),
         kind: m.kind,
         date: m.date,
         at: m.reached ?? m.date,

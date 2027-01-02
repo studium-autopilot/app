@@ -1,7 +1,9 @@
 import {
+  CAMPUS_LINK_DOMAINS,
   courseToPick,
   eventStateOf,
   isAllowedLink,
+  isStateExamDate,
   SOURCE_LINK_DOMAINS,
   type StudyEvent,
 } from "@studium-autopilot/core";
@@ -57,7 +59,8 @@ export function useEventActions(event: StudyEvent) {
         },
       },
     ]);
-  const link = event.sourceUrl && isAllowedLink(event.sourceUrl, SOURCE_LINK_DOMAINS) ? event.sourceUrl : null;
+  const domains = isStateExamDate(event) ? CAMPUS_LINK_DOMAINS : SOURCE_LINK_DOMAINS;
+  const link = event.sourceUrl && isAllowedLink(event.sourceUrl, domains) ? event.sourceUrl : null;
   const course = courseToPick(event, courseGroups);
   const pickGroup = course ? () => router.push({ pathname: "/gruppe", params: { kurs: course.key } }) : null;
   const group = event.groupId ? interests.groups.find((g) => g.id === event.groupId)?.name : undefined;

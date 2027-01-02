@@ -90,9 +90,12 @@ export function examsInChosenSitting(data: EventData, today: IsoDate): Exam[] {
   );
 }
 
-/** The semester an exam belongs to: its exam period's (the winter's Nachholtermin runs into April), else the one of its day. */
+/**
+ * The semester an exam belongs to: a state exam's own, its exam period's (the winter's Nachholtermin runs into April), else the one
+ * of its day.
+ */
 export function examSemester(exam: Exam, calendar: SemesterCalendar): SemesterName {
-  return examDateSemester(exam.date, exam.sitting, calendar);
+  return exam.event.semester ?? examDateSemester(exam.date, exam.sitting, calendar);
 }
 
 /** The exams' data with the calendar, which places an exam in its semester (`examSemester`). */

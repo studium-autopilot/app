@@ -74,7 +74,8 @@ const FORECAST_TONE = { late: "warn", onTrack: "text", done: "good" } as const;
  * Orientierungsprüfung (or Fristmodule) in slots and how long the study takes. Each stands here and nowhere else on the page:
  * what makes up the grade is `GradeCard`'s, the way there the Studienverlauf's. On a phone grade and ECTS lead side by side as
  * Heute's tiles do, the other two follow on a line each; on an iPad the four stand in one row; at the accessibility sizes they
- * stack. A fact the programme or the student doesn't have (no Orientierungsprüfung, nothing yet to forecast from) is left out.
+ * stack. A fact the programme or the student doesn't have (no Orientierungsprüfung, no Gesamtnote in Zahnmedizin, nothing yet to
+ * forecast from) is left out.
  * A further exam with a deadline (a Staatsexamen's Zwischenprüfung) has its own line after the Orientierungsprüfung.
  * A degree made of parts has each part's ECTS and Orientierungsprüfung under them (`DegreeBalance`).
  */
@@ -123,16 +124,18 @@ export function StudySummary({
   return (
     <Card>
       <View style={[styles.facts, largeText ? styles.stacked : null]}>
-        <Fact label="Gesamtnote" spoken={["Gesamtnote", grade.value, gradeNote].filter(Boolean).join(", ")}>
-          <Txt variant={grade.words ? "title500" : "metric"} tabular>
-            {grade.value}
-          </Txt>
-          {gradeNote ? (
-            <Txt variant="meta" tone="muted">
-              {gradeNote}
+        {overall.none ? null : (
+          <Fact label="Gesamtnote" spoken={["Gesamtnote", grade.value, gradeNote].filter(Boolean).join(", ")}>
+            <Txt variant={grade.words ? "title500" : "metric"} tabular>
+              {grade.value}
             </Txt>
-          ) : null}
-        </Fact>
+            {gradeNote ? (
+              <Txt variant="meta" tone="muted">
+                {gradeNote}
+              </Txt>
+            ) : null}
+          </Fact>
+        )}
         <Fact
           label={unitName(unit)}
           grow={columns ? 1.4 : 1}
