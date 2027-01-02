@@ -82,7 +82,9 @@ async function rule() {
 
   rmSync(deleted); rmSync(plain); await refresh(); s = await server(); check("the student deletes two files: these two leave, nothing else", !has(s, gone) && !has(s, plainSha) && whole(s, H) && [...old, w1, l2].every((h) => has(s, h)));
 
-  before = new Set(blobs(s, H).map(([, f]) => f.sha)); await tell("saNext"); await refresh(); await refresh(); s = await server();
+  before = new Set(blobs(s, H).map(([, f]) => f.sha)); await tell("saNext");
+  // The app looks into a folder on ILIAS again after about an hour: two hours pass on the page's clock.
+  const later = () => { const now = Date.now; Date.now = () => now() + 2 * 3_600_000; }; await page.addInitScript(later); await go("/"); await refresh(); await refresh(); s = await server();
   const fresh = manifest(s, H).files.filter((f) => !before.has(f.sha256)); say(`  new on the server: ${fresh.map((f) => f.path).join(" | ")}`);
   const beside = manifest(s, H).files.filter((f) => old.includes(f.sha256)); say(`  with notes: ${beside.map((f) => `${f.path}${f.kept ? " (kept)" : ""}`).join(" | ")}`);
   check("ILIAS has a new version: it is up, and the one with notes stays beside it", fresh.length > 0 && beside.length === old.length && old.every((h) => has(s, h)) && beside.some((f) => f.kept) && whole(s, H));
