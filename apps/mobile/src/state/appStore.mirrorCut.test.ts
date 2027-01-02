@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
 import { closeStores, copied, pdfs, refreshed, shaOf } from "./testing/mirrorCopied";
-import { onServer } from "./testing/mirrorStore";
+import { onServer, pushed } from "./testing/mirrorStore";
 import { until } from "./testing/until";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
@@ -19,6 +19,11 @@ const MANIFEST = "studium-autopilot/manifest.json";
 /** The manifest names exactly what is there. */
 function expectWhole({ blobs, manifest }: ReturnType<typeof onServer>): void {
   expect(new Set(manifest?.files.map((file) => file.sha256))).toEqual(new Set(blobs));
+}
+
+/** Another manifest with the same files: the next push asks for every blob again. */
+function touchManifest({ files }: { files: Map<string, Uint8Array> }): void {
+  files.set(MANIFEST, new TextEncoder().encode(`${new TextDecoder().decode(files.get(MANIFEST))} `));
 }
 
 describe("a push that is cut off", () => {
@@ -178,6 +183,50 @@ describe("a push that is cut off", () => {
     await store.actions.mirror.setMirrorOn(true);
     await refreshed(store, state);
     expect(onServer(server)).toEqual(before);
+  });
+
+  it("asks for every file it names, also when the time ran out before", async () => {
+    const { env, store, state, server, documents, notes } = await copied();
+    await until(() => renameSync(documents, join(env.root, "Documents-out")));
+    state.folder = null;
+    server.files.delete(`studium-autopilot/blobs/${notes}`);
+    touchManifest(server);
+    state.losesAnswerTo = "HEAD blob";
+    await refreshed(store, state);
+    await refreshed(store, state);
+    expectWhole(onServer(server));
+  });
+
+  it.each([0, 1])("uploads what two files share when one of them can't be read (%s)", async (unreadable) => {
+    const { store, state, server, documents, notes } = await copied();
+    const two = pdfs(documents).sort().slice(0, 2);
+    for (const file of two) writeFileSync(file, "the student's notes");
+    await refreshed(store, state);
+    server.files.delete(`studium-autopilot/blobs/${notes}`);
+    touchManifest(server);
+
+    state.placeholder = basename(two[unreadable] ?? "");
+    writeFileSync(pdfs(documents).sort()[2] ?? "", "other notes");
+    await refreshed(store, state);
+    expect(onServer(server).blobs).toContain(notes);
+    expectWhole(onServer(server));
+  });
+
+  it("keeps the version that went up last when the push is ended there and iCloud then shows a placeholder", async () => {
+    const { store, state, server, annotated } = await copied();
+    writeFileSync(annotated, "the student's notes, and more of them");
+    let off: Promise<unknown> = Promise.resolve();
+    state.onUpload = () => {
+      state.onUpload = null;
+      off = store.actions.mirror.setMirrorOn(false);
+    };
+    await refreshed(store, state);
+    await off;
+    state.placeholder = basename(annotated);
+    await store.actions.mirror.setMirrorOn(true);
+    await pushed(store);
+    expect(onServer(server).blobs).toContain(shaOf("the student's notes, and more of them"));
+    expectWhole(onServer(server));
   });
 
   it("leaves the manifest of a later version of the app alone", async () => {

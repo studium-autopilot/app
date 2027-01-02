@@ -202,6 +202,12 @@ describe("what stays on the student's server", () => {
     // It never arrived, or the manifest did and only its answer got lost.
     expect(settle({ gone: new Set([sha("c")]) }).files).toEqual([["S100/1.pdf", "b", false]]);
     expect(settle({ server: [there(second)] })).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [] });
+    // Two ended that way: the version the manifest names is the later one.
+    const both = [...unnamed, { file: there(third), downloadedAt: 1 }];
+    expect(settle({ server: [there(third)], unnamed: both })).toMatchObject({
+      files: [["S100/1.pdf", "d", false]],
+      drops: [sha("c")],
+    });
   });
 
   it("tells every document whose bytes are up or on their way without the manifest naming it", () => {

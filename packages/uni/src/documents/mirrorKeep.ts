@@ -87,16 +87,16 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
   const within = withinMirrorLimit(entries);
   const up = new Map(within.filter((entry) => known.has(entry.sha256)).map((entry) => [entry.id, entry]));
   const named = new Set(server.map((file) => `${idOf(file)} ${file.sha256}`));
-  const unnamed = input.unnamed.filter(
-    ({ file }) => known.has(file.sha256) && !gone.has(file.sha256) && !named.has(`${idOf(file)} ${file.sha256}`),
-  );
-  // While this device can't show a file, the last version it put up stands for it.
+  const arrived = input.unnamed.filter(({ file }) => known.has(file.sha256) && !gone.has(file.sha256));
+  // While this device can't show a file, the last version it put up stands for it, also when the manifest that names it arrived
+  // without its answer: the ones before it are no later than that one.
   const last = new Map<string, MirrorUnnamed>();
-  for (const one of unnamed) {
+  for (const one of arrived) {
     const id = idOf(one.file);
     if (!up.has(id) && !deleted.has(id)) last.set(id, one);
   }
   const others: ManifestFile[] = [...last.values()].map((one) => one.file);
+  const unnamed = arrived.filter(({ file }) => !named.has(`${idOf(file)} ${file.sha256}`));
   const dropped = new Set<string>();
   for (const there of [...server, ...unnamed.map((one) => one.file)]) {
     const id = idOf(there);

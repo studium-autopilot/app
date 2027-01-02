@@ -141,7 +141,8 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const has = mirrorManifest(disk.entries.map(manifestFile), { writer, pending: 0 });
   const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted].sort().join()}`));
   // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
-  const idle = disk.entries.every((e) => known.has(e.sha256)) && m.drops.length === 0 && m.unnamed.length === 0;
+  const settled = [...disk.entries, ...m.named].every((file) => known.has(file.sha256));
+  const idle = settled && m.drops.length === 0 && m.unnamed.length === 0;
   if (idle && treeSha === m.treeSha && !m.takeOver && m.problem === null) {
     live();
     await save(rt, { hashes: disk.hashes });
@@ -240,16 +241,21 @@ async function contact(
       ...fresh.map((entry) => ({ file: manifestFile(entry), downloadedAt: entry.downloadedAt })),
     ];
     mine = mineBefore(mine, fresh);
-    await write({ unnamed, mine });
+    // With the hashes: iCloud's placeholder of a file stands for the last one known, which must not be an older version.
+    await write({ unnamed, mine, hashes });
   };
   const plan = planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() });
   await announce(plan);
   const tried = new Set<string>();
   for (const planned of plan) {
     if (over()) break;
-    const blob = await blobOf(rt, planned, hashes);
+    // Several files can have these bytes: one that can't be read now (iCloud's placeholder) holds back none of the others.
+    let blob: Awaited<ReturnType<typeof blobOf>> = null;
+    for (const one of current.filter((entry) => entry.sha256 === planned.sha256))
+      blob ??= await blobOf(rt, one, hashes);
     if (!blob) continue;
-    current[current.findIndex((entry) => entry.id === planned.id)] = blob.entry;
+    const { id } = blob.entry;
+    current[current.findIndex((entry) => entry.id === id)] = blob.entry;
     if (blob.entry.sha256 !== planned.sha256) await announce([blob.entry]);
     if (known.has(blob.entry.sha256)) continue;
     live();
