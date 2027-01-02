@@ -25,6 +25,7 @@ import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
+import hfAegyptologie from "../../../../data/catalogs/hf-aegyptologie-po2020.json";
 import hfEas from "../../../../data/catalogs/hf-english-and-american-studies-po2022.json";
 import hfEkw from "../../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
 import hfEkw2018 from "../../../../data/catalogs/hf-empirische-kulturwissenschaft-po2018.json";
@@ -43,15 +44,18 @@ import hfPolitik from "../../../../data/catalogs/hf-politikwissenschaft-po2024.j
 import hfRhetorik2019 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2019.json";
 import hfRhetorik2023 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2023.json";
 import hfRhetorik2026 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2026.json";
+import hfSgkno from "../../../../data/catalogs/hf-sgkno-po2020.json";
 import hfSoziologie2018 from "../../../../data/catalogs/hf-soziologie-po2018.json";
 import hfSoziologie from "../../../../data/catalogs/hf-soziologie-po2023.json";
 import hfSprachwissenschaft from "../../../../data/catalogs/hf-allgemeine-sprachwissenschaft-po2013.json";
 import hfAnglistik from "../../../../data/catalogs/hf-anglistik-amerikanistik-po2016.json";
 import hfGermanistik2012 from "../../../../data/catalogs/hf-germanistik-po2012.json";
 import hfUfg2021 from "../../../../data/catalogs/hf-ufg-po2021.json";
+import hfVaa from "../../../../data/catalogs/hf-vorderasiatische-archaeologie-po2020.json";
 import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
+  programme("bachelor", hfAegyptologie),
   programme("bachelor", hfRhetorik2026),
   programme("bachelor", hfRhetorik2023),
   programme("bachelor", hfRhetorik2019),
@@ -78,6 +82,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", hfSoziologie),
   programme("bachelor", hfSoziologie2018),
+  programme("bachelor", hfSgkno),
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBioinformatik),
   programme("bachelor", bscBiologie),
@@ -101,4 +106,5 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
   programme("bachelor", hfUfg2021),
+  programme("bachelor", hfVaa),
 ];

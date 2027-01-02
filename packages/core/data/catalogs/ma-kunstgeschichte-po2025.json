@@ -1,0 +1,949 @@
+{
+  "id": "ma-kunstgeschichte-po2025",
+  "programme": "M.A. Kunstgeschichte",
+  "university": "Universität Tübingen",
+  "department": "kunstgeschichte",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Kunstgeschichte (AmtlBek 2025 Nr. 6, S. 118–124)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Kunstgeschichte (27.01.2025)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbMusa",
+      "title": "Modulhandbuch Profillinie Museum und Sammlungen (November 2017)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Profillinie Digital Humanities (wie im M.A. Deutsche Literatur)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KUG-MA-01",
+      "title": "Kunsthistorische Bild- und Sachforschung, Medialität und Bildtheorien I",
+      "titleEn": "Kunsthistorische Bild- und Sachforschung, Medialität und Bildtheorien I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar (25 Seiten); Essay, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-02",
+      "title": "Kunsthistorische Bild- und Sachforschung, Medialität und Bildtheorien II",
+      "titleEn": "Kunsthistorische Bild- und Sachforschung, Medialität und Bildtheorien II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar (25 Seiten); Essay, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-03",
+      "title": "Kontextualisierung von Kunst I",
+      "titleEn": "Kontextualisierung von Kunst I",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar (25 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-04",
+      "title": "Kontextualisierung von Kunst II",
+      "titleEn": "Kontextualisierung von Kunst II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar (25 Seiten); Große Exkursion, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-05",
+      "title": "Kunsthistorische und wissenschaftliche Praxis",
+      "titleEn": "Kunsthistorische und wissenschaftliche Praxis",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar (25 Seiten); Übung oder Praktikum, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-06",
+      "title": "Kunst auf Papier",
+      "titleEn": "Kunst auf Papier",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar (25 Seiten); Übung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-07",
+      "title": "Kolloquiumsmodul",
+      "titleEn": "Kolloquiumsmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-MA-08",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (rund 80 Seiten, 2/3) und mündliche Prüfung (60 Min., 1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-01",
+      "title": "Museumsgeschichte und -theorie",
+      "titleEn": "Museumsgeschichte und -theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Hausarbeit, Referat, mündliche Prüfung, Dokumentation oder Portfolio (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-02",
+      "title": "Studienprojekt Museum & Sammlungen",
+      "titleEn": "Studienprojekt Museum & Sammlungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Präsentation oder Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-03",
+      "title": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "titleEn": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat, mündliche Prüfung, Portfolio, Präsentation, Essay oder Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Profillinie"
+    },
+    {
+      "id": "museum",
+      "name": "mit Profillinie Museum und Sammlungen"
+    },
+    {
+      "id": "digitalHumanities",
+      "name": "mit Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Bildforschung und Kontextualisierung",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-01",
+              "KUG-MA-02",
+              "KUG-MA-03",
+              "KUG-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Wissenschaftliche Praxis und Kunst auf Papier",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-05",
+              "KUG-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "Kolloquiumsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "core",
+              "practice"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "KUG-MA-08",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KUG-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KUG-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "KUG-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KUG-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "KUG-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "KUG-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "KUG-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "KUG-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "KUG-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "KUG-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KUG-MA-08"
+        }
+      ]
+    },
+    "museum": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Bildforschung und Kontextualisierung",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-01",
+              "KUG-MA-02",
+              "KUG-MA-03",
+              "KUG-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Museum und Sammlungen",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-MuSa-01",
+              "MA-MuSa-02",
+              "MA-MuSa-03"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "Kolloquiumsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "profile"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "thesis": "KUG-MA-08",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KUG-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KUG-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "KUG-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KUG-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "KUG-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "KUG-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-MuSa-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "KUG-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "KUG-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KUG-MA-08"
+        }
+      ]
+    },
+    "digitalHumanities": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Bildforschung und Kontextualisierung",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-01",
+              "KUG-MA-02",
+              "KUG-MA-03",
+              "KUG-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "profile1",
+          "name": "Digital Humanities: Grundlagen",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01"
+            ]
+          }
+        },
+        {
+          "id": "profile2",
+          "name": "Digital Humanities: Werkzeuge",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-02"
+            ]
+          }
+        },
+        {
+          "id": "profile3",
+          "name": "Digital Humanities: Praxis",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "colloquium",
+          "name": "Kolloquiumsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-MA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "profile1"
+            ],
+            "weight": 0.06
+          },
+          {
+            "blocks": [
+              "profile2"
+            ],
+            "weight": 0.06
+          },
+          {
+            "blocks": [
+              "profile3"
+            ],
+            "weight": 0.08
+          },
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "thesis": "KUG-MA-08",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KUG-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KUG-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "KUG-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KUG-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "KUG-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "KUG-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "KUG-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "KUG-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KUG-MA-08"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "dhWeights",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "The Profillinie Digital Humanities weighs its modules 3/10, 3/10 and 4/10 of a 20 % share, not by CP (§ 11): three blocks of 6, 6 and 8 %."
+    },
+    {
+      "id": "plan",
+      "modules": [],
+      "note": "The plan's drawing prints other CP for some modules with a Profillinie; the tables below it and the ordinance agree and are used."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "museum",
+      "modules": [
+        "MA-MuSa-01",
+        "MA-MuSa-02",
+        "MA-MuSa-03"
+      ],
+      "note": "The Profillinie's own handbook (November 2017, p. 8–10) gives terms and exams of its three modules; MA-MuSa-02 is offered once a year and runs over two semesters. The M.A. Empirische Kulturwissenschaft's newer handbook says winter only for the same modules; these degrees refer to the Profillinie's own."
+    },
+    {
+      "id": "digitalHumanities",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3, as in the other masters with this Profillinie; terms and exams are those of its own handbook, as bundled there."
+    },
+    {
+      "id": "profileDay",
+      "modules": [],
+      "note": "No source sets a day or semester by which a Profillinie is chosen, so the app names none; its first module lies in semester 1."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and the MRPO allows none then (§ 2 Abs. 5)."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "English B2 and a second foreign language A2 (an old one counts) must be proven by the Master-Prüfung. The ordinance of 2025 no longer says so; the handbook and the programme page do.",
+      "source": "Modulhandbuch M.A. Kunstgeschichte (27.01.2025), 1, PDF p. 3"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    }
+  ]
+}

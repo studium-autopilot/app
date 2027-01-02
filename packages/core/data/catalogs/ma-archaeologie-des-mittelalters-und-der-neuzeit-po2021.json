@@ -1,0 +1,981 @@
+{
+  "id": "ma-archaeologie-des-mittelalters-und-der-neuzeit-po2021",
+  "programme": "M.A. Archäologie des Mittelalters und der Neuzeit",
+  "university": "Universität Tübingen",
+  "department": "ufg",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Archäologie des Mittelalters und der Neuzeit (AmtlBek 2020 Nr. 28, S. 795–802)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Archäologie des Mittelalters und der Neuzeit (02.06.2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbMusa",
+      "title": "Modulhandbuch Profillinie Museum und Sammlungen (November 2017)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Profillinie Digital Humanities (wie im M.A. Deutsche Literatur)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "AdM_MA_1",
+      "title": "Vertiefung Archäologie des Mittelalters und der Neuzeit I: Theorie und Methoden",
+      "titleEn": "Vertiefung Archäologie des Mittelalters und der Neuzeit I: Theorie und Methoden",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15–20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_2",
+      "title": "Fachinformatik und Vermessungstechnik",
+      "titleEn": "Fachinformatik und Vermessungstechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_3",
+      "title": "Mittelalter- und neuzeitarchäologische Praxis: Grabung und Bauforschung",
+      "titleEn": "Mittelalter- und neuzeitarchäologische Praxis: Grabung und Bauforschung",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung (zwei Praktika)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_4",
+      "title": "Methoden und Quellen der Nachbarfächer",
+      "titleEn": "Methoden und Quellen der Nachbarfächer",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_5",
+      "title": "Geschichte des Mittelalters",
+      "titleEn": "Geschichte des Mittelalters",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 Seiten); für Studierende ohne das Geschichtsmodul Gesch_BA_GM_3",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_6",
+      "title": "Geschichte des Mittelalters",
+      "titleEn": "Geschichte des Mittelalters",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 Seiten, 75 %) und Referat oder mündliche Prüfung (30 Min., 25 %); setzt Gesch_BA_GM_3 und Latein voraus",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_7",
+      "title": "Vertiefung Archäologie des Mittelalters und der Neuzeit II: Siedlungs-, Landschafts- und Wirtschaftsarchäologie",
+      "titleEn": "Vertiefung Archäologie des Mittelalters und der Neuzeit II: Siedlungs-, Landschafts- und Wirtschaftsarchäologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (15–20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_8",
+      "title": "Vertiefung Archäologie des Mittelalters und der Neuzeit III: Archäologie von Gesellschaft und Ideologie",
+      "titleEn": "Vertiefung Archäologie des Mittelalters und der Neuzeit III: Archäologie von Gesellschaft und Ideologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (20–25 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_9",
+      "title": "Mittelalter- und neuzeitarchäologische Exkursion",
+      "titleEn": "Mittelalter- und neuzeitarchäologische Exkursion",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (ca. 30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_10",
+      "title": "Denkmalpflege und Museologie",
+      "titleEn": "Denkmalpflege und Museologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (ca. 30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AdM_MA_11",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (70 %) und mündliche Prüfung (60 Min., 30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-01",
+      "title": "Museumsgeschichte und -theorie",
+      "titleEn": "Museumsgeschichte und -theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Hausarbeit, Referat, mündliche Prüfung, Dokumentation oder Portfolio (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-02",
+      "title": "Studienprojekt Museum & Sammlungen",
+      "titleEn": "Studienprojekt Museum & Sammlungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Präsentation oder Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-MuSa-03",
+      "title": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "titleEn": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat, mündliche Prüfung, Portfolio, Präsentation, Essay oder Dokumentation",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Profillinie"
+    },
+    {
+      "id": "digitalHumanities",
+      "name": "mit Profillinie Digital Humanities"
+    },
+    {
+      "id": "museum",
+      "name": "mit Profillinie Museum und Sammlungen"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Vertiefung I bis III",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_1",
+              "AdM_MA_7",
+              "AdM_MA_8"
+            ]
+          }
+        },
+        {
+          "id": "history",
+          "name": "Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "AdM_MA_5",
+              "AdM_MA_6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Fachinformatik und Nachbarfächer",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_2",
+              "AdM_MA_4"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis: Grabung und Bauforschung",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_3"
+            ]
+          }
+        },
+        {
+          "id": "application",
+          "name": "Exkursion, Denkmalpflege und Museologie",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_9",
+              "AdM_MA_10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "history",
+              "methods",
+              "application",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "AdM_MA_11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "AdM_MA_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AdM_MA_2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "history"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AdM_MA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AdM_MA_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "AdM_MA_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AdM_MA_9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AdM_MA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "AdM_MA_8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "AdM_MA_10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "AdM_MA_11"
+        }
+      ]
+    },
+    "digitalHumanities": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Vertiefung I bis III",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_1",
+              "AdM_MA_7",
+              "AdM_MA_8"
+            ]
+          }
+        },
+        {
+          "id": "history",
+          "name": "Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "AdM_MA_5",
+              "AdM_MA_6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis: Grabung und Bauforschung",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_3"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "history",
+              "profile",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "AdM_MA_11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "AdM_MA_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "history"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AdM_MA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "AdM_MA_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AdM_MA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "AdM_MA_8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "AdM_MA_11"
+        }
+      ]
+    },
+    "museum": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Vertiefung I bis III",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_1",
+              "AdM_MA_7",
+              "AdM_MA_8"
+            ]
+          }
+        },
+        {
+          "id": "history",
+          "name": "Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "AdM_MA_5",
+              "AdM_MA_6"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis: Grabung und Bauforschung",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_3"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Museum und Sammlungen",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-MuSa-01",
+              "MA-MuSa-02",
+              "MA-MuSa-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AdM_MA_11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "history",
+              "profile",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "AdM_MA_11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "AdM_MA_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "history"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AdM_MA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "AdM_MA_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MA-MuSa-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AdM_MA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "AdM_MA_8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-MuSa-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-MuSa-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "AdM_MA_11"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "tableC",
+      "modules": [
+        "AdM_MA_3",
+        "AdM_MA_5",
+        "AdM_MA_6"
+      ],
+      "note": "Tabelle C prints 6 CP for module 3, tables A and B and the handbook 12: only 12 gives 120. It also calls 5 and 6 both 'Pflicht'; 120 CP hold only with one of them, as in A and B."
+    },
+    {
+      "id": "history",
+      "modules": [
+        "AdM_MA_5",
+        "AdM_MA_6"
+      ],
+      "note": "Both are called 'Geschichte des Mittelalters': 6 needs the history module Gesch_BA_GM_3 and Latin, 5 is for everybody else. Their wording says which is which."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "AdM_MA_1",
+        "AdM_MA_2",
+        "AdM_MA_3",
+        "AdM_MA_5",
+        "AdM_MA_7",
+        "AdM_MA_8",
+        "AdM_MA_9",
+        "AdM_MA_10"
+      ],
+      "note": "The handbook says 'jedes Studienjahr' and no term, so the catalog names none; the plan's semester is the ordinance's."
+    },
+    {
+      "id": "museum",
+      "modules": [
+        "MA-MuSa-01",
+        "MA-MuSa-02",
+        "MA-MuSa-03"
+      ],
+      "note": "The Profillinie's own handbook (November 2017, p. 8–10) gives terms and exams of its three modules; MA-MuSa-02 is offered once a year and runs over two semesters. The M.A. Empirische Kulturwissenschaft's newer handbook says winter only for the same modules; these degrees refer to the Profillinie's own."
+    },
+    {
+      "id": "digitalHumanities",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "MA-DiHu-02 stands for the ordinance's 02.1, 02.2 and 02.3, as in the other masters with this Profillinie; terms and exams are those of its own handbook, as bundled there."
+    },
+    {
+      "id": "profileDay",
+      "modules": [],
+      "note": "No source sets a day or semester by which a Profillinie is chosen, so the app names none; its first module lies in semester 1."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and the MRPO allows none then (§ 2 Abs. 5)."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "No deadline for the degree, by the ordinance's own words.",
+      "source": "BT M.A. Archäologie des Mittelalters und der Neuzeit (AmtlBek 2020 Nr. 28, S. 795-802), § 11, S. 801"
+    },
+    {
+      "note": "Module 6 needs the history module Gesch_BA_GM_3 and Latin.",
+      "source": "Modulhandbuch M.A. Archäologie des Mittelalters und der Neuzeit (02.06.2021), AdM_MA_6, PDF p. 18"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    }
+  ]
+}

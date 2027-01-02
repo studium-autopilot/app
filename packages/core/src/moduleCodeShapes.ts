@@ -5,6 +5,7 @@
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
 import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
+import { ARCHAEOLOGY_NEAR_EAST_ART_SHAPES } from "./codeShapes/archaeologyNearEastArt";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
@@ -286,6 +287,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...EKW_SHAPES,
   ...EKW_2018_SHAPES,
   ...KUNSTGESCHICHTE_SHAPES,
+  ...ARCHAEOLOGY_NEAR_EAST_ART_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,

@@ -1,0 +1,387 @@
+{
+  "id": "msc-population-based-medicine-po2023",
+  "programme": "M.Sc. Population-Based Medicine",
+  "university": "Universität Tübingen",
+  "department": "population-based-medicine",
+  "faculty": "med",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Population-Based Medicine (AmtlBek 2022 Nr. 29, S. 784–788)",
+      "url": "https://www.medizin.uni-tuebingen.de/go/PBM"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Population-Based Medicine (23.09.2026)",
+      "url": "https://www.medizin.uni-tuebingen.de/go/PBM"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PBM-1",
+      "title": "Population-Based Medicine I",
+      "titleEn": "Population-Based Medicine I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-2",
+      "title": "Statistics I",
+      "titleEn": "Statistics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-3",
+      "title": "Project in Health Systems",
+      "titleEn": "Project in Health Systems",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (50 %) und Präsentation (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-4",
+      "title": "Biopsychosocial Medicine",
+      "titleEn": "Biopsychosocial Medicine",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-5",
+      "title": "Practice of Population-Based Medicine",
+      "titleEn": "Practice of Population-Based Medicine",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (50 %) und Präsentation (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-6",
+      "title": "Population-Based Medicine II",
+      "titleEn": "Population-Based Medicine II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-7",
+      "title": "Statistics II",
+      "titleEn": "Statistics II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-8",
+      "title": "Public Health",
+      "titleEn": "Public Health",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-9",
+      "title": "Practicum",
+      "titleEn": "Practicum",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PBM-10",
+      "title": "Master's Thesis",
+      "titleEn": "Master's Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (4 Monate, 50 %) und mündliche Prüfung (30 Min., 50 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Population-Based Medicine"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PBM-1",
+              "PBM-2",
+              "PBM-3",
+              "PBM-4",
+              "PBM-5",
+              "PBM-6",
+              "PBM-7",
+              "PBM-8"
+            ]
+          }
+        },
+        {
+          "id": "practicum",
+          "name": "Practicum",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PBM-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PBM-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "practicum",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "PBM-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "PBM-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PBM-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PBM-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PBM-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "PBM-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PBM-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PBM-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "PBM-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 30,
+          "code": "PBM-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "PBM-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "practicumWeight",
+      "modules": [
+        "PBM-9"
+      ],
+      "note": "The handbook (23.09.2026, p. 11) counts the Practicum with a third of its CP 'in accordance with Section 13'. The published § 13 (2022) knows only the plain mean by CP, and the bulletins up to Nr. 23/2026 hold no amendment: the ordinance is used. 30 of 120 CP hang on it."
+    },
+    {
+      "id": "oral",
+      "modules": [
+        "PBM-10"
+      ],
+      "note": "30 minutes in the ordinance (§ 9 Abs. 5), 60 in the handbook: the ordinance is used."
+    },
+    {
+      "id": "title3",
+      "modules": [
+        "PBM-3"
+      ],
+      "note": "'Project in Health System' in the ordinance, 'Systems' in the handbook (used)."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "The handbook says 'annually' and no term, so the catalog names none."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and the MRPO allows none then (§ 2 Abs. 5)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Fewer than 30 CP by the end of FS 2: an invitation to advising, no sanction.",
+      "source": "BT M.Sc. Population-Based Medicine (AmtlBek 2022 Nr. 29, S. 784-788), § 12, S. 788"
+    },
+    {
+      "note": "Admission needs English B2.",
+      "source": "BT M.Sc. Population-Based Medicine (AmtlBek 2022 Nr. 29, S. 784-788), § 2 Abs. 2, S. 785"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    },
+    {
+      "note": "The Practicum may be done in any country; the examination office approves place and project first.",
+      "source": "Programme page, 29.12.2026"
+    }
+  ]
+}

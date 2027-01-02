@@ -129,6 +129,23 @@ describe("searchProgrammes", () => {
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });
 
+  it("finds the archaeologies, the Near East and the small medical masters in both languages and by their initials", () => {
+    for (const [typed, name] of [
+      ["Egyptology", "B.A. Ägyptologie"],
+      ["near eastern archaeology", "B.A. Vorderasiatische Archäologie"],
+      ["SGKNO", "B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens"],
+      ["Orientalistik", "B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens"],
+      ["Master Archäologie", "M.A. Archaeology"],
+      ["medieval archaeology", "M.A. Archäologie des Mittelalters"],
+      ["Anthropology Master", "M.A. Ethnologie"],
+      ["CMEPS", "M.A. Comparative"],
+      ["IBC", "M.Sc. Infection Biology and Control"],
+      ["PBM", "M.Sc. Population-Based Medicine"],
+      ["Public Health", "M.Sc. Population-Based Medicine"],
+    ] as const)
+      expect(names(typed), typed).toContainEqual(expect.stringContaining(name));
+  });
+
   it("says how many matches it left out", () => {
     const all = searchProgrammes("M.Sc.", 1000).hits.length;
     expect(searchProgrammes("M.Sc.", 8)).toMatchObject({ more: all - 8 });

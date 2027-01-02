@@ -1,0 +1,627 @@
+{
+  "id": "hf-aegyptologie-po2020",
+  "programme": "B.A. Ägyptologie",
+  "university": "Universität Tübingen",
+  "department": "ianes",
+  "faculty": "phil",
+  "part": {
+    "frame": "ianes2012",
+    "role": "major",
+    "subject": "aegyptologie",
+    "name": "Ägyptologie",
+    "sources": [
+      {
+        "doc": "BT B.A. Ägyptologie 2020",
+        "ref": "§ 3 Abs. 1 S. 1",
+        "page": "S. 229",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      },
+      {
+        "doc": "AT B.A. Ägyptologie, Altorientalische Philologie, Vorderasiatische und Palästina-Archäologie 2012",
+        "ref": "§ 3 Abs. 1 S. 3",
+        "page": "S. 584",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Ägyptologie (AmtlBek 2020 Nr. 16)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Ägyptologie, Altorientalische Philologie, Vorderasiatische und Palästina-Archäologie (AmtlBek 2012 Nr. 13; geändert 2020 Nr. 1)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Ägyptologie (01.08.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ÄGY-BA-01",
+      "title": "Grundstufe Mittelägyptisch",
+      "titleEn": "Grundstufe Mittelägyptisch",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) im zweiten Teil; Klausur im ersten Teil, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-02",
+      "title": "Textlektüre Mittelägyptisch",
+      "titleEn": "Textlektüre Mittelägyptisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-03",
+      "title": "2. Sprache",
+      "titleEn": "2. Sprache",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-04",
+      "title": "Textlektüre mittelschweren Inhalts",
+      "titleEn": "Textlektüre mittelschweren Inhalts",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-05",
+      "title": "3. Sprache",
+      "titleEn": "3. Sprache",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-06",
+      "title": "Einführung in die Ägyptologie",
+      "titleEn": "Einführung in die Ägyptologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; Klausur (30 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-07",
+      "title": "Ägyptische Kulturgeschichte I",
+      "titleEn": "Ägyptische Kulturgeschichte I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-08",
+      "title": "Ägyptische Kulturgeschichte II",
+      "titleEn": "Ägyptische Kulturgeschichte II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.), Hausarbeit oder mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-09",
+      "title": "Ägyptische Kulturgeschichte III",
+      "titleEn": "Ägyptische Kulturgeschichte III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.), Hausarbeit oder mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-10",
+      "title": "Importmodul Nachbarkulturen",
+      "titleEn": "Importmodul Nachbarkulturen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-11",
+      "title": "Prüfungsmodul Hauptfach",
+      "titleEn": "Prüfungsmodul Hauptfach",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (9 Wochen, 12 CP) und mündliche Prüfung (30 Min., 6 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÄGY-BA-12",
+      "title": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "languages",
+          "name": "Sprachen und Lektüre",
+          "ects": {
+            "min": 51,
+            "max": 51
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ÄGY-BA-01",
+              "ÄGY-BA-02",
+              "ÄGY-BA-03",
+              "ÄGY-BA-04",
+              "ÄGY-BA-05"
+            ]
+          }
+        },
+        {
+          "id": "culture",
+          "name": "Einführung und Kulturgeschichte",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ÄGY-BA-06",
+              "ÄGY-BA-07",
+              "ÄGY-BA-08",
+              "ÄGY-BA-09"
+            ]
+          }
+        },
+        {
+          "id": "import",
+          "name": "Importmodul Nachbarkulturen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ÄGY-BA-10"
+          }
+        },
+        {
+          "id": "final",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ÄGY-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ÄGY-BA-12"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "final"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "languages",
+              "culture"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "ÄGY-BA-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ÄGY-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ÄGY-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ÄGY-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "ÄGY-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ÄGY-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ÄGY-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "import"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ÄGY-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ÄGY-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ÄGY-BA-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "import"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ÄGY-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ÄGY-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ÄGY-BA-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ÄGY-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ÄGY-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ÄGY-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ÄGY-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ÄGY-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 18,
+          "code": "ÄGY-BA-11"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 4
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "moduleTable",
+      "modules": [],
+      "note": "The ordinance's table prints the numbers shifted against the titles (S. 229); codes, titles and CP are matched by the handbook's table (p. 5) and module pages."
+    },
+    {
+      "id": "orientation",
+      "modules": [
+        "ÄGY-BA-06"
+      ],
+      "note": "The handbook still calls ÄGY-BA-06 part of the Orientierungsprüfung (p. 14); the ordinance has none (§ 8, S. 231)."
+    },
+    {
+      "id": "weights",
+      "modules": [
+        "ÄGY-BA-07",
+        "ÄGY-BA-08",
+        "ÄGY-BA-09"
+      ],
+      "note": "The handbook weighs the one exam of the Kulturgeschichte modules with '50' without a second one: taken as the whole grade."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "ÄGY-BA-12"
+      ],
+      "note": "The handbook's plan leaves out the 21 CP of überfachliche Kompetenzen; the split 6 + 9 + 6 over semesters 1, 3 and 4 is the catalog's."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note only; no sentence says so for the Fachnote, so the rules name it with an open cut, as for Koreanistik."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT B.A. IANES (AmtlBek 2012 Nr. 13; geändert 2020 Nr. 1), § 26 Abs. 1 S. 1 (2019), S. 17"
+    },
+    {
+      "note": "ÄGY-BA-01 comes before 03, 04 and 05.",
+      "source": "Modulhandbuch B.A. Ägyptologie (01.08.2019), ÄGY-BA-01, Verwendbarkeit, PDF p. 9"
+    },
+    {
+      "note": "ÄGY-BA-04 also needs 02.",
+      "source": "Modulhandbuch B.A. Ägyptologie (01.08.2019), ÄGY-BA-04, Teilnahmevoraussetzungen, PDF p. 12"
+    },
+    {
+      "note": "ÄGY-BA-11 needs 01 to 10.",
+      "source": "Modulhandbuch B.A. Ägyptologie (01.08.2019), ÄGY-BA-11, Teilnahmevoraussetzungen, PDF p. 20"
+    },
+    {
+      "note": "English (B1-2) and French for reading are expected, Latin or Greek helps; no proof is asked and all of it can be learnt during the degree.",
+      "source": "Modulhandbuch B.A. Ägyptologie (01.08.2019), 2, PDF p. 4"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "BT 2020 § 8, S. 231"
+    }
+  ]
+}

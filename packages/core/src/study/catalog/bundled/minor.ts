@@ -2,6 +2,7 @@
  * The Nebenfächer of a Bachelor (role `minor`), also those picked on their own. One line each, by name, as the picker lists
  * them; a new catalog of this degree goes here.
  */
+import nfAegyptologie from "../../../../data/catalogs/nf-aegyptologie-po2020.json";
 import nfRhetorik2019 from "../../../../data/catalogs/nf-allgemeine-rhetorik-po2019.json";
 import nfRhetorik2023 from "../../../../data/catalogs/nf-allgemeine-rhetorik-po2023.json";
 import nfRhetorik2026 from "../../../../data/catalogs/nf-allgemeine-rhetorik-po2026.json";
@@ -29,13 +30,16 @@ import nfPolitik2018 from "../../../../data/catalogs/nf-politikwissenschaft-po20
 import nfPolitik2019 from "../../../../data/catalogs/nf-politikwissenschaft-po2019.json";
 import nfPolitik from "../../../../data/catalogs/nf-politikwissenschaft-po2024.json";
 import nfRechtswissenschaft from "../../../../data/catalogs/nf-rechtswissenschaft-po2020.json";
+import nfSgkno from "../../../../data/catalogs/nf-sgkno-po2020.json";
 import nfSoziologie2018 from "../../../../data/catalogs/nf-soziologie-po2018.json";
 import nfSoziologie from "../../../../data/catalogs/nf-soziologie-po2023.json";
 import nfUfg2021 from "../../../../data/catalogs/nf-ufg-po2021.json";
+import nfVaa from "../../../../data/catalogs/nf-vorderasiatische-archaeologie-po2020.json";
 import nfVwl from "../../../../data/catalogs/nf-vwl-po2023.json";
 import { programme, type Bundled } from "./entry";
 
 export const MINOR: readonly Bundled[] = [
+  programme("minor", nfAegyptologie),
   programme("minor", nfRhetorik2026),
   programme("minor", nfRhetorik2023),
   programme("minor", nfRhetorik2019),
@@ -66,6 +70,8 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfRechtswissenschaft),
   programme("minor", nfSoziologie),
   programme("minor", nfSoziologie2018),
+  programme("minor", nfSgkno),
   programme("minor", nfUfg2021),
+  programme("minor", nfVaa),
   programme("minor", nfVwl),
 ];

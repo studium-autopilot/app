@@ -1,0 +1,567 @@
+{
+  "id": "msc-infection-biology-and-control-po2023",
+  "programme": "M.Sc. Infection Biology and Control",
+  "university": "Universität Tübingen",
+  "department": "infection-biology-and-control",
+  "faculty": "med",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Infection Biology and Control (AmtlBek 2023 Nr. 14, S. 221–225)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/infection-biology-and-control-master/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Infection Biology and Control (25.02.2026)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/infection-biology-and-control-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "IBC101",
+      "title": "Introduction to Infectious Diseases",
+      "titleEn": "Introduction to Infectious Diseases",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC102",
+      "title": "Introduction to Infectious Diseases Epidemiology and Control",
+      "titleEn": "Introduction to Infectious Diseases Epidemiology and Control",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC103",
+      "title": "Immunology",
+      "titleEn": "Immunology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC104",
+      "title": "Current Topics in Infectious Diseases",
+      "titleEn": "Current Topics in Infectious Diseases",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC105",
+      "title": "Laboratory Rotations",
+      "titleEn": "Laboratory Rotations",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Praktische Prüfung (Leistung im Labor)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC106",
+      "title": "Introduction to Scientific Literature",
+      "titleEn": "Introduction to Scientific Literature",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "unbenotet (Pass/Fail)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC201",
+      "title": "Virology",
+      "titleEn": "Virology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC202",
+      "title": "Parasitology",
+      "titleEn": "Parasitology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC203",
+      "title": "Microbiology",
+      "titleEn": "Microbiology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC204",
+      "title": "Laboratory Rotations",
+      "titleEn": "Laboratory Rotations",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Praktische Prüfung (Leistung im Labor)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC205",
+      "title": "Mathematical Modelling and Statistics",
+      "titleEn": "Mathematical Modelling and Statistics",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "unbenotet (Pass/Fail)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC206",
+      "title": "Tutorial: Molecular and Cellular Biology",
+      "titleEn": "Tutorial: Molecular and Cellular Biology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC301",
+      "title": "Principles of Genetics and Genomics",
+      "titleEn": "Principles of Genetics and Genomics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC302",
+      "title": "Medical Entomology",
+      "titleEn": "Medical Entomology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC303",
+      "title": "Study Design/Analysis and Research Ethics",
+      "titleEn": "Study Design/Analysis and Research Ethics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC304",
+      "title": "Emerging Viral Diseases and One Health",
+      "titleEn": "Emerging Viral Diseases and One Health",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC305",
+      "title": "Laboratory Rotations",
+      "titleEn": "Laboratory Rotations",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Praktische Prüfung (Leistung im Labor)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC306",
+      "title": "Effective Scientific Writing",
+      "titleEn": "Effective Scientific Writing",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "vier Essays, unbenotet (Pass/Fail)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IBC401",
+      "title": "Master’s Thesis",
+      "titleEn": "Master’s Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (80 %) und mündliche Prüfung (30 Min., 20 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Infection Biology and Control"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 90,
+            "max": 90
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IBC101",
+              "IBC102",
+              "IBC103",
+              "IBC104",
+              "IBC105",
+              "IBC106",
+              "IBC201",
+              "IBC202",
+              "IBC203",
+              "IBC204",
+              "IBC205",
+              "IBC206",
+              "IBC301",
+              "IBC302",
+              "IBC303",
+              "IBC304",
+              "IBC305",
+              "IBC306"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IBC401"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "IBC401",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IBC101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IBC102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IBC103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "IBC105"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IBC205"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "IBC206"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IBC104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "IBC106"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IBC201"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IBC202"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IBC203"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "IBC204"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IBC301"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IBC302"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IBC303"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IBC304"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "IBC305"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "IBC306"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "IBC401"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "lambarene",
+      "modules": [],
+      "note": "The whole degree is taught at CERMEL in Lambaréné, Gabon (§ 3 Abs. 3 S. 3): the app reads no timetable, rooms or meals from there, and says so."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "The handbook offers every module 'every two years' in the first or second year of a cohort and names no term, so the catalog names none."
+    },
+    {
+      "id": "genomics",
+      "modules": [
+        "IBC301"
+      ],
+      "note": "'Principles of Pathogen Genomics' in the ordinance, 'Principles of Genetics and Genomics' in the handbook of 2026 (used)."
+    },
+    {
+      "id": "graded",
+      "modules": [
+        "IBC106",
+        "IBC205",
+        "IBC306"
+      ],
+      "note": "'foP' in the ordinance, 'Pass/Fail' in the handbook: ungraded; everything else is 'generally graded' (p. 8)."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and the MRPO allows none then (§ 2 Abs. 5)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Admission needs English B2 and French A2.",
+      "source": "BT M.Sc. Infection Biology and Control (AmtlBek 2023 Nr. 14, S. 221-225), § 2 Abs. 2, S. 222"
+    },
+    {
+      "note": "Modules are graded unless their page says Pass/Fail.",
+      "source": "Module Handbook M.Sc. Infection Biology and Control (25.02.2026), 4.1, Fußnote, PDF p. 8"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "general and special part of the degree (see sources)"
+    }
+  ]
+}

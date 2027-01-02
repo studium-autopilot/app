@@ -1,0 +1,680 @@
+{
+  "id": "hf-vorderasiatische-archaeologie-po2020",
+  "programme": "B.A. Vorderasiatische Archäologie und Palästina-Archäologie",
+  "university": "Universität Tübingen",
+  "department": "ianes",
+  "faculty": "phil",
+  "part": {
+    "frame": "ianes2012",
+    "role": "major",
+    "subject": "vorderasiatische-archaeologie",
+    "name": "Vorderasiatische Archäologie und Palästina-Archäologie",
+    "sources": [
+      {
+        "doc": "BT B.A. Vorderasiatische Archäologie und Palästina-Archäologie 2020",
+        "ref": "§ 3 Abs. 1 S. 1",
+        "page": "S. 235",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      },
+      {
+        "doc": "AT B.A. Ägyptologie, Altorientalische Philologie, Vorderasiatische und Palästina-Archäologie 2012",
+        "ref": "§ 3 Abs. 1 S. 3",
+        "page": "S. 584",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Vorderasiatische Archäologie und Palästina-Archäologie (AmtlBek 2020 Nr. 16)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Ägyptologie, Altorientalische Philologie, Vorderasiatische und Palästina-Archäologie (AmtlBek 2012 Nr. 13; geändert 2020 Nr. 1)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Vorderasiatische Archäologie und Palästina-Archäologie (24.10.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "VAA-BA-01",
+      "title": "Einführung in die Vorderasiatische und Palästina-Archäologie",
+      "titleEn": "Einführung in die Vorderasiatische und Palästina-Archäologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (45–60 Min., 50 %) und mündliche Prüfung (10–15 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-02",
+      "title": "Kulturentwicklung des Alten Orients I",
+      "titleEn": "Kulturentwicklung des Alten Orients I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (ca. 10 Min.) im zweiten Teil",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-03",
+      "title": "Kulturentwicklung des Alten Orients II",
+      "titleEn": "Kulturentwicklung des Alten Orients II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (ca. 10 Min.) im zweiten Teil",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-04",
+      "title": "Kulturentwicklung des Alten Orients III",
+      "titleEn": "Kulturentwicklung des Alten Orients III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (ca. 10 Min.) im zweiten Teil",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-05",
+      "title": "Denkmälerkunde Vorderasiens I",
+      "titleEn": "Denkmälerkunde Vorderasiens I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 45 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-06",
+      "title": "Denkmälerkunde Vorderasiens II",
+      "titleEn": "Denkmälerkunde Vorderasiens II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 45 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-07",
+      "title": "Methoden, Theorien und Praxis in der Vorderasiatischen Archäologie",
+      "titleEn": "Methoden, Theorien und Praxis in der Vorderasiatischen Archäologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 60 Min.); Praktikum (mind. 18 Tage), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-08",
+      "title": "Methoden und Theorien der Vorderasiatischen Archäologie",
+      "titleEn": "Methoden und Theorien der Vorderasiatischen Archäologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-09",
+      "title": "Altorientalische Regionalkulturen I",
+      "titleEn": "Altorientalische Regionalkulturen I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-10",
+      "title": "Altorientalische Regionalkulturen II",
+      "titleEn": "Altorientalische Regionalkulturen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 45 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-11",
+      "title": "Problemstellungen der Archäologie Syro-Mesopotamiens, Palästinas und der anatolisch-iranischen Gebirgsländer",
+      "titleEn": "Problemstellungen der Archäologie Syro-Mesopotamiens, Palästinas und der anatolisch-iranischen Gebirgsländer",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (ca. 60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-12",
+      "title": "Abschlussqualifikation I",
+      "titleEn": "Abschlussqualifikation I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung (60 Min.); Mentorat, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VAA-BA-13",
+      "title": "Abschlussqualifikation II: Bachelor-Arbeit",
+      "titleEn": "Abschlussqualifikation II: Bachelor-Arbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (9 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Einführung und Kulturentwicklung",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "VAA-BA-01",
+              "VAA-BA-02",
+              "VAA-BA-03",
+              "VAA-BA-04"
+            ]
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Denkmäler, Methoden und Regionalkulturen",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "VAA-BA-05",
+              "VAA-BA-06",
+              "VAA-BA-07",
+              "VAA-BA-08",
+              "VAA-BA-09",
+              "VAA-BA-10",
+              "VAA-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "oral",
+          "name": "Abschlussqualifikation I",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "VAA-BA-12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelor-Arbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "VAA-BA-13"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "oral"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "foundation",
+              "subject"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "VAA-BA-13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "VAA-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "VAA-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "VAA-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "VAA-BA-09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "VAA-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "VAA-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "VAA-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "VAA-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "VAA-BA-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "VAA-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "VAA-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "VAA-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "VAA-BA-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "VAA-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "VAA-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "VAA-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "VAA-BA-11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "VAA-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "VAA-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "VAA-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "VAA-BA-12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "VAA-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "VAA-BA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "VAA-BA-13"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "handbook",
+      "modules": [],
+      "note": "The examinations office lists newer handbooks ('2025 (H)', '2025 (N)', from summer 2025) without a file behind them, and the institute's page links the one of 24.10.2019: exam forms and terms are those of 2019."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "§ 3 Abs. 1 S. 3 still speaks of an Orientierungs- and a Zwischenprüfung; § 8 and § 9 say there is none."
+    },
+    {
+      "id": "moduleTable",
+      "modules": [],
+      "note": "The ordinance's rows are shifted by the PDF's text order; codes, titles and CP are matched by the handbook's table (p. 5)."
+    },
+    {
+      "id": "plan",
+      "modules": [
+        "VAA-BA-09",
+        "VAA-BA-10"
+      ],
+      "note": "The handbook puts module 09 in semester 3 and 10 in 4 and 5, the ordinance recommends 1 and 2 to 3 (S. 235): the ordinance's are used. The 21 CP of überfachliche Kompetenzen stand in no plan; their split is the catalog's."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "VAA-BA-07",
+        "VAA-BA-08"
+      ],
+      "note": "'Alle 2 Semester' without a term: none is named. For both modules the page's duration and the plan's semesters differ."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note only; no sentence says so for the Fachnote, so the rules name it with an open cut, as for Koreanistik."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "Neither part of the ordinance sets a study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT B.A. IANES (AmtlBek 2012 Nr. 13; geändert 2020 Nr. 1), § 26 Abs. 1 S. 1 (2019), S. 17"
+    },
+    {
+      "note": "VAA-BA-12 and 13 need 01 to 11, of 04 and 11 only the first part.",
+      "source": "Modulhandbuch B.A. Vorderasiatische Archäologie und Palästina-Archäologie (24.10.2019), VAA-BA-13, Teilnahmevoraussetzungen, PDF p. 21"
+    },
+    {
+      "note": "English B1-B2 is called indispensable, French A1 recommended; no proof is asked.",
+      "source": "Modulhandbuch B.A. Vorderasiatische Archäologie und Palästina-Archäologie (24.10.2019), 2.1, PDF p. 3"
+    },
+    {
+      "note": "The ordinance sets no Orientierungsprüfung for this degree.",
+      "source": "BT 2020 § 8, S. 237"
+    }
+  ]
+}
