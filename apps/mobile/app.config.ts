@@ -338,6 +338,8 @@ const config: ExpoConfig = {
     ["expo-notifications", { enableRemoteNotifications: false }],
     // Android: no notification on a secure lock screen (secret, rule 10), and a tap opens its page.
     "./plugins/android/withLockScreenNotifications",
+    // Android: a changed text size leaves the student's page open, and the button bar follows dark mode.
+    "./plugins/android/withPhoneSettings",
     widgetsPlugin,
   ],
   extra: { eas: { projectId: EXPO_PROJECT_ID } },
