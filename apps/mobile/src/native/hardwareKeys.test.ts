@@ -66,6 +66,23 @@ describe("the keys of a connected keyboard", () => {
     press("Escape", { modal: true, dialog: true });
     expect(closed).toEqual(["sheet", "menu"]);
   });
+
+  it("leave Esc to the field being typed in, and its other keys to the page", () => {
+    const page = listen([...BACK_KEYS, ...PAGE_KEYS]);
+    const done: string[] = [];
+    stops.push(listenEscape(() => done.push("sheet")));
+    const leave = listenEscape(() => done.push("field"), true);
+    press("Escape", { editing: true, typed: true, modal: true });
+    expect(done).toEqual(["field"]);
+    leave();
+    press("Escape", { editing: true, modal: true });
+    expect(done).toEqual(["field", "sheet"]);
+
+    stops.pop()?.();
+    stops.push(listenEscape(() => done.push("field"), true));
+    press("Ctrl+k", { editing: true, typed: true });
+    expect(page).toHaveBeenLastCalledWith(pressOf("Ctrl+k"), { ...PAGE, editing: true, typed: true });
+  });
 });
 
 describe("the lists of keys", () => {
