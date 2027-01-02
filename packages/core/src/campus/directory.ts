@@ -8,6 +8,7 @@ import type { CampusDirectory, Contact, WeeklySlot } from "./types";
 /**
  * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
  * never bare `wordpress.com` or `github.io`), the state's ministry of justice (the Staatsprüfung in law), its Landesprüfungsamt and the IMPP (in medicine), the
+ * partner universities of Medizintechnik and Pflege, the Evangelisches Stift and the Landeskirche (the exams of theology), the
  * portals of the Medizinische Fakultät, the Studierendenwerk and the booking services the Studienfachberatungen use. Every
  * link the page opens passes `isAllowedLink` with these.
  */
@@ -25,6 +26,11 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "pj-portal.de",
   "fachschaftmedizin.de",
   "fs-zahnmedizin-tue.de",
+  "fs-medtech.de",
+  "uni-stuttgart.de",
+  "hs-esslingen.de",
+  "evstift.de",
+  "elk-wue.de",
   "fsbiotuebingen.de",
   "fachschaft.geographie-tuebingen.de",
   "fs-biochemie.de",

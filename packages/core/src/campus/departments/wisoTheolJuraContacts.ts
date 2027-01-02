@@ -127,6 +127,7 @@ export const WISO_THEOL_JURA_CONTACTS: readonly Contact[] = [
   {
     id: "evtheol-pruefungsamt",
     department: "evtheol",
+    for: ["bachelor", "master", "teaching", "minor"],
     name: "Prüfungsamt Theologien (ZPA)",
     about: "Prüfungen B.Ed., M.Ed., B.A.-Nebenfach",
     address: tuebingen("Wilhelmstraße 19"),

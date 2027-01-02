@@ -55,7 +55,7 @@ describe.each([
   it("takes one Basismodul of each pair with the Proseminararbeit, never none or both", () => {
     const sumOf = (codes: readonly string[]) =>
       planCheck(catalog, passed(codes), [], "open").sums.find((sum) => sum.blocks.includes("basis-at"));
-    const pool = (id: string) => {
+    const pool = (id: string): readonly string[] => {
       const own = rules.blocks.find((block) => block.id === id)?.pool;
       return own && "codes" in own ? own.codes : [];
     };

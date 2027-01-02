@@ -104,6 +104,36 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("leads a student of theology's Diplom or church degree to the office of their exams, a Lehramt student to the Prüfungsamt", () => {
+    const offices = (id: string) =>
+      ids(campusDirectory(id).contacts).filter((contact) => contact.startsWith("evtheol"));
+    for (const id of ["evtheol-diplom-po2019", "evtheol-kirchlicher-abschluss-po2010"]) {
+      expect(offices(id), id).toEqual(
+        expect.arrayContaining([
+          "evtheol-examen-pruefungsamt",
+          "evtheol-modulpruefungen",
+          "evtheol-studienfachberatung",
+        ]),
+      );
+      expect(offices(id), id).not.toContain("evtheol-pruefungsamt");
+    }
+    const teaching = offices("bed-evangelische-theologie-po2015");
+    expect(teaching).toContain("evtheol-pruefungsamt");
+    expect(teaching.some((id) => id.startsWith("evtheol-examen"))).toBe(false);
+  });
+
+  it("gives a degree with a partner university that one's people and portals too", () => {
+    const medtech = campusDirectory("bsc-medizintechnik-po2024");
+    expect(ids(medtech.contacts)).toEqual(
+      expect.arrayContaining(["medizintechnik-stuttgart", "medizintechnik-pruefungsamt"]),
+    );
+    expect(medtech.portals.filter((portal) => portal.partner).map((portal) => portal.holds)).toEqual([
+      "timetable",
+      "documents",
+    ]);
+    expect(ids(campusDirectory("bsc-pflege-po2020").contacts)).toContain("pflege-esslingen");
+  });
+
   it("shows a Staatsexamen its own offices and pages in law, and a Nebenfach exactly its own", () => {
     const jura = (id: string) => {
       const { contacts, links, places } = campusDirectory(id);
