@@ -1,6 +1,9 @@
 param([string]$Out, [string]$Probe)
-. "$Probe\share.ps1"; Start-Sleep 12; "UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA), screen $([Disp]::Set(1920, 1440))"; App-Again; Clear-Desk; Tall; Front; Carry-Build; $q = (Docs | Select-Object -First 2 | % { "`"$_`"" }) -join ' '; $n = 0
-function Look($kind, $at, $what) { $script:n++; "--- $n $what"; Start-Process C:\t\carry.exe "$kind $at C:\t\k$n.log $q"; Start-Sleep 5; Shot ('{0:d2}-{1}' -f $n, ($what -replace '\W+', '-')); $b = New-Object Drawing.Bitmap 1, 1; "under the middle: $(Who ([Wins]::At(960, 700)))"; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1; (Get-Content "C:\t\k$n.log") -join ', '; Get-Process carry -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
-$big = '300,20,1300,1340'; Look 'titled' '500,200,900,800' 'titled 900 x 800'; Look 'plain' $big 'borderless as the app'; Look 'plain' '650,390,600,600' 'borderless 600 x 600'; Look 'plain' '750,390,400,640' 'borderless 400 x 640'
-Look 'noredirect' $big 'no redirection bitmap'; Look 'glass' $big 'DWM glass'; Look 'key' $big 'transparent colour'; Look 'cloak' $big 'cloaked'
-Look 'cut450,320,400,640' $big 'cut to 400 x 640 in the middle'; Look 'cut350,220,600,840' $big 'cut to 600 x 840 in the middle'; Look 'noredirect' '650,390,600,700' 'no redirection bitmap 600 x 700'
+. "$Probe\share.ps1"; Start-Sleep 10; "UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA), screen $([Disp]::Set(1920, 1440))"; App-Again; Clear-Desk; $esc = { [Windows.Forms.SendKeys]::SendWait('{ESC}') }
+'--- 1 Alle teilen'; To-New; Clear-Recv; Share-It; Start-Sleep 5; State 'open'; Front-Is; Shot '1-open'
+'--- 2a Esc'; & $esc; foreach ($i in 1, 2) { Start-Sleep 1; State "+$i s" }; Alive
+'--- 2b again, a click on the app beside it'; To-New; Share-It; Start-Sleep 5; State 'open'; Shot '2-again'; Click 380 1250; foreach ($i in 1, 2) { Start-Sleep 1; State "+$i s" }; Alive
+'--- 2c again, a click on the desktop'; To-New; Share-It; Start-Sleep 5; State 'open'; Click 100 600; foreach ($i in 1, 2) { Start-Sleep 1; State "+$i s" }; Alive
+'--- 2d again, picked'; To-New; Share-It; Start-Sleep 5; State 'open'; PressSheet 'Probe Empfang'; Start-Sleep 4; State 'after'; Recv; Alive
+'--- 3a a second press while the first is open'; To-New; Share-It; Start-Sleep 5; State 'first'; Click $gx $gy; Start-Sleep 4; State 'pressed on the same place, +4 s'; Shot '3-second'; Front-Is; Click $gx $gy; Start-Sleep 5; State 'pressed once more, +5 s'; Shot '4-third'; Front-Is; & $esc; Start-Sleep 2; State 'after Esc'
+'--- 3b two quick presses'; To-New; Share-It; Start-Sleep -Milliseconds 250; Click $gx $gy; foreach ($i in 3, 4, 12) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot '5-quick'; Explorers; & $esc; Start-Sleep 2; State 'after Esc'; Alive; Explorers

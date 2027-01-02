@@ -33,3 +33,10 @@ function Ctl-Build { $fw = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319
 function Carry-Build { $fw = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"; function Gac($n) { (Get-ChildItem "$env:SystemRoot\Microsoft.NET\assembly\GAC_MSIL\$n\*\$n.dll" | Select-Object -First 1).FullName }
   & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /out:C:\t\carry.exe "/r:$fw\System.Runtime.WindowsRuntime.dll" "/r:$(Gac System.Runtime)" "/r:$(Gac System.Runtime.InteropServices.WindowsRuntime)" /r:C:\Windows\System32\WinMetadata\Windows.ApplicationModel.winmd /r:C:\Windows\System32\WinMetadata\Windows.Foundation.winmd /r:C:\Windows\System32\WinMetadata\Windows.Storage.winmd "$Probe\Carry.cs" }
 function Docs { Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | % { $_.FullName } }
+function Front-Is { $f = [Windows.Automation.AutomationElement]::FromHandle([Wins]::FrontWindow()); "front: $(Who $f.Current.ProcessId) $($f.Current.BoundingRectangle)" }
+function Explorers { $s = New-Object -ComObject Shell.Application; $w = @($s.Windows()); "explorer windows: $($w.Count) $(($w | % { $_.LocationName }) -join ', ')" }
+# Presses "Alle teilen" wherever it stands: by mouse if it is on the screen, else through the accessibility tree.
+function Share-It { $g = Elements (App) | ? { $_.Current.Name -match $group } | Select-Object -First 1; if (-not $g) { return 'no Alle teilen' }; $r = $g.Current.BoundingRectangle; $script:gx = [int]($r.X + $r.Width / 2); $script:gy = [int]($r.Y + $r.Height / 2)
+  if (-not $g.Current.IsOffscreen -and $r.Width -gt 5 -and $script:gx -lt 1900 -and $script:gy -lt 1390) { Click $script:gx $script:gy; "pressed by mouse at $r" } else { $g.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); "pressed without the mouse, $r" } }
+# Does the app answer the mouse: goes into choosing and back.
+function Alive { Press '^Ausw' (App); Start-Sleep 2; $a = There '^Fertig$'; if ($a) { Press '^Fertig$' (App) | Out-Null; Start-Sleep 1 }; "app takes clicks: $a" }

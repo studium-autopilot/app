@@ -1,0 +1,9 @@
+param([string]$Out, [string]$Probe)
+. "$Probe\share.ps1"; Get-Process carry -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Remove-Item C:\t\carry.exe; Carry-Build; "built: $(Test-Path C:\t\carry.exe)"; Clear-Desk; App-Again; Tall; $q = (Docs | Select-Object -First 2 | % { "`"$_`"" }) -join ' '; $n = 0
+function Gone { foreach ($i in 1..16) { if (-not (Get-Process carry -ErrorAction SilentlyContinue)) { return "ended after $($i * 250) ms" }; Start-Sleep -Milliseconds 250 }; Get-Process carry -ErrorAction SilentlyContinue | Stop-Process -Force; 'did not end, killed' }
+function Front-Is { $f = [Windows.Automation.AutomationElement]::FromHandle([Wins]::FrontWindow()); "front: $(Who $f.Current.ProcessId) $($f.Current.BoundingRectangle)" }
+function Look($kind, $at, $what) { $script:n++; $log = "C:\t\r$n.log"; "--- $n $what ($kind, $at)"; Front; Start-Process C:\t\carry.exe "$kind $at $log $q"; Start-Sleep 4; Shot ('{0:d2}-{1}' -f $n, ($what -replace '\W+', '-')); Front-Is; "in the middle: $(Who ([Wins]::At(960, 700)))"; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Gone; (Get-Content $log) -join ', ' }
+$app = '300,20,1300,1340'; $mid = '500,200,900,800'
+Look 'titled' $mid 'titled'; Look 'titled+nobar' $mid 'titled with an owner'; Look 'plain' $mid 'borderless with an owner'; Look 'plain+bar' $mid 'borderless, no owner'; Look 'plain+bar+tool' $mid 'borderless tool window, no owner'
+Look 'plain+bar+tool+op0.01' $app 'unseen 0.01, no owner'; Look 'plain+bar+tool+op0' $app 'unseen 0, no owner'; Look 'plain+bar+tool+op0.01' $mid 'unseen 0.01 smaller, no owner'; Look 'plain+bar+tool' '949,689,1,1' 'one pixel, no owner'; Look 'cut649,669,1,1+bar+tool' $app 'cut to one pixel, no owner'
+Look 'cloak+bar+tool' $app 'cloaked, no owner'; Look 'noredirect+bar+tool' $app 'no redirection bitmap, no owner'; Look 'key+bar+tool' $app 'transparent colour, no owner'
