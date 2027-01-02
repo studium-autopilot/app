@@ -28,6 +28,8 @@ const CLOSER = { mass: 1, stiffness: 44, damping: 13 } as const;
 /** How long the finished week stands before the camera goes to what is news in it, or before it tips up. */
 const COMES = 1900;
 const STANDS = 1200;
+/** And where nothing comes into it, before either. */
+const SHOWN = 700;
 /** How long the news stands before the student. */
 const READ = 1700;
 /** Heute is made once the camera has come to rest. */
@@ -102,8 +104,8 @@ export function useEnding(input: Input) {
       let { news } = latest.current.heute.facts;
       const comes = roads.complete(road, news?.of ?? null);
       setSaid(weekSaid(latest.current.heute, signed, holdsHours(road)));
-      // By hand nothing comes that isn't there already.
-      await pace.wait(comes ? COMES : 700);
+      // By hand nothing comes that isn't there already: Heute is made at once, while the words are read.
+      await pace.wait(comes ? COMES : news ? SHOWN : 0);
       if (!live) return;
       // The university may have said more while the tiles came. What is news is chosen now that the camera sets off.
       const now = read();
@@ -125,7 +127,7 @@ export function useEnding(input: Input) {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         setSaid({ title: news.title, text: news.text });
       }
-      const until = Date.now() + (place ? READ : STANDS);
+      const until = Date.now() + (place ? READ : comes || news ? STANDS : SHOWN + STANDS);
       await pace.wait(RESTS);
       holdBack(["lists"]);
       await landingSpots(["greeting"], MADE);
