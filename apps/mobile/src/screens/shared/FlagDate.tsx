@@ -9,6 +9,8 @@ import { clothOf, clothText, flagShape, POLE } from "./flagShape";
 
 /** The flag's width at the default text size. */
 const WIDTH = 50;
+/** So often the next date's flag waves when the page opens: for ever, it would keep the screen drawing while the student reads. */
+const WAVES = 4;
 /** What the pole stands out under the cloth. */
 const FOOT = 7;
 
@@ -22,7 +24,7 @@ export function FlagDate({ date, kind, color, next }: { date: IsoDate; kind: str
   const { fontScale } = useWindowDimensions();
   const focused = useIsFocused();
   const still = useReduceMotion();
-  const wind = useLoop(2600, focused && !still && next === true);
+  const wind = useLoop(2600, focused && !still && next === true, WAVES);
   const width = grownWidth(WIDTH, fontScale);
   const height = Math.round(2 * textLine("small", fontScale) * LINES + 4);
   const full = kind === "deadline" ? RIVER.deadline : kind === "exam" ? RIVER.exam : color;

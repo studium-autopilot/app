@@ -126,10 +126,15 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={joinParts("Semesterverlauf", semester.semester.name)}
-          accessibilityValue={{ text: `${head.title}, ${head.sub}` }}
+          // As ARIA names it, which React Native reads too: the web ignores `accessibilityValue`.
+          aria-valuemin={1}
+          aria-valuemax={river.weeks.length}
+          aria-valuenow={(scrub.index ?? here) + 1}
+          aria-valuetext={`${head.title}, ${head.sub}`}
           accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
           onAccessibilityAction={(event) => scrub.step(event.nativeEvent.actionName === "increment" ? 1 : -1)}
           style={styles.river}
+          {...scrub.keys}
           {...scrub.handlers}
           onLayout={(event) => {
             scrub.handlers.onLayout?.(event);
