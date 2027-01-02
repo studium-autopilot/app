@@ -59,6 +59,16 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const groups: RuleGroup[] = [];
   const add = (title: string, text: string, rule: Sourced) => groups.push({ title, lines: [ruleLine(text, rule)] });
 
+  const change = rules.po.changeBy;
+  // First while it lasts: after its day the milestone is gone, and the line with it.
+  if (change && milestone("poChange")) {
+    add(
+      milestoneName("poChange"),
+      `In die ${change.to} auf schriftlichen Antrag, der bis ${fullDate(change.date)} beim Prüfungsamt eingegangen sein muss. ${change.wording}`,
+      change,
+    );
+  }
+
   const track = rules.trackChoice;
   if (track && study.catalog.tracks.length > 1) {
     const text = track.wording ?? `Bis zum Beginn des ${track.studySemester}. Fachsemesters`;

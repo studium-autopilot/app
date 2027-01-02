@@ -117,6 +117,21 @@ const po2018 = (
       { ...BT_2018, ref: "§ 14 S. 2", page: "S. 639" },
       { ...BT_2026, ref: "§ 17 S. 3-5", page: "S. 50 f." },
     ],
+    changeBy: {
+      date: "2027-03-31",
+      to: "PO 2026",
+      wording:
+        "Das Formular hat das Prüfungsamt; unterschrieben geht es auch als Scan per Mail. Ohne Antrag gilt für dich weiter die PO 2018, für Prüfungen nach dem 31.03.2031 die PO 2026. Beim Wechsel wird Bestandenes nach der PO 2026 angerechnet, Fehlversuche in derselben Prüfung zählen weiter",
+      sources: [
+        { ...BT_2026, ref: "§ 17 S. 3-7", page: "S. 50 f." },
+        {
+          doc: "Zentrales Prüfungsamt, Sportwissenschaft",
+          ref: "Antrag auf Wechsel in die PO 2026",
+          kind: "website",
+          url: "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-sozialwissenschaften/sportwissenschaft/",
+        },
+      ],
+    },
   },
   procedure: "at-sport-bsc-2018",
   orientationRetake: {

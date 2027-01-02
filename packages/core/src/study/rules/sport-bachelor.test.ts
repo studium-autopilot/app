@@ -12,7 +12,8 @@ import type { ModuleState } from "../plan/status";
 import { retakeDeadline, withdrawalDeadline } from "../regulations/examDates";
 import { moduleProcedureOf } from "../regulations/partRules";
 import { examProcedureOf, generalPart, studyRulesOf } from "../regulations/registry";
-import { calendar, profile, state } from "../testFixtures";
+import { calendar, profile, state, studyData } from "../testFixtures";
+import { studyProgress } from "../view/progress";
 import { attemptsExhausted } from "../view/resitDue";
 import { ectsSummary, type OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
@@ -277,6 +278,30 @@ describe("B.Sc. Sportwissenschaft, PO 2018: exams with rules of their own", () =
       expect(studyRulesOf(id)?.allExamsBy?.wording, id).toBe(
         "später, wer die Fristüberschreitung nicht zu vertreten hat",
       );
+  });
+});
+
+describe("B.Sc. Sportwissenschaft: asking for the PO 2026 (BT 2026 § 17 S. 4)", () => {
+  const change = (catalog: ReturnType<typeof po2026>, studyStart: string, today: string) =>
+    studyProgress(studyData({ catalog, profile: profile({ studyStart, track: "standard" }) }), today).milestones.find(
+      (m) => m.kind === "poChange",
+    );
+
+  it.each(Object.keys(plans2018))("is a step of every PO 2018 student until its last day, then gone: %s", (slug) => {
+    // The 3rd semester, and one past the regular study time.
+    for (const start of ["WS 2025/26", "WS 2021/22"]) {
+      for (const today of ["2027-01-02", "2027-03-31"])
+        expect(change(po2018(slug), start, today), `${start}, ${today}`).toMatchObject({
+          date: "2027-03-31",
+          done: null,
+          past: false,
+        });
+      expect(change(po2018(slug), start, "2027-04-01"), start).toBeUndefined();
+    }
+  });
+
+  it.each(Object.values(PROFILES))("is none of a PO 2026 student's: %s", (slug) => {
+    expect(change(po2026(slug), "WS 2026/27", "2027-01-02")).toBeUndefined();
   });
 });
 

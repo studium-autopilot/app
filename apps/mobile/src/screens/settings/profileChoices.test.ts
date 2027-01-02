@@ -9,7 +9,7 @@ import {
   type Programme,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
+import { partInSlot, partSections, poDetail, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
 const programme = (
@@ -105,6 +105,18 @@ describe("poMeta", () => {
     );
     expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
     expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
+  });
+});
+
+describe("poDetail", () => {
+  const po = (id: string) => PROGRAMMES.find((programme) => programme.id === id)?.po;
+
+  it("says until when a student may ask for the next PO, to the last day, and nothing of it under the next PO", () => {
+    const old = po("bsc-sportwissenschaft-sportmanagement-po2018");
+    expect(poDetail(old, "2027-03-31")).toBe("Wechsel in die PO 2026 auf Antrag bis 31.03.2027");
+    const usual = "Nach ihr zählen Module, ECTS und Note";
+    expect(poDetail(old, "2027-04-01")).toBe(usual);
+    expect(poDetail(po("bsc-sportwissenschaft-sportmanagement-po2026"), "2027-01-02")).toBe(usual);
   });
 });
 

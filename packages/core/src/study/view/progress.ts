@@ -53,12 +53,13 @@ export interface ProgressSemester {
 /**
  * `abroadApplication` and `thesisAllocation` are steps the regulations time in months of a study semester (the Erasmus
  * application in November of the 3rd, thesis preferences in June/July of the 4th); `allExams` is the end of the last study
- * semester the regulations allow.
+ * semester the regulations allow; `poChange` is the last day to ask for the next PO (`PoValidity.changeBy`), gone once it has passed.
  */
 export type MilestoneKind =
   | "chooseTrack"
   | "orientation"
   | "abroadApplication"
+  | "poChange"
   | "studyAbroad"
   | "thesisAllocation"
   | "thesis"

@@ -39,6 +39,11 @@ const met = (part?: number): Milestone => ({
 });
 
 describe("milestoneLine", () => {
+  it("names the last day to ask for the next PO", () => {
+    const change: Milestone = { ...met(), kind: "poChange", date: "2027-03-31", done: null };
+    expect(milestoneLine(progress, change)).toBe("auf Antrag bis 31.03.2027");
+  });
+
   it("says a part's met module deadlines are 'erfüllt' and its Orientierungsprüfung 'bestanden', as the path does", () => {
     // The tapped semester's Meilensteine said "bestanden" for met Fristmodule: they read the line without the part's kind.
     expect(milestoneLine(progress, met(1))).toBe("erfüllt");
