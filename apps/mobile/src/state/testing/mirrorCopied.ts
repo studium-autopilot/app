@@ -9,7 +9,9 @@ import { pathToFileURL } from "node:url";
 import { expect } from "vitest";
 import type { ICloudDrive } from "../../native/documentFiles";
 import type { AppFileSystem } from "../../native/files";
+import type { MirrorFetch } from "../../native/mirrorHttp";
 import { createWebMirror } from "../../native/webMirror";
+import type { MirrorDeps } from "../../services/mirror/deps";
 import { createTestEnvironment, type TestEnvironment } from "../../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "../appStore";
 import { LOGIN, NOON, onServer, pushed } from "./mirrorStore";
@@ -30,7 +32,11 @@ export function pdfs(dir: string): string[] {
 }
 
 /** A student's device with everything on their server, one file annotated. */
-export async function copied({ inCloud = false } = {}) {
+export async function copied({
+  inCloud = false,
+  /** How the requests reach the server: as they are, or through the Windows app's bridge. */
+  over = (fetch: MirrorFetch): Omit<MirrorDeps, "standIn"> => ({ fetch }),
+} = {}) {
   const server = createWebMirror("up");
   const state = {
     account: "a" as string | null,
@@ -79,7 +85,7 @@ export async function copied({ inCloud = false } = {}) {
       autoRefresh: false,
       mirror: {
         // Full in the moment between the last upload and the manifest.
-        fetch: async (url, init) => {
+        ...over(async (url, init) => {
           const request = `${init.method} ${url.includes("/blobs/") ? "blob" : "manifest"}`;
           if (state.full && request === "PUT manifest" && url.endsWith("manifest.json"))
             return { status: 507, url, text: async () => "" };
@@ -98,7 +104,7 @@ export async function copied({ inCloud = false } = {}) {
           state.losesAnswerTo = null;
           state.now += HOUR;
           throw new TypeError("Network request failed");
-        },
+        }),
         standIn: true,
       },
     });

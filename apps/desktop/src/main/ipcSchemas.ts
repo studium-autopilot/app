@@ -8,6 +8,7 @@ import type { HttpBytes } from "@studium-autopilot/core";
 import type { DownloadResponse, TextResponse } from "@studium-autopilot/uni";
 import type {
   DesktopConnector,
+  DesktopMirror,
   DesktopFiles,
   DesktopFolderPick,
   DesktopFolderState,
@@ -30,6 +31,8 @@ import {
   bytesSchema,
   centralUrlSchema,
   connectorRequestSchema,
+  mirrorAddressSchema,
+  mirrorRequestSchema,
   consentSchema,
   dbNameSchema,
   fileUriListSchema,
@@ -74,6 +77,9 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.centralGet]: args(centralUrlSchema),
   [CHANNELS.suggestionSend]: args(suggestionSchema),
   [CHANNELS.connectorSend]: args(connectorRequestSchema),
+  [CHANNELS.mirrorConfirm]: args(mirrorAddressSchema),
+  [CHANNELS.mirrorSend]: args(positiveIdSchema, mirrorRequestSchema),
+  [CHANNELS.mirrorAbort]: oneId,
 
   [CHANNELS.dbOpen]: args(dbNameSchema),
   [CHANNELS.dbExec]: args(positiveIdSchema, sqlSchema),
@@ -156,6 +162,9 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.centralGet]: Wired<HttpBytes>;
   [CHANNELS.suggestionSend]: number | null;
   [CHANNELS.connectorSend]: Awaited<ReturnType<DesktopConnector["send"]>>;
+  [CHANNELS.mirrorConfirm]: boolean;
+  [CHANNELS.mirrorSend]: Awaited<ReturnType<DesktopMirror["send"]>>;
+  [CHANNELS.mirrorAbort]: void;
 
   [CHANNELS.dbOpen]: number;
   [CHANNELS.dbExec]: void;

@@ -32,6 +32,7 @@ export function setupHarness() {
     central: rejectTouch,
     suggest: rejectTouch,
     connector: rejectTouch,
+    ownServer: { confirm: rejectTouch, send: rejectTouch },
     databases: {
       open: rejectTouch,
       exec: rejectTouch,

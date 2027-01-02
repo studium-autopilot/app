@@ -22,7 +22,7 @@ import { RELAY_CONSENT_VERSION } from "@studium-autopilot/bridge/relay";
 import { CONNECTOR_HEADERS, MAX_CONNECTOR_BYTES, isConnectorPath } from "./connectorHttp";
 import { belowRoot, isAppPath, rootOf } from "./files/confine";
 import type { SqlValue } from "./store/database";
-import { MAX_SECRET_VALUE, RELAY_SECRET_ERROR, SECRET_KEY_PATTERN } from "./store/secrets";
+import { MAX_SECRET_VALUE, MAIN_SECRET_ERROR, SECRET_KEY_PATTERN } from "./store/secrets";
 
 /** A request's form body: the university's forms are a few KB; nothing near this is one. */
 export const MAX_BODY_CHARS = 4 * 1024 * 1024;
@@ -101,6 +101,22 @@ export const connectorRequestSchema = v.strictObject(
   "bad request",
 );
 
+/** A request to the student's own server: `ownServer.ts` checks its address; here only what a request of the app's can be. */
+export const mirrorRequestSchema = v.strictObject(
+  {
+    method: v.picklist(["HEAD", "GET", "PUT", "DELETE", "MKCOL"], "bad method"),
+    url: boundedString("url", 4096),
+    headers: v.record(
+      v.picklist(["authorization", "content-type"], "bad headers"),
+      boundedString("headers", 4096),
+      "bad headers",
+    ),
+    body: v.exactOptional(v.union([boundedString("body", MAX_BYTES), bytesSchema], "bad body")),
+  },
+  "bad request",
+);
+export const mirrorAddressSchema = boundedString("address", 2048);
+
 export const appPathSchema = v.pipe(v.string("bad path"), v.check(isAppPath, "bad path"));
 
 export const fileUriSchema = v.pipe(
@@ -134,7 +150,7 @@ export const sqlParamsSchema = v.pipe(
 export const rendererSecretKeySchema = v.pipe(
   v.string("bad secret key"),
   v.regex(SECRET_KEY_PATTERN, "bad secret key"),
-  v.check((key) => !MAIN_PROCESS_SECRET.test(key), RELAY_SECRET_ERROR),
+  v.check((key) => !MAIN_PROCESS_SECRET.test(key), MAIN_SECRET_ERROR),
 );
 
 export const secretValueSchema = boundedString("secret", MAX_SECRET_VALUE);

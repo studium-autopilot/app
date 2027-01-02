@@ -70,6 +70,11 @@ const bridge: DesktopBridge = {
   connector: {
     send: call(CHANNELS.connectorSend),
   },
+  mirror: {
+    confirm: call(CHANNELS.mirrorConfirm),
+    send: call(CHANNELS.mirrorSend),
+    abort: call(CHANNELS.mirrorAbort),
+  },
   db: {
     open: call(CHANNELS.dbOpen),
     exec: call(CHANNELS.dbExec),

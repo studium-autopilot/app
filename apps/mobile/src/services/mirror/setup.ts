@@ -17,8 +17,8 @@ export interface MirrorLogin {
   password: string;
 }
 
-/** What a check found: `ok`, the address the parser refused, a problem, or another device's manifest there (`other-device`). */
-export type MirrorCheck = "ok" | "address" | "no-password" | Exclude<MirrorProblem, "app">;
+/** What a check found: `ok`, the address the parser refused or the student didn't confirm, a problem, or another device's manifest there (`other-device`). */
+export type MirrorCheck = "ok" | "address" | "declined" | "no-password" | Exclude<MirrorProblem, "app">;
 
 const PROBE_TEXT = "Studium Autopilot: Verbindung geprüft";
 
@@ -63,14 +63,17 @@ function typedHttp(rt: Runtime, login: MirrorLogin): MirrorHttp | null {
   return mirrorHttp(address, async () => header, send);
 }
 
+const agreed = async (rt: Runtime, address: string) => (await rt.deps.mirror?.confirm?.(address)) ?? true;
+
 /** "Verbindung prüfen" in the sheet, with what the student typed; nothing is stored. */
 export async function checkTyped(rt: Runtime, login: MirrorLogin): Promise<MirrorCheck> {
   if (inDemo(rt)) return "unreachable";
   if (!login.password) return "no-password";
   const http = typedHttp(rt, login);
-  return http
-    ? probe(rt, http, rt.device.mirror.address === parseMirrorAddress(login.address) ? rt.device.mirror.writer : null)
-    : "address";
+  const address = parseMirrorAddress(login.address);
+  if (!http || address === null) return "address";
+  if (!(await agreed(rt, address))) return "declined";
+  return probe(rt, http, rt.device.mirror.address === address ? rt.device.mirror.writer : null);
 }
 
 /** "Verbindung prüfen" in Einstellungen, with what is stored; the line shows the outcome. */

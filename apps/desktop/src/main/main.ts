@@ -37,6 +37,7 @@ import { openDocument, revealDocuments } from "./files/shellOpen";
 import { openStudentFolder } from "./files/studentFolder";
 import { CHANNELS } from "../channels";
 import { registerIpc } from "./ipc";
+import { createOwnServer, ownServerQuestion } from "./ownServer";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
 import { createNotifier, planFile } from "./notifier";
@@ -196,6 +197,12 @@ function start(profileFolder: string | null, query: string, link: string | null)
     central: createCentralGet({ fetch: nodeFetch }),
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
     connector: mainConnectorHttp((url, init) => fetch(url, init)),
+    ownServer: createOwnServer({
+      fetch: (url, init) => fetch(url, init),
+      vault,
+      placeholder,
+      ask: async (address) => (await dialog.showMessageBox(window, ownServerQuestion(address))).response === 1,
+    }),
     databases,
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,

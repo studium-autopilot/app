@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./connector": "./src/connector/index.ts",
+    "./mirror": "./src/mirror/index.ts",
     "./relay": "./src/relay/index.ts",
     "./schema": "./src/schema.ts",
     "./testing": "./src/testing/index.ts"
