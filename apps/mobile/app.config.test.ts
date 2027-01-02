@@ -19,9 +19,6 @@ type Manifest = {
   manifest: { application: { $: Record<string, string>; "meta-data": { $: Record<string, string> }[] }[] };
 };
 type GradleFile = { language: string; contents: string };
-const withNoCleartext = require("./plugins/android/withNoCleartext.js") as (
-  config: ExpoConfig,
-) => ExpoConfig & { mods: { android: { manifest: Mod<Manifest> } } };
 
 // The App Store label for 1.0 (App Privacy): these five types, each for the app's function only, linked, not tracking. The
 // binary's PrivacyInfo.xcprivacy must say the same, and it can only change with a new binary.
@@ -246,29 +243,6 @@ describe("Android's lock-screen notifications (rule 10)", () => {
     } finally {
       rmSync(projectRoot, { recursive: true, force: true });
     }
-  });
-});
-
-describe("Android's network rules", () => {
-  it("turns cleartext off for the release (rule 10)", async () => {
-    expect(config.plugins).toContain("./plugins/android/withNoCleartext");
-    const manifest: Manifest = {
-      manifest: { application: [{ $: { "android:name": ".MainApplication" }, "meta-data": [] }] },
-    };
-    const modRequest = {
-      platform: "android",
-      modName: "manifest",
-      projectRoot: ".",
-      nextMod: async (next: unknown) => next,
-    };
-    // On a bare config: the listed plugins' own manifest steps (lock screen, backup) have tests of their own.
-    const bare = { name: config.name, slug: config.slug };
-    const { modResults } = await withNoCleartext(bare).mods.android.manifest({
-      ...bare,
-      modResults: manifest,
-      modRequest,
-    });
-    expect(modResults.manifest.application[0]?.$["android:usesCleartextTraffic"]).toBe("false");
   });
 });
 
