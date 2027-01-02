@@ -99,7 +99,8 @@ static class Share {
       longest.Tick += delegate { cover.Close(); };
       longest.Start();
       // A click beside the share window closes that one; the app must never lie under this one without it.
-      cover.MouseDown += delegate { cover.Close(); };
+      // Before that window is open, a click is the second one of a double click on "Teilen".
+      cover.MouseDown += delegate { if (latest != null) cover.Close(); };
       cover.Shown += delegate {
         try {
           var windows = (IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager));
