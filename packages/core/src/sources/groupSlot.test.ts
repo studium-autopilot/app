@@ -119,6 +119,8 @@ describe("a title", () => {
     "Dienstag: Sprechstunde 10 - 12 Uhr",
     "Vorbesprechung Dienstag 10 - 12",
     "Warteliste Gruppe 3: Dienstag 10 - 12",
+    "Gruppe 3: Di 10-12 (Warteliste)",
+    "Gruppe 3: Di 10-12 [waiting list]",
     "Klausur Dienstag 10 - 12 Uhr",
   ])("says nothing of the class with %s", (title) => {
     expect(read(title)).toBeNull();

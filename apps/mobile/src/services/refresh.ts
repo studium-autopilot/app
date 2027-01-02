@@ -306,7 +306,7 @@ export async function runRefresh(
       downloaded: downloads,
       outcome,
       lastSuccessAt: rt.device.lastSuccessAt,
-      documentsReadAt: rt.device.documentsReadAt,
+      documentsReadAt: rt.device.documentsReadAt ?? rt.uni.refresh.documentsReadAt,
       problem,
       closed: shut,
     };
