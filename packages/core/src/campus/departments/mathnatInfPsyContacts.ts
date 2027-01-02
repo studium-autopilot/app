@@ -165,7 +165,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
     people: [
       {
         name: "Dr. Petra Augurzky",
-        role: "B.Sc. & M.Sc. Psychologie",
+        role: "B.Sc. & M.Sc. Psychologie, M.Sc. Schulpsychologie",
         email: "studienberatung@psycho.uni-tuebingen.de",
         phone: "+49 7071 29-75626",
       },
