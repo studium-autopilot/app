@@ -62,7 +62,7 @@ export const firstStartJourneys = [
       "--no-demo",
       "--network",
       "open",
-      ...aria('"Dein Semester als Weg: Heute'),
+      ...aria('"Dein Semester als Weg: Montag, 16. November"'),
       ...demoLogin,
       ...expect("Economics and Business Administration", "Seit WS 2025/26, Prüfungsordnung 2023"),
       "--tap-exact",
