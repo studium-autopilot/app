@@ -1,0 +1,725 @@
+{
+  "id": "ma-schulforschung-und-schulentwicklung-teilzeit-po2012",
+  "programme": "M.A. Schulforschung und Schulentwicklung (Teilzeit)",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Schulforschung und Schulentwicklung, Allgemeiner und Besonderer Teil, 08.05.2012 (AmtlBek 2012 Nr. 9)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "change",
+      "title": "Erste Änderungssatzung M.A. Schulforschung und Schulentwicklung, 15.02.2016 (AmtlBek 2016 Nr. 2)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2016/"
+    },
+    {
+      "id": "change2",
+      "title": "Zweite Änderungssatzung M.A. Schulforschung und Schulentwicklung, 22.02.2021 (AmtlBek 2021 Nr. 5)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Schulforschung und Schulentwicklung, PO 2012/2016/2021",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/modulhandbuecher/"
+    },
+    {
+      "id": "successor",
+      "title": "Studien- und Prüfungsordnung M.A. Schulforschung und Schulentwicklung, Besonderer Teil, 14.02.2025 (AmtlBek 2025 Nr. 5)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SFSE12-1",
+      "title": "Forschung und Entwicklung in der Schulpädagogik im Kontext der Erziehungswissenschaft",
+      "titleEn": "Forschung und Entwicklung in der Schulpädagogik im Kontext der Erziehungswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-2",
+      "title": "Unterricht, Lehren und Lernen in Forschung und Entwicklung (Mikroebene)",
+      "titleEn": "Unterricht, Lehren und Lernen in Forschung und Entwicklung (Mikroebene)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-3",
+      "title": "Schule als Organisation und Professionalität in Forschung und Entwicklung (Mesoebene)",
+      "titleEn": "Schule als Organisation und Professionalität in Forschung und Entwicklung (Mesoebene)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-4",
+      "title": "Bildungssystem und Bildungssteuerung in Forschung und Entwicklung (Makroebene)",
+      "titleEn": "Bildungssystem und Bildungssteuerung in Forschung und Entwicklung (Makroebene)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung und Gruppenarbeit (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-5a",
+      "title": "Forschungsmethoden Niveaustufe 1",
+      "titleEn": "Forschungsmethoden Niveaustufe 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-5b",
+      "title": "Forschungsmethoden Niveaustufe 2",
+      "titleEn": "Forschungsmethoden Niveaustufe 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei schriftliche Prüfungsleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-6a",
+      "title": "Praktikum: Entwicklung von Unterricht, Schule, Professionalität und Bildungssystem",
+      "titleEn": "Praktikum: Entwicklung von Unterricht, Schule, Professionalität und Bildungssystem",
+      "ects": 27,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-6b",
+      "title": "Praktikum: Forschung zu Unterricht, Schule, Professionalität und Bildungssystem",
+      "titleEn": "Praktikum: Forschung zu Unterricht, Schule, Professionalität und Bildungssystem",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Forschungsarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-7",
+      "title": "Innovations- und Tätigkeitsfelder in der Schule",
+      "titleEn": "Innovations- und Tätigkeitsfelder in der Schule",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-8",
+      "title": "Wahlbereich 1",
+      "titleEn": "Wahlbereich 1",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-9",
+      "title": "Wahlbereich 2",
+      "titleEn": "Wahlbereich 2",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SFSE12-10",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "development",
+      "name": "Entwicklungspraktikum (Modul 6a)"
+    },
+    {
+      "id": "research",
+      "name": "Forschungspraktikum (Modul 6b)"
+    }
+  ],
+  "undecidedTrack": "development",
+  "trackChoiceStudySemester": 5,
+  "rules": {
+    "development": {
+      "totalEcts": 120,
+      "regularStudySemesters": 8,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-1",
+              "SFSE12-2",
+              "SFSE12-3",
+              "SFSE12-4"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Forschungsmethoden",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SFSE12-5a",
+              "SFSE12-5b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praktikum",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-6a"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Tätigkeitsfelder und Wahlbereich",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-7",
+              "SFSE12-8",
+              "SFSE12-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "methods"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "SFSE12-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SFSE12-1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SFSE12-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SFSE12-9"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SFSE12-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SFSE12-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SFSE12-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SFSE12-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "SFSE12-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SFSE12-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "SFSE12-6a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "SFSE12-6a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 12,
+          "code": "SFSE12-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 18,
+          "code": "SFSE12-10"
+        }
+      ]
+    },
+    "research": {
+      "totalEcts": 120,
+      "regularStudySemesters": 8,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-1",
+              "SFSE12-2",
+              "SFSE12-3",
+              "SFSE12-4"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Forschungsmethoden",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SFSE12-5a",
+              "SFSE12-5b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praktikum",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-6b"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Tätigkeitsfelder und Wahlbereich",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-7",
+              "SFSE12-8",
+              "SFSE12-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SFSE12-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "practice"
+            ],
+            "weight": 0.15
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "methods"
+            ],
+            "weight": 0.55
+          }
+        ]
+      },
+      "thesis": "SFSE12-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SFSE12-1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SFSE12-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SFSE12-9"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "methods"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SFSE12-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SFSE12-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SFSE12-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SFSE12-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "SFSE12-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SFSE12-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "SFSE12-6b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "SFSE12-6b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 12,
+          "code": "SFSE12-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 18,
+          "code": "SFSE12-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry SFSE12-: modules 2, 4, 7, 8 and 9 have other titles or CP under the PO 2025."
+    },
+    {
+      "id": "teilzeitPlan",
+      "modules": [],
+      "note": "The ordinance's part-time table puts Modul 8 into semesters 2 and 3 and Modul 9 into 7, the handbook's plan the other way round; the plan follows the handbook."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "tracks",
+      "modules": [],
+      "note": "Two tracks for the two placements: the ordinance weighs 30/70 with 6a and 30/15/55 with 6b, which one scaled set of weights would miss. Full and part time are two catalogs, as under the PO 2025."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The same or an essentially equal module may not count in the Bachelor and again in the Master.",
+      "source": "BT § 3 Abs. 3 (AmtlBek 2012 Nr. 9)"
+    }
+  ]
+}

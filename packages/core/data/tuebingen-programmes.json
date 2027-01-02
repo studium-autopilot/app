@@ -23,7 +23,7 @@
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/studierendenabteilung/statistiken/"
     }
   ],
-  "note": "Every entry of the directory as degree and name. B.A. or B.Sc., M.A. or M.Sc.: the humanities and science PO tables, elsewhere the programme's PO or page; \"Master\" where none names it. noNewEnrolment: not in the directory, but students are enrolled (statistics) and the PO tables still list it. official: the full name where the name is cut to the receiver's 80 characters.",
+  "note": "Every entry of the directory as degree and name. B.A. or B.Sc., M.A. or M.Sc.: the humanities and science PO tables, elsewhere the programme's PO or page; \"Master\" where none names it. noNewEnrolment: not in the directory, but students are enrolled (statistics) and the PO tables still list it. official: the full name where the name is cut to the receiver's 80 characters. (Teilzeit): a part-time form with rules of its own, which the statistics count as a programme.",
   "programmes": [
     {
       "name": "B.A. Ägyptologie"
@@ -496,6 +496,9 @@
       "name": "M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit"
     },
     {
+      "name": "M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit (Teilzeit)"
+    },
+    {
       "name": "M.A. Germanistische Linguistik"
     },
     {
@@ -574,6 +577,9 @@
     },
     {
       "name": "M.A. Schulforschung und Schulentwicklung"
+    },
+    {
+      "name": "M.A. Schulforschung und Schulentwicklung (Teilzeit)"
     },
     {
       "name": "M.A. Schulmanagement und Leadership"

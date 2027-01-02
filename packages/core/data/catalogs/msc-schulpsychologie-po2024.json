@@ -1,0 +1,503 @@
+{
+  "id": "msc-schulpsychologie-po2024",
+  "programme": "M.Sc. Schulpsychologie",
+  "university": "Universität Tübingen",
+  "department": "psychologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Schulpsychologie, Besonderer Teil, 11.02.2021 (AmtlBek 2021 Nr. 11)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "change",
+      "title": "Erste Änderungssatzung M.Sc. Schulpsychologie, Besonderer Teil, 15.02.2024 (AmtlBek 2024 Nr. 5)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Schulpsychologie, gültig ab Wintersemester 2024/25",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPSY-M1",
+      "title": "Einführung in die Schulpsychologie",
+      "titleEn": "Einführung in die Schulpsychologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M2",
+      "title": "Grundlagen der Empirischen Bildungsforschung & Pädagogischen Psychologie",
+      "titleEn": "Grundlagen der Empirischen Bildungsforschung & Pädagogischen Psychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M3",
+      "title": "Klinische Grundlagen der Kinder- und Jugendpsychologie",
+      "titleEn": "Klinische Grundlagen der Kinder- und Jugendpsychologie",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, unbenotet (auf Wunsch benotet, wenn dein erstes psychologisches Studium vor dem 01.09.2020 begann)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M4",
+      "title": "Wahlbereich: Aspekte der Schulforschung in Psychologie, Erziehungswissenschaft und Soziologie",
+      "titleEn": "Wahlbereich: Aspekte der Schulforschung in Psychologie, Erziehungswissenschaft und Soziologie",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Nach Herkunftsmodul, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M5",
+      "title": "Fokus Evaluation: Methoden der Empirischen Bildungsforschung & Pädagogischen Psychologie",
+      "titleEn": "Fokus Evaluation: Methoden der Empirischen Bildungsforschung & Pädagogischen Psychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Hausarbeiten (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M6",
+      "title": "Fokus Diagnostik: Leistungsdiagnostik",
+      "titleEn": "Fokus Diagnostik: Leistungsdiagnostik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.); Praktikum unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M7",
+      "title": "Fokus Prävention & Intervention: Schnittstelle Forschung & Praxis",
+      "titleEn": "Fokus Prävention & Intervention: Schnittstelle Forschung & Praxis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Trainings konzipieren); Seminar Prävention unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M8",
+      "title": "Allgemeinpsychologische Vertiefung",
+      "titleEn": "Allgemeinpsychologische Vertiefung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; je nach Fach auch Portfolio (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M9",
+      "title": "Anwendungsvertiefung Schulpsychologie",
+      "titleEn": "Anwendungsvertiefung Schulpsychologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Projektbericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M10",
+      "title": "Anwendungsorientierte Vertiefung: Berufspraktikum",
+      "titleEn": "Anwendungsorientierte Vertiefung: Berufspraktikum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPSY-M11",
+      "title": "Masterarbeit (Abschlussmodul)",
+      "titleEn": "Masterarbeit (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Exposé und Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Schulpsychologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 6,
+      "blocks": [
+        {
+          "id": "foundations",
+          "name": "Studienbereich I: Grundlagen",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPSY-M1",
+              "SPSY-M2",
+              "SPSY-M3",
+              "SPSY-M4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Studienbereich II: Fokus",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPSY-M5",
+              "SPSY-M6",
+              "SPSY-M7"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Studienbereich III und IV: Vertiefung und Berufspraktikum",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPSY-M8",
+              "SPSY-M9",
+              "SPSY-M10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Studienbereich V: Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPSY-M11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundations",
+              "focus",
+              "specialisation",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "SPSY-M11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPSY-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPSY-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPSY-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPSY-M5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SPSY-M6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPSY-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPSY-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPSY-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPSY-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPSY-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPSY-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPSY-M5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPSY-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPSY-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPSY-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "SPSY-M9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "SPSY-M10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SPSY-M11"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix SPSY- (PO 2024) or SPSY21- (PO 2021); the handbook prints M1 to M11, the ordinance 1 to 11. Same titles and CP, but Modul 4 is ungraded only in the PO 2024, so each PO has its own codes."
+    },
+    {
+      "id": "module3Graded",
+      "modules": [
+        "SPSY-M3"
+      ],
+      "note": "The ordinance's table says Hausarbeit, the handbook \"ub\". Those who began a degree before 01.09.2020 that qualified for the old psychotherapy training may take a graded exam (footnote, MHB PDF p. 9 and 15). Reading: ungraded."
+    },
+    {
+      "id": "coursesOfPsychologie",
+      "modules": [
+        "SPSY-M4",
+        "SPSY-M8"
+      ],
+      "note": "Both modules are filled with courses of the M.Sc. Psychologie's MPSYKOGP, MPSYELC1, MPSYELC2 and MPSYELC3 (msc-psychologie-po2021/-po2024 on main). They count here as M4 or M8, not under those codes: no shared module, no shared code."
+    },
+    {
+      "id": "module8Exam",
+      "modules": [
+        "SPSY-M8"
+      ],
+      "note": "One of four subjects: Kognitionspsychologie (two lectures) or lecture plus seminar of Kognitive Neurowissenschaft, Wissensmedien or Computational Psychology (MHB PDF p. 10 f., 24)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The placement (12 CP) lies outside the university; the Prüfungsausschuss may allow replacement modules.",
+      "source": "1. Änderung BT Schulpsychologie 2024 (AmtlBek 2024 Nr. 5) Art. 1 (§ 5 Abs. 2) (S. 134)"
+    },
+    {
+      "note": "Modul 4's 9 CP fall into two consecutive semesters, how many in which is the student's choice.",
+      "source": "MHB Schulpsychologie ab WS 2024/25 (07.05.2025) PDF p. 8 f."
+    }
+  ]
+}

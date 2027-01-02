@@ -1,0 +1,334 @@
+{
+  "id": "ma-bildung-und-erziehung-kultur-politik-gesellschaft-po2025",
+  "programme": "M.A. Bildung und Erziehung: Kultur – Politik – Gesellschaft",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Bildung und Erziehung: Kultur – Politik – Gesellschaft, Besonderer Teil, 14.02.2025 (AmtlBek 2025 Nr. 5)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KPG-1",
+      "title": "Erziehungswissenschaft und Zeitdiagnostik",
+      "titleEn": "Erziehungswissenschaft und Zeitdiagnostik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-2",
+      "title": "Wissenschaftsreflexion und Forschungsmethoden",
+      "titleEn": "Wissenschaftsreflexion und Forschungsmethoden",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [],
+      "assessment": "Mündliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-3",
+      "title": "Organisation, Institution und Professionalität",
+      "titleEn": "Organisation, Institution und Professionalität",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [],
+      "assessment": "Schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-4",
+      "title": "Kulturelle und politische Dimensionen von Bildung und Erziehung",
+      "titleEn": "Kulturelle und politische Dimensionen von Bildung und Erziehung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [],
+      "assessment": "Mündliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-5",
+      "title": "Studienprojekt",
+      "titleEn": "Studienprojekt",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [],
+      "assessment": "Schriftliche Prüfungsleistung (Projektbericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-6",
+      "title": "Bildung und Erziehung im Kontext der Erziehungswissenschaft",
+      "titleEn": "Bildung und Erziehung im Kontext der Erziehungswissenschaft",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-7",
+      "title": "Bildung und Erziehung im Kontext der Sozial- und Kulturwissenschaften",
+      "titleEn": "Bildung und Erziehung im Kontext der Sozial- und Kulturwissenschaften",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KPG-8",
+      "title": "Masterthesis (Abschlussmodul)",
+      "titleEn": "Masterthesis (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Bildung und Erziehung: Kultur – Politik – Gesellschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Grundlagen und Profilierung",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KPG-1",
+              "KPG-2",
+              "KPG-3",
+              "KPG-4"
+            ]
+          }
+        },
+        {
+          "id": "project",
+          "name": "Studienprojekt",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KPG-5"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlbereich",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KPG-6",
+              "KPG-7"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterthesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KPG-8"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "project"
+            ],
+            "weight": 0.2
+          }
+        ]
+      },
+      "thesis": "KPG-8",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KPG-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KPG-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "KPG-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "KPG-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "KPG-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "KPG-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 18,
+          "code": "KPG-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "KPG-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "KPG-8"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix KPG- (PO 2025) or KPG17- (PO 2017); both ordinances print 1 to 8. Same CP and weights, but modules 1, 2 and 5 carry other titles, so each PO has its own codes; BT 2025 § 13 S. 6 credits the old modules."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "No handbook for the PO 2025 is published (the Institute's page on 02.01.2027 has only the one of 07/2018 for the PO 2017), so no module names a term or a language; titles, CP, semester, exam form and weights are the ordinance's, Modul 6's split over two semesters is the old handbook's."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": []
+}

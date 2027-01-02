@@ -12,6 +12,8 @@ import bscBioinformatik from "../../../../data/catalogs/bsc-bioinformatik-po2021
 import bscBiologie from "../../../../data/catalogs/bsc-biologie-po2024.json";
 import bscChemie2014 from "../../../../data/catalogs/bsc-chemie-po2014.json";
 import bscChemie2025 from "../../../../data/catalogs/bsc-chemie-po2025.json";
+import bscEbpp2019 from "../../../../data/catalogs/bsc-empirische-bildungsforschung-und-paedagogische-psychologie-po2019.json";
+import bscEbpp2025 from "../../../../data/catalogs/bsc-empirische-bildungsforschung-und-paedagogische-psychologie-po2025.json";
 import bscGeographie from "../../../../data/catalogs/bsc-geographie-po2021.json";
 import bscIba from "../../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../../data/catalogs/bsc-ie-po2023.json";
@@ -84,6 +86,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscChemie2025),
   programme("bachelor", bscChemie2014),
   programme("bachelor", ecoba),
+  programme("bachelor", bscEbpp2025),
+  programme("bachelor", bscEbpp2019),
   programme("bachelor", bscGeographie),
   programme("bachelor", bscInformatik),
   programme("bachelor", bscIba),

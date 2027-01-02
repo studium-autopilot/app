@@ -1,0 +1,556 @@
+{
+  "id": "msc-empirische-bildungsforschung-und-paedagogische-psychologie-po2025",
+  "programme": "M.Sc. Empirische Bildungsforschung und Pädagogische Psychologie",
+  "university": "Universität Tübingen",
+  "department": "hector-institut",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Empirische Bildungsforschung und Pädagogische Psychologie, Besonderer Teil, 29.08.2025 (AmtlBek 2025 Nr. 18)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. EBPP, gültig ab Wintersemester 2026/2027",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/hector-institut-fuer-empirische-bildungsforschung/studium/master-ebpp/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEBPP-01",
+      "title": "Evidenzorientierung im Bildungssystem",
+      "titleEn": "Evidenzorientierung im Bildungssystem",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-02",
+      "title": "Bildungsumwelten prüfen und verbessern – Diagnostik, Intervention und Evaluation",
+      "titleEn": "Bildungsumwelten prüfen und verbessern – Diagnostik, Intervention und Evaluation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-03",
+      "title": "Forschungsmethoden I",
+      "titleEn": "Forschungsmethoden I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-04",
+      "title": "Forschungsmethoden II",
+      "titleEn": "Forschungsmethoden II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-05",
+      "title": "Forschendes Lernen 1",
+      "titleEn": "Forschendes Lernen 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-06",
+      "title": "Forschendes Lernen 2",
+      "titleEn": "Forschendes Lernen 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-07-A",
+      "title": "Forschendes Lernen 3",
+      "titleEn": "Forschendes Lernen 3",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-07-B",
+      "title": "Vertiefung Forschungsmethoden",
+      "titleEn": "Vertiefung Forschungsmethoden",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-08",
+      "title": "Berufspraktische Erfahrungen",
+      "titleEn": "Berufspraktische Erfahrungen",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht und Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-09",
+      "title": "Wahlbereich I",
+      "titleEn": "Wahlbereich I",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (nach Angebot), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-10",
+      "title": "Wahlbereich II",
+      "titleEn": "Wahlbereich II",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (nach Angebot), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEBPP-11",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Empirische Bildungsforschung und Pädagogische Psychologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Studienbereiche I bis III",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP-01",
+              "MEBPP-02",
+              "MEBPP-03",
+              "MEBPP-04",
+              "MEBPP-05",
+              "MEBPP-06"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Wahlvertiefung",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MEBPP-07-A",
+              "MEBPP-07-B"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Berufsorientierung und Praktikum",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP-08"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlbereich",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP-09",
+              "MEBPP-10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEBPP-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "specialisation",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MEBPP-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MEBPP-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEBPP-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "MEBPP-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEBPP-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEBPP-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEBPP-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEBPP-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MEBPP-08"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MEBPP-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 11,
+          "code": "MEBPP-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEBPP-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEBPP-11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MEBPP-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "MEBPP-11"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 4
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix MEBPP-; the ordinance prints 01 to 11, the handbook's plan MA-01 to MA-11. Main already has MA-01 style codes under MEW-, so MA- alone is taken as too generic."
+    },
+    {
+      "id": "thesisCp",
+      "modules": [
+        "MEBPP-11"
+      ],
+      "note": "§ 9 Abs. 1 names 21 + 3 + 3 = 27 CP of the 30; the handbook (PDF p. 28) adds the missing 3 CP (Methodisches Kolloquium)."
+    },
+    {
+      "id": "placementCp",
+      "modules": [
+        "MEBPP-08"
+      ],
+      "note": "§ 5 Abs. 2 asks for 12 CP outside the university, the handbook (PDF p. 24) gives the placement 9 CP (270 h) plus 2 CP presentation day and 1 CP information day."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "MEBPP-05",
+        "MEBPP-06",
+        "MEBPP-07-A"
+      ],
+      "note": "Ordinance and overview: Forschendes Lernen 1-3; the descriptions are headed Forschungsorientiertes Lernen 1-3. The catalog keeps the ordinance's."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The Besonderer Teil names no CP beyond the degree, and its general part allows none then (§ 2)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "12 of Modul 08's 15 CP are a placement outside the university; replacement modules need the Prüfungsausschuss and never count in the grade.",
+      "source": "BT M.Sc. 2025 (AmtlBek 2025 Nr. 18) § 5 Abs. 2 (S. 307)"
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "id": "ma-schulmanagement-und-leadership-po2021",
+  "programme": "M.A. Schulmanagement und Leadership",
+  "university": "Universität Tübingen",
+  "department": "hector-institut",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Schulmanagement und Leadership, Besonderer Teil, 01.07.2021 (AmtlBek 2021 Nr. 19)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch, gültig ab WS 21/22, Stand 10.05.2022",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/hector-institut-fuer-empirische-bildungsforschung/studium/master-schulmanagement/downloads/"
+    },
+    {
+      "id": "successor",
+      "title": "Studien- und Prüfungsordnung M.A. Schulmanagement und Leadership, Besonderer Teil, 29.08.2025 (AmtlBek 2025 Nr. 18)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SML21-1",
+      "title": "Leadership und Schulmanagement",
+      "titleEn": "Leadership und Schulmanagement",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-2",
+      "title": "Datenbasierte Schulentwicklung",
+      "titleEn": "Datenbasierte Schulentwicklung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-3",
+      "title": "Evaluation und Bildungsforschung",
+      "titleEn": "Evaluation und Bildungsforschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-4",
+      "title": "Unterrichtsqualität und Unterrichtsentwicklung",
+      "titleEn": "Unterrichtsqualität und Unterrichtsentwicklung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-5",
+      "title": "Digitale Transformation",
+      "titleEn": "Digitale Transformation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-6a",
+      "title": "Globalisierung und Heterogenität: Internationales Seminar",
+      "titleEn": "Globalisierung und Heterogenität: Internationales Seminar",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-6b",
+      "title": "Globalisierung und Heterogenität: Meet the Expert",
+      "titleEn": "Globalisierung und Heterogenität: Meet the Expert",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-7",
+      "title": "Leitungshandeln, Personalmanagement und Kommunikation",
+      "titleEn": "Leitungshandeln, Personalmanagement und Kommunikation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung: Hausarbeit oder Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-8",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SML21-9",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Schulmanagement und Leadership"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SML21-1",
+              "SML21-2",
+              "SML21-3",
+              "SML21-4",
+              "SML21-5",
+              "SML21-7",
+              "SML21-8"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul: Globalisierung und Heterogenität",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SML21-6a",
+              "SML21-6b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SML21-9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "elective",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "SML21-9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SML21-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SML21-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SML21-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SML21-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SML21-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SML21-8"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SML21-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "SML21-9"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix SML21-, because the PO 2025 prints other modules under the numbers 2 to 6 (its Modul 3 is this PO's Modul 4). Modules 1, 7, 8 and 9 are the same in both."
+    },
+    {
+      "id": "amendment",
+      "modules": [],
+      "note": "The first amendment (AmtlBek 2022 Nr. 14, S. 482) changes only admission (§ 2) and one sentence on languages (§ 7); no rule here is touched."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "Neither handbook says in which semester a module runs (\"Jedes Studienjahr\"), so no module names a term; the plan follows a start in the winter semester, the only one there is."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The placement (Modul 8, 3 CP outside the university) may be replaced on application to the Prüfungsausschuss.",
+      "source": "BT 2021 (AmtlBek 2021 Nr. 19) § 5 (S. 522)"
+    }
+  ]
+}

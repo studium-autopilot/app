@@ -1,0 +1,470 @@
+{
+  "id": "ma-erwachsenenbildung-weiterbildung-po2012",
+  "programme": "M.A. Erwachsenenbildung/Weiterbildung",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Erwachsenenbildung / Weiterbildung, Allgemeiner und Besonderer Teil, 2012 (AmtlBek 2012 Nr. 9)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "change",
+      "title": "Erste Änderungssatzung M.A. Erwachsenenbildung / Weiterbildung, 15.02.2016 (AmtlBek 2016 Nr. 2)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2016/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Erwachsenenbildung/Weiterbildung, Stand WiSe 2018/19",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/modulhandbuecher/"
+    },
+    {
+      "id": "successor",
+      "title": "Studien- und Prüfungsordnung M.A. Erwachsenenbildung / Weiterbildung, Besonderer Teil, 14.02.2025 (AmtlBek 2025 Nr. 5)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EBWB12-1",
+      "title": "Grundlagen der Erziehungswissenschaft und der Empirischen Bildungsforschung",
+      "titleEn": "Grundlagen der Erziehungswissenschaft und der Empirischen Bildungsforschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-2",
+      "title": "Personalentwicklung",
+      "titleEn": "Personalentwicklung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-3",
+      "title": "Lehr-Lernprozesse in der Erwachsenenbildung / Weiterbildung",
+      "titleEn": "Lehr-Lernprozesse in der Erwachsenenbildung / Weiterbildung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-4",
+      "title": "Organisationen der Erwachsenenbildung / Weiterbildung",
+      "titleEn": "Organisationen der Erwachsenenbildung / Weiterbildung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-5",
+      "title": "Struktur und Entwicklung von Weiterbildungssystemen",
+      "titleEn": "Struktur und Entwicklung von Weiterbildungssystemen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-6",
+      "title": "Studienprojekt",
+      "titleEn": "Studienprojekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Forschungsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-7",
+      "title": "Forschungsbasierte Entwicklungsarbeit in der Weiterbildung: Anforderungen an die Profession",
+      "titleEn": "Forschungsbasierte Entwicklungsarbeit in der Weiterbildung: Anforderungen an die Profession",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-8",
+      "title": "Forschungsmethoden",
+      "titleEn": "Forschungsmethoden",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) und Hausarbeit (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-9",
+      "title": "Wahlpflichtmodul",
+      "titleEn": "Wahlpflichtmodul",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EBWB12-10",
+      "title": "Abschluss",
+      "titleEn": "Abschluss",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Erwachsenenbildung/Weiterbildung"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 75,
+            "max": 75
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EBWB12-1",
+              "EBWB12-2",
+              "EBWB12-3",
+              "EBWB12-4",
+              "EBWB12-5",
+              "EBWB12-7",
+              "EBWB12-8"
+            ]
+          }
+        },
+        {
+          "id": "project",
+          "name": "Studienprojekt",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EBWB12-6"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EBWB12-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschluss",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EBWB12-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "project"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "EBWB12-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EBWB12-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EBWB12-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EBWB12-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EBWB12-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EBWB12-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EBWB12-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EBWB12-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EBWB12-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EBWB12-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EBWB12-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EBWB12-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EBWB12-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EBWB12-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EBWB12-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EBWB12-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "EBWB12-10"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry EBWB12-: every number from 1 to 9 stands for another module under the PO 2025."
+    },
+    {
+      "id": "electiveGraded",
+      "modules": [
+        "EBWB12-9"
+      ],
+      "note": "The handbook gives the Wahlpflichtmodul no exam, no system and no weight (PDF p. 17); read as ungraded."
+    },
+    {
+      "id": "admission",
+      "modules": [],
+      "note": "The handbook also asks for participation in modules 1 to 6 and 8 before the thesis (PDF p. 18); the ordinance only for 60 ECTS-Punkte. The ordinance governs."
+    },
+    {
+      "id": "terms",
+      "modules": [],
+      "note": "The electives run \"nach Angebot\" in the handbook, so they name no term."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "orientation",
+      "modules": [],
+      "note": "The ordinance has no Orientierungsprüfung."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles."
+    }
+  ],
+  "unchecked": []
+}
