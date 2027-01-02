@@ -20,6 +20,7 @@ const FILES: Record<string, [string, string, number]> = {
   "3003": ["Skript knapp darunter", "9,9 MB", 9.9 * MB],
   "3004": ["Scan knapp darueber", "10,5 MB", 10.5 * MB],
   "3005": ["Scan Lehrbuch", "24,0 MB", 24 * MB],
+  ...(process.env.PROBE_MORE ? Object.fromEntries([12, 12.5, 13, 13.5, 14].map((mb, i) => [`300${i + 6}`, [`Zusatz ${i + 1}`, `${mb.toFixed(1).replace(".", ",")} MB`, mb * MB]])) : {}),
   "4001": ["Uebung 1", "2,0 MB", 2 * MB],
   "4002": ["Uebung 2", "6,0 MB", 6 * MB],
   "4003": ["Uebung 3", "6,0 MB", 6 * MB],
