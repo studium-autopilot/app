@@ -224,9 +224,9 @@ export interface UpdateSearchIndexDeps {
  * downloaded PDFs it doesn't have yet, newest downloads first. Returns how many of those are still waiting.
  *
  * Callers repeat this until none is, so only what a later call can read counts. A PDF without a path doesn't: its folders form a
- * circle until a listing of the folder above them puts that right, and it is read then. Nor does a PDF that gave no text before.
- * That may have been a crash, the reader's time limit or a file still in iCloud, so it is read once more per start, in the time
- * the new ones leave.
+ * circle, or the row of its folder or course is missing. Once a listing puts that right, it is read. Nor does a PDF that gave no
+ * text before. That may have been a crash, the reader's time limit or a file still in iCloud, so it is read once more per start,
+ * in the time the new ones leave.
  */
 export async function updateSearchIndex(deps: UpdateSearchIndexDeps): Promise<{ indexed: number; pending: number }> {
   const deadline = deps.clock.now() + deps.budgetMs;
