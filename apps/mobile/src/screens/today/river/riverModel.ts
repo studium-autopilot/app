@@ -69,7 +69,7 @@ export function riverOf(study: StudyData, semester: SemesterWeeks, today: IsoDat
 }
 
 /** Where a day lies on the river, 0 to 1. */
-export function shareOf(river: River, date: IsoDate): number {
+export function shareOf(river: Pick<River, "start" | "days">, date: IsoDate): number {
   const day = daysBetween(river.start, date) + 0.5;
   return Math.min(1, Math.max(0, day / Math.max(1, river.days)));
 }
