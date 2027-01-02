@@ -15,7 +15,7 @@ vi.mock("expo", () => ({
   }),
 }));
 
-const { listenHardwareKeys } = await import("./hardwareKeys");
+const { listenEscape, listenHardwareKeys } = await import("./hardwareKeys");
 
 const PAGE = { editing: false, typed: false, picker: false, dialog: false };
 /** The press a key of these lists stands for. */
@@ -58,15 +58,13 @@ describe("the keys of a connected keyboard", () => {
     const page = listen(BACK_KEYS);
     press("Escape", { modal: true });
     expect(page).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
-    const sheet = listen(["Escape"], undefined, true);
+    const closed: string[] = [];
+    stops.push(listenEscape(() => closed.push("sheet")));
     press("Escape", { modal: true });
-    expect(sheet).toHaveBeenLastCalledWith(pressOf("Escape"), PAGE);
-    const menu = listen(["Escape"], undefined, true);
+    stops.push(listenEscape(() => closed.push("menu")));
     press("Escape", { modal: true });
-    expect(sheet).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
-    expect(menu).toHaveBeenLastCalledWith(pressOf("Escape"), PAGE);
     press("Escape", { modal: true, dialog: true });
-    expect(menu).toHaveBeenLastCalledWith(pressOf("Escape"), { ...PAGE, dialog: true });
+    expect(closed).toEqual(["sheet", "menu"]);
   });
 });
 

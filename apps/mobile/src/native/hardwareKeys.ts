@@ -48,3 +48,16 @@ export function listenHardwareKeys(listener: KeyListener): () => void {
     tell();
   };
 }
+
+/** Esc for a panel or sheet over the page (`EscapeKeyProvider`): of several, only the topmost hears it. */
+export function listenEscape(onEscape: () => void): () => void {
+  return listenHardwareKeys({
+    keys: ["Escape"],
+    panel: true,
+    take: (press, place) => {
+      if (press.key !== "Escape" || press.repeat || place.dialog) return false;
+      onEscape();
+      return true;
+    },
+  });
+}
