@@ -15,6 +15,7 @@ import {
   type Sleep,
   type TimeoutProbe,
   type Transport,
+  type Lane,
   type Trigger,
 } from "@studium-autopilot/uni";
 import { saveDeviceValue, saveDeviceValues, type DeviceValues } from "../data/deviceRepo";
@@ -134,6 +135,7 @@ export function accessOf(
   rt: Runtime,
   trigger: Trigger,
   override?: { userName: string; password: string },
+  lane?: Lane,
 ): UniAccess | null {
   const userName = override?.userName ?? rt.uni.login.userName;
   if (!userName || (!override && !rt.uni.login.stored)) return null;
@@ -143,10 +145,11 @@ export function accessOf(
     clock: rt.deps.clock,
     userAgent: userAgent(rt.deps.appVersion),
     userName,
-    readPassword: override ? async () => override.password : () => rt.credentials.password(),
+    readPassword: override ? async () => override.password : () => rt.credentials.password(userName),
     loginStore: loginStoreOf(rt),
     renewalStore: renewalStoreOf(rt),
     trigger,
+    ...(lane ? { lane } : {}),
     probe: probeOf(rt),
     contact: contactOf(rt),
   });

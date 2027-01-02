@@ -33,20 +33,22 @@ export const OLD_AFTER_MS = 3 * 60 * 60_000;
 
 /**
  * "Stand 08:12" once the data is hours old, or as a warning when the last refresh failed, as Mensa words it ("Keine Verbindung ·
- * Stand 09:12"). Null while everything is fresh, and before the first data, which `missingData` names. The other problems have
- * their own notice (eduVPN, the login) or the sync note, so the line keeps to the age.
+ * Stand 09:12"). Null while everything is fresh, before the first data, which `missingData` names, and while a launch's or a
+ * return's refresh is still reading: a date that is gone a second later only makes the page jump (Philip, 29.12.). Once those
+ * parts came or failed, the line says how old the data is, whatever the documents still do. The other problems have their own notice (eduVPN, the login) or the sync note, so the line keeps to the age.
  */
 export function dataAge(
   { central, refresh, uniLogin }: Connections,
   now: number,
   today: IsoDate,
 ): { text: string; warn: boolean } | null {
+  if (refresh.reading && !refresh.silent) return null;
   // As old as its oldest part: a refresh of the documents alone makes no timetable newer.
   const { ilias, alma } = refresh.feedsReadAt;
   const read = [central.checkedAt, ...(uniLogin.stored ? [ilias, alma] : [])].filter((time) => time !== null);
   if (!read.length) return null;
   const at = Math.min(...read);
-  const failed = !refresh.running && refresh.problem !== null;
+  const failed = (!refresh.running || refresh.silent) && refresh.problem !== null;
   if (!failed && now - at < OLD_AFTER_MS) return null;
   return {
     text: joinParts(failed && refresh.problem === "offline" ? "Keine Verbindung" : null, asOf(at, today)),

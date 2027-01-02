@@ -3,6 +3,7 @@
  * install left in the Keychain cleared before anything reads it. `createAppStore` takes the runtime from here, then puts right
  * what the launch finds (the documents' folder, interrupted downloads, cached attachments).
  */
+import { createPlacing, createRunQueue } from "@studium-autopilot/uni";
 import { catalogOf, type SemesterCalendar } from "@studium-autopilot/core";
 import { loadDeviceValues, saveDeviceValue } from "../data/deviceRepo";
 import { openDocumentStore } from "../data/documentRepo";
@@ -111,7 +112,13 @@ export async function openRuntime(
       iliasGroups: [],
       iliasMemberships: [],
       downloading: new Set(),
+      transfers: new Map(),
+      placing: createPlacing(),
+      opened: new Set(),
+      visits: new Set(),
+      syncs: createRunQueue(),
       indexing: null,
+      indexTried: new Set(),
       storageSettling: null,
       containerUnchecked: false,
     },
@@ -126,6 +133,8 @@ export async function openRuntime(
         runs: 0,
         counted: false,
         watched: false,
+        silent: false,
+        reading: false,
         outcome: null,
         lastSuccessAt: device.lastSuccessAt,
         feedsReadAt: device.feedsReadAt ?? feedsReadBefore(device.refreshRuns, device.lastSuccessAt),

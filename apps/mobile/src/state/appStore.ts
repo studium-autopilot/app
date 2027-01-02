@@ -5,9 +5,9 @@ import { documentActions } from "./documentActions";
  * migrates the database, loads every table into memory and then serves snapshots from memory. Every action waits for that, so a
  * screen may call one right at launch (the `-saDemo` launch argument calls `saveUniLogin("demo", "demo")`).
  *
- * Refresh is single-flight: on app start in the foreground and when the app comes to the foreground (at most every 15 minutes,
- * once more at the launch after one killed on the way), on pull-to-refresh and the button, from the background task with a
- * 25 s budget and rounds of the documents after it, and in the Windows app every 15 minutes while it runs. Sync with the student's other devices (`syncWorks.ts`: iCloud, and our relay once the app has it) runs beside
+ * Refresh is single-flight: on its own at a launch, on a return and while the app is open, every 15 minutes and sooner after one
+ * that had no connection (`ownRefreshes.ts`), on pull-to-refresh and the button, and from the background task with a 25 s budget
+ * and rounds of the documents after it. Sync with the student's other devices (`syncWorks.ts`: iCloud, and our relay once the app has it) runs beside
  * it: at launch (a fresh install waits a little for it before the first start, so a student with another device skips that), in
  * the foreground, after own writes, in the background task and on another device's change.
  */
@@ -17,6 +17,7 @@ import { recoverAfterLaunch } from "@studium-autopilot/uni";
 import { NewerDatabaseError } from "../data/migrations";
 import { adoptContainer, indexForSearch, refreshDocumentsView } from "../services/documents";
 import { openStorage, settleStorage } from "../services/documentStorage";
+import { backgroundHold } from "../services/backgroundHold";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
 import { askSystem } from "../services/notificationAnswer";
@@ -25,7 +26,7 @@ import { openRuntime } from "../services/openRuntime";
 
 import { sendProgrammeRequest } from "../services/programmeRequest";
 import { runRefresh, type RefreshRequest } from "../services/refresh";
-import { watch } from "../services/refreshStatus";
+import { begun, threw, watch } from "../services/refreshStatus";
 import { setDevice, setDevices, type AppStoreDeps, type Runtime } from "../services/runtime";
 import { createSnapshotBuilder } from "../services/snapshot";
 import * as planActions from "../services/planActions";
@@ -39,6 +40,7 @@ import { mirrorActions, pushAfterRefresh } from "./mirrorActions";
 import { ownRefreshes } from "./ownRefreshes";
 import { relayActions } from "./relayActions";
 
+import { running } from "./running";
 import { settingsActions } from "./settingsActions";
 import { mailActions } from "./mailActions";
 import { studyActions } from "./studyActions";
@@ -57,9 +59,10 @@ export interface AppStoreHandle extends AppStore {
   background(): Promise<void>;
   /**
    * The expo-background-task run: one refresh within about 25 seconds, then rounds of the documents while some are left and the
-   * task's time lasts (`services/backgroundRounds.ts`); `expired` fires when iOS ends the task early.
+   * task's time lasts (`services/backgroundRounds.ts`); `expired` fires when iOS ends the task early; `short`: it runs in
+   * iOS's app refresh, 30 seconds at most.
    */
-  backgroundRefresh(expired?: AbortSignal): Promise<void>;
+  backgroundRefresh(expired?: AbortSignal, short?: boolean): Promise<void>;
   /** Syncs with the other devices now and resolves when done (tests; the app syncs on its own, `syncWorks.ts`). */
   sync(): Promise<void>;
   close(): Promise<void>;
@@ -78,18 +81,23 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
   let snapshot: AppSnapshot = builder.snapshot(null);
   let refreshing: Promise<RefreshOutcome> | null = null;
   /** "Datei hinzufügen" while it runs: a refresh or a move of the files waits for it, as it waits for them. */
-  let adding: Promise<unknown> | null = null;
+  const adding = running();
+  /** A sign-in or sign-out while it runs: a refresh waits for it, and then reads for the account that came out of it. */
+  const changing = running();
   let runningScope: RefreshRequest["scope"] | null = null;
   /** Downloads started by a tap while they run: a move of the files waits for them. */
   const downloads = new Set<Promise<unknown>>();
   /** Resolves once no refresh, "Datei hinzufügen" or tapped download runs. */
   async function settled(): Promise<void> {
-    while (refreshing || adding || downloads.size) await Promise.allSettled([refreshing, adding, ...downloads]);
+    while (refreshing || adding.now || downloads.size) await Promise.allSettled([refreshing, adding.now, ...downloads]);
   }
   /** Work started without waiting for it: a failure is reported, never an unhandled rejection. */
   const unawaited = (work: Promise<unknown>, step: string) =>
     void work.catch((error: unknown) => deps.onError?.(error, step));
   let runningRound = false;
+  const hold = backgroundHold(deps.backgroundTime ?? null, (error) => deps.onError?.(error, "background"));
+  /** The student left while a refresh ran and it had to stop; until the next one. */
+  let cutOff = false;
   /** Refreshes waiting for a round to end: no next round starts. */
   let waiting = 0;
 
@@ -131,6 +139,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     // A fresh install merges what the student's other devices hold before the first start, which a synced profile skips.
     if (!rt.user.onboarded) await within(syncs.run(rt), FIRST_SYNC_WAIT_MS);
     opened = true;
+    own.expect(rt);
     emit();
     unawaited(learnAnswer(rt), "notifications");
     syncs.listen(rt);
@@ -157,6 +166,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     startRefresh,
     (r, startedAt) => syncs.background(r, startedAt),
     () => waiting > 0,
+    () => cutOff,
   );
 
   /**
@@ -164,6 +174,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
    * so the sync note shows it, also when it joins one that started on its own; a sign-in's or the background's refresh shows none.
    */
   function startRefresh(r: Runtime, request: RefreshRequest, watched = false): Promise<RefreshOutcome> {
+    if (changing.now) return changing.now.then(() => startRefresh(r, request, watched));
     // The first start's central-only fetch must not swallow the full refresh that setup or the login asks for: that one waits.
     if (refreshing && runningScope === "central" && request.scope !== "central")
       return refreshing.then(() => startRefresh(r, request, watched));
@@ -177,74 +188,63 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     if (refreshing) return refreshing;
     runningScope = request.scope;
     runningRound = request.round !== undefined;
-    // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
-    // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.uni.refresh = {
-      ...r.uni.refresh,
-      running: true,
-      step: null,
-      progress: null,
-      connected: false,
-      downloaded: 0,
-      runs: r.uni.refresh.runs + 1,
-      counted: false,
-      watched,
-      outcome: null,
-    };
+    begun(r, request, watched);
     emit();
     const startedAt = deps.clock.now();
     // The first start's central-only fetch is not the refresh the 15 minutes are about: it never holds back a full one. Nor is a
     // later round of the background task: its first refresh counted.
     const counts = request.scope !== "central" && !request.round;
-    refreshing = (async () => {
-      await adding;
-      // Counted from its start, before any request, also when it throws (a full disk): ILIAS and Alma are never asked at every
-      // launch. Until it ends it is unfinished; only a kill or a crash leaves it so (`ownRefreshes.ts`).
-      if (counts)
-        await setDevices(r, { lastRefreshAt: startedAt, unfinishedRefreshes: r.device.unfinishedRefreshes + 1 });
-      let outcome: RefreshOutcome;
-      try {
-        // The files follow the student's choice of folder first; the sync never runs while they move.
-        await settleStorage(r).catch((error: unknown) => deps.onError?.(error, "storage"));
-        outcome = await runRefresh(
-          r,
-          request,
-          () => builder.study(r),
-          () => builder.snapshot(r).timetable,
-        );
-      } finally {
+    if (counts) cutOff = false;
+    // The background task's refresh has the task's own time and expiry: leaving the app stops only the others.
+    const leaving = request.kind === "background" ? undefined : hold.signal();
+    refreshing = hold
+      .during(async () => {
+        await adding.now;
+        // Counted from its start, before any request, also when it throws (a full disk): ILIAS and Alma are never asked at every
+        // launch. Until it ends it is unfinished; only a kill or a crash leaves it so (`ownRefreshes.ts`).
         if (counts)
-          await setDevice(r, "unfinishedRefreshes", 0).catch((error: unknown) => deps.onError?.(error, "refresh"));
-      }
-      writeWidgets(r);
-      // The background task's few seconds must carry the upload too; in the foreground nothing waits for it.
-      const sent = upload(r);
-      const copied = pushAfterRefresh(r, request, startedAt);
-      // A "Mein Studiengang fehlt" that waited for a connection.
-      const asked = sendProgrammeRequest(r).catch((error: unknown) => deps.onError?.(error, "programme-request"));
-      if (request.kind === "background") await Promise.all([sent, copied, asked]);
-      unawaited(
-        indexForSearch(r).then(() => text(r)),
-        "search",
-      );
-      return outcome;
-    })().finally(() => {
-      refreshing = null;
-      runningScope = null;
-      runningRound = false;
-      // Still running: it threw before `runRefresh` could end it (a storage error at its start). Nothing came, and the sync note,
-      // the only sign of a pulled refresh, says so; the last run's problem stays, as it is still the last known state.
-      if (r.uni.refresh.running) {
-        r.uni.refresh = {
-          ...r.uni.refresh,
-          running: false,
-          step: null,
-          progress: null,
-          outcome: r.uni.refresh.outcome ?? "threw",
-        };
-        emit();
-      }
-    });
+          await setDevices(r, { lastRefreshAt: startedAt, unfinishedRefreshes: r.device.unfinishedRefreshes + 1 });
+        let outcome: RefreshOutcome;
+        try {
+          // The files follow the student's choice of folder first; the sync never runs while they move.
+          await settleStorage(r).catch((error: unknown) => deps.onError?.(error, "storage"));
+          outcome = await runRefresh(
+            r,
+            leaving ? { ...request, leaving } : request,
+            startedAt,
+            () => builder.study(r),
+            () => builder.snapshot(r).timetable,
+          );
+        } finally {
+          hold.settled();
+          // Stopped on leaving, it stays the one unfinished refresh: due at the next launch too, when iOS ends the app meanwhile.
+          if (counts)
+            await setDevice(r, "unfinishedRefreshes", leaving?.aborted ? 1 : 0).catch((error: unknown) =>
+              deps.onError?.(error, "refresh"),
+            );
+        }
+        writeWidgets(r);
+        // The background task's few seconds must carry the upload too; in the foreground nothing waits for it.
+        const sent = upload(r);
+        const copied = pushAfterRefresh(r, request, startedAt);
+        // A "Mein Studiengang fehlt" that waited for a connection.
+        const asked = sendProgrammeRequest(r).catch((error: unknown) => deps.onError?.(error, "programme-request"));
+        // The student may leave right after the refresh: the uploads still go out.
+        const out = hold.during(() => Promise.all([sent, copied, asked]));
+        if (request.kind === "background") await out;
+        else unawaited(out, "upload");
+        unawaited(
+          indexForSearch(r).then(() => text(r)),
+          "search",
+        );
+        return outcome;
+      })
+      .finally(() => {
+        refreshing = null;
+        runningScope = null;
+        runningRound = false;
+        if (threw(r)) emit();
+      });
     return refreshing;
   }
 
@@ -257,7 +257,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     unawaited,
     checkIn,
     syncForeground: (r) => syncs.foreground(r),
-    autoRefresh: () => own.auto(),
+    autoRefresh: () => own.auto(true),
     runtime,
   });
 
@@ -285,6 +285,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     }),
     account: {
       ...loginActions(act, {
+        changing,
         settled,
         syncs,
         refresh: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
@@ -306,14 +307,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         const r = await runtime();
         while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
       },
-      holdAdding: (run) => {
-        const held: Promise<unknown> = run
-          .catch(() => undefined)
-          .finally(() => {
-            if (adding === held) adding = null;
-          });
-        adding = held;
-      },
+      addingDone: async () => adding.now,
+      holdAdding: adding.hold,
       unawaited,
     }),
     mensa: mensaActions(act),
@@ -340,22 +335,27 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     ready,
     async foreground() {
       const r = await runtime();
+      cutOff = hold.returned() || cutOff;
+      own.expect(r);
       emit();
       unawaited(learnAnswer(r), "notifications");
       await onForeground(r);
     },
     async background() {
       const r = await runtime();
-      // A write still waiting for its sync goes out now: iOS may not run the app again for a while.
-      await syncs.flush(r);
-      // Unless the student is back already. The Windows window counts as in front while it is open, minimised too.
-      if (!deps.inForeground()) syncs.rest();
-      if (!r.user.onboarded) return;
-      writeWidgets(r);
-      // What was ticked or entered since the last refresh reaches the assistant (`contactPlan.ts` decides whether it goes now).
-      await upload(r);
+      unawaited(hold.left(), "background");
+      await hold.during(async () => {
+        // A write still waiting for its sync goes out now: iOS may not run the app again for a while.
+        await syncs.flush(r);
+        // Unless the student is back already. The Windows window counts as in front while it is open, minimised too.
+        if (!deps.inForeground()) syncs.rest();
+        if (!r.user.onboarded) return;
+        writeWidgets(r);
+        // What was ticked or entered since the last refresh reaches the assistant (`contactPlan.ts` decides whether it goes now).
+        await upload(r);
+      });
     },
-    backgroundRefresh: (expired) => own.background(expired),
+    backgroundRefresh: (expired, short) => own.background(expired, short),
     sync: async () => syncs.run(await runtime()),
     async close() {
       const r = await runtime();

@@ -16,11 +16,13 @@ export function openPage(href: string) {
 
 /**
  * ≡'s row of the page that is open, which goes to its top (`usePageTop`). A page a link opened is opened anew, as ≡'s own, without
- * the way back; so is any page on iOS and the web, where that keeps the page and only drops the link's parameters. Android would
- * build it again and lose what the student set on it, Termine's month.
+ * the way back; so is any page on iOS and the web, where that keeps the page and replaces its parameters: a topic or a mail chosen
+ * beside the list goes, and a window turned narrow shows the list again. Android would build the page again and lose what the
+ * student set on it, Termine's month, so there only that choice goes.
  */
 export function openAgain(href: string, fromLink: boolean) {
   if (Platform.OS !== "android" || fromLink) openPage(href);
+  else router.setParams({ thema: undefined, uid: undefined, ordner: undefined });
 }
 
 /**

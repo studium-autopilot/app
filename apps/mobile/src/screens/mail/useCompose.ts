@@ -20,7 +20,7 @@ import {
   type ComposeMode,
 } from "./composeFields";
 import { markMails, moveMails } from "./mailChanges";
-import { attachmentLostText, draftFailureText, sendFailureText } from "./mailFailureText";
+import { attachmentLostText, draftFailureText, OTHER_ACCOUNT_TEXT, sendFailureText } from "./mailFailureText";
 import { outdated, replaceMail } from "./mailLists";
 import { forgetOpened, sentChanged, touch } from "./mailSession";
 import { addressField } from "./mailText";
@@ -41,12 +41,13 @@ const notAddresses = (typed: readonly string[]) => `Das ist keine Mail-Adresse: 
  */
 export function useCompose(start: {
   mailbox: Mailbox;
+  otherAccount: boolean;
   mode: ComposeMode;
   original: MailMessage | null;
   fields: ComposeFields;
   from: string | null;
 }) {
-  const { mailbox, mode, original } = start;
+  const { mailbox, otherAccount, mode, original } = start;
   const actions = useActions();
   const toast = useToast();
   const [initial, setInitial] = useState(start.fields);
@@ -138,7 +139,7 @@ export function useCompose(start: {
 
   /** Runs one of the sheet's two ways out; true when it may close. */
   const run = async (kind: "sending" | "saving", work: () => Promise<boolean>): Promise<boolean> => {
-    if (busy.current) return false;
+    if (busy.current || otherAccount) return false;
     if (kind === "sending" && invalid.length) {
       setProblem(notAddresses(invalid));
       return false;
@@ -247,7 +248,7 @@ export function useCompose(start: {
     room: ATTACHMENTS_MAX_BYTES - total,
     dirty: !done && (changed(initial, fields) || senderChanged(mode, filledFrom, from)),
     done,
-    problem,
+    problem: otherAccount ? OTHER_ACCOUNT_TEXT : problem,
     working,
     send,
     save,

@@ -1,7 +1,7 @@
 /**
  * The only way from the renderer to the university: packages/uni's own sessions, run in the main process. Each request goes to
  * the session of the service its URL belongs to (`services.ts`), which checks the request and final URL against that service's
- * allowlist, holds the service's throttle slot (ILIAS ≤ 2 at once ≥ 400 ms apart, Alma 1 per 2 s) and sets the User-Agent; the
+ * allowlist, holds the service's throttle slot (`THROTTLE`) and sets the User-Agent; the
  * fetch under it checks every redirect hop too. Cookies live here, in one jar, never in the renderer. Login POSTs pass the
  * password guard (`password.ts`) and their answers the login rules (`loginWatch.ts`). Whatever the renderer asks, a URL off the
  * allowlists, a placeholder in the wrong place or a password the rules hold back ends as `blocked-host` before anything is sent.
@@ -47,7 +47,8 @@ export interface UniGateDeps {
   /** The vault: ILIAS's own cookies are kept there across starts (`keptSession.ts` in packages/uni), no others. */
   sessionStore: SessionStore;
   placeholder: string;
-  readStoredPassword(): Promise<string | null>;
+  /** The stored password if it was stored with this user name. */
+  readStoredPassword(userName: string): Promise<string | null>;
   watch: LoginWatch;
 }
 

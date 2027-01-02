@@ -75,6 +75,14 @@ export interface ScreenProps {
 }
 
 /**
+ * What a refresh brings above the block being read (a "Neu" section, a notice) pushes nothing away: iOS and Android keep the first
+ * visible block of the page where it is, as the Windows app's Chromium does by itself. A block is what the page puts directly into
+ * `Screen`: a view around several makes them one, and rows added inside a group still push its other rows down unless the group is
+ * `held` (`RowGroup`). A sheet's pinned header would always be that block.
+ */
+const HOLD = { minIndexForVisible: 0 };
+
+/**
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
@@ -159,6 +167,7 @@ export function Screen({
           : undefined
       }
       onContentSizeChange={onContentSizeChange}
+      maintainVisibleContentPosition={header ? undefined : HOLD}
       scrollEventThrottle={onScroll || keyboard ? 100 : undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={keyboard ? "interactive" : "on-drag"}

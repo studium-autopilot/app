@@ -107,7 +107,8 @@ export function packedFileProblems(files, patterns) {
   const problems = files
     .filter((path) => !taken(path))
     .map((path) => `app.asar holds ${path}, which the installer doesn't pack`);
-  for (const path of ["package.json", "dist/main.cjs", "dist/preload.cjs", "dist/web/index.html"])
+  const needed = ["main.cjs", "preload.cjs", "pdfText.cjs", "pdfium.wasm", "web/index.html"];
+  for (const path of ["package.json", ...needed.map((name) => `dist/${name}`)])
     if (!files.includes(path)) problems.push(`app.asar lacks ${path}`);
   return problems;
 }

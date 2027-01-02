@@ -71,6 +71,9 @@ describe("errors mid-run and stops", () => {
       throw new UniError("vpn-required", { host: "ovidius.uni-tuebingen.de" });
     };
     expect((await vpn.sync()).stop).toEqual({ reason: "vpn-required" });
+    // A current file that is on the device needs no server; one that has to be loaded says why it can't be.
+    expect((await downloadDocument("1201", vpn)).kind).toBe("ok");
+    await removeDownloads(vpn.store, vpn.fs);
     expect(await downloadDocument("1201", vpn)).toEqual({ kind: "stopped", stop: { reason: "vpn-required" } });
   });
 

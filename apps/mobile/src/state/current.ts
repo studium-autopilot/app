@@ -13,5 +13,5 @@ export const store = createAppStore({ ...createExpoDeps(), questionMayCome: arri
 // A database that can't be opened shows on the screens (`failed`); `ready` rejecting must not be an unhandled rejection too.
 void store.ready.catch(() => undefined);
 
-defineBackgroundRefresh((expired) => store.backgroundRefresh(expired));
+defineBackgroundRefresh((expired, short) => store.backgroundRefresh(expired, short));
 showNotificationsInForeground();

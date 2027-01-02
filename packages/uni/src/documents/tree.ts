@@ -128,9 +128,12 @@ export function documentPath(tree: DocumentTree, id: string): string | null {
   return document && folder !== null ? joinPath(folder, document.name) : null;
 }
 
+/** Whether its file is on the device, also while a newer version of it loads: then `file` says "downloading". */
+export const hasFile = (document: Pick<DocumentRow, "sha256">): boolean => document.sha256 !== null;
+
 /** A document keeps its name unless it left ILIAS without ever being on disk. */
 export function holdsName(document: DocumentRow): boolean {
-  return !(document.removedAt !== null && document.file !== "local");
+  return document.removedAt === null || hasFile(document);
 }
 
 /** Name keys of the entries in a container's directory, without `exceptId`. */

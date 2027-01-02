@@ -7,6 +7,8 @@
  * that binds the data layer to native modules; tests use `services/testing/nodeDeps.ts`. Android binds the same way: its
  * modules' stand-ins are the `*.android.ts` twins beside each binding.
  */
+import { nativeBackgroundTime } from "./backgroundTime";
+import { nativeDataUse } from "./dataUse";
 import { clockOn, systemClock } from "@studium-autopilot/core";
 import Constants from "expo-constants";
 import { fetch } from "expo/fetch";
@@ -66,6 +68,10 @@ export function createExpoDeps(): AppStoreDeps {
     random: secureRandom,
     // "unknown" and "inactive" (a launch in progress) count as foreground; iOS reports "background" for a background launch.
     inForeground: () => AppState.currentState !== "background",
+    // An iPad beside a lecture stays open for hours without ever coming to the foreground again.
+    refreshWhileOpenEveryMs: 60_000,
+    backgroundTime: nativeBackgroundTime(),
+    dataUse: nativeDataUse,
     appVersion: Constants.expoConfig?.version ?? "0",
     connector: {
       origin: CONNECTOR_ORIGIN,

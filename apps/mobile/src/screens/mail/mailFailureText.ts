@@ -72,6 +72,10 @@ export function sendFailureText(failure: MailFailure): string {
   }
 }
 
+/** The mail was begun with another Uni-Login than the one the app has now. */
+export const OTHER_ACCOUNT_TEXT =
+  "Diese Mail hast du mit einem anderen Uni-Login begonnen. Senden oder sichern kannst du sie erst, wenn du wieder damit angemeldet bist.";
+
 /** An attachment of the original (a forward's, a draft's) couldn't be loaded, so nothing was sent or kept. */
 export const attachmentLostText = (fileName: string): string =>
   `Der Anhang ${fileName} ließ sich nicht laden. Versuch es noch einmal oder entferne ihn.`;
@@ -94,6 +98,8 @@ export function moveFailureText(failure: MailFailure, place: string | null, mail
 /** `place`: the name of the folder the mails lie in now. */
 export function restoreFailureText(failure: MailFailure, place: string, mails: number): string {
   const [mail, lie] = mails > 1 ? ["Mails", "liegen"] : ["Mail", "liegt"];
+  if (failure.kind === "interrupted")
+    return `Die Verbindung ist beim Zurückholen abgebrochen. Ob die ${mail} noch in „${place}“ ${lie}, siehst du, wenn du das Postfach neu lädst.`;
   if (failure.kind === "no-trash")
     return `Nicht zurückgeholt, die ${mail} ${lie} in „${place}“. Der Mailserver findet den Ordner von vorher nicht mehr oder nimmt dort nichts an.`;
   return failure.kind === "not-found"

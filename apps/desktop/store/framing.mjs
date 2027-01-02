@@ -1,13 +1,12 @@
 /**
  * A screenshot's framing, in the page (`shoot.mjs`), beside the text-fit probe: the probe proves each text fits its own box, this
- * proves nothing else hides it. Returns what is wrong, as `{ kind, text, control? | shown?, of? }`:
+ * proves nothing else hides it. Returns what is wrong, as `{ kind, text, control?, top? | shown?, of? }`:
  *   covered  a text or an icon under a floating control: one that stays put while the page scrolls under it ("Aktualisieren", ≡,
  *            any other button or link positioned absolutely or fixed outside every scroll view), which the fit probe can't see;
  *   edge     a line of text cut by the window's edge or a scroll view's: `shown` of its `of` px show, the rest doesn't. A line an
  *            `overflow: hidden` box cuts inside the window is not looked for (Heute's deadline card shows one at 13 of 18 px).
  *
- * The helpers are plain functions without outside references: `FRAMING_SOURCE` is their source, evaluated in the page, and the
- * tests call them in Node and run `framingLayout` on fixture pages in Chromium, as `shoot.mjs` does (`framing.test.mjs`).
+ * The helpers are plain functions without outside references: `FRAMING_SOURCE` is their source, evaluated in the page.
  */
 
 /** The part two boxes share, or null when they share less than `slack` px either way (anti-aliased edges touch). */
@@ -127,7 +126,7 @@ export function framingLayout() {
         !item.element.contains(control) &&
         intersection(shown, control.getBoundingClientRect()),
     );
-    if (over) failures.push({ kind: "covered", text: item.text, control: nameOf(over) });
+    if (over) failures.push({ kind: "covered", text: item.text, control: nameOf(over), top: shown.top });
     else if (item.line) {
       // The edge a line meets: the window's, or that of the nearest scroll view it lies in.
       const scroller = ancestors(item.element.parentElement).find(scrollView);
@@ -154,22 +153,6 @@ export function framingLayout() {
     }
   }
   return failures;
-}
-
-/**
- * Runs in the page: scrolls the page's own scroll view (the largest that scrolls) to `top` and returns where it came to rest, less
- * than `top` where the page ends; 0 on a page that doesn't scroll.
- */
-export function scrollPage(top) {
-  const { document } = globalThis;
-  const views = [...document.querySelectorAll("*")].filter((element) => {
-    const s = globalThis.getComputedStyle(element);
-    return ["auto", "scroll"].includes(s.overflowY) && element.scrollHeight > element.clientHeight + 1;
-  });
-  views.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight);
-  if (!views[0]) return 0;
-  views[0].scrollTop = top;
-  return views[0].scrollTop;
 }
 
 const HELPERS = [intersection, partlyShown];

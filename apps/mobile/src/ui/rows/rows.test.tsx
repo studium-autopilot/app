@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { blockTexts } from "../testing/pageBlocks";
 import { cleanText, press, renderUi, textOf } from "../testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks.reactNative);
@@ -8,6 +9,7 @@ vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
 
 import { DISABLED_OPACITY, PALETTES } from "../tokens/theme";
+import { Screen } from "../chrome/Screen";
 import { DenseRow, leadStacks } from "./DenseRow";
 import { Row } from "./Row";
 import { RowGroup } from "./RowGroup";
@@ -108,6 +110,14 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  it("SwitchRow says what it is for where a page has several of its title", () => {
+    const row = <SwitchRow title="Erledigt" of="Sport" detail="offen" value={false} onChange={vi.fn()} />;
+    const phone = renderUi(row, { os: "ios" });
+    expect(phone.findByRole("switch").props.accessibilityLabel).toBe("Erledigt, Sport, offen");
+    expect(phone.text()).not.toContain("Sport");
+    expect(renderUi(row, { os: "web" }).findByType("Switch").props.accessibilityLabel).toBe("Erledigt, Sport");
+  });
+
   it("SettingRow supports toggle, picked radio, and disabled states blocking interaction", () => {
     const onChange = vi.fn();
     const toggled = renderUi(
@@ -157,5 +167,21 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     expect(tree.text()).toContain("Unterlagen");
     expect(tree.text()).toContain("Skript");
     expect(tree.text()).toContain("Übung");
+  });
+
+  it("RowGroup held gives the page each row as a block of its own", () => {
+    const group = (held: boolean) =>
+      blockTexts(
+        renderUi(
+          <Screen>
+            <RowGroup held={held}>
+              <Row title="Erste" />
+              <Row title="Zweite" />
+            </RowGroup>
+          </Screen>,
+        ).findByType("ScrollView"),
+      ).map(cleanText);
+    expect(group(true)).toEqual(["Erste", "Zweite"]);
+    expect(group(false)).toEqual(["ErsteZweite"]);
   });
 });

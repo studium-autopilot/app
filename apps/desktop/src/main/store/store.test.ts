@@ -1,10 +1,10 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createDatabases } from "./database";
-import { PASSWORD_KEY, createVault, rendererSecrets, type Cipher } from "./secrets";
+import { PASSWORD_KEY, createVault, rendererSecrets, storedLogin, storedPassword, type Cipher } from "./secrets";
 
 const folders: string[] = [];
 const folder = () => {
@@ -55,5 +55,29 @@ describe("database confinement and secret vault", () => {
     await expect(renderer.get("../x")).rejects.toThrow();
     await vault.set("uni.session", "[]");
     for (const key of ["uni.session", "UNI.Session"]) await expect(renderer.get(key)).rejects.toThrow("main process");
+  });
+
+  it("gives the login an earlier version stored, its password only for its own user name", async () => {
+    const file = join(folder(), "secrets.json");
+    const cipher = testCipher();
+    // The file as the app before wrote it: each value sealed on its own, under these two names.
+    const sealed = async (plain: string) => Buffer.from(await cipher.encrypt(plain)).toString("base64");
+    const before = { "uni.username": await sealed("zxabc01"), "uni.password": await sealed("first") };
+    writeFileSync(file, JSON.stringify(before));
+    const vault = createVault(file, cipher);
+    expect(await storedLogin(vault)).toEqual({ username: "zxabc01", password: "first" });
+    expect(await storedPassword(vault, "zxabc01")).toBe("first");
+    expect(await storedPassword(vault, "zxabc02")).toBeNull();
+    expect(await storedPassword(vault, "")).toBeNull();
+    // Another account is stored while this one's login is read.
+    const get = async (key: string) => {
+      const value = await vault.get(key);
+      if (key === PASSWORD_KEY) await vault.set("uni.username", "zxabc02");
+      return value;
+    };
+    expect(await storedLogin({ ...vault, get })).toBeNull();
+    await vault.delete("uni.username");
+    expect(await storedPassword(vault, "zxabc01")).toBeNull();
+    expect(await storedPassword(vault, "")).toBeNull();
   });
 });

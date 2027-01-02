@@ -4,7 +4,7 @@
  */
 import { addDays, daysBetween, type BerlinTime, type WidgetDue, type WidgetSnapshot } from "@studium-autopilot/core";
 import { nameForms } from "../src/ui/charts/pure";
-import { dayMonth, distance, joinParts, plural, shortDate, time } from "../src/ui/text";
+import { dayMonth, distance, joinParts, plural, sharedRegistration, shortDate, time } from "../src/ui/text";
 import { inlineLine, lockLine, setText, type Room } from "./fit";
 import type { DueItem } from "./props";
 
@@ -82,15 +82,17 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
   const coded = due.moduleCode === undefined ? KIND[due.kind] : `${KIND[due.kind]} ${due.moduleCode}`;
   // The kind alone only where there is no title: else a title that misses its room by a hair became "Frist" (review 23.11.).
   const kindOnly = due.title === undefined ? KIND[due.kind] : undefined;
+  // The title's first words name one subject only, so it is cut just where not even its first word fits.
+  const shared = due.subjects === undefined ? [] : [sharedRegistration(due.subjects), "Prüfungsanmeldung"];
   const head = setText(
-    unique([due.title, due.moduleCode === undefined ? kindOnly : coded]),
+    unique([due.title, ...shared, due.moduleCode === undefined ? kindOnly : coded]),
     fit.head,
     fit.headSizes,
     "semibold",
   );
   const note = joinParts(...notes, ...marks);
   const title = setText(
-    unique([due.title, ...(due.moduleName ? nameForms(due.moduleName) : []), due.moduleCode, kindOnly]),
+    unique([due.title, ...shared, ...(due.moduleName ? nameForms(due.moduleName) : []), due.moduleCode, kindOnly]),
     fit.title(note !== ""),
     fit.sizes,
     "semibold",
