@@ -81,6 +81,11 @@ export const SPORTWISSENSCHAFT_RULES: readonly StudyRules[] = [
       from: "WS 2015/16",
       until: "2031-03-31",
       sources: [{ ...BT_2026, ref: "§ 10 S. 3-5", page: "S. 34" }, DEPARTMENT],
+      changeBy: {
+        date: "2027-03-31",
+        to: "PO 2026",
+        sources: [{ ...BT_2026, ref: "§ 10 S. 3-7", page: "S. 34" }],
+      },
     },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,

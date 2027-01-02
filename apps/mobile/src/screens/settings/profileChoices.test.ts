@@ -118,6 +118,14 @@ describe("poDetail", () => {
     expect(poDetail(old, "2027-04-01")).toBe(usual);
     expect(poDetail(po("bsc-sportwissenschaft-sportmanagement-po2026"), "2027-01-02")).toBe(usual);
   });
+
+  it("names the subject whose PO it is where the row's title doesn't", () => {
+    const old = po("nf-philosophie-po2021");
+    expect(poDetail(old, "2027-01-02", "Philosophie", "Philosophie")).toBe(
+      "Philosophie · Wechsel in die PO 2026 auf Antrag bis 31.03.2027",
+    );
+    expect(poDetail(old, "2027-04-01", "Philosophie", "Philosophie")).toBe("Philosophie");
+  });
 });
 
 describe("the part step", () => {

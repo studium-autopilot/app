@@ -35,6 +35,8 @@ function leaveWord(leave: readonly string[]): string {
   return leave.length === 1 ? (leave[0] ?? "") : `${leave.length} Semester`;
 }
 
+const poOf = (id: ProgrammeId | undefined) => PROGRAMMES.find((programme) => programme.id === id)?.po;
+
 /**
  * Deine Angaben: the Vorname on its own, then the study: Studiengang with its Prüfungsordnung (only where the study start leaves
  * a choice), the second part of a degree made of parts (Nebenfach, zweites Fach: its name, "Noch nicht in der App" where the app
@@ -121,7 +123,7 @@ export function ProfileSettings() {
             options={poOptions}
             // Written only while the profile still is this family and its start allows the PO (`choosePo`).
             onChange={(po) => void actions.study.choosePo(po)}
-            detail={poDetail(PROGRAMMES.find((p) => p.id === programmeId)?.po, today)}
+            detail={poDetail(poOf(programmeId), today, composed && !bothPos ? headPartName : null)}
           />
         ) : null}
         {partner && partnerIndex >= 0 && partnerPoOptions.length > 1 ? (
@@ -132,7 +134,7 @@ export function ProfileSettings() {
             options={partnerPoOptions}
             // Written only while the partner slot still holds this family and the start allows the PO (`choosePartPo`).
             onChange={(po) => void actions.study.choosePartPo(partnerIndex, po)}
-            detail={bothPos ? "Nach ihr zählen Module, ECTS und Note" : partName}
+            detail={bothPos ? poDetail(poOf(partner), today) : poDetail(poOf(partner), today, partName, partName)}
           />
         ) : null}
         {other ? null : tracks.length ? (

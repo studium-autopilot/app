@@ -213,6 +213,7 @@ export {
 export { examProcedureOf, generalPart, studyRulesOf } from "./regulations/registry";
 export {
   moduleProcedureOf,
+  openPoChanges,
   partProcedures,
   rulesUnder,
   thesisRulesOf,
@@ -222,6 +223,7 @@ export type {
   ExamProcedure,
   PartAdditional,
   PartAllExamsBy,
+  PoChange,
   PoValidity,
   RuleSource,
   SourceKind,

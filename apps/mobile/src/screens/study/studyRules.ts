@@ -4,18 +4,23 @@
  * with its source; only what the programme's rules have (`studyRulesOf`), nothing borrowed from another programme. Pure.
  */
 import {
+  openPoChanges,
   studyRulesOf,
   thesisRulesOf,
   type Milestone,
   type MilestoneKind,
   type PartAdditional,
   type PartAllExamsBy,
+  type IsoDate,
+  type PoChange,
+  type PoValidity,
   type Sourced,
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { count, fullDate, monthName } from "../../ui/text";
 import { mergedRules, ruleLine, type RuleGroup, type RuleLine } from "../model/rules";
+import { PART_SLOT_LABEL } from "../settings/profileChoices";
 import { NO_GESAMTNOTE, noGesamtnoteRule } from "./gradeScalesNote";
 import type { MilestoneName } from "./journeyModel";
 
@@ -27,6 +32,32 @@ function when(milestone: Milestone | undefined, asYear: boolean): string {
 
 const partName = (catalog: StudyData["catalog"], partId: string) =>
   catalog.composition?.parts.find((part) => part.id === partId)?.name ?? partId;
+
+/** "Philosophie (Nebenfach)"; a Lehramt subject by its name alone, since its slot says "Zweites Fach" of both. */
+function partWithSlot(catalog: StudyData["catalog"], index: number | undefined): string | null {
+  const part = index === undefined ? undefined : catalog.composition?.parts[index];
+  if (!part) return null;
+  return part.role === "major" || part.role === "minor" ? `${part.name} (${PART_SLOT_LABEL[part.role]})` : part.name;
+}
+
+/** How to change to the next PO, and what holds for a student who doesn't ask: their own PO first, then each later one from its day. */
+function poChangeText(po: PoValidity, change: PoChange): string {
+  const later: [PoValidity["until"], string][] = change.via
+    ? [
+        [po.until, change.via.name],
+        [change.via.until, change.to],
+      ]
+    : [[po.until, change.to]];
+  const after = later.flatMap(([day, name]) => (day ? [`nach dem ${fullDate(day)} die ${name}`] : [])).join(" und ");
+  return [
+    `In die ${change.to} auf schriftlichen Antrag, der bis ${fullDate(change.date)} beim zuständigen Prüfungsamt eingegangen sein muss`,
+    change.form,
+    `Ohne Antrag gilt für dich weiter die ${po.name}${after ? `, für Prüfungen ${after}` : ""}`,
+    "Beim Wechsel wird Bestandenes nach der neuen PO angerechnet, Fehlversuche in derselben Prüfung zählen weiter",
+  ]
+    .filter(Boolean)
+    .join(". ");
+}
 
 /** Part-scoped all-exams exception lines, grouping parts that share identical exception wording. */
 function partExceptionLines(catalog: StudyData["catalog"], byPart: readonly PartAllExamsBy[] | undefined): RuleLine[] {
@@ -52,22 +83,24 @@ function partAdditionalText(catalog: StudyData["catalog"], entry: PartAdditional
   return `${name}: bis zu ${entry.maxEcts} ECTS`;
 }
 
-export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): RuleGroup[] {
+export function studyRuleGroups(
+  study: StudyData,
+  progress: StudyProgress,
+  milestoneName: MilestoneName,
+  today: IsoDate,
+): RuleGroup[] {
   const rules = studyRulesOf(study.catalog.id);
   if (!rules) return [];
   const milestone = (kind: MilestoneKind) => progress.milestones.find((m) => m.kind === kind);
   const groups: RuleGroup[] = [];
   const add = (title: string, text: string, rule: Sourced) => groups.push({ title, lines: [ruleLine(text, rule)] });
 
-  const change = rules.po.changeBy;
-  // First while it lasts: after its day the milestone is gone, and the line with it.
-  if (change && milestone("poChange")) {
-    add(
-      milestoneName("poChange"),
-      `In die ${change.to} auf schriftlichen Antrag, der bis ${fullDate(change.date)} beim Prüfungsamt eingegangen sein muss. ${change.wording}`,
-      change,
-    );
-  }
+  // First while it lasts, a line per part whose PO has one; asked of the day, not of the path, whose last semester may end before it.
+  const changes = openPoChanges(study.catalog, today).map(({ po, change, part }) => {
+    const name = partWithSlot(study.catalog, part);
+    return ruleLine(`${name ? `${name}: ` : ""}${poChangeText(po, change)}`, change);
+  });
+  if (changes.length) groups.push({ title: milestoneName("poChange"), lines: changes });
 
   const track = rules.trackChoice;
   if (track && study.catalog.tracks.length > 1) {

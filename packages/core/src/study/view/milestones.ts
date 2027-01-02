@@ -9,7 +9,7 @@ import { addDays, daysBetween, daysInMonth, isoFromParts, type IsoDate } from ".
 import { chosenTrack } from "../catalog/lookup";
 import type { StudyData } from "../data";
 import { isDone, stateOf } from "../plan/status";
-import { thesisRulesOf } from "../regulations/partRules";
+import { openPoChanges, thesisRulesOf } from "../regulations/partRules";
 import { studyRulesOf } from "../regulations/registry";
 import type { Sourced, StudyWhen } from "../regulations/types";
 import { type EctsSummary } from "../rules/ects";
@@ -119,12 +119,11 @@ export function milestones(
     add("orientation", entry, entry?.semester.end, ects.orientation.met);
   }
   byRule("abroadApplication", regulations?.abroadApplication, null);
-  const change = regulations?.po.changeBy;
-  if (change && today <= change.date) {
+  for (const { change, part } of openPoChanges(catalog, today)) {
     const entry = timeline.semesters.find(
       ({ semester }) => semester.start <= change.date && change.date <= semester.end,
     );
-    add("poChange", entry, change.date, null, { rule: change });
+    add("poChange", entry, change.date, null, { rule: change, ...(part === undefined ? {} : { part }) });
   }
   for (const milestone of rules.milestones ?? []) {
     const entry = bySemester(milestone.studySemester);

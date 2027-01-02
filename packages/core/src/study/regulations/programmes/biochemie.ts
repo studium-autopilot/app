@@ -98,6 +98,11 @@ export const BIOCHEMIE_RULES: readonly StudyRules[] = [
         { ...BT_BIOCHEMISTRY_2012, ref: "§ 11 S. 2", page: "S. 377" },
         { ...BT_ADVANCED_BIOCHEMISTRY_2026, ref: "§ 15 S. 3", page: "S. 343" },
       ],
+      changeBy: {
+        date: "2027-03-31",
+        to: "PO 2026 (M.Sc. Advanced Biochemistry)",
+        sources: [{ ...BT_ADVANCED_BIOCHEMISTRY_2026, ref: "§ 15 S. 3-7", page: "S. 343" }],
+      },
     },
     procedure: "biochemistry-msc-at2012",
     allExamsBy: null,

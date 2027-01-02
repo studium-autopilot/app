@@ -24,14 +24,15 @@ const AT_2019_GRADE = [
   { ...AT_2019, ref: "§ 29 Abs. 2", page: "S. 20" },
   { ...AT_2019, ref: "§ 22 Abs. 3 S. 2", page: "S. 16" },
 ];
-const PO_2019_UNTIL = (doc: typeof HF_2026, ref: string, page: string) => ({
+const PO_2019_UNTIL = (doc: typeof HF_2026, paragraph: string, page: string) => ({
   name: "PO 2019",
   from: "WS 2019/20" as const,
   until: "2033-09-30",
   sources: [
     { ...BT_2019, ref: "§ 13 S. 2", page: "S. 30" },
-    { ...doc, ref, page },
+    { ...doc, ref: `${paragraph} S. 3`, page },
   ],
+  changeBy: { date: "2027-03-31", to: "PO 2026", sources: [{ ...doc, ref: `${paragraph} S. 3-7`, page }] },
 });
 
 export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
@@ -107,7 +108,7 @@ export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "hf-medienwissenschaft-po2019",
-    po: PO_2019_UNTIL(HF_2026, "§ 15 S. 3", "S. 90"),
+    po: PO_2019_UNTIL(HF_2026, "§ 15", "S. 90"),
     procedure: "at-mew-ba-2019",
     allExamsBy: null,
     trackChoice: {
@@ -140,7 +141,7 @@ export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "nf-medienwissenschaft-po2019",
-    po: PO_2019_UNTIL(NF_2026, "§ 10 S. 3", "S. 99"),
+    po: PO_2019_UNTIL(NF_2026, "§ 10", "S. 99"),
     procedure: "at-mew-ba-2019",
     allExamsBy: null,
     trackChoice: null,

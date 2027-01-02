@@ -118,8 +118,21 @@ export interface PoValidity extends Sourced {
   name: string;
   from: SemesterName | null;
   until: IsoDate | null;
-  /** The last day its students may ask to change to the next PO (`to`); absent where no source sets one. */
-  changeBy?: Sourced & { date: IsoDate; to: string; wording: string };
+  /** Absent where no source sets one. */
+  changeBy?: PoChange;
+}
+
+/**
+ * The right of a PO's students to change to the next one (`to`) by a written request the Prüfungsamt must have by `date`. Without
+ * one their PO holds until its own `until`, then `to`, or first `via` where a PO lies between the two. Either way what is passed is
+ * credited under the new PO and failed attempts at the same exam keep counting.
+ */
+export interface PoChange extends Sourced {
+  date: IsoDate;
+  to: string;
+  via?: { name: string; until: IsoDate };
+  /** Where the request's form is, only where the office's page has one. */
+  form?: string;
 }
 
 /** A part's own extension or exception on a composed degree's shared `allExamsBy` deadline. */

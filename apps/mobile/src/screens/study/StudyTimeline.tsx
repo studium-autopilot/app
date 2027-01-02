@@ -69,7 +69,10 @@ export function StudyTimeline({
   const [chosen, setChosen] = useState<string | null>(null);
   const [grid, setGrid] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
-  const rules = useMemo(() => studyRuleGroups(study, progress, milestoneName), [study, progress, milestoneName]);
+  const rules = useMemo(
+    () => studyRuleGroups(study, progress, milestoneName, today),
+    [study, progress, milestoneName, today],
+  );
   // A station the forecast added has no modules and no column: its semester stands empty.
   const ahead = progress.semesters.some((s) => s.entry.semester.name === chosen)
     ? undefined

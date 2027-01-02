@@ -43,6 +43,11 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
         { ...BT_HF_26, ref: "§ 19 S. 3", page: "S. 217" },
         OFFICE,
       ],
+      changeBy: {
+        date: "2027-09-30",
+        to: "PO 2026",
+        sources: [{ ...BT_HF_26, ref: "§ 19 S. 3-7", page: "S. 217" }],
+      },
     },
     procedure: "krpo2021-uni",
     allExamsBy: { studySemester: 15, sources: [{ ...BT_HF_21, ref: "§ 15", page: "S. 228" }] },
@@ -125,6 +130,11 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
         { ...BT_NF_26, ref: "§ 16 S. 3", page: "S. 223" },
         OFFICE,
       ],
+      changeBy: {
+        date: "2027-03-31",
+        to: "PO 2026",
+        sources: [{ ...BT_NF_26, ref: "§ 16 S. 3-7", page: "S. 223" }],
+      },
     },
     procedure: "krpo2021-uni",
     allExamsBy: { studySemester: 15, wording: nfExtension, sources: [{ ...BT_NF_21, ref: "§ 12", page: "S. 234" }] },

@@ -26,6 +26,11 @@ export const MEDIENWISSENSCHAFT_RULES: readonly StudyRules[] = [
         { ...BT_MEW_2019, ref: "§ 11 S. 2", page: "S. 54" },
         { ...BT_MEW_2026, ref: "§ 12 S. 3", page: "S. 95" },
       ],
+      changeBy: {
+        date: "2027-03-31",
+        to: "PO 2026",
+        sources: [{ ...BT_MEW_2026, ref: "§ 12 S. 3-7", page: "S. 95" }],
+      },
     },
     procedure: "at-mew-ma-2019",
     allExamsBy: null,
