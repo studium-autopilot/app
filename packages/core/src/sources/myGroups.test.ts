@@ -89,6 +89,14 @@ describe("courseGroups and withMyGroups", () => {
     expect(ambig).toMatchObject({ mine: null, candidates: ["central:y200-u1", "central:y200-u2"] });
   });
 
+  it("finds a group named by its number alone through the dated sessions inside it", () => {
+    const at = (date: string) => ({ date, startMinute: 615, endMinute: 705 });
+    const group = { ...ilias("Gruppe 1"), dates: [at("2026-10-27"), at("2026-11-03")] };
+    const [x100] = courseGroups(CENTRAL, NO_ALMA, [group], new Map(), SEMESTER);
+    expect(x100?.mine).toEqual({ seriesId: "central:x100-t5", via: "ilias", label: "Gruppe 1" });
+    expect(courseGroups(CENTRAL, NO_ALMA, [ilias("Gruppe 1")], new Map(), SEMESTER)[0]?.mine).toBeNull();
+  });
+
   it("keeps a cancelled ILIAS group visible while yielding to a student pick of a running group, and filters withMyGroups", () => {
     const cancelledIlias = [ilias("Übung 3: Donnerstag 10 - 12", "Y200")];
     const picked = courseGroups(CENTRAL, NO_ALMA, cancelledIlias, new Map([[Y200, "central:y200-u1"]]), SEMESTER);
