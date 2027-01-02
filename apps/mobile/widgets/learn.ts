@@ -24,7 +24,7 @@ export function clockMinutes(total: number): string {
 export function learnProps(plan: PlanTotals, cards: number, colours: WidgetColours): LearnProps {
   const open = plan.today.reduce((sum, row) => sum + row.minutes, 0);
   const due = cards > 0 ? count(cards, "Karte", "Karten") : "";
-  const base = { colours, count: String(cards) };
+  const base = { colours, count: String(cards), route: open > 0 || !due ? "/lernplan" : "/karteikarten" };
   if (open > 0) {
     const line = joinParts(minutes(open), due);
     return {

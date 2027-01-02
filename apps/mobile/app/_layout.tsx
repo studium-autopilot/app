@@ -14,7 +14,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import {
   desktopScreens,
-  onNotificationOpened,
+  onOpenedFromOutside,
   onWindowClosing,
   setWindowAppearance,
 } from "../src/native/desktopPlatform";
@@ -32,7 +32,8 @@ import { FallbackStatusBar } from "../src/runtime/FallbackStatusBar";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
 import { goBack, openPage } from "../src/runtime/navigation";
 import { deepLinkStack } from "../src/runtime/pages";
-import { holdStartLink, startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
+import { holdOutsideLink } from "../src/runtime/outsideLink";
+import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
 import { firstStartBar, rootStackOptions } from "../src/runtime/stackOptions";
 import { windowColorScheme } from "../src/runtime/systemAppearance";
 import { useBackKeys } from "../src/runtime/usePageKeys";
@@ -75,7 +76,7 @@ export default function RootLayout() {
     });
     // The Windows app's window closing: what waits for the sync goes now, as when it is hidden; the main process waits at most 5 s.
     const stopClosing = onWindowClosing(() => store.background());
-    const stopOpening = onNotificationOpened(holdStartLink);
+    const stopOpening = onOpenedFromOutside((link) => void holdOutsideLink(link, true));
     return () => {
       subscription.remove();
       stopClosing();
@@ -285,8 +286,8 @@ function AppStack() {
 }
 
 /**
- * A link from outside on Android (`startLink.ts`; a tapped notification is one, plugins/android/notifications), or a clicked
- * notification of the Windows app (`onNotificationOpened`): its page is pushed
+ * A link from outside on Android (`startLink.ts`; a tapped notification is one, plugins/android/notifications), or a link or
+ * clicked notification of the Windows app (`onOpenedFromOutside`): its page is pushed
  * the way a launch route is, over the page or sheet the student is on, once the store knows the student is set up and the root
  * navigator has its state, not on a timer alone (A8-1: a push before it threw, and the app stayed white). Before the first start
  * there is none to open. A component of its own, so the root state it reads re-renders only it, not the stack.

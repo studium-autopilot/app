@@ -25,9 +25,11 @@ import {
 } from "electron";
 // The platform over WebCrypto and the web streams, its own entry so the app's client bundle stays without it.
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
+import { linkedPage } from "@studium-autopilot/bridge";
 import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
+import { mainConnectorHttp } from "./connectorHttp";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
@@ -87,7 +89,7 @@ const nodeFetch: FetchLike = (url, init) =>
 /** Starts the app once more when this one has ended: the student asked for it, maybe for a page, while it was closing. */
 const startAgain = (route: string | null) => app.relaunch({ args: route === null ? [] : [launchOfRoute(route)] });
 
-function start(profileFolder: string | null, query: string, route: string | null): void {
+function start(profileFolder: string | null, query: string, startedWith: string | null): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -169,11 +171,9 @@ function start(profileFolder: string | null, query: string, route: string | null
         signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
       }),
   });
-  const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, (clicked) => {
-    if (window.isDestroyed()) return startAgain(clicked);
-    if (window.isMinimized()) window.restore();
-    window.show();
-    window.focus();
+  const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, startedWith, (route) => {
+    if (window.isDestroyed()) return startAgain(route);
+    toFront();
     toPage?.(CHANNELS.notificationsOpened);
   });
   const openFolders = [profile.documents, attachments];
@@ -187,6 +187,7 @@ function start(profileFolder: string | null, query: string, route: string | null
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
+    connector: mainConnectorHttp((url, init) => fetch(url, init)),
     databases,
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,
@@ -210,8 +211,6 @@ function start(profileFolder: string | null, query: string, route: string | null
     const handingOver = reminders.stop();
     if (!handingOver) return;
     event.preventDefault();
-    // Without a window for a moment: a student who starts the app again now gets it right after.
-    app.once("second-instance", () => startAgain(null));
     setTimeout(() => app.quit(), 5000);
     void handingOver.then(() => app.quit());
   });
@@ -220,6 +219,20 @@ function start(profileFolder: string | null, query: string, route: string | null
   // them, `RefreshButton`), and Ctrl+Shift+I opens no developer tools.
   Menu.setApplicationMenu(null);
   const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), switches));
+  const toFront = () => {
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
+  };
+  // A second start brings this window to the front and hands over the link it was started with, if any, read anew here; the rest of
+  // its command line is never read. Without a window for a moment while the reminders are handed over: a student who starts the app
+  // again then gets it right after.
+  app.on("second-instance", (_event, _argv, _folder, handed) => {
+    const route = linkedPage((handed as { link?: unknown } | null)?.link);
+    if (route !== null) toasts.open(route);
+    else if (window.isDestroyed()) startAgain(null);
+    else toFront();
+  });
   window.removeMenu();
   guardContents(window.webContents, switches, (url) => shell.openExternal(url));
   // Strg + Plus, Minus and 0, and Strg with the wheel (which Electron leaves to the app), step the size (`zoom.ts`); the window's
@@ -279,7 +292,6 @@ function start(profileFolder: string | null, query: string, route: string | null
   window.on("closed", () => returns.stop());
   reminders.check();
   notifications.takeClicks();
-  if (route !== null) toasts.clicked(route);
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
@@ -291,7 +303,7 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query, route } = launch;
+  const { profileFolder, query, link, route } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
   // The class the package's manifest names for clicks.
@@ -299,19 +311,17 @@ if (launch.kind === "refused") {
   // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
   // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
   if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);
-  if (!app.requestSingleInstanceLock()) app.quit();
+  if (!app.requestSingleInstanceLock({ link })) app.quit();
   else {
     protocol.registerSchemesAsPrivileged([
       { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
     ]);
-    // A second start's command line is never read: it only brings this window to the front.
-    app.on("second-instance", () => BrowserWindow.getAllWindows()[0]?.focus());
     app.on("window-all-closed", () => app.quit());
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query, route),
+      () => start(profileFolder, query, linkedPage(link) ?? route),
       console.error,
     );
   }

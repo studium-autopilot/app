@@ -84,10 +84,14 @@ export interface DueItem {
   dialUnit: string;
   /** One line above the clock: "Frist B110 in 3 Tagen"; a central title only without a module code, and only where it fits ("Frist heute"). */
   inline: string;
+  /** The page a tap opens: the event's. */
+  route: string;
 }
 
 export interface NextProps {
   colours: WidgetColours;
+  /** iOS, in the last entry only (`withEnds`): the home-screen widget says this and nothing else. */
+  outdated?: string;
   items: DueItem[];
   /** Shown when `items` is empty. */
   empty: string;
@@ -125,6 +129,8 @@ export interface ClassProps {
 /** "Lernen": what Heute's Lernen tile says, for the home screen and the lock screen. */
 export interface LearnProps {
   colours: WidgetColours;
+  /** As `NextProps.outdated`. */
+  outdated?: string;
   /** The large line: "25 Min.", "16 Karten" when only cards wait, "geschafft", "nichts eingeplant". */
   value: string;
   /** "16 Karten" under the minutes; "" when the value names the cards or none are due. */
@@ -137,6 +143,8 @@ export interface LearnProps {
   inline: string;
   /** Cards due, for the round lock-screen widget. */
   count: string;
+  /** The page a tap opens: the Lernplan, or Karteikarten when only cards wait. */
+  route: string;
 }
 
 export interface SessionRow {

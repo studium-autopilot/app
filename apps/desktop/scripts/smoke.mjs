@@ -1,5 +1,7 @@
 import { buildReminders } from "./reminders.mjs";
 import { checkReminders } from "./remindersCheck.mjs";
+import { checkAssistant } from "./smokeAssistant.mjs";
+import { checkLinks, checkLinkStart } from "./smokeLinks.mjs";
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
@@ -28,6 +30,8 @@ import { checkWidgets } from "./widgetsCheck.mjs";
  * - Einstellungen › Darstellung's Dunkel and Hell turn the page's `prefers-color-scheme` (Electron's `nativeTheme.themeSource`)
  *   whatever Windows uses, and Automatisch hands it back to Windows; Strg + Plus and Strg + 0 size the window (the main
  *   process's zoom, the window's least width with it), and Darstellung › Größe shows the size and its + steps it;
+ * - linking an AI assistant sends nothing before the consent and words a refusal (`smokeAssistant.mjs`);
+ * - a link opens its page in the running app, one to approve a sign-in its question, a hostile one nothing (`smokeLinks.mjs`);
  * - closing the window over an unsent mail asks, keeps it and asks again, and closes when told to (`smokeUnsent.mjs`);
  * - a first start (a second throwaway profile, not the demo; it fetches the central data as every first start does) shows the
  *   welcome without "Ich nutze die App schon auf einem anderen Gerät" (the build's deps have no relay until it ships, so it can't
@@ -346,8 +350,13 @@ try {
   if (afterKey !== 1.1 || afterButton !== 1.25 || afterReset !== 1) fail("the window's size");
   if (leastWidth !== 475) fail("the window's least width doesn't follow its size");
 
+  await checkAssistant({ app, page, query: QUERY, step, fail });
+
+  await checkLinks({ executablePath, here, profile, env, page, step, fail });
+
   await checkUnsentMail({ app, page, query: QUERY, step, fail });
   app = undefined;
+  await checkLinkStart({ electron, executablePath, here, profile, query: QUERY, env, step });
   await checkFirstStartAndRelay({ executablePath, here, firstStartProfile, env, step, fail });
 } catch (error) {
   const shot = join(tmpdir(), "sa-desktop-smoke-failure.png");

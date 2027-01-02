@@ -24,6 +24,7 @@ interface Node {
 const VIEWS = [
   "VStack",
   "HStack",
+  "Link",
   "ZStack",
   "Text",
   "Spacer",
@@ -48,6 +49,7 @@ const MODIFIERS = [
   "monospacedDigit",
   "padding",
   "strikethrough",
+  "widgetURL",
 ];
 const SHAPES = new Set(["Rectangle", "RoundedRectangle", "Circle", "AccessoryWidgetBackground"]);
 
@@ -89,6 +91,8 @@ const frames = (node: Node) =>
  */
 function greedy(node: Node | string, axis: "row" | "column" | "z"): { h: boolean; v: boolean } {
   if (typeof node === "string") return { h: false, v: false };
+  const linked = node.type === "Link" && childrenOf(node.props.children)[0];
+  if (linked) return greedy(linked, axis);
   const set = frames(node);
   const fixed = { h: set.some((f) => typeof f.width === "number"), v: set.some((f) => typeof f.height === "number") };
   const open = { h: set.some((f) => f.maxWidth === Infinity), v: set.some((f) => f.maxHeight === Infinity) };
@@ -194,6 +198,9 @@ function Line({ style, least, children }: { style: TextStyle; least: number; chi
 
 function draw(node: Node | string, key: number, axis: "row" | "column" | "z", scheme: "light" | "dark"): ReactNode {
   if (typeof node === "string") return null;
+  // A link looks as what it holds.
+  const linked = node.type === "Link" && childrenOf(node.props.children)[0];
+  if (linked) return draw(linked, key, axis, scheme);
   const box = boxStyle(node, axis, scheme);
   const children = childrenOf(node.props.children);
   const [fg] = argsOf(node, "foregroundStyle").at(-1) ?? [];

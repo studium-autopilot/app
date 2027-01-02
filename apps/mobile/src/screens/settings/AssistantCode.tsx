@@ -37,9 +37,10 @@ export interface AssistantCodeProps {
 /**
  * The guide's last step, on the page of ours the assistant opened (`apps/connector/src/pages.ts`, `approvalPages.ts`): the
  * one-time pairing code as the focal element (set large in the serif, tracked, with Kopieren beside it so it reads off across a
- * desk and fits without scrolling on iPad). For known CIMD clients on mobile/tablet (`approvable` and not desktop), a quiet card
- * beneath describes the exact in-app approval flow when the page offers "In der App bestätigen" ("App öffnen" on touch devices,
- * QR code on a computer, then "Ja, verbinden" here). Under them live status, the anti-phishing warning and what can go wrong.
+ * desk and fits without scrolling on iPad). For known CIMD clients (`approvable`), a quiet card beneath describes the exact in-app
+ * approval flow when the page offers "In der App bestätigen" ("App öffnen" on touch devices, "In der Windows-App öffnen" on a
+ * Windows PC, QR code on a computer, then "Ja, verbinden" here). Under them live status, the anti-phishing warning and what can go
+ * wrong.
  */
 export function AssistantCode({
   choice,
@@ -55,7 +56,7 @@ export function AssistantCode({
   const { pad } = useLayout();
   const validity = codeValidity(code.expiresAt, now, today);
   const line = pairingLine(connections, before);
-  const showApprove = GUIDES[choice].approvable && !desktopScreens();
+  const showApprove = GUIDES[choice].approvable;
   const boxRadius = concentric(RADIUS.card, pad, RADIUS.control);
   return (
     <>
@@ -97,8 +98,9 @@ export function AssistantCode({
       {showApprove ? (
         <Card label="Ohne Code">
           <Txt variant="body">
-            Steht auf der Seite „In der App bestätigen“, tippe darauf und dann auf „App öffnen“ (am Computer: QR-Code
-            scannen). Bestätige danach hier mit „Ja, verbinden“.
+            Steht auf der Seite „In der App bestätigen“, tippe darauf und dann auf{" "}
+            {desktopScreens() ? "„In der Windows-App öffnen“" : "„App öffnen“ (am Computer: QR-Code scannen)"}.
+            Bestätige danach hier mit „Ja, verbinden“.
           </Txt>
         </Card>
       ) : null}

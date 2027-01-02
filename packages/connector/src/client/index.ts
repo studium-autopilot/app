@@ -31,7 +31,14 @@ export {
   type PlanEntry,
   type SentDeckEntry,
 } from "./contract";
-export { APPROVAL_PATH, approvalTokenOf, isApprovalToken, type ApprovableKind, type ApprovalRequest } from "./approval";
+export {
+  APP_SCHEME,
+  APPROVAL_PATH,
+  approvalTokenOf,
+  isApprovalToken,
+  type ApprovableKind,
+  type ApprovalRequest,
+} from "./approval";
 export { sealSnapshot, type SealPlatform } from "../snapshotBlob";
 export { openDeck, sealDeck, type OpenPlatform } from "../inbox/deckBlob";
 export { DECK_DAYS, deckNotes, type DeckNote, type DeckPayload } from "../inbox/deckPayload";

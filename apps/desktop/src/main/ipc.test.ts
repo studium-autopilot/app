@@ -59,6 +59,7 @@ beforeEach(() => {
       gate: {} as UniGate,
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
       suggest: async () => 201,
+      connector: async () => null,
       databases,
       secrets: {} as Vault,
       files: createMainFiles({ documents, tmp: join(base, "tmp"), attachments }),
@@ -75,7 +76,7 @@ beforeEach(() => {
       relayFlushed: () => undefined,
       setAppearance: () => undefined,
       reminders: { replace: () => undefined },
-      toasts: { show: () => undefined, clicked: () => undefined, takeOpened: () => null },
+      toasts: { show: () => undefined, open: () => undefined, takeOpened: () => null },
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
     },
   );

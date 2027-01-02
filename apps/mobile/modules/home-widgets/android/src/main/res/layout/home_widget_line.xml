@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/home_widget_text"
+  style="@style/HomeWidgetLine"
+  android:layout_height="12dp"
+  android:autoSizeMaxTextSize="10dp"
+  android:autoSizeMinTextSize="6dp"
+  android:textSize="10dp" />

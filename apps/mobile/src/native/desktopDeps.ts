@@ -3,22 +3,27 @@
  * bridge: the live university transport, the central data's GET (the iPhone's host and files only), the Postfach's two mail
  * connections, the two SQLite files, the secrets (DPAPI), the student's folder in Explorer and the text of its PDFs.
  *
- * "Fehlt etwas?" goes out through the main process too, once the student sends it.
+ * "Fehlt etwas?" goes out through the main process too, once the student sends it, and the AI connector (`desktopConnector.ts`), from
+ * the student's consent on. A PC has no attestation, so it links an assistant through a proof of work.
  *
- * What stays as on web for now: no AI connector, no mirror to the student's server and no sync between devices (each
+ * What stays as on web for now: no mirror to the student's server and no sync between devices (each
  * absent, so the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
  */
 import { SUGGESTION_URL, type PostJson } from "@studium-autopilot/core";
 import { serialDb, type Db } from "../data/db";
+import { CONNECTOR_ORIGIN, type ConnectorDeps } from "../services/connector/deps";
 import type { AppStoreDeps } from "../services/runtime";
 import { WINDOW_SYNC_EVERY_MS, type DesktopBridge, type DesktopDb, type DesktopDbName } from "./desktopBridge";
+import { desktopConnectorHttp } from "./desktopConnector";
+import { desktopCreation } from "./desktopCreation";
 import { createDesktopFiles } from "./desktopFiles";
 import { desktopMailSockets } from "./desktopMail";
 import { desktopNotifier } from "./desktopNotifier";
 import { desktopSecrets } from "./desktopSecrets";
 import { desktopTransport, unwrapWired } from "./desktopTransport";
+import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
 
 export async function openDesktopDb(db: DesktopDb, name: DesktopDbName): Promise<Db> {
   const handle = await db.open(name);
@@ -40,6 +45,18 @@ const desktopPost =
     if (status === null) throw new Error("postJson: not sent");
     return status;
   };
+
+const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+const desktopConnector = (bridge: DesktopBridge): ConnectorDeps => ({
+  origin: CONNECTOR_ORIGIN,
+  http: desktopConnectorHttp(bridge.connector),
+  attest: { supported: () => false, attest: async () => ({ kind: "unsupported" }) },
+  proof: desktopCreation(relayPlatform, nextTurn),
+  seal: sealPlatform,
+  open: openPlatform,
+  sha256: sha256Bytes,
+});
 
 /** The search index's `user_version` once this app reads PDFs; the versions before kept each PDF as one without text. */
 const READS_PDFS = 1;
@@ -69,6 +86,7 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     centralGet: async (url) => unwrapWired(await bridge.central.get(url)),
     files: createDesktopFiles(bridge),
     pageTexts: async (path) => (await bridge.files.pageTexts(path)) ?? "unavailable",
+    connector: desktopConnector(bridge),
     mailSockets: desktopMailSockets(bridge.mail),
     notifier: desktopNotifier(bridge.notifications),
     windowInFront: () => document.hasFocus(),

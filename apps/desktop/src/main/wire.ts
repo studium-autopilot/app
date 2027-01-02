@@ -19,6 +19,7 @@ import {
 } from "@studium-autopilot/bridge";
 import { MAX_RELAY_REQUEST_MS } from "@studium-autopilot/bridge/relay";
 import { RELAY_CONSENT_VERSION } from "@studium-autopilot/bridge/relay";
+import { CONNECTOR_HEADERS, MAX_CONNECTOR_BYTES, isConnectorPath } from "./connectorHttp";
 import { belowRoot, isAppPath, rootOf } from "./files/confine";
 import type { SqlValue } from "./store/database";
 import { MAX_SECRET_VALUE, RELAY_SECRET_ERROR, SECRET_KEY_PATTERN } from "./store/secrets";
@@ -77,6 +78,28 @@ export const centralUrlSchema = boundedString("url", 1024);
 
 /** A request's JSON: the receiver takes at most 4 KB. */
 export const suggestionSchema = boundedString("suggestion", 4096);
+
+/** A call to the AI connector: a path of its own, the headers its client sets and no other, and at most the largest pack. */
+export const connectorRequestSchema = v.strictObject(
+  {
+    method: v.picklist(["GET", "POST", "PUT", "DELETE"], "bad method"),
+    path: v.pipe(boundedString("path", 200), v.check(isConnectorPath, "bad path")),
+    headers: v.record(v.picklist(CONNECTOR_HEADERS, "bad headers"), boundedString("headers", 1024), "bad headers"),
+    body: v.exactOptional(
+      v.union(
+        [
+          boundedString("body", MAX_CONNECTOR_BYTES),
+          v.pipe(
+            v.instance(Uint8Array, "bad body"),
+            v.check((bytes) => bytes.byteLength <= MAX_CONNECTOR_BYTES, "bad body"),
+          ),
+        ],
+        "bad body",
+      ),
+    ),
+  },
+  "bad request",
+);
 
 export const appPathSchema = v.pipe(v.string("bad path"), v.check(isAppPath, "bad path"));
 

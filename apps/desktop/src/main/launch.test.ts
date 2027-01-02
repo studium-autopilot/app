@@ -6,7 +6,8 @@ const EXE = "C:\\Users\\student\\AppData\\Local\\Programs\\studium-autopilot\\St
 const none = () => false;
 const fromSource: LaunchContext = { firstArg: 2, build: "source", packaged: false, hasSwitch: none };
 const shipped: LaunchContext = { firstArg: 1, build: "release", packaged: true, hasSwitch: none };
-const accepted = { kind: "accepted", profileFolder: null, query: "", route: null };
+const accepted = { kind: "accepted", profileFolder: null, query: "", link: null, route: null };
+const TOKEN = "Ab3_-".repeat(20);
 
 describe("release launch-arg refusal", () => {
   it("accepts source/check harness switches, and in release accepts only nothing or an absolute file path", () => {
@@ -14,6 +15,7 @@ describe("release launch-arg refusal", () => {
       kind: "accepted",
       profileFolder: "D:\\probe",
       query: "?saDemo=1",
+      link: null,
       route: null,
     });
     expect(launchOf([EXE], shipped)).toEqual(accepted);
@@ -53,5 +55,69 @@ describe("release launch-arg refusal", () => {
     ).toEqual({ kind: "refused", argument: "remote-debugging-port" });
     expect(launchOf([ELECTRON, "--sa-profile=D:\\x"], { ...shipped, packaged: false }).kind).toBe("refused");
     expect(launchOf([EXE, "--sa-profile=D:\\x"], { ...shipped, build: "source" }).kind).toBe("refused");
+  });
+
+  it("takes one link to a page of the app, alone", () => {
+    for (const link of [
+      "studiumautopilot://termine",
+      "studiumautopilot://termine/",
+      "studiumautopilot:///studium/B180",
+      "studiumautopilot://termine/own%3Aabc",
+      "studiumautopilot://termine?ab=laeuft",
+      "studiumautopilot://einrichtung?von=obsidian&v=1&studiengang=ecoba-po2023&vorname=Kim",
+      `studiumautopilot://approve/${TOKEN}`,
+    ])
+      expect(launchOf([EXE, link], shipped), link).toEqual({ ...accepted, link });
+  });
+
+  it("refuses a link with anything else in it or beside it", () => {
+    for (const link of [
+      "studiumautopilot://termine --remote-debugging-port=9333",
+      'studiumautopilot://termine" --remote-debugging-pipe "',
+      "studiumautopilot:--remote-debugging-port=9333",
+      "studiumautopilot://--inspect",
+      "studiumautopilot://termine\n--inspect",
+      "studiumautopilot://termine\n",
+      "studiumautopilot://termine\\..\\x",
+      "studiumautopilot://termine/../abgleich",
+      "studiumautopilot://termine/%2e%2E/abgleich",
+      "studiumautopilot://termine/..%2Fabgleich",
+      "studiumautopilot://termine/%E0%A4%A",
+      "studiumautopilot://termine/%00",
+      "studiumautopilot://termine#x",
+      "studiumautopilot://evil.example/termine",
+      "studiumautopilot://user@termine",
+      "studiumautopilot:////termine",
+      "studiumautopilot://ki-bestaetigen",
+      "studiumautopilot://debug-ui",
+      "studiumautopilot://abgleich?code=1",
+      "studiumautopilot://karteikarten/d1?draft=1",
+      "studiumautopilot://termine?saDemo=1",
+      "studiumautopilot://approve/short",
+      `studiumautopilot://approve/${TOKEN}?next=x`,
+      `studiumautopilot://approve/${TOKEN}/yes`,
+      `studiumautopilot://termine/${"a".repeat(1100)}`,
+      ` studiumautopilot://termine`,
+      "STUDIUMAUTOPILOT://termine",
+      "https://mcp.studium-autopilot.de/approve/x",
+      "file:///C:/Windows/win.ini",
+    ])
+      expect(launchOf([EXE, link], shipped), link).toEqual({ kind: "refused", argument: link });
+
+    const link = "studiumautopilot://termine";
+    for (const args of [
+      [link, "--remote-debugging-pipe"],
+      ["--remote-debugging-pipe", link],
+      ["C:\\Folien.pdf", link],
+      [link, link],
+    ])
+      expect(launchOf([EXE, ...args], shipped).kind, args.join(" ")).toBe("refused");
+    expect(launchOf([EXE, link], { ...shipped, hasSwitch: (name) => name === "inspect" }).kind).toBe("refused");
+  });
+
+  it("decides on a long hostile link at once", () => {
+    const before = performance.now();
+    expect(launchOf([EXE, `studiumautopilot://${"a".repeat(1000)}"`], shipped).kind).toBe("refused");
+    expect(performance.now() - before).toBeLessThan(1000);
   });
 });

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/home_widget_hour"
+  android:layout_width="match_parent"
+  android:layout_height="0dp"
+  android:layout_marginTop="2dp"
+  android:layout_weight="1"
+  android:fontFeatureSettings="tnum"
+  android:gravity="top|end"
+  android:includeFontPadding="false"
+  android:maxLines="1"
+  android:textSize="9dp" />

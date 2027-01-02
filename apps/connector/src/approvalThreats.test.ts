@@ -61,6 +61,7 @@ describe("in-app sign-in approval security", () => {
   it("answers once for the answering link only, binds wait page to browser cookie, and leaks no Referer/secret/K", async () => {
     const [mine, other] = [await linkDevice(server), await linkDevice(server)];
     const signIn = await openSignIn(server);
+    const waiting = await openSignIn(server);
     const token = await tokenOf(server, signIn);
 
     // Body cannot override link_id; another link cannot answer after yes.
@@ -69,6 +70,14 @@ describe("in-app sign-in approval security", () => {
     });
     expect(ans.status).toBe(204);
     expect((await answerApproval(server, other, token, "yes")).status).toBe(409);
+
+    // Only a browser on Windows is offered the app on its own computer.
+    const offers = async (userAgent: string) =>
+      (await waitPage(server, waiting, { userAgent })).body.includes("In der Windows-App öffnen");
+    expect([
+      await offers("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
+      await offers("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"),
+    ]).toEqual([true, false]);
 
     // Stranger cookie cannot finish; original browser finishes and gets authorization code.
     expect((await waitPage(server, signIn, { cookie: "other-nonce" })).status).toBe(400);

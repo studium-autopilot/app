@@ -4,6 +4,9 @@
  * with a package identity, which the installer's app doesn't have.
  */
 
+/** The app's link scheme (`scheme` in `apps/mobile/app.config.ts`); the installer writes the same itself (`installer.nsh`). */
+const LINK_SCHEME = "studiumautopilot";
+
 /** A click on a reminder Windows showed while the app was closed starts the app (Electron's `app.setToastActivatorCLSID`). */
 export const CLICK_CLASS_ID = "7D5A1E0B-52C4-4B0E-9C0B-3B5D0C5B9A61";
 /** The timed task that shows what came due while the PC was off (`src/reminders/Program.cs`, which names it too). */
@@ -25,6 +28,10 @@ export const COM_SERVERS = [
 
 /** Other entries: the category, and the whole element with the namespaces electron-builder's manifest doesn't declare. */
 export const EXTENSIONS = [
+  {
+    category: "windows.protocol",
+    xml: `<uap:Extension Category="windows.protocol"><uap:Protocol Name="${LINK_SCHEME}"><uap:DisplayName>Studium Autopilot</uap:DisplayName></uap:Protocol></uap:Extension>`,
+  },
   {
     category: "windows.toastNotificationActivation",
     xml: `<desktop:Extension Category="windows.toastNotificationActivation"><desktop:ToastNotificationActivation ToastActivatorCLSID="${CLICK_CLASS_ID}" /></desktop:Extension>`,

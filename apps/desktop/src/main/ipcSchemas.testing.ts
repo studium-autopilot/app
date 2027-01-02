@@ -36,6 +36,7 @@ export function setupHarness() {
     gate: { text: rejectTouch, download: rejectTouch, clearCookies: rejectTouch },
     central: rejectTouch,
     suggest: rejectTouch,
+    connector: rejectTouch,
     databases: {
       open: rejectTouch,
       exec: rejectTouch,

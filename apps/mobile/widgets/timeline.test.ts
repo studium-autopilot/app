@@ -7,7 +7,7 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { widgetColours } from "./colours";
-import { widgetTimelines } from "./timeline";
+import { OUTDATED, TIMELINE_MAX_ENTRIES, widgetTimelines, withEnds } from "./timeline";
 import { nextProps } from "./today";
 
 const colours = widgetColours();
@@ -34,6 +34,7 @@ function session(date: string, start: string, end: string, extra: Partial<Widget
 }
 
 const due = (kind: WidgetDue["kind"], start: string, end: string, extra: Partial<WidgetDue> = {}): WidgetDue => ({
+  id: `${kind}-${end}`,
   kind,
   start,
   end,
@@ -106,5 +107,40 @@ describe("widget timeline invariants", () => {
     for (const entry of [...next, ...today, ...week, ...nextClass, ...learn]) {
       expect(leaves(entry.props).filter((value) => value === null || value === undefined)).toEqual([]);
     }
+  });
+});
+
+describe("the end of the week the entries cover", () => {
+  const generatedAt = berlinToUtc("2026-11-09", 9 * 60 + 30);
+  const empty: WidgetSnapshot = { generatedAt, today: "2026-11-09", weeks: [], due: [] };
+  const weekEnd = berlinToUtc("2026-11-16", 9 * 60 + 30);
+
+  it("asks for the app on every widget, in place of a last entry that stays as if it were current", () => {
+    const cards = [{ from: generatedAt, count: 3 }];
+    const due = [
+      { id: "own:1", kind: "deadline", start: "2026-11-30", end: "2026-11-30", estimated: false, resit: false },
+    ];
+    const snapshot = { ...empty, due } as WidgetSnapshot;
+    const plain = widgetTimelines(snapshot, { plan: [], cards });
+    const ended = withEnds(plain, generatedAt);
+    for (const name of ["next", "today", "week", "nextClass", "learn"] as const) {
+      expect(ended[name].slice(0, -1), name).toEqual(plain[name]);
+      expect(ended[name].at(-1)?.date.getTime(), name).toBe(weekEnd);
+    }
+    expect(ended.next.at(-1)?.props).toMatchObject({ items: [], empty: "App öffnen", outdated: OUTDATED });
+    expect(ended.today.at(-1)?.props).toMatchObject({ sessions: [], deadline: [], noDeadline: "", empty: OUTDATED });
+    expect(ended.week.at(-1)?.props).toMatchObject({ days: [], hours: [], empty: OUTDATED });
+    expect(ended.nextClass.at(-1)?.props).toEqual({ items: [], empty: "App öffnen" });
+    expect(ended.learn.at(-1)?.props).toMatchObject({ inline: "App öffnen", count: "–", outdated: OUTDATED });
+  });
+
+  it("comes with the last entry where the list was cut at its limit", () => {
+    const cards = Array.from({ length: 101 }, (_, i) => ({ from: generatedAt + i * 3_600_000, count: i }));
+    const { learn } = withEnds(widgetTimelines(empty, { plan: [], cards }), generatedAt);
+    expect(learn).toHaveLength(TIMELINE_MAX_ENTRIES);
+    expect(learn.at(-1)).toMatchObject({
+      date: new Date(generatedAt + (TIMELINE_MAX_ENTRIES - 1) * 3_600_000),
+      props: { outdated: OUTDATED },
+    });
   });
 });

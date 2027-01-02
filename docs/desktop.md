@@ -18,6 +18,12 @@ but no Windows-only features.
   Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
 - **"Fehlt etwas?":** the page hands the main process the request's JSON, never an address; it goes to `SUGGESTION_URL` alone. A
   missing programme a version without it kept on the PC isn't sent until the student names it again.
+- **AI connector:** the page hands the main process a path below `/v1/`, never an address; it goes to `CONNECTOR_ORIGIN` alone, and
+  never below `/v1/sync/`. The link's secrets lie in the vault, and the page reads them for the request that needs them.
+  A PC links through `open` (`LINK_OPEN` on the server, `docs/connector.md`).
+- **Links** (`studiumautopilot://termine`): the Store package and the installer register them, a start from source doesn't. Any website
+  can send one, so the main process takes only the pages and parameters `linkedPage` names (`packages/bridge/src/appLink.ts`), alone on the
+  command line, and refuses to start on any other. A new page that links should open gets its line there.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands

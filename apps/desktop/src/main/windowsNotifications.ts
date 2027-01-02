@@ -17,13 +17,18 @@ export interface WindowsNotifications {
   takeClicks(): void;
 }
 
-/** `data`: the app's data folder. `opened`: a notification was clicked (`ToastDeps.opened`). */
-export function windowsNotifications(data: string, opened: (route: string) => void): WindowsNotifications {
+/** `data`: the app's data folder. `startedWith`, `opened`: as in `ToastDeps`. */
+export function windowsNotifications(
+  data: string,
+  startedWith: string | null,
+  opened: (route: string) => void,
+): WindowsNotifications {
   // Only a Store package has the identity Windows takes reminders from (`scripts/storeExtensions.mjs`).
   const whenClosed = process.windowsStore === true;
   const toasts = createToasts({
     create: (options) => new Notification(options),
     opened,
+    startedWith,
     onFailed: (reason) => console.error("Studium Autopilot: Windows showed no notification:", reason),
   });
   const onError = (error: unknown) =>
@@ -45,7 +50,7 @@ export function windowsNotifications(data: string, opened: (route: string) => vo
       Notification.isSupported();
       Notification.handleActivation((click) => {
         const route = routeOfClick(click.arguments);
-        if (route !== null) toasts.clicked(route);
+        if (route !== null) toasts.open(route);
       });
     },
   };
