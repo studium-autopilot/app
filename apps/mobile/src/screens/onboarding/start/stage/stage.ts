@@ -31,12 +31,14 @@ export interface Stage {
   /** Draws the first picture and tries those after it. False where this computer can't draw the ground, or not smoothly. */
   stand: (frame: GroundFrame, coming: readonly GroundFrame[]) => Promise<boolean>;
   show: (frame: GroundFrame) => void;
+  /** A journey looks at the moving ground, however slow its computer is. */
+  always: boolean;
   end: () => void;
 }
 
 /** For a browser that has no way to draw beside the page. */
 const none = (element: HTMLCanvasElement): Stage => ({
-  ...{ element, look: () => undefined, show: () => undefined, end: () => undefined },
+  ...{ element, always: ALWAYS, look: () => undefined, show: () => undefined, end: () => undefined },
   ...{ road: laid, stand: () => Promise.resolve(false) },
 });
 
@@ -85,6 +87,7 @@ export function openStage(faces: Readonly<Record<Typeface, string | null>>): Sta
   });
   return {
     element,
+    always: ALWAYS,
     look: (look) => tell({ kind: "look", look }),
     road: (road, column, how) => {
       const id = ++count;

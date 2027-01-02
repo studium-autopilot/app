@@ -14,6 +14,7 @@ import type { Start as Started } from "../../../runtime/arrival";
 import { useReduceMotion } from "../../../ui";
 import type { From } from "./ground/scene";
 import { useScene } from "./ground/useScene";
+import { useSluggish } from "./ground/useSluggish";
 import { BEGIN, flowAfter, stepOf, type Page } from "./model/flow";
 import { questionsOf } from "./model/questions";
 import { useReach, type Enrolled } from "./model/reading";
@@ -57,7 +58,8 @@ interface StartProps {
  * and the button are there with the page; what lies behind them comes when it can (`useScene`).
  */
 export function Start({ start, arrival, onLanded }: StartProps) {
-  const still = useReduceMotion();
+  const sluggish = useSluggish();
+  const still = useReduceMotion() || sluggish;
   const frame = useFrame();
   const [flow, tell] = useReducer(flowAfter, BEGIN);
   const { page, trail, semester, told, named } = flow;

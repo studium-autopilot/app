@@ -95,6 +95,8 @@ export function Bird({ frame, world, away, lift, errand, words, roofs, hidden, s
   }, [hidden, seen]);
   useEffect(() => {
     if (!drawn || (still && !flies)) return;
+    // On its way already: it arrives, and isn't taken away once more.
+    if (still && flown.value > 0) return;
     if (still) {
       // It isn't seen to move: gone from the middle, then there over the road.
       const back = withDelay(60, withTiming(1, { duration: 260, ...FADES }), ReduceMotion.Never);
