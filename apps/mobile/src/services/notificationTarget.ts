@@ -1,6 +1,6 @@
 /**
  * Where each notification belongs (`NotificationTarget`): the channel of its switch in Einstellungen › Mitteilungen, and the page
- * it is about, which a tap opens on Android. A reminder and a single moved date open the date; several moved dates Termine;
+ * it is about, which a tap opens. A reminder and a single moved date open the date; several moved dates Termine;
  * timetable and ILIAS changes the page Änderungen; new documents the page of what's new in Unterlagen.
  */
 import type { NotificationTarget } from "../native/notifier";
