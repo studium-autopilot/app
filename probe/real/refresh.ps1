@@ -1,4 +1,4 @@
-# The refresh while the app is closed, with the real app's package and its demo. refresh.ps1 act | timed | never
+# The refresh while the app is closed, with the real app's package and its demo. refresh.ps1 act | review | film | timed | never
 param([string]$Package, [string]$Out, [string]$What)
 New-Item -ItemType Directory -Force $Out, C:\share | Out-Null
 # On GitHub's Windows Server the runner itself lives in the terminal.
@@ -62,6 +62,26 @@ if ($What -eq 'act') {
   '--- D: click on a notification at a moment of a refresh without a window'
   foreach ($wait in 200, 600, 1000, 1200, 1400, 1700) { Open-App '/' | Out-Null; Drive present '/einstellungen/mitteilungen' | Out-Null; Start-Sleep 7; Set-Content $stamp 0 -NoNewline; Centre; Start-Sleep 4; [Hand]::RunTask(); $n = 0; while (-not (Runs) -and $n++ -lt 500) { Start-Sleep -Milliseconds 20 }
     $hidden = @(Runs | Sort-Object StartTime | % Id)[0]; Start-Sleep -Milliseconds $wait; $there = [bool](Runs); Press; Start-Sleep 14; "clicked $wait ms after its start, app ran: $there, the same app: $(@(Runs | % Id) -contains $hidden), windows [$(Windows-Of)]"; Shot "click-$wait"; End-All } }
+} elseif ($What -eq 'film') {
+  function Say($t) { Set-Content C:\film\caption.txt $t; "$(Time) $t" }
+  function Keys([byte[]]$k) { foreach ($x in $k) { [Hand]::keybd_event($x, 0, 0, [IntPtr]::Zero) }; [array]::Reverse($k); foreach ($x in $k) { [Hand]::keybd_event($x, 0, 2, [IntPtr]::Zero) } }
+  function Press($x, $y) { [void][Hand]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 600; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
+  $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; "screen $wide"
+  Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
+  # A fresh Windows holds banners back ("Do not disturb"): its bell in the notification centre turns that off.
+  Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-before'; Press ($wide - 112) 33; Start-Sleep 2; Shot 'centre-after'; Keys 0x5B, 0x4E; Start-Sleep 2; Wipe
+  New-Item -ItemType Directory -Force C:\film | Out-Null; Say 'Demo data. The app is open.'
+  $camera = Start-Process powershell '-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\probe\camera.ps1' -PassThru; Start-Sleep 3
+  Open-App '/einstellungen/mitteilungen'; Drive state | Out-Null; Start-Sleep 7
+  if (Test-Path $stamp) {
+    Say 'The student closes the app.'; Drive quit; Start-Sleep 5; Wipe; Set-Content $stamp 0 -NoNewline
+    Say 'An hour later Windows starts the refresh: no window.'; [Hand]::RunTask(); Watch-Run 60; Start-Sleep 5
+    Say 'The app opened by hand: its log names the refresh.'; Open-App '/einstellungen/daten'; Drive log; Start-Sleep 7
+    Say 'News, and the app is closed again.'; Drive present '/einstellungen/mitteilungen'; Start-Sleep 9
+  } else {
+    Say 'The app is closed. A reminder is due in 20 seconds.'; Drive plan 'A=20'; Start-Sleep 18; Say 'Windows shows the reminder.'; Start-Sleep 9 }
+  Say 'A click in the notification centre opens its page.'; Keys 0x5B, 0x4E; Start-Sleep 4; Shot 'centre-news'; Press ($wide - 234) 275; Start-Sleep 14; Shot 'opened'
+  New-Item C:\film\stop -ItemType File | Out-Null; Start-Sleep 2; "$(@(Get-ChildItem C:\film\*.jpg).Count) pictures"; tar -cf "$Out\film.tar" -C C:\film .
 } else {
   if ($What -eq 'never') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name Disabled -Value 1 -Type DWord; foreach ($n in 'DisabledByUser', 'SleepDisabled') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name $n -Value 1 -Type DWord }; 'set to Never, as the switch in Windows writes it' }
   Set-Content $stamp 0 -NoNewline; "$(Time) waiting for Windows"; $t = Get-Date
