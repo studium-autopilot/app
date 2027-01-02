@@ -2,7 +2,7 @@
 param([string]$Package, [string]$Out, [string]$What)
 New-Item -ItemType Directory -Force $Out, C:\share | Out-Null
 # On GitHub's Windows Server the runner itself lives in the terminal.
-if ($What -ne 'act') { Stop-Process -Name WWAHost, wsl, WindowsTerminal -Force -ErrorAction SilentlyContinue }
+if ($What -notin 'act', 'review') { Stop-Process -Name WWAHost, wsl, WindowsTerminal -Force -ErrorAction SilentlyContinue }
 & "$Package\setup.ps1" -From $Package -Share C:\share | Select-Object -Last 1
 . C:\probe\lib.ps1
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
