@@ -53,8 +53,9 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   {
     // 1–4 capital letters, then a digit and two more characters (digits, or X for an elective slot), optionally a capital letter
     // for a sub-module: B110, SQ100, DS320, BA302, B3X1, E371A. Every Bachelor and the Lehramt, and most Master modules.
+    // IBC101 is a module of Infection Biology and Control (archaeologyNearEastArt.ts).
     department: "wiwi",
-    pattern: "[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?",
+    pattern: "(?!IBC)[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?",
     inText: true,
     examples: ["B110", "SQ100", "DS320", "BA302", "B3X1", "E371A"],
   },

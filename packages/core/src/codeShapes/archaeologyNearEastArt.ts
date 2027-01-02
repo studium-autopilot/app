@@ -55,10 +55,10 @@ export const ARCHAEOLOGY_NEAR_EAST_ART_SHAPES: readonly CodeShape[] = [
     examples: ["CMEPS-1", "CMEPS-5a", "CMEPS-13"],
   },
   {
-    // M.Sc. Infection Biology and Control: the year or the thesis (4) and a number. A WiWi code can have the form, so not in text.
+    // M.Sc. Infection Biology and Control: the year or the thesis (4) and a number.
     department: "infection-biology-and-control",
     pattern: "IBC(?:[1-3]0[1-6]|401)",
-    inText: false,
+    inText: true,
     examples: ["IBC101", "IBC306", "IBC401"],
   },
   {
