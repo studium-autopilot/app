@@ -31,11 +31,14 @@ def secure(raw, default):
 def https(raw):
     tls, name = secure(raw, "fallback")
     if not tls: return
-    files, f = {}, tls.makefile("rb")
+    asked, f = False, tls.makefile("rb")
     try:
         while True:
             head = f.readline().decode().split()
-            if len(head) < 2: break
+            if len(head) < 2:
+                if not asked: log(f"{name} LEFT-WITHOUT-A-REQUEST")
+                break
+            asked = True
             length = 0
             while (line := f.readline().decode().strip()):
                 k, _, v = line.partition(":")

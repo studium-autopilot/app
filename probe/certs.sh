@@ -12,7 +12,7 @@ leaf() { # file, name in the certificate, authority, days, a command in front
   cat c.pem k.pem > "$1.pem"
 }
 for name in dav.example.test ovidius.uni-tuebingen.de idp.uni-tuebingen.de alma.uni-tuebingen.de uni-tuebingen.de mailserv.uni-tuebingen.de smtpserv.uni-tuebingen.de \
-  www.my-stuwe.de mcp.studium-autopilot.de updates.studium-autopilot.de studium-autopilot.github.io; do leaf "$name" "$name" ca 90; done
+  www.my-stuwe.de mcp.studium-autopilot.de updates.studium-autopilot.de studium-autopilot.github.io studium.tail32828b.ts.net other.tail32828b.ts.net; do leaf "$name" "$name" ca 90; done
 leaf wrongname.example.test another.example.test ca 90
 leaf expired.example.test expired.example.test ca 87 faketime -f -90d
 leaf unknown.example.test unknown.example.test other 90

@@ -63,7 +63,7 @@ mail() {
   for s in mailserv smtpserv; do
     printf '%-22s %-34s server: %s\n' "$1" "$s.uni-tuebingen.de" "$(tail -n +$((before + 1)) "$log" | grep "^$s" | awk '{print $2}' | sort | uniq -c | xargs)" | tee -a "$out/results.txt"; done
 }
-known="ovidius.uni-tuebingen.de idp.uni-tuebingen.de alma.uni-tuebingen.de uni-tuebingen.de www.my-stuwe.de mcp.studium-autopilot.de updates.studium-autopilot.de studium-autopilot.github.io"
+known="ovidius.uni-tuebingen.de idp.uni-tuebingen.de alma.uni-tuebingen.de uni-tuebingen.de www.my-stuwe.de mcp.studium-autopilot.de updates.studium-autopilot.de studium-autopilot.github.io studium.tail32828b.ts.net"
 
 user_ca
 adb install -r today.apk > /dev/null || exit 1
@@ -72,11 +72,12 @@ check today dav.example.test
 adb install -r with.apk > /dev/null || exit 1
 check with dav.example.test
 for h2 in wrongname expired unknown; do check with $h2.example.test; done
+check with other.tail32828b.ts.net # a server of the student's own beside a known host
 for h2 in $known; do check with $h2; done
 mail with
 if [ "$1" -lt 34 ]; then
   system_ca; adb shell am force-stop $app
-  for h2 in ovidius.uni-tuebingen.de www.my-stuwe.de mcp.studium-autopilot.de studium-autopilot.github.io; do check control-system $h2; done
+  for h2 in ovidius.uni-tuebingen.de www.my-stuwe.de mcp.studium-autopilot.de studium-autopilot.github.io studium.tail32828b.ts.net; do check control-system $h2; done
   mail control-system
 fi
 adb logcat -d | grep -iE "CertPath|SSLHandshake|trust anchor|$app.*FATAL" | sort | uniq -c | sort -rn | head -40 > "$out/logcat.txt"
