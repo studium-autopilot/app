@@ -110,6 +110,14 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  it("SwitchRow says what it is for where a page has several of its title", () => {
+    const row = <SwitchRow title="Erledigt" of="Sport" detail="offen" value={false} onChange={vi.fn()} />;
+    const phone = renderUi(row, { os: "ios" });
+    expect(phone.findByRole("switch").props.accessibilityLabel).toBe("Erledigt, Sport, offen");
+    expect(phone.text()).not.toContain("Sport");
+    expect(renderUi(row, { os: "web" }).findByType("Switch").props.accessibilityLabel).toBe("Erledigt, Sport");
+  });
+
   it("SettingRow supports toggle, picked radio, and disabled states blocking interaction", () => {
     const onChange = vi.fn();
     const toggled = renderUi(

@@ -32,3 +32,20 @@ export async function checkLinks({ executablePath, here, profile, env, page, ste
   await page.getByRole("button", { name: "Zustimmen und verbinden" }).waitFor({ timeout: 15_000 });
   step("the approval's sheet asks first: the consent, before anything is sent");
 }
+
+/** A link starts the app, on a profile that is set up: its page opens over Heute. */
+export async function checkLinkStart({ electron, executablePath, here, profile, query, env, step }) {
+  const app = await electron.launch({
+    executablePath,
+    args: [here, `--sa-profile=${profile}`, `--sa-query=${query}`, "studiumautopilot://termine"],
+    env,
+    timeout: 60_000,
+  });
+  try {
+    const page = await app.firstWindow();
+    await page.waitForFunction(() => window.location.pathname === "/termine", null, { timeout: 60_000 });
+    step("a start by studiumautopilot://termine opens /termine");
+  } finally {
+    await app.close();
+  }
+}

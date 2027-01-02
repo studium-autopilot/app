@@ -18,10 +18,10 @@ export const MAX_LINKS = 2_000;
 export const LINKS_PER_DAY = 300;
 /**
  * Of those, links made without an attestation (`open`, a proof of work; A039): anyone with a processor can give one, so a script
- * could take the day's links. This cap keeps such a day to 20 of the 300 for everyone else, and its alert (`open_links_today`)
- * says so, so `LINK_OPEN` can go off.
+ * could take the day's links. This cap keeps such a day to 60 of the 300 and leaves 240 for everyone else, and its alert
+ * (`open_links_today`) says so, so `LINK_OPEN` can go off.
  */
-export const OPEN_LINKS_PER_DAY = 20;
+export const OPEN_LINKS_PER_DAY = 60;
 /**
  * D1 Free holds 500 MB per database, read as 500,000,000 bytes (the stricter reading); past 400,000,000 nothing new is stored.
  * 2,000 links at their caps take 380 MB, so the students already linked keep room (docs/connector.md › Limits).

@@ -24,9 +24,11 @@ export function windowLink(
   checklist: RegistrationChecklist | null,
 ): WindowLink | null {
   if (event.category !== "deadline" || !row || row.phase === "closed") return null;
+  // The checklist may list a shared window under another of its subjects than its page does, once one of them is ticked off.
+  const ids = event.sharedBy?.map((entry) => entry.event.id) ?? [event.id];
   const listed =
     checklist !== null &&
-    [checklist.window, ...checklist.items.map((item) => item.ownWindow)].some((w) => w?.event.id === event.id);
+    [checklist.window, ...checklist.items.map((item) => item.ownWindow)].some((w) => w && ids.includes(w.event.id));
   if (listed) return { kind: "checklist" };
   if (/\bilias\b/i.test(row.place ?? "") && event.sourceUrl?.startsWith(`${ILIAS_ORIGIN}/`))
     return { kind: "ilias", url: event.sourceUrl };
