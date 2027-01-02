@@ -98,7 +98,7 @@ export const FREE_ATTEMPT_RULES = {
     japro("§ 67 Abs. 3", "S. 39"),
   ),
   improvement: rule(
-    "Bestehst du die Staatsprüfung beim ersten Mal in Baden-Württemberg, spätestens in der Prüfung am Ende des 10. Semesters, kannst du sie für eine bessere Note einmal wiederholen, spätestens in der übernächsten Prüfung. Die Semester zählen wie beim Freiversuch",
+    "Bestehst du die Staatsprüfung nach ununterbrochenem Studium beim ersten Mal in Baden-Württemberg, spätestens in der Prüfung am Ende des 10. Semesters, kannst du sie für eine bessere Note einmal wiederholen, spätestens in der übernächsten Prüfung. Die Semester zählen wie beim Freiversuch",
     japro("§ 23 Abs. 1", "S. 17"),
   ),
   traineeship: rule(

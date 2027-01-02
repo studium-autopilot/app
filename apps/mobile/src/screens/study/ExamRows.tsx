@@ -1,4 +1,11 @@
-import { focusArea, type IsoDate, type ModuleCode, type StudyData } from "@studium-autopilot/core";
+import {
+  focusArea,
+  semesterOfDate,
+  studySemesterNumber,
+  type IsoDate,
+  type ModuleCode,
+  type StudyData,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { DenseRow, RowGroup } from "../../ui";
 import { examRows, type ExamRow } from "./examText";
@@ -10,19 +17,20 @@ import { examRows, type ExamRow } from "./examText";
 export function ExamRows({
   study,
   today,
-  studySemester,
   code,
 }: {
   study: StudyData;
   today: IsoDate;
-  studySemester: number | null;
   /** Only the row of this Leistung's page. */
   code?: ModuleCode;
 }) {
   const { focus } = study.catalog;
+  const { profile } = study;
   if (!focus) return null;
   const of: ExamRow["key"] | null =
     code === focus.module || code === focus.exam ? "focus" : code === "StP" ? "attempt" : null;
+  // In a leave semester the number of the one before: leave counts for the Freiversuch, whose Meldefrist may be in it.
+  const studySemester = profile.studyStart ? studySemesterNumber(profile, today, semesterOfDate(today)) : null;
   const rows = examRows(study, today, code === undefined ? studySemester : focus.fromStudySemester).filter(
     (row) => code === undefined || row.key === of,
   );

@@ -3,7 +3,6 @@ import {
   bundledCatalog,
   profileInCatalog,
   publishedCalendar,
-  studyProgress,
   type ModuleState,
   type StudyData,
 } from "@studium-autopilot/core";
@@ -41,10 +40,7 @@ function studyOf(studyStart: string | null, modules: ModuleState[] = [], leaveSe
 const chosen = (countsIn: string): ModuleState => ({ code: "SPB", status: "open", countsIn });
 
 function rows(study: StudyData, code?: string): string {
-  const { timeline } = studyProgress(study, TODAY);
-  const semester = timeline.beforeStart ? null : timeline.current.studySemester;
-  const element = <ExamRows study={study} today={TODAY} studySemester={semester} {...(code ? { code } : {})} />;
-  return renderUi(element).text();
+  return renderUi(<ExamRows study={study} today={TODAY} {...(code ? { code } : {})} />).text();
 }
 
 describe("Studium's Examen for law", () => {
@@ -66,6 +62,12 @@ describe("Studium's Examen for law", () => {
     const text = rows(studyOf("WS 2023/24", [], ["SS 2025"]));
     expect(text).toContain("spätestens Herbst 2027");
     expect(text).toContain("oder später, je nach Urlaubssemester");
+    expect(text).toContain("Meldefrist 30.04.2027");
+  });
+
+  it("stays while the running semester is leave, which the Freiversuch counts", () => {
+    const text = rows(studyOf("WS 2023/24", [], ["WS 2026/27"]));
+    expect(text).toContain("noch offen, 13 Bereiche zur Wahl");
     expect(text).toContain("Meldefrist 30.04.2027");
   });
 

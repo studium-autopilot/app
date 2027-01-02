@@ -104,7 +104,7 @@ export function ModuleDetail({
           <OwnCourses block={coursesBlock} />
         </View>
       ) : null}
-      <ExamRows study={study} today={today} studySemester={null} code={code} />
+      <ExamRows study={study} today={today} code={code} />
       <ModuleInfoRow code={code} />
     </View>
   );

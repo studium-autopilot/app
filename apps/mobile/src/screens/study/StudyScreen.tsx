@@ -131,11 +131,7 @@ function ProgrammeStudy() {
           ))}
         </RowGroup>
       ) : null}
-      <ExamRows
-        study={study}
-        today={today}
-        studySemester={timeline.beforeStart ? null : timeline.current.studySemester}
-      />
+      <ExamRows study={study} today={today} />
       <StudyTimeline
         study={study}
         progress={progress}
