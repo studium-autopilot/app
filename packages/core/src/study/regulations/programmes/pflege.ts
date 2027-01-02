@@ -55,7 +55,7 @@ const rules = (version: Version): StudyRules => ({
     { title: "Staatliche Prüfung", wording: version.parts, sources: version.partSources },
     {
       title: "Anmeldung zur staatlichen Prüfung",
-      wording: `Zusätzlich zur Anmeldung in Alma, bis zu einem Termin, den das Regierungspräsidium Tübingen festlegt; frag früh beim Prüfungsamt danach. ${version.application} Zulassung und Prüfungstermine bekommst du spätestens zwei Wochen vor der ersten Prüfung`,
+      wording: `Zusätzlich zur Anmeldung zu den Modulprüfungen, bis zu einem Termin, den das Regierungspräsidium Tübingen festlegt; frag früh beim Prüfungsamt danach. ${version.application} Zulassung und Prüfungstermine bekommst du spätestens zwei Wochen vor der ersten Prüfung`,
       sources: [version.applicationSource],
     },
     {

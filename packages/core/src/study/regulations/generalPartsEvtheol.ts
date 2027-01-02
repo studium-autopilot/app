@@ -37,10 +37,10 @@ export const almaFaq = (ref: string): RuleSource => ({
 
 const WITHDRAWAL =
   "Modulprüfungen am Semesterende: an- und abmelden in Alma bis zur vorletzten Vorlesungswoche, Seminararbeiten bis zum Ende des Semesters. Von der Zwischenprüfung kannst du bis zum Beginn ihrer ersten Prüfung zurücktreten, vom Examen bis zum Beginn der ersten Klausur; dann schreibst du auch die Hausarbeit neu";
-const ILLNESS =
-  "Krank in der Zwischenprüfung oder im Examen: unverzüglich schriftlich bei der Geschäftsstelle Examen melden, mit ärztlichem Attest; sie kann ein amtsärztliches verlangen";
+const illness = (to: string) =>
+  `Krank in der Zwischenprüfung oder im Examen: unverzüglich schriftlich ${to} melden, mit ärztlichem Attest; ein amtsärztliches kann verlangt werden`;
 const BIG_EXAMS =
-  "Zwischenprüfung: ein nicht bestandener Teil einmal, zum folgenden Termin; die ganze Prüfung einmal, spätestens nach einem Jahr. Examen: ein oder zwei nicht bestandene Fächer einmal im folgenden Semester; das ganze Examen einmal, nach einem bis zwei Jahren";
+  "Zwischenprüfung: ein nicht bestandener Teil einmal, zum folgenden Termin; die ganze Prüfung einmal, spätestens nach einem Jahr. Examen: ein oder zwei nicht bestandene Fächer einmal im folgenden Semester; das ganze Examen einmal, nach einem bis zwei Jahren. Fehlt nur die Hausarbeit, schreibst du sie innerhalb eines halben Jahres über ein anderes Thema neu, nur einmal";
 
 export const EVTHEOL_PO_I: ExamProcedure = {
   id: "evtheol-po1-2010",
@@ -52,7 +52,7 @@ export const EVTHEOL_PO_I: ExamProcedure = {
     wording: WITHDRAWAL,
     sources: [po1("§ 8 Abs. 2"), almaFaq("Prüfungsanmeldung")],
   },
-  illness: { wording: ILLNESS, sources: [po1("Zu § 8, Nr. 8.1")], certificate: null },
+  illness: { wording: illness("bei der Geschäftsstelle Examen"), sources: [po1("Zu § 8, Nr. 8.1")], certificate: null },
   noShow: { sources: [po1("§ 6, § 8 Abs. 1")] },
   // The PO I says nothing on repeating a module exam, so no number holds for every exam.
   retake: {
@@ -61,7 +61,7 @@ export const EVTHEOL_PO_I: ExamProcedure = {
     wording: `${BIG_EXAMS}. Wie oft du eine Modulprüfung wiederholen darfst, sagt die PO I nicht: frag die Lehrenden oder das Studiendekanat`,
     graceWeeks: null,
     passedRepeatable: false,
-    sources: [po1("§§ 23, 24, 37, 38")],
+    sources: [po1("§§ 23, 24, § 32 Abs. 6, §§ 37, 38")],
   },
   passing: { passedUpTo: 4, averageDecimals: 1, averageCut: true, sources: [po1("§ 13")] },
   inspection: { withinWeeks: null, sources: [po1("§ 15")] },
@@ -77,7 +77,11 @@ export const EVTHEOL_DIPLOM_2019: ExamProcedure = {
   id: "evtheol-diplom2019",
   name: "PO Diplom 2019",
   withdrawal: { ...EVTHEOL_PO_I.withdrawal, sources: [diplom("§ 8", "S. 346 f."), almaFaq("Prüfungsanmeldung")] },
-  illness: { wording: ILLNESS, sources: [diplom("§ 8 Abs. 2", "S. 346 f.")], certificate: null },
+  illness: {
+    wording: illness("dem Prüfungsausschuss"),
+    sources: [diplom("§ 8 Abs. 2", "S. 346 f.")],
+    certificate: null,
+  },
   noShow: { sources: [diplom("§ 6, § 8 Abs. 1", "S. 345 f.")] },
   // Three attempts at a module exam, two at a part of the Zwischenprüfung: no number holds for every exam.
   retake: {
@@ -87,7 +91,7 @@ export const EVTHEOL_DIPLOM_2019: ExamProcedure = {
     wording: `Modulprüfungen zweimal, jeweils zum folgenden Prüfungstermin. ${BIG_EXAMS}`,
     graceWeeks: null,
     passedRepeatable: false,
-    sources: [diplom("§§ 13, 25, 26", "S. 348, 355"), diplom("§§ 38, 39", "S. 362 f.")],
+    sources: [diplom("§§ 13, 25, 26", "S. 348, 355"), diplom("§ 33 Abs. 7, §§ 38, 39", "S. 359, 362 f.")],
   },
   passing: { passedUpTo: 4, averageDecimals: 1, averageCut: true, sources: [diplom("§ 14", "S. 348 f.")] },
   inspection: { withinWeeks: 4, sources: [diplom("§ 17", "S. 350")] },

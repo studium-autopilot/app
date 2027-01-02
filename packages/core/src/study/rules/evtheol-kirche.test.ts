@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { profileInCatalog } from "../catalog/lookup";
 import { bundledCatalog } from "../catalog/registry";
+import { parseGrade } from "../plan/gradeInput";
 import type { ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
@@ -81,8 +82,11 @@ describe.each([
   });
 
   it("forms the grade from the final exam alone, one decimal, cut", () => {
-    const graded = passed(planCodes).map((state) => ({ ...state, grade: state.code === final ? 2.5 : 4 }));
-    expect(overallGrade(catalog, graded, "open").grade).toBe(2.5);
+    const graded = passed(planCodes).map((state) => ({ ...state, grade: state.code === final ? 2.2 : 4 }));
+    expect(overallGrade(catalog, graded, "open").grade).toBe(2.2);
+    // A mean of several parts can be any tenth, the app's field takes it.
+    for (const text of ["1,1", "1,7", "2,2"]) expect(parseGrade(text, catalog.grades).kind, text).toBe("grade");
+    expect(parseGrade("4,1", catalog.grades).kind).toBe("invalid");
     expect(
       overallGrade(
         catalog,

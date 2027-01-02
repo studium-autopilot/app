@@ -91,6 +91,11 @@ describe("B.Sc. Medizintechnik", () => {
     expect(rules.map((rule) => rule?.po.from)).toEqual(["WS 2020/21", "WS 2024/25", "WS 2025/26"]);
     expect(rules.map((rule) => rule?.po.until)).toEqual(["2029-09-30", "2030-09-30", null]);
     expect(rules.map((rule) => rule?.thesis?.admission?.ects)).toEqual([126, 120, 120]);
+    expect(rules.map((rule) => rule?.additional?.sources[0]?.ref)).toEqual([
+      "§ 2 Abs. 2 S. 4",
+      "§ 2 Abs. 3",
+      "§ 2 Abs. 3",
+    ]);
   });
 
   it("wants the certificate within a week, and dates the first retake only", () => {

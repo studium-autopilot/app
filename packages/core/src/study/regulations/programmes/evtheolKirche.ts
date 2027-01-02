@@ -15,6 +15,8 @@ interface Version {
   languages: readonly RuleSource[];
   /** The second compulsory Studienberatung's day, which the two ordinances set apart. */
   counselling: string;
+  /** The modules the Zwischenprüfung asks for. */
+  basics: string;
   intermediate: readonly RuleSource[];
   parts: readonly RuleSource[];
   registration: readonly RuleSource[];
@@ -49,7 +51,7 @@ const rules = (version: Version): StudyRules => ({
     },
     {
       title: "Zwischenprüfung: Voraussetzungen",
-      wording: `Die drei Sprachen, Biblicum und Philosophicum, alle Module des Grundstudiums und zwei Proseminararbeiten: eine in Altem oder Neuem Testament, eine in Kirchengeschichte oder Systematischer Theologie. Dazu zwei Studienberatungen, zu Beginn des 1. Semesters und ${version.counselling}`,
+      wording: `Die drei Sprachen, Biblicum und Philosophicum, ${version.basics} und zwei Proseminararbeiten: eine in Altem oder Neuem Testament, eine in Kirchengeschichte oder Systematischer Theologie. Dazu zwei Studienberatungen, zu Beginn des 1. Semesters und ${version.counselling}`,
       sources: version.intermediate,
     },
     {
@@ -79,7 +81,7 @@ const rules = (version: Version): StudyRules => ({
 });
 
 const REQUIRES =
-  "Nötig sind die Zwischenprüfung, das abgeschlossene Hauptstudium, drei Hauptseminararbeiten in drei Fächern, eine Predigtarbeit, ein Unterrichtsentwurf und ein erweitertes Führungszeugnis, das höchstens drei Monate alt ist";
+  "Nötig sind die Zwischenprüfung, das abgeschlossene Hauptstudium, drei Hauptseminararbeiten in drei Fächern (in Altem und Neuem Testament, Kirchengeschichte und Systematischer Theologie je eine Pro- oder Hauptseminararbeit), eine Predigtarbeit, ein Unterrichtsentwurf und ein erweitertes Führungszeugnis, das höchstens drei Monate alt ist";
 
 export const EVTHEOL_KIRCHE_RULES: readonly StudyRules[] = [
   rules({
@@ -89,6 +91,7 @@ export const EVTHEOL_KIRCHE_RULES: readonly StudyRules[] = [
     exam: "Examen",
     languages: [po1("§ 2 Abs. 1, Nr. 2.1, § 17 Abs. 4")],
     counselling: "spätestens am Ende des 2. Semesters",
+    basics: "die Module des Grundstudiums außer Praktikum und Wahlbereich",
     intermediate: [po1("§ 17 Abs. 3")],
     parts: [po1("§§ 19 bis 21")],
     registration: [po1("§ 2 Abs. 2, § 17 Abs. 1 und 4")],
@@ -104,6 +107,7 @@ export const EVTHEOL_KIRCHE_RULES: readonly StudyRules[] = [
     exam: "Abschlussprüfung",
     languages: [diplom("§ 2 Abs. 2, § 19 Abs. 4", "S. 341, 352")],
     counselling: "am Ende des ersten Semesters ohne Sprachkurs",
+    basics: "alle Module des Grundstudiums",
     intermediate: [diplom("§ 19 Abs. 3", "S. 351 f.")],
     parts: [diplom("§§ 21 bis 23", "S. 353 f.")],
     registration: [diplom("§ 2 Abs. 3, § 19 Abs. 1 und 4", "S. 341, 351 f.")],

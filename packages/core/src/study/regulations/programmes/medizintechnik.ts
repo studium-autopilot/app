@@ -17,8 +17,8 @@ interface Version {
   grade: RuleSource;
   thesis: RuleSource;
   improve: RuleSource;
-  /** Whether the ordinance allows more CP than the degree asks for; those of 2024 and 2025 don't say. */
-  additional?: RuleSource;
+  /** More CP than the degree asks for. */
+  additional: RuleSource;
 }
 
 const rules = (version: Version): StudyRules => ({
@@ -42,9 +42,7 @@ const rules = (version: Version): StudyRules => ({
     cut: null,
     sources: [version.grade],
   },
-  additional: version.additional
-    ? { maxEcts: null, wording: "nur aus den Modulen des Studiengangs", sources: [version.additional] }
-    : null,
+  additional: { maxEcts: null, wording: "nur aus den Modulen des Studiengangs", sources: [version.additional] },
   further: [
     {
       title: "Prüfungen in Stuttgart",
@@ -85,6 +83,7 @@ export const MEDIZINTECHNIK_RULES: readonly StudyRules[] = [
     grade: btMt2025("§ 14", "S. 236"),
     thesis: btMt2025("§ 11 Abs. 2 und 3", "S. 235 f."),
     improve: btMt2025("§ 10", "S. 235"),
+    additional: btMt2025("§ 2 Abs. 3", "S. 230"),
   }),
   rules({
     year: 2024,
@@ -97,6 +96,7 @@ export const MEDIZINTECHNIK_RULES: readonly StudyRules[] = [
     grade: btMt2024("§ 14", "S. 480"),
     thesis: btMt2024("§ 11 Abs. 2 und 3", "S. 479"),
     improve: btMt2024("§ 10", "S. 478 f."),
+    additional: btMt2024("§ 2 Abs. 3", "S. 475"),
   }),
   rules({
     year: 2020,
@@ -109,6 +109,6 @@ export const MEDIZINTECHNIK_RULES: readonly StudyRules[] = [
     grade: btMt2020("§ 24", "S. 200"),
     thesis: btMt2020("§ 18 Abs. 2 und 4", "S. 198 f."),
     improve: btMt2020("§ 14", "S. 197"),
-    additional: btMt2020("§ 3 Abs. 2 S. 4", "S. 191"),
+    additional: btMt2020("§ 2 Abs. 2 S. 4", "S. 191"),
   }),
 ];
