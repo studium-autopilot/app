@@ -8,10 +8,10 @@ import expo.modules.notifications.service.delegates.ExpoPresentationDelegate
 /**
  * How the app's notifications are built on top of expo's: a tap opens the page each is about ([tapIntent]), and the lock screen
  * shows each as an iPhone's does (Philip, 02.01.2027), since its words are made to be read there by anyone near the phone: kinds
- * and module codes, never a course's or an assignment's title (src/services/notificationText.ts; expoNotifier.android.test.ts
- * holds it). Private, not public: a student who hides sensitive content on the lock screen gets Android's "contents hidden"
- * there instead. The notification says it itself: Android keeps a channel's lock-screen setting for the student and ignores the
- * one an app asks for.
+ * and module codes, and titles only of the student's own entries and of central dates such as exams
+ * (packages/core/src/sources/lockScreen.ts). Private, not public: a student who hides sensitive content on the lock screen gets
+ * Android's "contents hidden" there instead. The notification says it itself: Android keeps a channel's lock-screen setting for
+ * the student and ignores the one an app asks for.
  */
 class LockScreenPresentation(context: Context) : ExpoPresentationDelegate(context) {
   override suspend fun createNotification(
