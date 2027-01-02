@@ -21,6 +21,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   "evangelische theologie": "protestant theology",
   französisch: "french",
   geographie: "geography",
+  gesundheitsförderung: "health promotion",
   germanistik: "german studies",
   geschichte: "history",
   geschichtswissenschaft: "history",
@@ -42,6 +43,10 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   soziologie: "sociology",
   spanisch: "spanish",
   sport: "sports",
+  sportmanagement: "sports management",
+  // Its name until the PO 2018, which the institute's contact page still uses.
+  "sportwissenschaft mit dem profil medien und kommunikation": "sportpublizistik media communication",
+  sportwissenschaft: "sport science sports science",
   sprachwissenschaft: "linguistics",
   "ur und frühgeschichtliche archäologie": "prehistoric archaeology",
   volkswirtschaftslehre: "economics",

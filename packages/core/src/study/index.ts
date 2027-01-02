@@ -211,8 +211,14 @@ export {
   type ExamForm,
   type WithdrawalDay,
 } from "./regulations/examDates";
-export { examProcedureOf, studyRulesOf } from "./regulations/registry";
-export { moduleProcedureOf, partProcedures, thesisRulesOf, type PartProcedure } from "./regulations/partRules";
+export { examProcedureOf, generalPart, studyRulesOf } from "./regulations/registry";
+export {
+  moduleProcedureOf,
+  partProcedures,
+  rulesUnder,
+  thesisRulesOf,
+  type PartProcedure,
+} from "./regulations/partRules";
 export type {
   ExamProcedure,
   PartAdditional,

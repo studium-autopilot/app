@@ -302,7 +302,12 @@ export function ExamsScreen() {
       )}
       {/* One card per general part: a degree's parts may follow different ones, each named by its parts. */}
       {procedures.map((entry) => (
-        <ExamRulesCard key={entry.procedure.id} procedure={entry.procedure} parts={entry.parts} />
+        <ExamRulesCard
+          key={entry.procedure.id}
+          procedure={entry.procedure}
+          parts={entry.parts}
+          catalog={study.catalog}
+        />
       ))}
     </Screen>
   );

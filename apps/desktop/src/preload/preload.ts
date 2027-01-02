@@ -85,6 +85,7 @@ const bridge: DesktopBridge = {
     readBytes: call(CHANNELS.fileReadBytes),
     writeBytes: call(CHANNELS.fileWriteBytes),
     ensureLocal: call(CHANNELS.fileEnsureLocal),
+    pageTexts: call(CHANNELS.filePageTexts),
     removeTree: call(CHANNELS.fileRemoveTree),
     openWriter: call(CHANNELS.fileOpenWriter),
     writeChunk: call(CHANNELS.fileWriteChunk),

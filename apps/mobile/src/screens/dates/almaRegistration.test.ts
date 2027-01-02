@@ -85,6 +85,27 @@ describe("almaRegistration state transitions", () => {
   });
 });
 
+describe("almaRegistration for exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => {
+  const catalog = bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2018");
+  const offer = (code: string, patch: Partial<ModuleState>) =>
+    almaRegistration(
+      exam({ id: `central:${code}`, title: `Klausur ${code}`, moduleCode: code, start: "2027-02-05" }),
+      { ...study([{ code, status: "failed", ...patch }]), catalog },
+      TODAY,
+    );
+
+  it("offers no second retake of the Orientierungsprüfung's exam, but one of every other exam", () => {
+    expect(offer("B110", { attempt: 1 })).toMatchObject({ code: "B110" });
+    expect(offer("B110", { attempt: 2 })).toBeNull();
+    expect(offer("B180", { attempt: 2 })).toMatchObject({ code: "B180" });
+  });
+
+  it("gives another programme's exam that programme's last day to withdraw, its own exams theirs", () => {
+    expect(offer("B180", { status: "registered" })?.withdrawBy).toBe("2027-02-04");
+    expect(offer("SPW-BS18-8", { status: "registered" })?.withdrawBy).toBe("2027-01-29");
+  });
+});
+
 describe("almaRegistration in a degree made of parts", () => {
   // An invented degree of EcoBA (BRPO 2021, three attempts) and the B.A. Computerlinguistik (its AT 2014, two).
   const ecoba = bundledCatalog("ecoba-po2023");
