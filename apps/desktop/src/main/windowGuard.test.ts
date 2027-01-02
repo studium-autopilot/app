@@ -28,7 +28,7 @@ describe("window and protocol sandbox", () => {
   });
 
   it("enforces sandbox/isolation/no-devTools, blocks webviews/redirects, and allowlists external URLs", () => {
-    expect(windowOptions("preload.cjs").webPreferences).toMatchObject({
+    expect(windowOptions("preload.cjs", 1).webPreferences).toMatchObject({
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,

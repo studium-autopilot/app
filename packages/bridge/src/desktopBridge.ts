@@ -245,7 +245,7 @@ export interface DesktopWindow {
   setAppearance(appearance: DesktopAppearance): Promise<void>;
   /**
    * The window's size, which Strg + Plus, Strg + Minus and Strg + 0 change too (`apps/desktop/src/main/zoom.ts`): a step up or
-   * down, back to 100 %, or "get" for the size alone. Returns the size after it.
+   * down, back to the size it started with, or "get" for the size alone. Returns the size after it.
    */
   zoom(change: DesktopZoomRequest): Promise<DesktopZoom>;
 }
@@ -257,13 +257,22 @@ export interface DesktopZoom {
   larger: boolean;
 }
 
-/** A step of the window's size: bigger, smaller, or back to 100 %. */
+/** A step of the window's size: bigger, smaller, or back to the size set in Windows. */
 export const DESKTOP_ZOOM_CHANGES = ["in", "out", "reset"] as const;
 export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
 
 /** A zoom step or reading the current size ("get"). */
 export const DESKTOP_ZOOM_REQUESTS = [...DESKTOP_ZOOM_CHANGES, "get"] as const;
 export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
+
+/** What the network costs the student: nothing, by volume, or so that Windows limits what runs by itself. */
+export const DESKTOP_DATA_USES = ["free", "metered", "saving"] as const;
+export type DesktopDataUse = (typeof DESKTOP_DATA_USES)[number];
+
+export interface DesktopNetwork {
+  /** Of the network the PC uses now. */
+  dataUse(): Promise<DesktopDataUse>;
+}
 
 /** The refresh while the app is closed (docs/desktop.md › Refresh while closed): Windows starts the app without a window. */
 export interface DesktopBackground {
@@ -298,6 +307,7 @@ export interface DesktopBridge {
   readonly notifications: DesktopNotifications;
   readonly background: DesktopBackground;
   readonly window: DesktopWindow;
+  readonly network: DesktopNetwork;
 }
 
 /** The bridge when the page runs inside the Windows app, else null (the web harness, a browser). */

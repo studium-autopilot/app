@@ -17,7 +17,7 @@ function helper() {
   const onError = vi.fn();
   const reminders = createWindowsReminders({
     run: (command, input) =>
-      new Promise((resolve, reject) => {
+      new Promise<void>((resolve, reject) => {
         calls.push({ command, input, end: (error) => (error ? reject(error) : resolve()) });
       }),
     onError,

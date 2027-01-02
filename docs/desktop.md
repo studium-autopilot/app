@@ -13,8 +13,8 @@ but no Windows-only features.
   (`src/reminders`, C# 5, compiled by Windows' own compiler) hands it over and keeps a copy (`data\windows-reminders.json`). Windows drops
   what comes due while the PC is off or signed out, and after a sleep shows only what came due in its last few minutes. A task Windows starts
   every 15 minutes shows the others afterwards as missed, for 24 hours; Windows' System log tells a dropped one from one the student wiped away.
-- **Refresh while closed, Store package:** the same task starts the app with `refresh`, at most once an hour and only online on a network
-  without a data limit. The app shows no window, runs the phones' background refresh with its rules, and quits. A student who opens it
+- **Refresh while closed, Store package:** the same task starts the app with `refresh`, at most once an hour, only online and never
+  while Windows limits data in the background. The app shows no window, runs the phones' background refresh with its rules, and quits. A student who opens it
   meanwhile gets the window at once (`src/main/hiddenStart.ts`). Windows' own switch ends both: Settings › Apps › Installed apps ›
   Studium Autopilot › Advanced options › Background app permissions › Never. Reminders Windows already holds ring all the same.
 - **Reminders, any other build:** Windows takes none for later without a package identity, so the main process keeps the plan

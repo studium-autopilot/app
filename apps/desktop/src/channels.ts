@@ -48,6 +48,7 @@ export const CHANNELS = {
   mailClose: "mail:close",
   windowAppearance: "window:appearance",
   windowZoom: "window:zoom",
+  networkDataUse: "network:data-use",
   notificationsReplace: "notifications:replace",
   notificationsPresent: "notifications:present",
   notificationsTakeOpened: "notifications:take-opened",

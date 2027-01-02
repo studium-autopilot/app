@@ -10,7 +10,7 @@ type Command = "sync" | "settle" | "refresh";
 
 export interface WindowsReminderDeps {
   /** Runs `reminders.exe` with `input` on its standard input; rejects with its code. */
-  run(command: Command, input: string): Promise<void>;
+  run(command: Command, input: string): Promise<unknown>;
   /** A call failed. Never with a reminder's words. */
   onError(error: unknown): void;
 }
@@ -24,7 +24,7 @@ export function createWindowsReminders({ run, onError }: WindowsReminderDeps): W
   let last: Promise<void> = Promise.resolve();
   let open = 0;
   const next = (command: Command, input: string): Promise<void> => {
-    const call = last.then(() => run(command, input));
+    const call = last.then(async () => void (await run(command, input)));
     open++;
     last = call.catch(onError).finally(() => open--);
     return call;

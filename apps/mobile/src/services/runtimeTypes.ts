@@ -92,6 +92,8 @@ export interface AppStoreDeps {
   backgroundTime?: BackgroundTime | null;
   /** What the network the device uses now costs the student (`native/dataUse.ts`); absent: nothing. */
   dataUse?(): DataUse;
+  /** Where the system must be asked first (`native/desktopDataUse.ts`): before the files of a refresh. */
+  askDataUse?(): Promise<void>;
   /** No background refresh is sure to come (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
   /**

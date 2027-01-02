@@ -188,7 +188,7 @@ export async function runSync(
     // In turn with an opened folder's sync too: the check passes over a file that is loading.
     if (!(await settleContainer(rt))) throw new FolderGoneError();
     const run = { budget: { ms: budgetMs }, signal, ...(onProgress ? { onProgress } : {}) };
-    return syncDocuments({ ...syncDeps(rt, client), ...run });
+    return syncDocuments({ ...(await syncDeps(rt, client)), ...run });
   });
 }
 
@@ -203,7 +203,8 @@ function modulesToday(rt: Runtime): ReadonlySet<ModuleCode> {
   return codes;
 }
 
-export function syncDeps(rt: Runtime, client: IliasClient) {
+export async function syncDeps(rt: Runtime, client: IliasClient) {
+  await rt.deps.askDataUse?.();
   return {
     client,
     attention: { opened: rt.docs.opened, today: modulesToday(rt) },

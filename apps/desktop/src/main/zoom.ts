@@ -1,8 +1,8 @@
 /**
  * The window's size, as a browser's zoom: Strg + Plus and Strg + Minus step it, Strg + 0 sets it back, Strg and the mouse wheel
- * step it too, and Darstellung › Größe shows and steps it (`ipc.ts`). A Windows student has no text size the app could follow
- * (iOS's Dynamic Type), so this is the one. Chromium keeps the size for the app's origin across restarts on its own (tried with
- * `app://studium/`). The window's least width grows with the size (`minimumWidth`), so the page never gets narrower than at 100 %.
+ * step it too, and Darstellung › Größe shows and steps it (`ipc.ts`). It starts at the text size set in Windows
+ * (`textSize.ts`), until the student sets one here. Chromium keeps that one for the app's origin across restarts on its own (tried with
+ * `app://studium/`), and it goes before the window's first size. The window's least width grows with the size (`minimumWidth`), so the page never gets narrower than at 100 %.
  */
 import type { DesktopZoom, DesktopZoomChange } from "@studium-autopilot/bridge";
 
@@ -12,9 +12,9 @@ const CLOSE = 0.001;
 /** The sizes the steps go through: a browser's from 80 % to 200 %; under 80 % the text is too small to read. */
 export const ZOOM_STEPS: readonly number[] = [SMALLEST, 0.9, 1, 1.1, 1.25, 1.5, 1.75, LARGEST];
 
-/** The size after a step from `factor` (any factor, also one between the steps). */
-export function zoomed(factor: number, change: DesktopZoomChange): number {
-  if (change === "reset") return 1;
+/** The size after a step from `factor` (any factor, also one between the steps); `start`: the one it is set back to. */
+export function zoomed(factor: number, change: DesktopZoomChange, start: number): number {
+  if (change === "reset") return start;
   if (change === "in") return ZOOM_STEPS.find((step) => step > factor + CLOSE) ?? LARGEST;
   return [...ZOOM_STEPS].reverse().find((step) => step < factor - CLOSE) ?? SMALLEST;
 }
@@ -48,13 +48,20 @@ export const zoomOf = (factor: number): DesktopZoom => ({
   larger: factor < LARGEST - CLOSE,
 });
 
-/** Steps the page's size (`change`), or only reads it (null); the size after it. */
+/** Chromium keeps no size of exactly 100 %, so one the student chose over a larger start would be gone at the next start. */
+const KEPT_100 = 1.0005;
+
+/** The size the window starts with at Windows' text size, which goes up to 225 %. */
+export const startSize = (textSize: number): number => Math.min(textSize, LARGEST);
+
+/** Steps the page's size (`change`), or only reads it (null); the size after it. `start`: the window's first size. */
 export function zoomStep(
   page: { getZoomFactor(): number; setZoomFactor(factor: number): void },
   change: DesktopZoomChange | null,
+  start: number,
 ): DesktopZoom {
-  const factor = change ? zoomed(page.getZoomFactor(), change) : page.getZoomFactor();
-  if (change) page.setZoomFactor(factor);
+  const factor = change ? zoomed(page.getZoomFactor(), change, start) : page.getZoomFactor();
+  if (change) page.setZoomFactor(factor === 1 && start !== 1 ? KEPT_100 : factor);
   return zoomOf(factor);
 }
 

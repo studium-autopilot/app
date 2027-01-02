@@ -37,6 +37,7 @@ import { CHANNELS } from "../channels";
 import { launchOfRoute } from "./handover";
 import { hiddenStart } from "./hiddenStart";
 import { registerIpc } from "./ipc";
+import { askNetwork } from "./network";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind, type Launch } from "./launch";
 import { profileOf } from "./profile";
@@ -52,11 +53,13 @@ import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
 import { createSuggestionPost } from "./suggestion";
+import { windowsTextSize } from "./textSize";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
-import { MIN_WIDTH, guardContents, windowOptions } from "./window";
+import { guardContents, windowOptions } from "./window";
 import { windowsNotifications } from "./windowsNotifications";
-import { minimumWidth, zoomKey, zoomStep } from "./zoom";
+import { startSize } from "./zoom";
+import { sizeWindow } from "./zoomWindow";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
 declare const SA_BUILD: BuildKind;
@@ -92,7 +95,7 @@ const startAgain = (route: string | null) => app.relaunch({ args: route === null
 let asked = false;
 let openWindow = (): void => void (asked = true);
 
-function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>): void {
+function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>, size: number): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -205,6 +208,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
+    dataUse: askNetwork,
   });
   let quitting = false;
   app.on("will-quit", (event) => {
@@ -225,27 +229,10 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
   // No menu, and with it none of Electron's default shortcuts: Ctrl+R and F5 reload nothing (the page refreshes the study with
   // them, `RefreshButton`), and Ctrl+Shift+I opens no developer tools.
   Menu.setApplicationMenu(null);
-  const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), switches));
+  const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), size, switches));
   window.removeMenu();
   guardContents(window.webContents, switches, (url) => shell.openExternal(url));
-  // Strg + Plus, Minus and 0, and Strg with the wheel (which Electron leaves to the app), step the size (`zoom.ts`); the window's
-  // least width follows it, also for the size Chromium kept from the last start.
-  const zoomWindow = (change: Parameters<typeof zoomStep>[1]) => {
-    const zoom = zoomStep(window.webContents, change);
-    const least = minimumWidth(zoom, MIN_WIDTH);
-    window.setMinimumSize(least, window.getMinimumSize()[1] ?? 0);
-    const [width = 0, height = 0] = window.getSize();
-    if (width < least && !window.isMaximized() && !window.isFullScreen()) window.setSize(least, height);
-    return zoom;
-  };
-  window.webContents.on("before-input-event", (event, input) => {
-    const change = zoomKey(input);
-    if (!change) return;
-    event.preventDefault();
-    zoomWindow(change);
-  });
-  window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
-  window.webContents.on("did-finish-load", () => void zoomWindow(null));
+  const zoomWindow = sizeWindow(window, size);
   const visible = hiddenStart(background && !asked, {
     show: () => {
       if (window.isMinimized()) window.restore();
@@ -333,11 +320,12 @@ if (launch.kind === "refused") {
       if (!(other as { background?: unknown }).background) openWindow();
     });
     app.on("window-all-closed", () => app.quit());
+    const textSize = windowsTextSize();
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(launch),
+      async () => start(launch, startSize(await textSize)),
       console.error,
     );
   }

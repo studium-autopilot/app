@@ -6,7 +6,7 @@
 import * as v from "valibot";
 import type { HttpBytes } from "@studium-autopilot/core";
 import type { DownloadResponse, TextResponse } from "@studium-autopilot/uni";
-import type { DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
+import type { DesktopDataUse, DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
 import type {
   CodeOutcome,
   CreateOutcome,
@@ -107,6 +107,7 @@ export const IPC_ARG_SCHEMAS = {
 
   [CHANNELS.windowAppearance]: args(appearanceSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
+  [CHANNELS.networkDataUse]: noArgs,
 
   [CHANNELS.notificationsReplace]: args(reminderListSchema),
   [CHANNELS.notificationsPresent]: args(notificationSchema),
@@ -188,6 +189,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
 
   [CHANNELS.windowAppearance]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
+  [CHANNELS.networkDataUse]: DesktopDataUse;
 
   [CHANNELS.notificationsReplace]: void;
   [CHANNELS.notificationsPresent]: void;
