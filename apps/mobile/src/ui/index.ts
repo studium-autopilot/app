@@ -95,6 +95,7 @@ export { SheetFloatProvider } from "./chrome/sheetFloat";
 export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";
 export { Poster } from "./chrome/Poster";
 export { usePosterUp, useShowsPoster } from "./chrome/posterUp";
+export { CardInsets } from "./chrome/CardInsets";
 export { StatusBand } from "./chrome/StatusBand";
 export { useDialogFocus } from "./chrome/useDialogFocus";
 export { useEscape } from "./chrome/useEscape";
