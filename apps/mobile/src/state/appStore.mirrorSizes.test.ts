@@ -114,6 +114,18 @@ describe("a server that tells false sizes", () => {
     for (const text of ["first 0", "first 1"]) expect(held(server, shaOf(text))).toBe(text);
   });
 
+  it("gets notes again of which it lost the end, by the size it told when they were whole", async () => {
+    const { store, state, server, annotated, notes } = await copied();
+    Object.assign(state, { tellsFalseSizes: "longer", refusesDelete: true });
+    writeFileSync(annotated, MORE);
+    await refreshed(store, state);
+    cutShort(server, shaOf(MORE));
+    state.refusesDelete = false;
+    for (let i = 0; i < 2; i++) await refreshed(store, state);
+    expect(held(server, shaOf(MORE))).toBe(MORE);
+    expect(onServer(server).blobs).not.toContain(notes);
+  });
+
   it("still gets an upload again that broke off", async () => {
     const { store, state, server, documents, annotated, notes } = await copied();
     state.tellsFalseSizes = true;

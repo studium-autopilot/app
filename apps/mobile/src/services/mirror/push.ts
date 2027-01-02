@@ -276,8 +276,6 @@ async function contact(
     if (known.has(blob.entry.sha256)) continue;
     live();
     tried.add(blob.entry.sha256);
-    // What goes up now may break off: the size of one that was there before says nothing about it.
-    if (oddSizes.delete(blob.entry.sha256)) await write({ oddSizes: Object.fromEntries(oddSizes) });
     const put = await http({
       method: "PUT",
       path: `blobs/${blob.entry.sha256}`,
