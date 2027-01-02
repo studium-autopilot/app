@@ -241,7 +241,7 @@ describe("a block the other subject settles", () => {
     ]) {
       const catalog = catalogOf({ programme: parts[0] as string, parts });
       expect(catalog.modules.find((m) => m.code === "BNWT11")?.recommendedSemester).toBe(6);
-      const owner = catalog.composition?.parts.find((p) => p.modules.includes("BNWT11"));
+      const owner = catalog.composition?.parts.find((p) => p.modules?.includes("BNWT11"));
       expect(owner?.id).toBe(nwt);
     }
   });
