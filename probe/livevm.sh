@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One virtual Windows 11 for several rounds. livevm.sh start | round <n>; a round waits for probe/live/<n>.ps1 on the branch probe/windows-widgets-live.
+# One virtual Windows 11 for several rounds. livevm.sh start | round <n>; a round waits for probe/live/<n>.ps1 on the branch probe/windows-widgets-live-$GITHUB_RUN_ID.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); work=/mnt/win
 if [ "$1" = start ]; then
@@ -10,11 +10,11 @@ if [ "$1" = start ]; then
 fi
 n=$2; mkdir -p "out/$n"; [ -e $work/stopped ] && exit 0
 for i in $(seq 300); do
-  git fetch -q --depth 1 origin probe/windows-widgets-live 2>/dev/null || true
+  git fetch -q --depth 1 origin probe/windows-widgets-live-$GITHUB_RUN_ID 2>/dev/null || true
   git cat-file -e FETCH_HEAD:probe/live/stop 2>/dev/null && { touch $work/stopped $work/share/stop; echo stopped; exit 0; }
   git cat-file -e "FETCH_HEAD:probe/live/$n.ps1" 2>/dev/null && break; sleep 5
   [ "$i" -lt 300 ] || { touch $work/stopped; echo "no round $n"; exit 0; }
 done
 mkdir -p "$work/share/in/$n"; git archive FETCH_HEAD probe | tar x -C "$work/share/in/$n"; touch "$work/share/in/$n.ready"
-for i in $(seq 1200); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
-cp -r "$work/share/out/$n/." "out/$n/" || echo "round $n gave nothing"; tr -d '\r\000' < "out/$n/log.txt" | head -150 || true
+for i in $(seq 400); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
+cp -r "$work/share/out/$n/." "out/$n/" || echo "round $n gave nothing"; tr -d '\r\000' < "out/$n/log.txt" | head -150 || true; cat "out/$n/errors.txt" "out/$n/limit.txt" 2>/dev/null | head -20 || true
