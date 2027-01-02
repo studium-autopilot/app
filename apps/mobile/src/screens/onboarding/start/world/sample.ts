@@ -87,7 +87,10 @@ export function sampleBoxes(
   );
 }
 
-export function sampleFlags(kind: RoadKind, index: number): RoadFlag[] {
+/** Flags only where a day is: on bare ground one would stand for nothing. */
+export function sampleFlags(kind: RoadKind, index: number, days: readonly RoadDay[]): RoadFlag[] {
   if (kind === "exam") return EXAMS.map(([column]) => ({ kind: "exam", column, up: 0.62 }));
-  return kind === "lecture" && index >= 0 ? [{ kind: "deadline", column: 2, up: 0.53 }] : [];
+  return kind === "lecture" && index >= 0 && days.some((day) => day.column === 2)
+    ? [{ kind: "deadline", column: 2, up: 0.53 }]
+    : [];
 }
