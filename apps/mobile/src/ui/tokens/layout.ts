@@ -94,6 +94,14 @@ export function headTop(insetTop: number, regular: boolean): number {
 }
 
 /**
+ * How far below its scroll view's top edge a page brings a row it scrolls to: clear of the status bar's band, which ends where a
+ * page's head begins. Under a `pinned` head the scroll view begins below the band already.
+ */
+export function rowTop(insetTop: number, regular: boolean, pinned = false): number {
+  return pinned ? SPACE.l : headTop(insetTop, regular) + SPACE.s;
+}
+
+/**
  * How far the status bar's band reaches while a sheet is up (`StatusBand`); 0 where it stays as it is. A phone's full-height
  * sheet has its edge at the safe area's top, and a page's head begins above it: the head showed sliced in half over the sheet
  * (11.11.), so the band then covers the head's line too (Heute's greeting is the tallest, 36 pt). An iPad's sheets stand in the

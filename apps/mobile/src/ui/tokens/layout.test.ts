@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { headTop, layoutFor, paneLayout } from "./layout";
+import { headTop, layoutFor, paneLayout, rowTop } from "./layout";
 import { SPACE } from "./theme";
 
 describe("headTop", () => {
@@ -14,6 +14,24 @@ describe("headTop", () => {
 
   it("starts an iPad's head a little under its safe area", () => {
     expect(headTop(24, true)).toBe(24 + SPACE.s);
+  });
+});
+
+describe("rowTop", () => {
+  it("brings a row below the status bar's band, not under the clock", () => {
+    for (const [inset, regular] of [
+      [59, false],
+      [47, false],
+      [24, true],
+      [32, true],
+    ] as const)
+      expect(rowTop(inset, regular)).toBeGreaterThan(headTop(inset, regular));
+  });
+
+  it("leaves a page without a status bar, and one under a pinned head, as they were", () => {
+    expect(rowTop(0, false)).toBe(SPACE.l);
+    expect(rowTop(0, true)).toBe(SPACE.l);
+    expect(rowTop(59, false, true)).toBe(SPACE.l);
   });
 });
 

@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef } from "react";
 import type { HostInstance, ScrollViewInstance } from "react-native";
-import { SPACE } from "../../ui/tokens";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { rowTop, useLayout } from "../../ui";
 
 /**
  * A link to the former page Anmeldungen (`RUNNING_WINDOWS`) opens Termine with the open registrations at the top of the screen:
@@ -9,6 +10,8 @@ import { SPACE } from "../../ui/tokens";
  */
 export function useWindowFocus() {
   const { ab } = useLocalSearchParams<{ ab?: string }>();
+  const { top: insetTop } = useSafeAreaInsets();
+  const top = rowTop(insetTop, useLayout().regular);
   const scroll = useRef<ScrollViewInstance | null>(null);
   const group = useRef<HostInstance | null>(null);
   const waiting = useRef(ab === "laeuft");
@@ -17,7 +20,7 @@ export function useWindowFocus() {
     if (!waiting.current || !group.current || !content) return;
     waiting.current = false;
     group.current.measureLayout(content, (_x, y) =>
-      scroll.current?.scrollTo({ y: Math.max(0, y - SPACE.l), animated: true }),
+      scroll.current?.scrollTo({ y: Math.max(0, y - top), animated: true }),
     );
   };
   // A link while the page is open: the group is laid out already.

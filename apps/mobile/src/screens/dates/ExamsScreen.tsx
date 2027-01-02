@@ -70,9 +70,9 @@ export function ExamsScreen() {
   const refresh = useRefresh();
   const model = useMemo(() => examsModel(study, today), [study, today]);
   const { overview, season, procedures } = model;
-  const focus = useExamFocus();
   // Opened from Heute at an exam far down the page: the head with the way back stays in sight.
   const over = useOpenedOver();
+  const focus = useExamFocus(over);
   // A pin or a checklist row opens its exam's row; an exam the page doesn't list as a row keeps its page.
   const openExam = (id: string) => (listsExam(model, id) ? focus.show(id) : router.push(eventHref(id)));
   const checklist = useMemo(
