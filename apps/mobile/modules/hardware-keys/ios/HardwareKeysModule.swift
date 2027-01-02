@@ -60,7 +60,8 @@ public final class HardwareKeysModule: Module {
     let again = input == last.input && now - last.at < 0.15
     last = (input, now)
     let field = Self.window()?.focusedField
-    let onTop = Self.presented
+    // Ctrl + Enter also opens iPadOS's menu for the text, right before this: that one is no dialog in the way of sending.
+    let onTop = input == Self.inputs["Enter"] && Self.presented?.contains("Menu") == true ? nil : Self.presented
     sendEvent("onKey", [
       "key": Self.inputs.first { $0.value == input }?.key ?? input,
       "ctrlKey": !command.modifierFlags.isDisjoint(with: [.control, .command]),
