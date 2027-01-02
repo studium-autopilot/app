@@ -73,26 +73,18 @@ it("hands out nothing from outside the student's folder", async () => {
   expect(show).not.toHaveBeenCalled();
 });
 
-it("ends the share before only once the new window is there, which Windows otherwise never opens", async () => {
-  const programs = [0, 1, 2].map(() =>
-    Object.assign(new EventEmitter(), { stdin: new PassThrough(), stdout: new PassThrough(), kill: vi.fn() }),
-  );
-  for (const program of programs) vi.mocked(spawn).mockReturnValueOnce(program as never);
-  const [first, second, third] = programs as [(typeof programs)[0], (typeof programs)[0], (typeof programs)[0]];
-  const show = shareWindow(() => ({ getNativeWindowHandle: () => Buffer.alloc(8) }) as never);
-  const share = () => show?.({ title: "x", files: [] });
-
-  const one = share();
-  first.stdout.write("open");
-  await one;
-  const two = share();
-  expect(first.kill).not.toHaveBeenCalled();
-  second.stdout.write("open");
-  await two;
-  expect(first.kill).toHaveBeenCalledOnce();
-
-  const failing = share();
-  third.emit("exit", 1);
-  await expect(failing).rejects.toThrow("no share window");
-  expect(second.kill).not.toHaveBeenCalled();
+it("is done once the window is open, however long the student takes, and fails when none opened", async () => {
+  const program = () => Object.assign(new EventEmitter(), { stdin: new PassThrough(), stdout: new PassThrough() });
+  const [opens, fails] = [program(), program()];
+  vi.mocked(spawn)
+    .mockReturnValueOnce(opens as never)
+    .mockReturnValueOnce(fails as never);
+  const show = shareWindow(() => ({ getNativeWindowHandle: () => Buffer.alloc(8, 1) }) as never);
+  const opened = show?.({ title: "x", files: ["a.pdf"] });
+  opens.stdout.write("open");
+  await opened;
+  expect(JSON.parse(String(opens.stdin.read()))).toEqual({ title: "x", files: ["a.pdf"], window: "72340172838076673" });
+  const failed = show?.({ title: "x", files: [] });
+  fails.emit("exit", 1);
+  await expect(failed).rejects.toThrow("no share window");
 });

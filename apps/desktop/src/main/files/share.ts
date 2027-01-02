@@ -1,5 +1,5 @@
 /** "Teilen": Windows' own share window with the chosen files, as the phones' share sheet (`src/reminders/Share.cs`). */
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -30,20 +30,15 @@ async function withinReach(file: string, copies: string): Promise<string> {
 
 /**
  * The share window over `window`. The program that opens it says so and lives on for the one the student picks, which takes the files
- * from it. The next share ends it, but only once its own window is there: Windows opens none after the one before lost its program.
+ * from it. Windows ends it when the window closes or the next share opens.
  */
 export function shareWindow(window: () => BrowserWindow): Sharer["show"] {
   const program = WINDOWS_HELPER;
   if (!program) return null;
-  let last: ChildProcess | null = null;
   return (what) =>
     new Promise<void>((resolve, reject) => {
       const child = spawn(program, ["share"], { stdio: ["pipe", "pipe", "ignore"] });
-      child.stdout.once("data", () => {
-        last?.kill();
-        last = child;
-        resolve();
-      });
+      child.stdout.once("data", () => resolve());
       child.once("error", reject);
       child.once("exit", () => reject(new Error("no share window")));
       // A program that ended early closes the pipe; its end is reported above.
