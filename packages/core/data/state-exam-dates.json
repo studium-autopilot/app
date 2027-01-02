@@ -1,0 +1,685 @@
+{
+  "checkedOn": "2027-01-01",
+  "programmes": {
+    "stex-humanmedizin-po2016": [
+      {
+        "module": "HM-M1",
+        "application": {
+          "title": "Antrag auf Zulassung: M1",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt eingegangen sein (§ 10 Abs. 3 ÄApprO). Über „Medizin Online“ reicht es, ihn online abzuschicken; Ausdruck und Unterlagen gehen danach per Post hin. Einen Nachteilsausgleich in der Staatsprüfung gibt es nur, wenn du ihn spätestens mit diesem Antrag beantragst.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/seiten/medizin-online/"
+        },
+        "sittings": [
+          {
+            "semester": "WS 2026/27",
+            "events": [
+              {
+                "id": "m1-2027-nachweise-1",
+                "title": "M1: letzter Tag für fehlende Nachweise",
+                "category": "deadline",
+                "start": "2027-02-11",
+                "info": "Bis zu diesem Tag nimmt das Landesprüfungsamt für Prüflinge aus Tübingen noch Nachweise an, die beim Antrag gefehlt haben.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m1-2027-03-16",
+                "title": "M1 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2027-03-16",
+                "startMinute": 540,
+                "endMinute": 780,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m1-2027-03-17",
+                "title": "M1 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2027-03-17",
+                "startMinute": 540,
+                "endMinute": 780,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m1-2027-muendlich-1",
+                "title": "M1 mündlich-praktisch (Zeitraum)",
+                "category": "exam",
+                "start": "2027-03-22",
+                "end": "2027-04-07",
+                "info": "Deinen eigenen Tag nennt dir die Ladung des Landesprüfungsamts.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2027",
+            "events": [
+              {
+                "id": "m1-2027-nachweise-2",
+                "title": "M1: letzter Tag für fehlende Nachweise",
+                "category": "deadline",
+                "start": "2027-07-29",
+                "info": "Bis zu diesem Tag nimmt das Landesprüfungsamt für Prüflinge aus Tübingen noch Nachweise an, die beim Antrag gefehlt haben.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m1-2027-08-24",
+                "title": "M1 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2027-08-24",
+                "startMinute": 540,
+                "endMinute": 780,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m1-2027-08-25",
+                "title": "M1 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2027-08-25",
+                "startMinute": 540,
+                "endMinute": 780,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m1-2027-muendlich-2",
+                "title": "M1 mündlich-praktisch (Zeitraum)",
+                "category": "exam",
+                "start": "2027-09-06",
+                "end": "2027-09-16",
+                "info": "Deinen eigenen Tag nennt dir die Ladung des Landesprüfungsamts.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          },
+          {
+            "semester": "WS 2027/28",
+            "events": [
+              {
+                "id": "m1-2028-03-14",
+                "title": "M1 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2028-03-14",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              },
+              {
+                "id": "m1-2028-03-15",
+                "title": "M1 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2028-03-15",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2028",
+            "events": [
+              {
+                "id": "m1-2028-08-22",
+                "title": "M1 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2028-08-22",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              },
+              {
+                "id": "m1-2028-08-23",
+                "title": "M1 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2028-08-23",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "HM-M2",
+        "application": {
+          "title": "Antrag auf Zulassung: M2",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt eingegangen sein (§ 10 Abs. 3 ÄApprO). Über „Medizin Online“ reicht es, ihn online abzuschicken; Ausdruck und Unterlagen gehen danach per Post hin. Einen Nachteilsausgleich in der Staatsprüfung gibt es nur, wenn du ihn spätestens mit diesem Antrag beantragst.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/seiten/medizin-online/"
+        },
+        "sittings": [
+          {
+            "semester": "WS 2026/27",
+            "events": [
+              {
+                "id": "m2-2027-nachweise-1",
+                "title": "M2: letzter Tag für fehlende Nachweise",
+                "category": "deadline",
+                "start": "2027-02-18",
+                "info": "Bis zu diesem Tag nimmt das Landesprüfungsamt für Prüflinge aus Tübingen noch Nachweise an, die beim Antrag gefehlt haben.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m2-2027-04-13",
+                "title": "M2 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2027-04-13",
+                "startMinute": 540,
+                "endMinute": 840,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m2-2027-04-14",
+                "title": "M2 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2027-04-14",
+                "startMinute": 540,
+                "endMinute": 840,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m2-2027-04-15",
+                "title": "M2 schriftlich, 3. Tag",
+                "category": "exam",
+                "start": "2027-04-15",
+                "startMinute": 540,
+                "endMinute": 840,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2027",
+            "events": [
+              {
+                "id": "m2-2027-nachweise-2",
+                "title": "M2: letzter Tag für fehlende Nachweise",
+                "category": "deadline",
+                "start": "2027-07-29",
+                "info": "Bis zu diesem Tag nimmt das Landesprüfungsamt für Prüflinge aus Tübingen noch Nachweise an, die beim Antrag gefehlt haben.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m2-2027-10-12",
+                "title": "M2 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2027-10-12",
+                "startMinute": 540,
+                "endMinute": 840,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m2-2027-10-13",
+                "title": "M2 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2027-10-13",
+                "startMinute": 540,
+                "endMinute": 840,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "m2-2027-10-14",
+                "title": "M2 schriftlich, 3. Tag",
+                "category": "exam",
+                "start": "2027-10-14",
+                "startMinute": 540,
+                "endMinute": 840,
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          },
+          {
+            "semester": "WS 2027/28",
+            "events": [
+              {
+                "id": "m2-2028-04-04",
+                "title": "M2 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2028-04-04",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              },
+              {
+                "id": "m2-2028-04-05",
+                "title": "M2 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2028-04-05",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              },
+              {
+                "id": "m2-2028-04-06",
+                "title": "M2 schriftlich, 3. Tag",
+                "category": "exam",
+                "start": "2028-04-06",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2028",
+            "events": [
+              {
+                "id": "m2-2028-10-17",
+                "title": "M2 schriftlich, 1. Tag",
+                "category": "exam",
+                "start": "2028-10-17",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              },
+              {
+                "id": "m2-2028-10-18",
+                "title": "M2 schriftlich, 2. Tag",
+                "category": "exam",
+                "start": "2028-10-18",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              },
+              {
+                "id": "m2-2028-10-19",
+                "title": "M2 schriftlich, 3. Tag",
+                "category": "exam",
+                "start": "2028-10-19",
+                "url": "https://www.impp.de/pruefungen/medizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "HM-PJ",
+        "sittings": [
+          {
+            "semester": "SS 2026",
+            "events": [
+              {
+                "id": "pj-2026-05-18",
+                "title": "PJ: 1. Tertial beginnt",
+                "category": "semester",
+                "start": "2026-05-18",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2026-09-07",
+                "title": "PJ: 2. Tertial beginnt",
+                "category": "semester",
+                "start": "2026-09-07",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2026-12-28",
+                "title": "PJ: 3. Tertial beginnt",
+                "category": "semester",
+                "start": "2026-12-28",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-ende-2027-04-18",
+                "title": "PJ: letzter Tag",
+                "category": "semester",
+                "start": "2027-04-18",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              }
+            ]
+          },
+          {
+            "semester": "WS 2026/27",
+            "events": [
+              {
+                "id": "pj-2026-11-16",
+                "title": "PJ: 1. Tertial beginnt",
+                "category": "semester",
+                "start": "2026-11-16",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2027-03-08",
+                "title": "PJ: 2. Tertial beginnt",
+                "category": "semester",
+                "start": "2027-03-08",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2027-06-28",
+                "title": "PJ: 3. Tertial beginnt",
+                "category": "semester",
+                "start": "2027-06-28",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-ende-2027-10-17",
+                "title": "PJ: letzter Tag",
+                "category": "semester",
+                "start": "2027-10-17",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2027",
+            "events": [
+              {
+                "id": "pj-2027-registrierung",
+                "title": "PJ: Registrierung im PJ-Portal",
+                "category": "deadline",
+                "start": "2026-10-20",
+                "end": "2026-11-06",
+                "info": "Änderungen sind möglich; maßgeblich ist das PJ-Portal.",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "PJ-Seite der Medizinischen Fakultät"
+              },
+              {
+                "id": "pj-2027-lokal",
+                "title": "PJ: lokale Buchungsphase im PJ-Portal",
+                "category": "deadline",
+                "start": "2026-12-08",
+                "end": "2027-01-11",
+                "info": "Änderungen sind möglich; maßgeblich ist das PJ-Portal.",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "PJ-Seite der Medizinischen Fakultät"
+              },
+              {
+                "id": "pj-2027-nachruecken",
+                "title": "PJ: Nachrückphase beginnt",
+                "category": "semester",
+                "start": "2027-01-25",
+                "info": "Änderungen sind möglich; maßgeblich ist das PJ-Portal.",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "PJ-Seite der Medizinischen Fakultät"
+              },
+              {
+                "id": "pj-2027-national",
+                "title": "PJ: nationale Buchungsphase beginnt",
+                "category": "semester",
+                "start": "2027-02-15",
+                "info": "Änderungen sind möglich; maßgeblich ist das PJ-Portal.",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "PJ-Seite der Medizinischen Fakultät"
+              },
+              {
+                "id": "pj-2027-05-17",
+                "title": "PJ: 1. Tertial beginnt",
+                "category": "semester",
+                "start": "2027-05-17",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2027-09-06",
+                "title": "PJ: 2. Tertial beginnt",
+                "category": "semester",
+                "start": "2027-09-06",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2027-12-27",
+                "title": "PJ: 3. Tertial beginnt",
+                "category": "semester",
+                "start": "2027-12-27",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-ende-2028-04-16",
+                "title": "PJ: letzter Tag",
+                "category": "semester",
+                "start": "2028-04-16",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              }
+            ]
+          },
+          {
+            "semester": "WS 2027/28",
+            "events": [
+              {
+                "id": "pj-2027-11-15",
+                "title": "PJ: 1. Tertial beginnt",
+                "category": "semester",
+                "start": "2027-11-15",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2028-03-06",
+                "title": "PJ: 2. Tertial beginnt",
+                "category": "semester",
+                "start": "2028-03-06",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2028-06-26",
+                "title": "PJ: 3. Tertial beginnt",
+                "category": "semester",
+                "start": "2028-06-26",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-ende-2028-10-15",
+                "title": "PJ: letzter Tag",
+                "category": "semester",
+                "start": "2028-10-15",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2028",
+            "events": [
+              {
+                "id": "pj-2028-05-22",
+                "title": "PJ: 1. Tertial beginnt",
+                "category": "semester",
+                "start": "2028-05-22",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2028-09-11",
+                "title": "PJ: 2. Tertial beginnt",
+                "category": "semester",
+                "start": "2028-09-11",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2029-01-01",
+                "title": "PJ: 3. Tertial beginnt",
+                "category": "semester",
+                "start": "2029-01-01",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-ende-2029-04-22",
+                "title": "PJ: letzter Tag",
+                "category": "semester",
+                "start": "2029-04-22",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              }
+            ]
+          },
+          {
+            "semester": "WS 2028/29",
+            "events": [
+              {
+                "id": "pj-2028-11-20",
+                "title": "PJ: 1. Tertial beginnt",
+                "category": "semester",
+                "start": "2028-11-20",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2029-03-12",
+                "title": "PJ: 2. Tertial beginnt",
+                "category": "semester",
+                "start": "2029-03-12",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-2029-07-02",
+                "title": "PJ: 3. Tertial beginnt",
+                "category": "semester",
+                "start": "2029-07-02",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              },
+              {
+                "id": "pj-ende-2029-10-21",
+                "title": "PJ: letzter Tag",
+                "category": "semester",
+                "start": "2029-10-21",
+                "url": "https://www.medizin.uni-tuebingen.de/de/medizinische-fakultaet/studium-und-lehre/studiengaenge/humanmedizin/pj",
+                "source": "Terminübersicht zum Praktischen Jahr auf der PJ-Seite der Medizinischen Fakultät (Angaben ohne Gewähr)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "HM-M3",
+        "application": {
+          "title": "Antrag auf Zulassung: M3",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt eingegangen sein (§ 10 Abs. 3 ÄApprO). Über „Medizin Online“ reicht es, ihn online abzuschicken; Ausdruck und Unterlagen gehen danach per Post hin. Einen Nachteilsausgleich in der Staatsprüfung gibt es nur, wenn du ihn spätestens mit diesem Antrag beantragst.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/seiten/medizin-online/"
+        },
+        "sittings": []
+      }
+    ],
+    "stex-zahnmedizin-po2022": [
+      {
+        "module": "ZM-Z1",
+        "application": {
+          "title": "Antrag auf Zulassung: Z1",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt eingegangen sein (§ 19 Abs. 3 ZApprO). Über „Medizin Online“ reicht es, ihn online abzuschicken; Ausdruck und Unterlagen gehen danach per Post hin. Einen Nachteilsausgleich in der Staatsprüfung gibt es nur, wenn du ihn spätestens mit diesem Antrag beantragst.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/seiten/medizin-online/"
+        },
+        "sittings": []
+      },
+      {
+        "module": "ZM-Z2",
+        "application": {
+          "title": "Antrag auf Zulassung: Z2",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt eingegangen sein (§ 19 Abs. 3 ZApprO). Über „Medizin Online“ reicht es, ihn online abzuschicken; Ausdruck und Unterlagen gehen danach per Post hin. Einen Nachteilsausgleich in der Staatsprüfung gibt es nur, wenn du ihn spätestens mit diesem Antrag beantragst.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/seiten/medizin-online/"
+        },
+        "sittings": [
+          {
+            "semester": "WS 2026/27",
+            "events": [
+              {
+                "id": "z2-2027-1",
+                "title": "Z2 mündlich-praktisch (Zeitraum, vorläufig)",
+                "category": "exam",
+                "start": "2027-02-22",
+                "end": "2027-03-25",
+                "info": "Das Landesprüfungsamt nennt den Zeitraum unter Vorbehalt. Deinen eigenen Tag nennt dir die Ladung.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/zahnmedizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "ZM-Z3",
+        "application": {
+          "title": "Antrag auf Zulassung: Z3",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt eingegangen sein (§ 19 Abs. 3 ZApprO). Über „Medizin Online“ reicht es, ihn online abzuschicken; Ausdruck und Unterlagen gehen danach per Post hin. Einen Nachteilsausgleich in der Staatsprüfung gibt es nur, wenn du ihn spätestens mit diesem Antrag beantragst.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-medizin/seiten/medizin-online/"
+        },
+        "sittings": [
+          {
+            "semester": "WS 2026/27",
+            "events": [
+              {
+                "id": "z3-2027-1",
+                "title": "Z3 mündlich-praktisch (Zeitraum, vorläufig)",
+                "category": "exam",
+                "start": "2027-02-22",
+                "end": "2027-04-30",
+                "info": "Das Landesprüfungsamt nennt den Zeitraum unter Vorbehalt. Deinen eigenen Tag nennt dir die Ladung.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/zahnmedizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              },
+              {
+                "id": "z3-2027-06-15",
+                "title": "Z3 schriftlich",
+                "category": "exam",
+                "start": "2027-06-15",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/zahnmedizin/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2027",
+            "events": [
+              {
+                "id": "z3-2027-11-09",
+                "title": "Z3 schriftlich",
+                "category": "exam",
+                "start": "2027-11-09",
+                "url": "https://www.impp.de/pr%C3%BCfungen/zahnmedizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          },
+          {
+            "semester": "WS 2027/28",
+            "events": [
+              {
+                "id": "z3-2028-06-13",
+                "title": "Z3 schriftlich",
+                "category": "exam",
+                "start": "2028-06-13",
+                "url": "https://www.impp.de/pr%C3%BCfungen/zahnmedizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2028",
+            "events": [
+              {
+                "id": "z3-2028-11-14",
+                "title": "Z3 schriftlich",
+                "category": "exam",
+                "start": "2028-11-14",
+                "url": "https://www.impp.de/pr%C3%BCfungen/zahnmedizin/pr%C3%BCfungstermine",
+                "source": "Institut für medizinische und pharmazeutische Prüfungsfragen (IMPP)"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

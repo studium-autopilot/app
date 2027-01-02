@@ -60,6 +60,12 @@ function takesModuleIn(data: ReminderData, code: ModuleCode, semester: SemesterN
   return placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester;
 }
 
+/** A state exam's dates were picked for the student (`StudyEvent.semester`); passed, they remind of nothing. */
+function passed(data: ReminderData, code: ModuleCode): boolean {
+  const state = stateOf(data.modules, code);
+  return state !== undefined && isDone(state.status);
+}
+
 /**
  * A mandatory deadline or window that concerns the student now: a central one of a module only while they take that module in
  * the date's semester (an enrollment's in the semester it enrolls for). Own entries, ILIAS's (the student is in the course) and
@@ -68,6 +74,7 @@ function takesModuleIn(data: ReminderData, code: ModuleCode, semester: SemesterN
 export function remindsStudent(event: StudyEvent, data: ReminderData, today: IsoDate): boolean {
   if (!isMandatory(event)) return false;
   if (event.source !== "central" || event.course !== undefined || event.moduleCode === undefined) return true;
+  if (event.semester !== undefined) return !passed(data, event.moduleCode);
   return takesModuleIn(data, event.moduleCode, event.enrollsIn?.semester ?? semesterOfDate(event.start), today);
 }
 
@@ -75,5 +82,6 @@ export function remindsStudent(event: StudyEvent, data: ReminderData, today: Iso
 export function writesExam(exam: Exam, data: ReminderData, today: IsoDate): boolean {
   if (!isMandatory(exam.event)) return false;
   if (exam.event.source === "own" || exam.moduleCode === undefined) return true;
+  if (exam.event.semester !== undefined) return !passed(data, exam.moduleCode);
   return takesModuleIn(data, exam.moduleCode, examSemester(exam, data.calendar), today);
 }

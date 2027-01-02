@@ -42,6 +42,7 @@ import { ROMANISTIK_RULES } from "./romanistik";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
+import { STAATSEXAMEN_MEDIZIN_RULES } from "./staatsexamenMedizin";
 import { STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES } from "./staatsexamenRechtswissenschaft";
 import { UFG_RULES } from "./ufg";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
@@ -83,6 +84,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...GESCHICHTE_RULES,
   ...JURA_RULES,
   ...STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES,
+  ...STAATSEXAMEN_MEDIZIN_RULES,
   ...KUNSTGESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
