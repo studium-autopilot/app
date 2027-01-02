@@ -7,7 +7,7 @@ import { SPACE } from "../tokens/theme";
 /** Every space inside `SemesterColumns` (between columns, cells, and a cell's parts). */
 export const COLUMN_GAP = SPACE.xs;
 
-export { boxContent } from "./boxContent";
+export { type BoxContent, boxContent } from "./boxContent";
 export { MIN_PIECE, boxLines, linesFit, nameForms, nameHead, roomForm, roomForms, type RoomStyle } from "./boxLines";
 export type { CellLook } from "./CellLegend";
 export type { PinText } from "./ExamDayStrip";

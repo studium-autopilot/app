@@ -13,7 +13,7 @@ function drawWords(canvas: SkCanvas, row: NameRow, paints: WorldPaints, alpha: n
   "worklet";
   for (const line of row.lines) {
     // The way out under the last programme is said more quietly than they are.
-    const says = row.kind === "name" && (line.font === "name" || line.font === "small" || line.font === "fine");
+    const says = row.kind === "name" && (line.font === "large" || line.font === "small" || line.font === "fine");
     const paint = says ? paints.number : paints.faint;
     const used = blue ? paints.onToday : paint;
     used.setAlphaf(alpha);
