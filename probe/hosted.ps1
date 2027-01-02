@@ -16,6 +16,6 @@ while ((Get-Date) -lt $end -and -not ((Get-Content $log -ErrorAction SilentlyCon
 Start-Sleep 2; Shot 'A-shown'
 foreach ($try in 1..3) {
   if (-not (IsOpen)) { Centre }; "try $try, notification centre open: $(IsOpen)"; Shot "B-before-click-$try"; Click 790 275; Start-Sleep 10; Shot "C-clicked-$try"
-  if ((Get-Content C:\ProgramData\sa-probe\app.log) -match 'activated') { break } }
+  if ((Get-Content C:\ProgramData\sa-probe\app.log) -match 'activated \{') { break } }
 Copy-Item C:\ProgramData\sa-probe\*.log $Out; Get-ChildItem $Out\*.log | % { "--- $($_.Name)"; Get-Content $_ }
 "--- notification settings"; Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -ErrorAction SilentlyContinue | Out-String

@@ -12,6 +12,8 @@ const helper = (...args) => {
 app.setToastActivatorCLSID("{1F0C6A52-9D0E-4C0B-8A53-7C1B5D2E9A41}");
 log(`started ${JSON.stringify(process.argv.slice(1))} store=${process.windowsStore === true}`);
 app.whenReady().then(() => {
+  // Electron answers a click of Windows only once its notifications were asked for something; a start by a click does nothing else with them.
+  log(`supported ${Notification.isSupported()}`);
   Notification.handleActivation((details) => { log(`activated ${JSON.stringify(details)}`); window?.loadURL(`data:text/html,<h1>Opened ${encodeURIComponent(details.arguments)}</h1>`); });
   let window;
   if (process.argv.includes("--refresh")) {
