@@ -3,7 +3,7 @@ import { box, n } from "./pen";
 
 /** What moves about its point (`Layers` says how); `mirrored`, the other way round. */
 export interface Move {
-  kind: "rope" | "arm" | "flag" | "birds" | "pen" | "steam" | "breath";
+  kind: "rope" | "arm" | "flag" | "birds";
   x: number;
   y: number;
   mirrored?: boolean;
