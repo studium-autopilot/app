@@ -33,7 +33,8 @@ export function agentDate(event: StudyEvent, kind: AgentDateKind, done: boolean)
     ...(event.endMinute !== undefined ? { end: event.endMinute } : {}),
     ...(event.place ? { place: event.place } : {}),
     ...(event.moduleCode !== undefined ? { module: event.moduleCode } : {}),
-    source: event.source,
+    // The connector refuses a snapshot with a source it doesn't know; the registration is the student's, and its link is Alma's.
+    source: event.source === "alma" ? "own" : event.source,
     estimated: event.estimated,
     ...(event.unofficial ? { unofficial: true as const } : {}),
     ...(isPeerFeedback(event) ? { peerFeedback: true as const } : {}),
