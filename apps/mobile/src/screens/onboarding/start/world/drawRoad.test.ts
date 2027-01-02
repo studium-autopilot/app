@@ -66,7 +66,7 @@ describe("a frame of the road", () => {
     const measure = (text: string) => text.length * 12;
     const list = layNames(
       ["Biologie", "Chemie", "Physik"].map((name) => ({ key: name, kind: "name", name, degree: "B.Sc.", meta: null })),
-      { name: measure, small: measure, fine: measure, degree: measure, meta: measure },
+      { large: measure, small: measure, fine: measure, degree: measure, meta: measure },
       1,
       null,
     );

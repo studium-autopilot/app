@@ -37,7 +37,7 @@ function measureHere(): Measure {
     return pen.measureText(text).width;
   };
   return {
-    ...{ name: wide("name"), small: wide("small"), fine: wide("fine") },
+    ...{ large: wide("large"), small: wide("small"), fine: wide("fine") },
     ...{ degree: wide("degree"), meta: wide("meta") },
   };
 }

@@ -114,7 +114,7 @@ export function worldPaints(api: typeof SkiaApi, ink: WorldInk, fonts: WorldFont
     wordFont: fonts("display", 58),
     dayFont: fonts("bold", 19),
     row: {
-      ...{ name: row("name"), small: row("small"), fine: row("fine") },
+      ...{ large: row("large"), small: row("small"), fine: row("fine") },
       ...{ degree: row("degree"), meta: row("meta"), label: row("label") },
     },
   };

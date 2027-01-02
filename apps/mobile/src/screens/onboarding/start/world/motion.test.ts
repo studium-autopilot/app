@@ -45,7 +45,7 @@ const scene = { today: 2, lane: 0, words: 300 };
 const one = () => 1;
 const list = layNames(
   ["Biologie", "Chemie", "Physik"].map((name) => ({ key: name, kind: "name", name, degree: null, meta: null })),
-  { name: one, small: one, fine: one, degree: one, meta: one },
+  { large: one, small: one, fine: one, degree: one, meta: one },
   1,
   null,
 );

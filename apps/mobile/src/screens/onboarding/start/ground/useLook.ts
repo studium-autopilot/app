@@ -40,7 +40,7 @@ export function useLook() {
       return font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, one) => sum + one, 0);
     };
     const measure: Measure = {
-      ...{ name: wide("name"), small: wide("small"), fine: wide("fine") },
+      ...{ large: wide("large"), small: wide("small"), fine: wide("fine") },
       ...{ degree: wide("degree"), meta: wide("meta") },
     };
     return {

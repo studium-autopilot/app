@@ -36,7 +36,7 @@ it("draws what the page sends exactly as the phones draw it", () => {
   const now = road({ flags, sample: "said", timetable: null });
   const how = { from: before, when: { kind: "answer" } as const, lettered: Number.POSITIVE_INFINITY };
   const wide = (text: string) => text.length * 12;
-  const measure = { name: wide, small: wide, fine: wide, degree: wide, meta: wide };
+  const measure = { large: wide, small: wide, fine: wide, degree: wide, meta: wide };
   const list: NameList = layNames(
     [{ key: "a", kind: "name", name: "Beispielkunde", degree: "B.Sc.", meta: null }],
     ...([measure, 3, null] as const),
