@@ -1,5 +1,4 @@
 import { parseIsoDate, type IsoDate } from "@studium-autopilot/core";
-import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,7 +23,8 @@ import { hiddenCount } from "./calendarDates";
 import { CALENDAR_BUTTON_INSET, CalendarHeaderIcon } from "./CalendarHeaderIcon";
 import { dayLabel } from "./calendarModel";
 import { DatesSwitch } from "./DatesSwitch";
-import { DayList } from "./DayList";
+import { DayPanel } from "./DayPanel";
+import { newDateOn } from "./openItem";
 import { TopicSheet } from "./TopicSheet";
 import { useCalendar } from "./useCalendar";
 import { useWindowFocus } from "./useWindowFocus";
@@ -38,7 +38,7 @@ const DAY_ROOM = 276;
 const LEAST_MONTH = 480;
 /**
  * Termine: the month across the full width (titles on an iPad, module codes on a phone; the exam periods and the time without
- * lectures as the ground of their days), the selected day under it with its lectures, then the agenda: every window open today by
+ * lectures as the ground of their days), the selected day under it on its time axis, then the agenda: every window open today by
  * its closing day ("Läuft": the registrations, whose own page this replaces), what comes week by week, and the semester's past,
  * folded. Over it all the switch "Pflicht | Alles" and the topics (`DatesSwitch`).
  */
@@ -58,7 +58,7 @@ export function CalendarScreen() {
   const refresh = useRefresh();
   const [view, setView] = useState<DatesView>(stored);
   const calendar = useCalendar(view);
-  const { today, events, entries, phases, lecturesOn } = calendar;
+  const { today, events, entries, phases, itemsOn } = calendar;
   const start = parseIsoDate(today) ?? { year: 2026, month: 1, day: 1 };
   const [month, setMonth] = useState({ year: start.year, month: start.month });
   const [selected, setSelected] = useState<IsoDate>(today);
@@ -70,6 +70,10 @@ export function CalendarScreen() {
     });
   // Obsidian's head had "Heute"; it shows where the month or the day isn't today's.
   const away = month.year !== start.year || month.month !== start.month || selected !== today;
+  const show = (next: DatesView) => {
+    setView(next);
+    void actions.settings.setDatesView(next);
+  };
   const toToday = () => {
     setMonth({ year: start.year, month: start.month });
     setSelected(today);
@@ -115,7 +119,14 @@ export function CalendarScreen() {
             selected={selected}
             entries={entries}
             onSelect={setSelected}
-            dayLabel={(day) => dayLabel(events, day, phases.phaseOn(day), lecturesOn(day).length)}
+            dayLabel={(day) =>
+              dayLabel(
+                events,
+                day,
+                phases.phaseOn(day),
+                itemsOn(day).timed.filter((item) => item.kind === "lecture").length,
+              )
+            }
             phaseOn={phases.phaseOn}
             width={width}
             {...(canvas !== null ? { height: canvas } : {})}
@@ -133,23 +144,20 @@ export function CalendarScreen() {
         onScrollBeginDrag={rest.freeze}
         head={{
           title: "Termine",
-          actions: [{ icon: "plus", label: "Neuer Termin", onPress: () => router.push("/termin-neu") }],
+          actions: [{ icon: "plus", label: "Neuer Termin", onPress: () => newDateOn(selected) }],
         }}
       >
         <View style={[{ gap }, hold.style]} onLayout={hold.onLayout}>
           <VpnNotice />
           <DatesSwitch
             view={view}
-            onChange={(next) => {
-              setView(next);
-              void actions.settings.setDatesView(next);
-            }}
+            onChange={show}
             hidden={hiddenCount(calendar.all, calendar.semesterStart)}
             topicsOff={interests.hiddenTopics.size}
             onTopics={() => setFilterOpen(true)}
           />
           <View onLayout={rest.measure}>{monthCard}</View>
-          <DayList day={selected} calendar={calendar} />
+          <DayPanel day={selected} calendar={calendar} onShowAll={() => show("all")} />
           <Agenda calendar={calendar} selected={selected} panel windowPlace={focus.place} />
         </View>
       </Screen>

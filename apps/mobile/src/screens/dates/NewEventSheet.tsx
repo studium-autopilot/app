@@ -16,25 +16,29 @@ import {
   useToast,
 } from "../../ui";
 import { useNow } from "../model/useNow";
-import { DEFAULT_LENGTH, DEFAULT_START, draftOf, editedInput, inputOf, isRanged, NO_MODULE } from "./eventDraft";
+import { DEFAULT_START, defaultEnd, draftOf, editedInput, inputOf, isRanged, newDraft, NO_MODULE } from "./eventDraft";
+import { dateParam, startParam } from "./sessionRoute";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
 type Category = OwnEventInput["category"];
 
 /**
- * Neuer Termin (and editing an own one with `?id=`): title, kind, module, day, optional time (one time for a deadline, from/to
- * otherwise), place, note. "Abbrechen" and "Hinzufügen" sit in the bar, so the save action is always visible.
+ * Neuer Termin (and editing an own one with `?id=`; `?datum=&um=` the day and free time it was started from): title, kind,
+ * module, day, optional time (one time for a deadline, from/to otherwise), place, note. "Abbrechen" and "Hinzufügen" sit in the
+ * bar, so the save action is always visible.
  */
 export function NewEventSheet() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, datum, um } = useLocalSearchParams<{ id?: string; datum?: string; um?: string }>();
   const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();
   const existing = id ? study.events.find((e) => e.id === id && e.source === "own") : undefined;
   const noteOf = existing ? eventStateOf(study.eventStates, existing.id)?.note : undefined;
-  const [opened] = useState(() => draftOf(existing, noteOf, today));
+  const [opened] = useState(() =>
+    existing ? draftOf(existing, noteOf, today) : newDraft(dateParam(datum) ?? today, startParam(um)),
+  );
   const [title, setTitle] = useState(opened.title);
   const [category, setCategory] = useState<Category>(opened.category);
   const [moduleCode, setModuleCode] = useState<string>(opened.moduleCode);
@@ -51,7 +55,7 @@ export function NewEventSheet() {
   const ready = title.trim().length > 0 && !timeProblem;
   const setTimed = (on: boolean) => {
     setFrom(on ? DEFAULT_START : null);
-    setTo(on ? DEFAULT_START + DEFAULT_LENGTH : null);
+    setTo(on ? defaultEnd(DEFAULT_START) : null);
   };
 
   const { busy, run, alive } = useAsyncAction();
@@ -109,9 +113,7 @@ export function NewEventSheet() {
         <DateRow label="Datum" value={date} onChange={setDate} />
         <SwitchRow title="Uhrzeit" value={timed} onChange={setTimed} />
         {timed ? <TimeRow label={ranged ? "Von" : "Um"} minute={from} onChange={setFrom} /> : null}
-        {ranged ? (
-          <TimeRow label="Bis" minute={to ?? (from ?? DEFAULT_START) + DEFAULT_LENGTH} onChange={setTo} />
-        ) : null}
+        {ranged ? <TimeRow label="Bis" minute={to ?? defaultEnd(from) ?? from} onChange={setTo} /> : null}
       </RowGroup>
       {timeProblem ? (
         <Txt variant="meta" tone="warn">

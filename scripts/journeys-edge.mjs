@@ -53,7 +53,7 @@ export const EDGE_JOURNEYS = [
       "--tap-exact",
       "Abgabe Übungsblatt 4, Mi 18.11. · in 2 Tagen · 12:00 · S100 Mathe",
       ...tap("Erledigt", "Zurück"),
-      ...expect("November 2026"),
+      ...expect("Montag, 16. November"),
       ...tap("S100 Mathe: Abgabe Übungsblatt 4"),
       ...expect("mit der ILIAS-Abgabe abgehakt, nicht mehr in Heute, Erinnerungen und Widgets"),
     ],

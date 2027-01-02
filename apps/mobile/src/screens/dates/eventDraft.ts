@@ -6,7 +6,21 @@ import type { OwnEventInput } from "../../state/store";
 export const NO_MODULE = "–";
 /** First suggestion when the student switches the time on. */
 export const DEFAULT_START = 10 * 60;
-export const DEFAULT_LENGTH = 90;
+/** How long an event is until the student says otherwise, in minutes. */
+const DEFAULT_LENGTH = 90;
+/** 23:59: an own event ends on its day. */
+const DAY_END = 24 * 60 - 1;
+
+/**
+ * When an event from `start` ends at first: an hour and a half later, at the latest at the end of its day (23:00 gave 24:30).
+ * One from 23:59 has no end: there is none after it, and an end at its start can't be saved.
+ */
+export const defaultEnd = (start: number): number | null =>
+  start < DAY_END ? Math.min(start + DEFAULT_LENGTH, DAY_END) : null;
+
+/** A stored end as the form shows it: an earlier version saved 24:30 for an event from 23:00. */
+const endOf = (end: number, from: number | null): number | null =>
+  end <= DAY_END ? end : from === null || from < DAY_END ? DAY_END : null;
 
 export interface EventDraft {
   title: string;
@@ -27,10 +41,16 @@ export function draftOf(event: StudyEvent | undefined, note: string | undefined,
     moduleCode: event?.moduleCode ?? NO_MODULE,
     date: event?.start ?? today,
     from,
-    to: event?.endMinute ?? (from !== null ? from + DEFAULT_LENGTH : null),
+    to: event?.endMinute !== undefined ? endOf(event.endMinute, from) : from !== null ? defaultEnd(from) : null,
     place: event?.place ?? "",
     note: note ?? "",
   };
+}
+
+/** A new one on `day`: the most usual, a deadline; from a free stretch of the day (`from`) an event that begins there. */
+export function newDraft(day: IsoDate, from: number | undefined): EventDraft {
+  const draft = draftOf(undefined, undefined, day);
+  return from === undefined ? draft : { ...draft, category: "event", from, to: defaultEnd(from) };
 }
 
 /** A deadline has one time, anything else from and to. */
@@ -69,5 +89,5 @@ export function editedInput(typed: EventDraft, opened: EventDraft, now: EventDra
     to,
   });
   const edited = onlyEdited(plain(typed, isRanged(typed) ? typed.to : opened.to), plain(opened), plain(now), [WHEN]);
-  return inputOf({ ...edited, to: edited.to ?? (edited.from !== null ? edited.from + DEFAULT_LENGTH : null) });
+  return inputOf({ ...edited, to: edited.to ?? (edited.from !== null ? defaultEnd(edited.from) : null) });
 }

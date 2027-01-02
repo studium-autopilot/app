@@ -51,7 +51,7 @@ export const calendarJourneys = [
       "/termine",
       ...expect("November 2026"),
       ...tap("Alles", "New Horizons"),
-      ...expect("DO 29.10."),
+      ...expect("Donnerstag, 29. Oktober"),
       ...aria('button "Do 29., 3 Termine, 5 Lehrveranstaltungen" [pressed]'),
     ],
   },
@@ -103,7 +103,7 @@ export const calendarJourneys = [
       ...tap("Hinzufügen"),
       ...expect("November 2026"),
       ...tap("Mi 18., "),
-      ...expect("Testtermin m1 bis 19:15 18:00"),
+      ...expect("Testtermin m1 18:00–19:15"),
     ],
   },
   {
