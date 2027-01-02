@@ -5,7 +5,7 @@
  * older server doesn't read. A degree with such a part has no Gesamtnote (`OverallGrade.mixedScales`), so no Zielnote or outlook
  * either; it carries each part's Fachnote on its own scale instead (docs/connector.md).
  */
-import { chosenTrack } from "../study/catalog/lookup";
+import { chosenTrack, moduleShortName } from "../study/catalog/lookup";
 import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
 import type { StudyData } from "../study/data";
 import { stateOf } from "../study/plan/status";
@@ -174,7 +174,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const points = isPoints(catalog.grades);
   const inPoints = pointsGroups(catalog, profile.track);
   // A Zielnote stands for a Gesamtnote: on points alone one in Punkten, none where the parts' scales leave the degree without one.
-  const target = grade.mixedScales ? undefined : targetOn(catalog.grades, profile.targetGrade);
+  const target = grade.mixedScales || grade.none ? undefined : targetOn(catalog.grades, profile.targetGrade);
   const german = points ? undefined : target;
   const missing = [...new Set(catalog.composition?.missing ?? [])];
   return {
@@ -232,7 +232,16 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
         }))
       : null,
     milestones: studyProgress(data, today).milestones.map((milestone) => {
-      const part = milestone.part === undefined ? undefined : catalog.composition?.parts[milestone.part]?.name;
+      const exam =
+        milestone.kind === "stateExamApplication" || milestone.kind === "stateExamLatest"
+          ? trackRules(catalog, profile.track).stateExams?.[milestone.index ?? 0]?.module
+          : undefined;
+      const part =
+        exam !== undefined
+          ? moduleShortName(catalog, exam)
+          : milestone.part === undefined
+            ? undefined
+            : catalog.composition?.parts[milestone.part]?.name;
       return {
         kind: milestoneKind(milestone, ects),
         ...(part !== undefined ? { part } : {}),

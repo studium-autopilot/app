@@ -112,6 +112,11 @@ export interface Portal {
   url: string;
   /** Only for these degrees (the Fachbereich's FAQ for Bachelor or Master); none: for everyone. */
   for?: readonly Degree[];
+  /**
+   * What of a student's plan is only in this portal, which the app doesn't read: their lectures (`timetable`) or the university's
+   * exam dates and registration (`exams`). The app's own lists then say so, since an empty day isn't a free one.
+   */
+  holds?: "timetable" | "exams";
   source: Source;
 }
 

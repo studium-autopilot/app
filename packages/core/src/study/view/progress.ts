@@ -11,6 +11,7 @@ import { isDone, stateOf, type ModuleStatus } from "../plan/status";
 
 import type { Sourced } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
+import { stateExams, type StateExamStatus } from "../rules/stateExams";
 import { assignment, inPlan, placement, trackRules } from "../rules/track";
 import { semesterDates, type SemesterDates } from "../semester/calendar";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
@@ -53,12 +54,15 @@ export interface ProgressSemester {
 /**
  * `abroadApplication` and `thesisAllocation` are steps the regulations time in months of a study semester (the Erasmus
  * application in November of the 3rd, thesis preferences in June/July of the 4th); `allExams` is the end of the last study
- * semester the regulations allow; `furtherDeadline` one of the track's `furtherDeadlines` (`Milestone.index`).
+ * semester the regulations allow; `furtherDeadline` one of the track's `furtherDeadlines` (`Milestone.index`). `stateExamApplication`
+ * and `stateExamLatest` are a state exam's day to apply by and its last study semester, `index` its place in the track's `stateExams`.
  */
 export type MilestoneKind =
   | "chooseTrack"
   | "orientation"
   | "furtherDeadline"
+  | "stateExamApplication"
+  | "stateExamLatest"
   | "abroadApplication"
   | "studyAbroad"
   | "thesisAllocation"
@@ -86,7 +90,7 @@ export interface Milestone {
   rule?: Sourced;
   /** A degree made of parts: the part whose step it is (an index into `composition.parts`), each with its own Orientierungsprüfung. */
   part?: number;
-  /** Which of the track's `furtherDeadlines` it is. */
+  /** Which of the track's `furtherDeadlines` or `stateExams` it is. */
   index?: number;
 }
 
@@ -123,6 +127,8 @@ export interface StudyProgress {
   semesters: readonly ProgressSemester[];
   afterEnd: boolean;
   ects: EctsSummary;
+  /** The state exams in order, with what each asks for; empty where the catalog names none. */
+  stateExams: readonly StateExamStatus[];
   milestones: readonly Milestone[];
   /**
    * Day n of the regular study time (counting up), its length and the days left; the semesters of the journey: the study time,
@@ -327,12 +333,14 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     timeline.semesters.find((s) => s.studySemester === regular) ??
     (timeline.semesters[timeline.semesters.length - 1] as StudySemester);
   const totalDays = daysBetween(first.semester.start, last.semester.end) + 1;
+  const exams = stateExams(data, timeline, today);
   return {
     timeline,
     semesters,
     afterEnd: today > last.semester.end,
     ects,
-    milestones: milestones(data, timeline, stations, ects, today).map((m) =>
+    stateExams: exams,
+    milestones: milestones(data, timeline, stations, ects, exams, today).map((m) =>
       m.done && milestoneDeadline(ects, m) ? { ...m, reached: orientationReached(semesters, ects, today, m) } : m,
     ),
     journey: {

@@ -48,6 +48,11 @@ export interface StudyEvent {
   place?: string;
   info?: string;
   moduleCode?: ModuleCode;
+  /**
+   * The semester a state exam's date belongs to, which its day often doesn't say (M2 is written in the first days of the next one).
+   * Only `stateExamEvents` sets it, and it picked the date for this student: no other rule asks again whose it is.
+   */
+  semester?: string;
   /** Central data `gruppe`: the organising group's id in `quellen.json`. Without one the event isn't tied to a group. */
   groupId?: string;
   /** Central data `thema`. Without one the event is never hidden by topic. */
