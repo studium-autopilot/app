@@ -1,0 +1,21 @@
+// Drives the real app's page over the debugging port the demo start opened. drive.mjs plan <label>=<seconds>… | shot <png> | text <selector> | real | quit
+import { writeFileSync } from "node:fs";
+const [what, ...rest] = process.argv.slice(2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let page;
+for (let i = 0; i < 90 && !page; i++) { try { page = (await (await fetch("http://127.0.0.1:9222/json")).json()).find((t) => t.type === "page"); } catch { /* not up yet */ } if (!page) await sleep(1000); }
+if (!page) { console.log("no page"); process.exit(1); }
+const socket = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r) => (socket.onopen = r));
+let n = 0; const open = new Map(); socket.onmessage = (m) => { const d = JSON.parse(m.data); open.get(d.id)?.(d); };
+const send = (method, params = {}) => new Promise((r) => { open.set(++n, r); socket.send(JSON.stringify({ id: n, method, params })); });
+const run = async (expression) => { const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text); return result.result.value; };
+for (let i = 0; i < 120 && !(await run("document.documentElement.hasAttribute('data-sa-ready')")); i++) await sleep(1000);
+if (what === "state") console.log(await run("JSON.stringify({ path: location.pathname, whenClosed: studiumDesktop.remindersWhenClosed, text: document.body.innerText.slice(0, 1500) })"));
+if (what === "shot") { const { result } = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(rest[0], Buffer.from(result.data, "base64")); console.log("picture", rest[0]); }
+if (what === "plan") {
+  const now = Date.now();
+  const plan = rest.map((one) => { const [label, after] = one.split("="); return { id: label, at: now + Number(after) * 1000, title: "Frist morgen", body: `Abgabe ${label} in S100 morgen, 12:00`, route: "/einstellungen/mitteilungen" }; });
+  await run(`studiumDesktop.notifications.replace(${JSON.stringify(plan)})`); console.log(`plan handed over, t0 ${Math.floor(now / 1000)}`);
+}
+if (what === "quit" || what === "plan") { await Promise.race([send("Browser.close"), sleep(3000)]); console.log("closed"); }
+process.exit(0);
