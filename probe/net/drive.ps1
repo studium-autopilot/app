@@ -1,0 +1,16 @@
+﻿# Uses the board as a student would: open for some minutes, scrolled, a card tapped, closed again. Waits while C:\net\hold exists. Lists every connection with its program.
+$Out = 'C:\net'; . C:\net\probe\boardlib.ps1
+function Note($t) { Add-Content C:\net\marks.txt "$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) $t" }
+function Connections { $last = if (Test-Path C:\net\last) { [long](Get-Content C:\net\last) } else { 0 }
+  $e = @(Get-WinEvent -LogName Security -FilterXPath "*[System[EventID=5156 and EventRecordID>$last] and EventData[Data[@Name='Direction']='%%14593']]" -Oldest -ErrorAction SilentlyContinue)
+  $e | % { $p = $_.Properties; "$([DateTimeOffset]::new($_.TimeCreated).ToUnixTimeSeconds())`t$($p[0].Value)`t$($p[1].Value)`t$($p[4].Value)`t$($p[5].Value)`t$($p[6].Value)`t$($p[7].Value)" } | Add-Content C:\net\connections.tsv
+  if ($e.Count) { $e[-1].RecordId | Set-Content C:\net\last } }
+$i = 0
+while ($true) {
+  while (Test-Path C:\net\hold) { Start-Sleep 1 }
+  $i++; if (-not (Board)) { Keys 0x5B, 0x57; Start-Sleep 4 }; Note "open $i"
+  foreach ($k in 1..6) { if (Test-Path C:\net\hold) { break }; Wheel 190 700 -6; Start-Sleep 12; Wheel 190 700 20; Start-Sleep 12 }
+  if (Test-Path C:\net\ours) { $f = (Get-AppxPackage Probe.Real).PackageFamilyName; Invoke-CommandInDesktopPackage -PackageFamilyName $f -AppId App -Command C:\real\app\app.exe -Args "write C:\net\words-$($i % 2).json"; Start-Sleep 70
+    if (-not (Test-Path C:\net\hold)) { Note "tap $(Press 'Termin öffnen|Quarzlibelle' (Board))"; Start-Sleep 5; if ($i % 4 -eq 2) { Shot "drive-$i" } } }
+  if (Test-Path C:\net\hold) { continue }
+  if (Board) { Keys 0x5B, 0x57 }; Note "closed $i"; Connections; Start-Sleep 25 }
