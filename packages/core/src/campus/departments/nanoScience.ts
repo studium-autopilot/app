@@ -130,7 +130,7 @@ export const NANO_SCIENCE_CONTACTS: readonly Contact[] = [
     name: "Prüfungsamt Nano-Science (ZPA)",
     about: "Prüfungen, Atteste und Abschlussarbeiten B.Sc. und M.Sc.",
     address: tuebingen("Wilhelmstraße 19"),
-    hours: [...ZPA_COUNTER_HOURS, { kind: "appointment", slots: [], room: "Raum 1.22" }],
+    hours: ZPA_COUNTER_HOURS,
     people: [
       {
         name: "Tatjana Damberg",
@@ -151,7 +151,7 @@ export const NANO_SCIENCE_CONTACTS: readonly Contact[] = [
     department: "nano-science",
     name: "Fachschaft Nano-Science",
     about: "Studierendenvertretung, Ersti-Einführung und Buddy-Programm",
-    hours: [{ kind: "mail", slots: [] }],
+    hours: [],
     email: "fs.nano-science@uni-tuebingen.de",
     web: COUNCIL,
     source: { url: COUNCIL, checked: READ },
