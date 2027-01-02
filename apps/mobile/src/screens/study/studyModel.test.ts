@@ -13,7 +13,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { gradeParts } from "./gradeParts";
 import { registerPatch } from "../dates/almaRegistration";
-import { attemptChoices, orientationSlots, statusPatch } from "./studyModel";
+import { attemptChoices, byBlock, moduleItems, orientationSlots, statusPatch, timelineOf } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
@@ -214,5 +214,28 @@ describe("statusPatch", () => {
         .orientation?.deadline;
     expect(lastDay(failed)).toBe("2027-09-30");
     expect(lastDay({ ...failed, ...chosen(failed, "registered") })).toBe("2027-09-30");
+  });
+});
+
+describe("a module the second subject rules out", () => {
+  const parts = ["bed-nwt-po2025", "bed-physik-po2025"];
+  const nwt = (modules: ModuleState[]) =>
+    ({
+      catalog: catalogOf({ programme: "bed-nwt-po2025", parts }),
+      modules,
+      courses: [],
+      calendar: { semesters: [] },
+      profile: { studyStart: "WS 2026/27", track: "open", leaveSemesters: [] },
+    }) as unknown as StudyData;
+  const groups = (study: StudyData) => byBlock(study, moduleItems(study, timelineOf(study, "2026-12-14")));
+
+  it("stays in the list with its grade once the student stored one, under 'Weitere', and is no row without", () => {
+    const stored = groups(nwt([{ code: "BNWT02", status: "passed", grade: 1.3 }]));
+    expect(stored.find((g) => g.label === "Weitere")?.items.map((i) => [i.module.code, i.state?.grade])).toEqual([
+      ["BNWT02", 1.3],
+    ]);
+    const codes = groups(nwt([])).flatMap((g) => g.items.map((i) => i.module.code));
+    expect(codes).toEqual(expect.arrayContaining(["BNWTE1", "BNWTE2"]));
+    for (const code of ["BNWT02", "BNWT03", "BNWTE3"]) expect(codes).not.toContain(code);
   });
 });

@@ -119,6 +119,8 @@ export interface Portal {
    * exam dates and registration (`exams`). The app's own lists then say so, since an empty day isn't a free one.
    */
   holds?: "timetable" | "exams";
+  /** Only for these programmes, by their family, as for a contact (NwT's pages at the Fachbereich Physik). */
+  programmes?: readonly string[];
   source: Source;
 }
 

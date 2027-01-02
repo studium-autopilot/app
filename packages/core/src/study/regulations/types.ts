@@ -42,6 +42,8 @@ export interface WithdrawalRule extends Sourced {
   saturdayCounts: boolean;
   /** The rule in words where it holds for some exams only, so no exam gets a date from it. */
   wording?: string;
+  /** Only the oral exams' day is in doubt: an office's page names another than the ordinance (`unconfirmed`: both days are). */
+  oralUnconfirmed?: true;
 }
 
 /** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */

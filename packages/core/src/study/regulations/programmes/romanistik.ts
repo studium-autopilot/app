@@ -1,8 +1,8 @@
 /**
- * The rules of the Romanisches Seminar's Lehramt subjects Französisch and Spanisch over the whole study, next to their part
+ * The rules of the Romanisches Seminar's Lehramt subjects Französisch, Italienisch and Spanisch over the whole study, next to their part
  * catalogs: B.Ed. under the Besondere Teile of 2015 (until 31.03.2028) and 2022, M.Ed. under that of 2022, each under the general
- * part of its degree. Both languages have the same rules on their own pages. Read 13.12.2026 in the cumulated ordinances of
- * 05.08.2026; each value with its paragraph and page.
+ * part of its degree. The three languages have the same rules on their own pages. Read 13.12.2026 (Italienisch 29.12.2026) in the cumulated
+ * ordinances of 05.08.2026; each value with its paragraph and page.
  */
 import { AT_BED, atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
@@ -21,7 +21,7 @@ const MED_ADDITIONAL = { maxEcts: 21, wording: "über alle Bereiche zusammen", s
 
 /** Where each language's Besondere Teile stand: the publication and the pages of the paragraphs cited. */
 interface Pages {
-  code: "FRA" | "SPA";
+  code: "FRA" | "ITA" | "SPA";
   name: string;
   slug: string;
   /** The subject's entry in the cumulated B.Ed. ordinance's table of contents, which marks the 2015 part "auslaufend". */
@@ -40,6 +40,15 @@ const PAGES: readonly Pages[] = [
     bed2015: { p6: "S. 519", p8: "AmtlBek 23/2016, S. 680", pVL: "AmtlBek 19/2020, S. 332" },
     bed2022: { p3: "S. 284", p6: "S. 285", p8: "S. 286", p9: "S. 286" },
     med2022: { p6: "S. 170", p8: "S. 170", p9: "S. 170 f." },
+  },
+  {
+    code: "ITA",
+    name: "Italienisch",
+    slug: "italienisch",
+    toc: { entry: "II 13 Italienisch (auslaufend)", page: "S. 182" },
+    bed2015: { p6: "S. 549", p8: "AmtlBek 23/2016, S. 686", pVL: "AmtlBek 19/2020, S. 342" },
+    bed2022: { p3: "S. 289", p6: "S. 290", p8: "S. 291", p9: "S. 291" },
+    med2022: { p6: "S. 176", p8: "S. 176", p9: "S. 176" },
   },
   {
     code: "SPA",
