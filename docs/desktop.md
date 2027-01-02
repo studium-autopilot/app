@@ -6,6 +6,8 @@ but no Windows-only features.
 - **Sessions:** no spellcheck dictionary download, no proxy lookup (WPAD).
 - **Mail:** certificates are checked against Node's bundled Mozilla roots, never Windows' store, so a TLS-inspection root isn't
   trusted.
+- **Uni-Login:** after a consent page or an unclear answer, one real click or key press in the window allows one login with the stored
+  password. The main process sees the press itself (`uni/press.ts`) and never takes the page's word for it.
 - **Sync relay:** a locked or unreadable `studium.db` is never taken for a new install.
 - **PDF text** (search, changed pages): PDFium as WebAssembly in a process of its own, one PDF at a time, with limits on time, memory
   and size. A PDF past them counts as one without text.

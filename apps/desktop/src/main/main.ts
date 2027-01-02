@@ -57,6 +57,7 @@ import { createSuggestionPost } from "./suggestion";
 import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
+import { isPress } from "./uni/press";
 import { MIN_WIDTH, guardContents, windowOptions } from "./window";
 import { minimumWidth, zoomKey, zoomStep } from "./zoom";
 
@@ -245,6 +246,7 @@ function start(profileFolder: string | null, query: string, link: string | null)
     event.preventDefault();
     zoomWindow(change);
   });
+  window.webContents.on("input-event", (_event, input) => void (isPress(input) && watch.pressed()));
   window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
   window.webContents.on("did-finish-load", () => void zoomWindow(null));
   window.once("ready-to-show", () => window.show());

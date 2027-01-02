@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import type { ConnectionsSnapshot } from "../../state/connections";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { LOGIN_STATE_WORD, consentDetailText } from "../../runtime/refreshLabels";
+import { LOGIN_STATE_WORD } from "../../runtime/refreshLabels";
 import { RowGroup, SettingRow } from "../../ui";
 import { SignOutButton } from "./SignOutButton";
 
@@ -13,7 +13,9 @@ function loginDetail(login: ConnectionsSnapshot["uniLogin"]): string {
     case "paused":
       return "Unklare Antwort der Uni, neuer Versuch später";
     case "interactive":
-      return login.interactive === "mfa" ? "Zweiter Faktor wird noch nicht unterstützt" : consentDetailText();
+      return login.interactive === "mfa"
+        ? "Zweiter Faktor wird noch nicht unterstützt"
+        : "Einmal im Browser bei ILIAS bestätigen";
     default:
       return "Lädt Unterlagen, Kalender und Stundenplan";
   }

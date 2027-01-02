@@ -1,7 +1,6 @@
 /**
  * German words for connection, login and refresh states (`state/connections.ts`, `app/eduVpn.ts`, `runtime/syncNote.ts`).
  */
-import { insideDesktopApp } from "../native/desktopPlatform";
 import type { ClosedServices, LoginState, RefreshProblem } from "../state/connections";
 import { count, joinParts, progressText } from "../ui/text";
 import { VPN_SHORT_TEXT } from "./eduVpn";
@@ -33,27 +32,14 @@ const REFRESH_PROBLEM_TEXT: Readonly<Record<RefreshProblem, string>> = {
 };
 
 /**
- * After a consent page, in the Windows app: its main process can't tell a tap from a background refresh, so the stored login waits
- * until the student enters the password again (docs/desktop.md). On the phone a tap after confirming is enough.
- */
-const DESKTOP_CONSENT_TEXT = "Im Browser bei ILIAS bestätigen, dann Passwort neu eingeben";
-
-/** The Uni-Login row's line while the university wants a consent in the browser. */
-export const consentDetailText = (): string =>
-  insideDesktopApp() ? DESKTOP_CONSENT_TEXT : "Einmal im Browser bei ILIAS bestätigen";
-
-/**
  * A refresh problem's sentence; a closed university network names the services the refresh found closed. `interactive`: what
- * the university wants in the browser, while the login waits for it (a second factor isn't supported yet). In the Windows app a
- * login held back after a consent page (refused, or tried and refused by the main process) has one remedy, which it names.
+ * the university wants in the browser, while the login waits for it (a second factor isn't supported yet).
  */
 export function refreshProblemText(
   problem: RefreshProblem,
   closed: ClosedServices | null,
   interactive: "consent" | "mfa" | null = null,
 ): string {
-  const heldForConsent = interactive === "consent" && (problem === "login-interactive" || problem === "login-paused");
-  if (heldForConsent && insideDesktopApp()) return `${DESKTOP_CONSENT_TEXT}.`;
   if (problem === "login-interactive" && interactive === "mfa") return "Der zweite Faktor wird noch nicht unterstützt.";
   return problem === "vpn-required" && closed ? VPN_SHORT_TEXT[closed] : REFRESH_PROBLEM_TEXT[problem];
 }
