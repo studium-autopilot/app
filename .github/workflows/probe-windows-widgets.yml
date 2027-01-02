@@ -74,3 +74,41 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: board-vm, path: out, retention-days: 7 }
+  live:
+    if: contains(github.event.head_commit.message, '[live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: bash probe/livevm.sh start
+      - run: bash probe/livevm.sh round 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-1, path: out/1, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-2, path: out/2, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-3, path: out/3, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-4, path: out/4, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-5, path: out/5, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-6, path: out/6, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-7, path: out/7, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 8
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-8, path: out/8, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-9, path: out/9, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: live-10, path: out/10, retention-days: 7, if-no-files-found: ignore }
