@@ -1,7 +1,5 @@
-import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import type { ExpoConfig } from "expo/config";
-import { withInfoPlist, withPodfile, withXcodeProject, type ConfigPlugin } from "expo/config-plugins";
+import { withInfoPlist, withPodfile, type ConfigPlugin } from "expo/config-plugins";
 
 /**
  * EXPO_PUBLIC_SA_DEBUG=1 marks a simulator screenshot build (scripts/mac-build-sim.sh): it keeps the launch arguments, the widget
@@ -96,85 +94,14 @@ const widgetsPlugin: [string, Record<string, unknown>] = [
   },
 ];
 
-/** expo-widgets' name for the widget extension's target and folder. */
-const WIDGET_TARGET = "ExpoWidgetsTarget";
-
-/**
- * The widget extension's own privacy manifest: App Store Connect checks every binary in the app (ITMS-91053), and the extension
- * reads its timelines from the App Group's user defaults. Nothing is collected or tracked. It runs after expo-widgets created the
- * target: Expo runs Xcode-project steps in the reverse order of registration, and this is registered before the plugins list.
- */
-const WIDGET_PRIVACY = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>NSPrivacyAccessedAPITypes</key>
-  <array>
-    <dict>
-      <key>NSPrivacyAccessedAPIType</key>
-      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-      <key>NSPrivacyAccessedAPITypeReasons</key>
-      <array><string>CA92.1</string><string>1C8F.1</string></array>
-    </dict>
-  </array>
-  <key>NSPrivacyCollectedDataTypes</key>
-  <array/>
-  <key>NSPrivacyTracking</key>
-  <false/>
-</dict>
-</plist>
-`;
-
-/**
- * The display serif (`DISPLAY_FONT`) for the widgets' large line. iOS draws widgets in the extension's own process, which knows no
- * font the app loads: without its own copy, named in its Info.plist, the line came out in a system font.
- */
-const WIDGET_FONT = "VollkornLF-Medium.ttf";
-
-/** The extension's Info.plist, as expo-widgets wrote it or kept it from the last prebuild, with the font named in it once. */
-function nameWidgetFont(path: string): void {
-  const plist = readFileSync(path, "utf8");
-  if (plist.includes("UIAppFonts")) return;
-  const end = plist.lastIndexOf("</dict>");
-  if (end < 0) throw new Error(`${path}: no <dict> to name the widgets' font in`);
-  const fonts = `  <key>UIAppFonts</key>\n  <array><string>${WIDGET_FONT}</string></array>\n`;
-  writeFileSync(path, plist.slice(0, end) + fonts + plist.slice(end));
-}
-
-/** The files the widget extension needs besides expo-widgets' own: its privacy manifest and the display serif. */
-const withWidgetFiles: ConfigPlugin = (config) =>
-  withXcodeProject(config, (config) => {
-    const project = config.modResults;
-    const target = project.findTargetKey(WIDGET_TARGET);
-    const group = project.findPBXGroupKey({ name: WIDGET_TARGET });
-    if (!target || !group) throw new Error(`Xcode project: no ${WIDGET_TARGET} target to give its files`);
-    const folder = join(config.modRequest.platformProjectRoot, WIDGET_TARGET);
-    writeFileSync(join(folder, "PrivacyInfo.xcprivacy"), WIDGET_PRIVACY);
-    copyFileSync(join(config.modRequest.projectRoot, "assets/fonts", WIDGET_FONT), join(folder, WIDGET_FONT));
-    nameWidgetFont(join(folder, "Info.plist"));
-    // The extension's own Resources phase: the library's lookup falls back to the app's, which would then copy two manifests.
-    const resources: Record<string, { files: { comment?: string }[] } | string> =
-      project.hash.project.objects.PBXResourcesBuildPhase ?? {};
-    const own = (): { files: { comment?: string }[] } | undefined => {
-      const targetSection = project.pbxNativeTargetSection()[target];
-      return targetSection.buildPhases
-        .map((phase: { value: string }) => resources[phase.value])
-        .find((phase: unknown) => typeof phase === "object");
-    };
-    if (!own()) project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", target);
-    for (const file of ["PrivacyInfo.xcprivacy", WIDGET_FONT])
-      if (!own()?.files.some(({ comment }) => comment?.startsWith(file)))
-        project.addResourceFile(file, { target }, group);
-    return config;
-  });
-
 /** The AI connector's host (`services/connector/deps.ts`), whose `/approve/` links open the app. */
 const CONNECTOR_HOST = "mcp.studium-autopilot.de";
 
 /**
  * No Face ID text: the app keeps its secrets without biometrics (`native/expoSecrets.ts`), and a usage text for a permission it
  * never asks for is one more thing App Review asks about. expo-secure-store's plugin writes its English default; this runs after
- * it (registered before the plugins list, as above), keeping the `expo-secure-store` plugin entry bare.
+ * it (Expo runs such steps in the reverse order of registration, and this is registered before the plugins list), keeping the
+ * `expo-secure-store` plugin entry bare.
  */
 const withoutFaceIdText: ConfigPlugin = (config) =>
   withInfoPlist(config, (config) => {
@@ -358,11 +285,11 @@ const config: ExpoConfig = {
     ["expo-notifications", { enableRemoteNotifications: false }],
     // Android: no notification on a secure lock screen (secret, rule 10), and a tap opens its page.
     "./plugins/android/withLockScreenNotifications",
+    // The widget extension's privacy manifest and font, in the target expo-widgets makes: listed before it, so it runs after it.
+    "./plugins/ios/withWidgetFiles",
     widgetsPlugin,
   ],
   extra: { eas: { projectId: EXPO_PROJECT_ID } },
 };
 
-const withIosSteps = (config: ExpoConfig) => withoutFaceIdText(withWidgetFiles(config));
-
-export default debug ? withIosSteps(config) : withoutScreenshotModule(withIosSteps(config));
+export default debug ? withoutFaceIdText(config) : withoutScreenshotModule(withoutFaceIdText(config));

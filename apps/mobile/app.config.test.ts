@@ -52,6 +52,7 @@ describe("app.config.ts privacy manifest", () => {
 // iOS draws the widgets in the extension's own process: without its own copy of the serif their large line fell back to a system
 // font, which no page of the app showed (02.01.).
 describe("the widget extension's files", () => {
+  const OURS = "./plugins/ios/withWidgetFiles";
   const FILES = ["PrivacyInfo.xcprivacy", "VollkornLF-Medium.ttf"];
   interface Project {
     parseSync(): Project;
@@ -73,15 +74,17 @@ describe("the widget extension's files", () => {
     throw new Error(`no ${file} in Expo's template`);
   }
 
-  /** A prebuild's two steps that make the extension, expo-widgets' own and then ours, as Expo runs them. */
+  /** A prebuild's two steps that make the extension, expo-widgets' own and ours, listed and run as `app.config.ts` and Expo do. */
   async function prebuild(platformProjectRoot: string): Promise<Project> {
-    const plugin = config.plugins?.find((entry) => entry[0] === "expo-widgets");
-    const withWidgets = (
-      require("expo-widgets/app.plugin.js") as { default: (c: unknown, options: unknown) => WidgetMods }
-    ).default;
     const projectRoot = dirname(require.resolve("./package.json"));
-    const ours = { ios: { ...(config as unknown as WidgetMods).mods.ios } };
-    const { mods } = withWidgets({ ...config, mods: ours, _internal: { projectRoot } }, plugin?.[1]);
+    const withWidgets = require("expo-widgets/app.plugin.js") as { default: (c: unknown, options: unknown) => unknown };
+    const withWidgetFiles = require(OURS) as (c: unknown) => unknown;
+    let made: unknown = { ...config, mods: undefined, _internal: { projectRoot } };
+    for (const entry of config.plugins ?? []) {
+      if (entry === OURS) made = withWidgetFiles(made);
+      if (entry[0] === "expo-widgets") made = withWidgets.default(made, entry[1]);
+    }
+    const { mods } = made as WidgetMods;
     const path = join(platformProjectRoot, "project.pbxproj");
     writeFileSync(path, ofTemplate("project.pbxproj"));
     writeFileSync(join(platformProjectRoot, "Podfile"), ofTemplate("ios/Podfile"));

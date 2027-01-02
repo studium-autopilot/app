@@ -10,6 +10,8 @@
  * copies its folder's files into the native project (`withLockScreenNotifications.js`: `notifications/*.kt`), and a change to one
  * would otherwise ship in no new runtime.
  *
+ * The iOS fingerprint also hashes the font `plugins/ios/withWidgetFiles.js` copies into the widget extension.
+ *
  * The platform comes from SA_FINGERPRINT_PLATFORM, which `scripts/fingerprint.mjs` sets for `scripts/release.sh` and
  * `scripts/mac-build-sim.sh`. Unset, this file changes nothing, so every other fingerprint (eas-cli's for the build page, EAS's
  * build server, `npx @expo/fingerprint`) hashes as it did before it existed. A set value other than ios or android fails, from the
@@ -36,6 +38,9 @@ const ANDROID_ONLY = {
   /** The folder of local config plugins that change only the Android project; a plugin listed from here is left out too. */
   pluginFolder: "plugins/android",
 };
+
+/** In the widget extension, which an update doesn't reach; the app's own copy travels with the JavaScript. */
+const WIDGET_FONT = "assets/fonts/VollkornLF-Medium.ttf";
 
 const MARK = Symbol.for("studium-autopilot.fingerprint");
 
@@ -88,8 +93,9 @@ module.exports = {
     return platform() === "ios" ? [`${ANDROID_ONLY.pluginFolder}/**/*`] : [];
   },
   get extraSources() {
-    if (platform() !== "android") return [];
-    return [{ type: "dir", filePath: ANDROID_ONLY.pluginFolder, reasons: ["androidPluginFiles"] }];
+    if (platform() === "android")
+      return [{ type: "dir", filePath: ANDROID_ONLY.pluginFolder, reasons: ["androidPluginFiles"] }];
+    return platform() === "ios" ? [{ type: "file", filePath: WIDGET_FONT, reasons: ["widgetFont"] }] : [];
   },
   fileHookTransform(source, chunk) {
     if (source.type !== "contents" || source.id !== "expoConfig") return chunk;
