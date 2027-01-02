@@ -77,7 +77,13 @@ export function WeekCard({
   const { timetable, study } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study }), shallowEqual);
   const { today, now } = useNow();
   const grid = useMemo(
-    () => withShortCodes(weekGrid(timetable, study.calendar, monday, now), study.catalog),
+    () => {
+      const g = withShortCodes(weekGrid(timetable, study.calendar, monday, now), study.catalog);
+      const one = g.items.find((i) => i.lanes === 1 && i.column === 1) ?? g.items[0];
+      if (!one) return g;
+      const off = [0, 1, 2].map((lane) => ({ ...one, seriesId: one.seriesId + lane, moduleCode: undefined, title: ["Internationales Management", "Unternehmensbesteuerung", "Wirtschaftsinformatik"][lane]!, lane, lanes: 3, blockEnd: one.blockStart + 60, endMinute: one.blockStart + 60, status: "cancelled" as const, cancelReason: "cancelled" as const, exception: true }));
+      return { ...g, items: [...g.items.filter((i) => i !== one), ...off] };
+    },
     [timetable, study.calendar, study.catalog, monday, now],
   );
   const usual = useMemo(() => {
