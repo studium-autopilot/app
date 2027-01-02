@@ -27,6 +27,9 @@ describe("parseGroupSlot", () => {
     ["Group 3, Tue 11 - 1 pm", { weekday: 2, startMinute: 660, endMinute: 780 }],
     ["Group 1 (Monday's tutor): Friday 10:15 to 11:45", { weekday: 5, startMinute: 615, endMinute: 705 }],
     ["Gruppe 2, Dienstag 10 Uhr, Hörsaal 11", { weekday: 2, startMinute: 600, room: "11" }],
+    ["Gruppe 2, Dienstag ab 20.10., 10 Uhr", { weekday: 2, startMinute: 600 }],
+    ["Gruppe 2, Dienstag, HS 21, 10 Uhr c.t.", { weekday: 2, startMinute: 600 }],
+    ["Gruppe 2, Dienstag 10 Uhr bis 16.12.", { weekday: 2, startMinute: 600 }],
   ])("reads %s", (text, slot) => {
     expect(parseGroupSlot(text)).toEqual(slot);
   });
@@ -38,6 +41,14 @@ describe("parseGroupSlot", () => {
     "Dienstag, 20.10.",
     "Dienstag 8 - 10 und Freitag 12 - 14",
     "Dienstag 8 Uhr oder 10 Uhr",
+    "Dienstag 8 oder 10 Uhr",
+    "Dienstag 8/10 Uhr",
+    "Dienstag 10 Uhr oder 12",
+    "Dienstag 8 - 13 Uhr",
+    "Dienstag 8 c.t. - 13 Uhr",
+    "Dienstag 8 Uhr - 13",
+    "Dienstag 8:00 - 13:00 Uhr",
+    "Dienstag 14.10 - 19.15 Uhr",
   ])("doesn't guess from %s", (text) => {
     expect(parseGroupSlot(text)).toBeNull();
   });
