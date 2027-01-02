@@ -34,7 +34,7 @@ await app.evaluate(({ BrowserWindow }) => {
 });
 const film = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "gdigrab", "-framerate", "12", "-i", "desktop", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-pix_fmt", "yuv420p", "out/film.mp4"], { stdio: ["pipe", "inherit", "inherit"] });
 let code = 1, got = null;
-const client = createServer((q, r) => { got = new URL(q.url, "http://localhost").searchParams; r.end("<h1>Claude Code: verbunden</h1>"); }).listen(7777);
+const client = createServer((q, r) => { const at = new URL(q.url, "http://localhost"); if (at.pathname === "/callback") got = at.searchParams; /* Edge asks for a favicon too. */ r.end("<h1>Claude Code: verbunden</h1>"); }).listen(7777);
 try {
   const verifier = randomBytes(32).toString("base64url");
   const query = new URLSearchParams({ response_type: "code", client_id: "https://claude.ai/oauth/claude-code-client-metadata", redirect_uri: "http://localhost:7777/callback", state: "s1", code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256", resource: "http://127.0.0.1:8787/mcp" });
@@ -58,7 +58,7 @@ try {
   for (let i = 0; i < 40 && !got; i++) await sleep(500);
   await sleep(4000); shot("6-done");
   const answer = await fetch("http://127.0.0.1:8787/token", { method: "POST", body: new URLSearchParams({ grant_type: "authorization_code", code: got.get("code"), client_id: "https://claude.ai/oauth/claude-code-client-metadata", redirect_uri: "http://localhost:7777/callback", code_verifier: verifier, resource: "http://127.0.0.1:8787/mcp" }) });
-  say(`the client's code is taken: ${answer.status}`);
+  say(`the client's code is taken: ${answer.status} ${answer.status === 200 ? "" : await answer.text()}`);
   code = answer.status === 200 ? 0 : 1;
 } catch (error) { say(`FAILED ${error.stack}`); shot("failed"); await page.screenshot({ path: "out/failed-app.png" }).catch(() => 0); }
 film.stdin.write("q"); await Promise.race([new Promise((r) => film.on("exit", r)), sleep(10_000)]);

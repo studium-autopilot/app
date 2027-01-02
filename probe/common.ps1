@@ -14,16 +14,16 @@ function Listens($port) { [bool](Get-NetTCPConnection -State Listen -LocalPort $
 # The same for both packages: a start by link, one to the running app, and links that must not start anything.
 function CheckLinks {
   Follow 'studiumautopilot://termine'; Start-Sleep 15
-  $m = Main; $m | % { Say "started as: $($_.CommandLine)" }; Shot 'started-by-link'
+  $m = @(Main); $m | % { Say "started as: $($_.CommandLine)" }; Shot 'started-by-link'
   Check 'a link starts the app' ($m.Count -eq 1)
   $first = $m[0].ProcessId
-  Follow 'studiumautopilot://studium/B180'; Start-Sleep 6; $m = Main
+  Follow 'studiumautopilot://studium/B180'; Start-Sleep 6; $m = @(Main)
   Check 'a second link stays with the running app' ($m.Count -eq 1 -and $m[0].ProcessId -eq $first)
   StopApp
   foreach ($bad in 'studiumautopilot://termine" --remote-debugging-port=9333 "', 'studiumautopilot://termine --remote-debugging-port=9333', 'studiumautopilot:--remote-debugging-port=9333', 'studiumautopilot://abgleich?code=1', 'studiumautopilot://evil.example/x', 'studiumautopilot://termine/..%2Fabgleich') {
     Follow $bad; $port = $false; $seen = 0
-    foreach ($s in 1..16) { Start-Sleep -Milliseconds 500; $port = $port -or (Listens 9333); $m = Main; if ($m.Count) { $seen++; if ($seen -eq 1) { Say "  as: $($m[0].CommandLine)" } } }
-    Check "nothing stays open after: $bad" ((Main).Count -eq 0 -and -not $port)
+    foreach ($s in 1..16) { Start-Sleep -Milliseconds 500; $port = $port -or (Listens 9333); $m = @(Main); if ($m.Count) { $seen++; if ($seen -eq 1) { Say "  as: $($m[0].CommandLine)" } } }
+    Check "nothing stays open after: $bad" (@(Main).Count -eq 0 -and -not $port)
     StopApp
   }
 }
