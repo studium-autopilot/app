@@ -230,6 +230,8 @@ describe("The ordinances' days and limits", () => {
     const retakes = (id: ProgrammeId) => [1, 2, 3].map((n) => retakeDeadline(procedure(id), "WS 2026/27", n));
     for (const id of CATHOLIC) expect(retakes(id), id).toEqual(["SS 2027", "SS 2027", null]);
     expect(retakes(MA_IPT)).toEqual(["WS 2027/28", null, null]);
+    // The M.A. names a day for the first retake only, and still allows the second.
+    expect(procedure(MA_IPT)?.retake?.maxAttempts).toBe(3);
   });
 
   it("reads the standard form of a Grundlagenphase exam, and none where the module announces it", () => {

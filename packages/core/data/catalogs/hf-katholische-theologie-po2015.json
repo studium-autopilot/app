@@ -32,7 +32,7 @@
     },
     {
       "id": "at",
-      "title": "Studien- und Prüfungsordnung B.A. Katholische Theologie, Allgemeiner Teil (AmtlBek 2015 Nr. 16, S. 602–624)",
+      "title": "Studien- und Prüfungsordnung B.A. Katholische Theologie, Allgemeiner Teil (AmtlBek 2015 Nr. 16, S. 603–624)",
       "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/bachelor-of-arts/"
     },
     {
@@ -315,7 +315,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Praktikum und Lehrveranstaltungen, keine Modulprüfung",
+      "assessment": "Praktikum und/oder Lehrveranstaltungen, keine Modulprüfung",
       "countsTowardDegree": true
     },
     {
@@ -839,6 +839,13 @@
         "BAHS 5.6"
       ],
       "note": "The handbook leaves the semesters of the electives and of BAHS 6 open and puts 12 CP of key skills into the Orientierungsstudium and 9 into the Hauptstudium (PDF p. 3): their split over the semesters is the catalog's."
+    },
+    {
+      "id": "twoTerms",
+      "modules": [
+        "BAHS 3"
+      ],
+      "note": "The page of BAHS 3 gives a summer and a winter of an even year, both plans one semester, the winter: the plan's is used."
     },
     {
       "id": "cycle54",

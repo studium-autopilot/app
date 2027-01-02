@@ -87,7 +87,7 @@ describe("programmeGroups", () => {
     );
     const line = (family: string) => rows.filter((row) => row.family.family === family).map(programmeLine);
     expect(line("magister-theologiae")).toEqual(["Abschluss der Universität, zehn Semester"]);
-    expect(line("theologische-hauptpruefung")).toEqual(["Kirchlicher Abschluss für Diözesantheologen, zehn Semester"]);
+    expect(line("theologische-hauptpruefung")).toEqual(["Kirchlicher Abschluss für Priesteramtskandidaten, zehn Semester"]);
     expect(line("hf-katholische-theologie")).toEqual([null]);
   });
 

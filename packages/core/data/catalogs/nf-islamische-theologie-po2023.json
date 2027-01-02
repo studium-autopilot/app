@@ -12,7 +12,7 @@
     "name": "Islamische Theologie",
     "sources": [
       {
-        "doc": "BT B.A. Islamische Theologie 2023",
+        "doc": "BT B.A. Islamische Theologie (Hauptfach) 2023",
         "ref": "§ 3",
         "page": "S. 8",
         "kind": "ordinance",
@@ -98,8 +98,7 @@
       "areas": [],
       "recommendedSemester": 3,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de",
@@ -135,7 +134,6 @@
       "areas": [],
       "recommendedSemester": 4,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -386,8 +384,11 @@
     },
     {
       "id": "twoSemesters",
-      "modules": [],
-      "note": "A module over two semesters names both terms: it runs through a winter and a summer."
+      "modules": [
+        "ISL-B.A.-NF 4",
+        "ISL-B.A.-NF 6"
+      ],
+      "note": "NF 7, 8 and 9 run through a winter and a summer and name both terms. NF 4 runs over two winters and NF 6 over two summers (PDF p. 16, 18): they name the one term they are offered in."
     },
     {
       "id": "allExamsBy",

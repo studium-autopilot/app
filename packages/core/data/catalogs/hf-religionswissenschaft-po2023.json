@@ -12,7 +12,7 @@
     "name": "Religionswissenschaft",
     "sources": [
       {
-        "doc": "BT B.A. Religionswissenschaft 2023",
+        "doc": "BT B.A. Religionswissenschaft (Hauptfach) 2023",
         "ref": "§ 3",
         "page": "S. 208",
         "kind": "ordinance",
@@ -251,8 +251,7 @@
       "areas": [],
       "recommendedSemester": 5,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de",
@@ -638,6 +637,13 @@
       "id": "plan",
       "modules": [],
       "note": "The handbook's plan gives 18/21/21/21/19/20 CP; the halves of modules over two semesters follow the CP of their courses (PDF p. 15 f.)."
+    },
+    {
+      "id": "winterOnly",
+      "modules": [
+        "REL-P-SK"
+      ],
+      "note": "One of its two courses may be taken in any semester, the compulsory Seminar only in winter (PDF p. 34): the module names the winter."
     },
     {
       "id": "twoSemesters",

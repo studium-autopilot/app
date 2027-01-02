@@ -69,7 +69,7 @@ export const THEOLOGY_GENERAL_PARTS: readonly ExamProcedure[] = [
   }),
   {
     id: "ipt-ma2018",
-    name: "AT M.A. Praktische Islamische Theologie 2018",
+    name: "AT M.A. Islamische Praktische Theologie 2018",
     // The Zentrum's page on Modulprüfungen names the same days for this M.A.
     withdrawal: {
       writtenWorkingDays: 1,

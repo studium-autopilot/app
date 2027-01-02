@@ -14,7 +14,7 @@ const from =
   (doc: string, url: string, kind: RuleSource["kind"] = "ordinance") =>
   (ref: string, page: string): RuleSource => ({ doc, ref, page, kind, url });
 
-/** AmtlBek 2015 Nr. 16, S. 602-624. */
+/** AmtlBek 2015 Nr. 16, S. 603-624. */
 export const kathBaAt = from("AT B.A. Katholische Theologie 2015", `${AMTLBEK}2015/`);
 /** AmtlBek 2015 Nr. 16, S. 625-631. */
 export const kathBa = from("BT B.A. Katholische Theologie 2015", `${AMTLBEK}2015/`);
@@ -43,8 +43,8 @@ export const kathBaHandbook = (part: "Hauptfach" | "Nebenfach") =>
     "handbook",
   );
 /** AmtlBek 2018 Nr. 22, S. 958-975. */
-export const iptAt = from("AT M.A. Praktische Islamische Theologie 2018", `${AMTLBEK}2018/`);
+export const iptAt = from("AT M.A. Islamische Praktische Theologie 2018", `${AMTLBEK}2018/`);
 /** AmtlBek 2018 Nr. 22, S. 976-980. */
-export const iptBt = from("BT M.A. Praktische Islamische Theologie 2018", `${AMTLBEK}2018/`);
+export const iptBt = from("BT M.A. Islamische Praktische Theologie 2018", `${AMTLBEK}2018/`);
 /** AmtlBek 2020 Nr. 9, S. 178-180: the name of today. */
 export const ipt2020 = from("M.A. Islamische Praktische Theologie, Änderung 2020", `${AMTLBEK}2020/`);

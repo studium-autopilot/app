@@ -12,7 +12,7 @@
     "name": "Islamische Theologie",
     "sources": [
       {
-        "doc": "BT B.A. Islamische Theologie 2023",
+        "doc": "BT B.A. Islamische Theologie (Hauptfach) 2023",
         "ref": "§ 3",
         "page": "S. 8",
         "kind": "ordinance",
@@ -614,7 +614,7 @@
       "modules": [
         "ISL-B.A.-HF 16"
       ],
-      "note": "§ 10 asks for every module before the thesis but HF 1, 4, 6 and 13. HF 9 needs HF 6, which needs 4 and 1, so only HF 13 can really be open."
+      "note": "§ 10 asks for every module before the thesis but HF 1, 4, 6 and 13. HF 9 needs HF 6, which needs 4 and 1, so only HF 13 can really be open. The handbook's plan still puts 6 CP of HF 14 beside the thesis into semester 6: shown as printed."
     },
     {
       "id": "onlyOne",

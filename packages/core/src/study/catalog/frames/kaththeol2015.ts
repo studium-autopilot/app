@@ -1,5 +1,5 @@
 /**
- * The B.A. Katholische Theologie's own general part (AmtlBek 2015 Nr. 16, S. 602-624): one Hauptfach of 99 CP with the Bachelorarbeit
+ * The B.A. Katholische Theologie's own general part (AmtlBek 2015 Nr. 16, S. 603-624): one Hauptfach of 99 CP with the Bachelorarbeit
  * plus 21 CP überfachliche Kompetenzen, which the Hauptfach's catalog holds, and any Nebenfach of 60 CP. Read 02.01.2027.
  */
 import { kathBa, kathBaAt } from "../../regulations/theologySources";

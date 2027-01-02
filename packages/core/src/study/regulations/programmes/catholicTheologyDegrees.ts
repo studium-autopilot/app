@@ -28,7 +28,7 @@ const BA_EXAMS = {
   sources: [kathBaAt("§ 16 Abs. 2 S. 1 und 4", "S. 611")],
 };
 const ABROAD =
-  "Ein Semester im Ausland empfiehlt die Fakultät allen, ohne festes Fachsemester; etwa ein Jahr vorher zur Studienfachberatung. Auf Antrag zählen bis zu zwei Semester im Ausland nicht zur Regelstudienzeit";
+  "Ein Semester im Ausland empfiehlt die Fakultät allen, ohne festes Fachsemester; etwa ein Jahr vorher zur Studienfachberatung";
 const baFurther = (languages: string, handbook: RuleSource): readonly FurtherRule[] => [
   {
     title: "Sprachnachweise",
@@ -41,7 +41,11 @@ const baFurther = (languages: string, handbook: RuleSource): readonly FurtherRul
       "Bis zum Ende des 2. Fachsemesters, sonst mit Pflichtberatung im Studiendekanat; nach dem 4. Fachsemester erlischt der Prüfungsanspruch. Erst danach beginnt das Hauptstudium",
     sources: [kathBaAt("§ 12", "S. 609 f."), kathBa("§ 8 Abs. 2", "S. 629")],
   },
-  { title: "Auslandssemester", wording: ABROAD, sources: [handbook, kathBa("§ 7 Abs. 2 S. 2", "S. 629")] },
+  {
+    title: "Auslandssemester",
+    wording: `${ABROAD}. Auf Antrag zählen bis zu zwei Semester im Ausland nicht zur Regelstudienzeit`,
+    sources: [handbook, kathBa("§ 7 Abs. 2 S. 2", "S. 629")],
+  },
 ];
 const BA_CUT = [kathBaAt("§ 20 Abs. 2", "S. 616")];
 
@@ -104,7 +108,7 @@ function magisterRules(input: {
       {
         title: "Hausarbeiten",
         wording:
-          "Mindestens sechs im ganzen Studium: in MOP 1 und MOP 2, dann je zwei in der Grundlagen- und der Vertiefungsphase, mindestens eine je Fächergruppe. In der Grundlagenphase dazu mindestens zwei mündliche Prüfungen und zwei Klausuren. Abmelden bis vier Wochen vor Semesterende",
+          "Mindestens sechs im ganzen Studium: in MOP 1 und MOP 2, dann je zwei in der Grundlagen- und der Vertiefungsphase. Davon mindestens eine je Fächergruppe und eine weitere aus der Teilgruppe, die in der Systematischen (Dogmatik, Theologische Ethik) oder der Praktischen Theologie (Religionspädagogik / Liturgie, Praktische Theologie / Kirchenrecht) noch fehlt. In der Grundlagenphase dazu mindestens zwei mündliche Prüfungen und zwei Klausuren. Abmelden bis vier Wochen vor Semesterende",
         sources: [...at.papers, magisterHandbook("Grundlagenphase, Vertiefungsphase", "S. 30, 51")],
       },
       {
@@ -115,7 +119,7 @@ function magisterRules(input: {
       },
       {
         title: "Auslandssemester",
-        wording: `${ABROAD}; mit einem Learning Agreement über das Studiendekanat und mindestens 4 CP Theologie je Semester werden dafür höchstens 10 CP in MGP 9 und MVP 7 anerkannt`,
+        wording: `${ABROAD}. Mit einem Learning Agreement über das Studiendekanat, vor der Abreise geschlossen, und mindestens 4 CP Theologie je Semester zählen auf Antrag bis zu zwei Semester im Ausland nicht zur Regelstudienzeit, höchstens eins je Phase, wenn du in beiden weg warst; dazu werden auf Antrag höchstens 10 CP in MGP 9 und MVP 7 anerkannt`,
         sources: [magisterHandbook("Mobilitätsfenster", "S. 18"), ...at.abroad],
       },
     ],
@@ -183,8 +187,8 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
       languages: [magister("§ 5", "S. 634 f.")],
       orientation: [magister("§ 25", "S. 648")],
       phases: [magister("§ 4 Abs. 4", "S. 634"), magister("§ 28", "S. 648 f."), magister("§ 30 Abs. 6", "S. 650")],
-      papers: [magister("§ 12c Abs. 1", "S. 639"), magister2016("Art. 1 Nr. 5 (§ 17 Abs. 1 S. 2)", "S. 746")],
-      abroad: [magister("§ 21 Abs. 2", "S. 646"), magister("§ 28 Abs. 1 S. 2", "S. 649")],
+      papers: [magister("§ 12c Abs. 1, § 6", "S. 639, 635"), magister2016("Art. 1 Nr. 5 (§ 17 Abs. 1 S. 2)", "S. 746")],
+      abroad: [magister("§ 21 Abs. 2 und 3", "S. 646 f."), magister("§ 28 Abs. 1 S. 2", "S. 648 f.")],
       thesis: [magister("§ 30 Abs. 3", "S. 649")],
       final: [magister("§ 30 Abs. 4, § 33", "S. 649, 652")],
       grade: [magister("§ 34 Abs. 2 und 3, § 16 Abs. 2", "S. 652 f., 643"), magister2021("Art. 1 (§ 34)", "S. 246")],
@@ -198,7 +202,7 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
       {
         title: "Kirchlicher Abschluss",
         wording:
-          "Die Module sind die des Magisters, den Grad „Magister theologiae (Kirchlicher Abschluss)“ verleiht der Bischof von Rottenburg-Stuttgart. Anträge entscheidet der Prüfungsausschuss der Diözese. Beim Wechsel zwischen beiden Studiengängen werden die erbrachten Leistungen anerkannt",
+          "Die Module sind die des Magisters, den Grad „Magister theologiae (Kirchlicher Abschluss)“ verleiht der Bischof von Rottenburg-Stuttgart. Anträge entscheiden Prüfungsamt und Prüfungsausschuss der Diözese. Beim Wechsel zwischen beiden Studiengängen werden die erbrachten Leistungen anerkannt",
         sources: [kirchlich("§ 3", "S. 4"), kirchlich("§ 13", "S. 15")],
       },
     ],
@@ -206,8 +210,8 @@ export const CATHOLIC_THEOLOGY_DEGREE_RULES: readonly StudyRules[] = [
       languages: [kirchlich("§ 5", "S. 5")],
       orientation: [kirchlich("§ 25", "S. 24")],
       phases: [kirchlich("§ 4 Abs. 4", "S. 5"), kirchlich("§ 28", "S. 25"), kirchlich("§ 30 Abs. 6", "S. 27")],
-      papers: [kirchlich("§ 12c Abs. 1", "S. 12 f."), kirchlich("§ 17 Abs. 1 S. 2", "S. 19")],
-      abroad: [kirchlich("§ 21 Abs. 2", "S. 22"), kirchlich("§ 28 Abs. 1 S. 2", "S. 25")],
+      papers: [kirchlich("§ 12c Abs. 1, § 6", "S. 12 f., 5 f."), kirchlich("§ 17 Abs. 1 S. 2", "S. 19")],
+      abroad: [kirchlich("§ 21 Abs. 2 und 3", "S. 22 f."), kirchlich("§ 28 Abs. 1 S. 2", "S. 25")],
       thesis: [kirchlich("§ 30 Abs. 3", "S. 26 f.")],
       final: [kirchlich("§ 30 Abs. 4, § 33", "S. 27, 30")],
       grade: [kirchlich("§ 34 Abs. 2 und 3, § 16 Abs. 2", "S. 31, 18")],
