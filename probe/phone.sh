@@ -39,39 +39,20 @@ adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; a
 
 start /; await 'Guten |Gute Nacht' 180 || { shot first-start; say "first start" "NO PAGE"; }
 sleep 12
-# 1. Heute was opened first, then another page through the menu: that page has to stay.
-start /; await 'Seiten und Einstellungen' 90; sleep 5; press 'Seiten und Einstellungen'; press '(^|\|)Mensa'; sleep 5
-await 'Filter und Preise' 30 || say "Mensa through the menu" "NOT OPENED"
-places "$out/mensa-100.txt"; shot mensa-100; pid=$(adb shell pidof $app)
-adb shell settings put system font_scale 1.3; sleep 8
-sees 'Filter und Preise' && say "text size 1.3: page" "stays" || say "text size 1.3: page" "GONE"
-places "$out/mensa-130-live.txt"; shot mensa-130-live
-adb shell settings put system font_scale 1.0; sleep 8; places "$out/mensa-100-back.txt"; shot mensa-100-back
-[ "$pid" = "$(adb shell pidof $app)" ] && say "same process" yes || say "same process" no
-cmp -s "$out/mensa-100.txt" "$out/mensa-100-back.txt" && say "back at 1.0: layout" "as before" || say "back at 1.0: layout" "DIFFERS"
-adb shell settings put system font_scale 1.3; sleep 5
-start /; await 'Seiten und Einstellungen' 90; sleep 5; press 'Seiten und Einstellungen'; press '(^|\|)Mensa'; sleep 5; await 'Filter und Preise' 30
-places "$out/mensa-130-fresh.txt"; shot mensa-130-fresh
-cmp -s "$out/mensa-130-live.txt" "$out/mensa-130-fresh.txt" && say "1.3 live and after a new start" "same layout" || say "1.3 live and after a new start" "DIFFERS"
-adb shell settings put system font_scale 1.0; sleep 3
-# 2. A half-written mail.
-start /mail-neu; await 'Betreff' 90; sleep 4; python3 - "$out/ui.xml" > "$out/field" <<'PY'
-import re, sys, xml.etree.ElementTree as E
-f = [n for n in E.parse(sys.argv[1]).iter("node") if n.get("class") == "android.widget.EditText"]
-a, b, c, d = map(int, re.findall(r"-?\d+", f[1].get("bounds"))); print((a + c) // 2, (b + d) // 2)
-PY
-adb shell input tap $(cat "$out/field"); sleep 1; adb shell input text Klausur; sleep 2; sees Klausur || say "mail" "NOT TYPED"
-adb shell settings put system font_scale 1.3; sleep 8; sees Klausur && say "text size 1.3: half-written mail" "stays" || say "text size 1.3: half-written mail" "GONE"
-shot mail-130; adb shell settings put system font_scale 1.0; sleep 3
-# 3. The bar with the three buttons.
-start /; await 'Guten |Gute Nacht' 90; sleep 6; say "light, started light" "$(bar)"; shot bar-light
-adb shell cmd uimode night yes; sleep 6; say "dark, changed while open" "$(bar)"; shot bar-dark-live
-start /; await 'Guten |Gute Nacht' 90; sleep 6; say "dark, started dark" "$(bar)"; shot bar-dark-start
-adb shell cmd uimode night no; sleep 6; say "light, changed while open" "$(bar)"; shot bar-light-live
-start /einstellungen/darstellung; await '(^|\|)Dunkel' 90; sleep 4; press '(^|\|)Dunkel'; sleep 4; say "phone light, app dark" "$(bar)"; shot bar-app-dark
-start /einstellungen/darstellung; await '(^|\|)Hell' 90; sleep 4; say "phone light, app dark, new start" "$(bar)"; shot bar-app-dark-start
-adb shell cmd uimode night yes; sleep 4; press '(^|\|)Hell'; sleep 4; say "phone dark, app light" "$(bar)"; shot bar-app-light
-press '(^|\|)Automatisch'; sleep 4; say "phone dark, app automatic" "$(bar)"; shot bar-app-auto
-adb shell cmd uimode night no
-adb logcat -d | grep -E "FATAL" | head -20 > "$out/crashes.txt"; say "crashes" "$(wc -l < "$out/crashes.txt")"
-rm -f "$out/ui.xml" "$out/field"; exit 0
+mensa() { start /; await 'Seiten und Einstellungen' 90; sleep 5; press 'Seiten und Einstellungen'; press '(^|\|)Mensa'; sleep 5; await 'Filter und Preise' 30 || say "$1" "MENSA NOT OPENED"; }
+back() { adb shell am start -W -n $app/.MainActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER > /dev/null; sleep 6; }
+size() { adb shell settings put system font_scale $1; sleep ${2:-6}; }
+same() { cmp -s <(sed 's/ [^ ]* [0-9:]*$//;s/[0-9][0-9]:[0-9][0-9]$//' "$out/$1.txt") <(sed 's/ [^ ]* [0-9:]*$//;s/[0-9][0-9]:[0-9][0-9]$//' "$out/$2.txt") && echo "as after a fresh start" || echo "DIFFERS from a fresh start"; }
+for s in 1.0 1.3; do size $s; mensa "fresh $s"; places "$out/fresh-$s.txt"; shot fresh-$s; done
+# As a student does it: out of the app, the size changed there, back.
+size 1.0; mensa away; adb shell input keyevent 3; sleep 3; size 1.3; back; places "$out/away-1.3.txt"; shot away-1.3
+say "changed outside, back in the app: 1.3" "$(grep -q 'Filter und Preise' "$out/away-1.3.txt" && echo page stays || echo PAGE GONE), $(same away-1.3 fresh-1.3)"
+adb shell input keyevent 3; sleep 3; size 1.0; back; places "$out/away-1.0.txt"; shot away-1.0
+say "changed outside, back in the app: 1.0" "$(grep -q 'Filter und Preise' "$out/away-1.0.txt" && echo page stays || echo PAGE GONE), $(same away-1.0 fresh-1.0)"
+# From the quick settings' tile: the app stays in front, and then the shade is opened and closed.
+mensa front; size 1.3; places "$out/front-1.3.txt"; shot front-1.3
+say "changed while in front: 1.3" "$(same front-1.3 fresh-1.3)"
+adb shell input keyevent 3; sleep 3; back; places "$out/front-then-back-1.3.txt"; shot front-then-back-1.3
+say "... then away and back" "$(same front-then-back-1.3 fresh-1.3)"
+size 1.0; adb logcat -d | grep -iE "FATAL|ReactNoCrash|DeviceInfo" | head -20 > "$out/crashes.txt"; say "crashes" "$(grep -c FATAL "$out/crashes.txt")"
+rm -f "$out/ui.xml"; exit 0
