@@ -1,4 +1,5 @@
 import { checkPdfText } from "./smokePdf.mjs";
+import { checkPolicy } from "./smokePolicy.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
 /**
@@ -6,6 +7,8 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  * with a throwaway profile (`--sa-profile`, so the real app data and Documents folder stay untouched) in demo mode on Monday
  * 16.11.2026, and checks through Playwright:
  * - the window's security options as Electron reports them, and that the page has the bridge but no Node;
+ * - the page runs neither WebAssembly nor `eval`, and only the worker that draws the first start is served with a policy that lets
+ *   it run WebAssembly (`smokePolicy.mjs`);
  * - Heute shows the demo's next deadline; Unterlagen ("Neue Unterlagen") lists the demo's files after a reload, which reopens the
  *   database the first start wrote on disk;
  * - the demo's documents are real files in the profile's `Documents\Studium Autopilot`, each with the Mark-of-the-Web
@@ -128,6 +131,7 @@ try {
     reach.node !== "undefined"
   )
     fail("bridge without Node");
+  await checkPolicy(page, join(here, "dist", "web"), step, fail);
 
   await page.getByText("Abgabe Übungsblatt 4").first().waitFor({ timeout: 60_000 });
   step("Heute shows the next deadline");

@@ -46,7 +46,7 @@ const ANSWERED = { mass: 1, stiffness: 44, damping: 13 } as const;
  * "Vor dir": the semester lies on the ground before the student, and at its end lies Tübingen. One camera from the first picture to
  * the last, never a cut. The page is there long before it, so wherever the student has got to, the road comes to them.
  */
-export function useScene(input: SceneInput): Scene {
+export function useMoving(input: SceneInput): Scene & { never: boolean } {
   const {
     frame,
     still,
@@ -95,7 +95,7 @@ export function useScene(input: SceneInput): Scene {
   const plain = frame.large || reads === true;
   const dawn = useDawn({
     ...{ art: roads.first, look, frame, cam: begins, today: column, still },
-    hidden: listed,
+    hidden: listed && (plain || !moves),
   });
   const names = useNames({
     ...{ list, world, look, frame, still, lane },
@@ -157,7 +157,7 @@ export function useScene(input: SceneInput): Scene {
   }, [place, still, world]);
 
   const ending = useEnding({
-    ...{ on: arriving, still, moves, frame, world, look, roads, own, lane, column, signed, onLanded },
+    ...{ on: arriving && !dawn.never, still, moves, frame, world, look, roads, own, lane, column, signed, onLanded },
   });
 
   const touched = useRef(false);
@@ -222,6 +222,7 @@ export function useScene(input: SceneInput): Scene {
             style={[styles.reach, { top: frame.height * REACH }]}
             onTouchStart={() => (touched.current = true)}
             accessible
+            accessibilityRole="image"
             accessibilityLabel={`Dein Semester als Weg: ${weeks.get(0) ?? ""}`}
             accessibilityHint="Ziehen bewegt dich durch das Semester."
           />
@@ -242,6 +243,7 @@ export function useScene(input: SceneInput): Scene {
     ),
     travelled: weeks && { ahead: world.ahead, week: roads.week, weeks },
     said: ending.said,
+    never: dawn.never,
   };
 }
 

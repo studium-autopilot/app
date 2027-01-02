@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ROW_TYPE } from "../world/fonts";
 import { groundAt, project } from "../world/camera";
+import { ROW_TYPE } from "../world/fonts";
 import { join, part, relay, unjoin } from "../world/listing";
 import { anchored, layNames, reach, ROW_DEEP, type NameList, type NameRow } from "../world/names";
 import { rehearse } from "../world/rehearsal";

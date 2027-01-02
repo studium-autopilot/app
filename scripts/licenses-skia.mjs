@@ -3,7 +3,7 @@
 // aren't here. Versions are those Skia's DEPS pins at this milestone: check them when react-native-skia-* changes its version.
 // `text`: a path on GitHub, `file`: one in this repo.
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const MILESTONE = "chrome/m154";
 /** The Apache licence names no copyright holder: Wuffs's copy is Piex's text too, which has no repository on GitHub. */
@@ -63,4 +63,16 @@ export async function skiaEntries(root, textFor) {
     entries.push({ name, version, license, text: found });
   }
   return entries;
+}
+
+/** What only the Windows app ships of it: the npm package with Skia as WebAssembly, and Brotli, which only that build has. */
+export async function canvasKitEntries(require, textFor) {
+  const dir = dirname(require.resolve("canvaskit-wasm/package.json"));
+  const { name, version, license } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const brotli = await textFor("Brotli", "", "google/brotli/6d03dfbedda1615c4cba1211f8d81735575209c8/LICENSE");
+  if (!brotli) throw new Error("Brotli: no licence text on GitHub");
+  return [
+    { name, version, license, text: readFileSync(join(dir, "LICENSE"), "utf8") },
+    { name: "Brotli", version: "", license: "MIT", text: brotli },
+  ];
 }

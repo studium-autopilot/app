@@ -17,11 +17,12 @@ import { useFade } from "./useFade";
 const MIDDLE = 2;
 
 /**
- * The Windows app and a browser show pictures of the road. Drawn live it held the page up there: a start one sees once is not worth
- * a slower button. Only the mark moves, by the same camera as on the phones.
+ * Pictures of the road, for a computer that can't draw it smoothly. Only the mark moves, by the same camera as over the road.
+ * `on`: they are what the student sees.
  */
-export function useScene(input: SceneInput): Scene {
-  const { frame, still, step, reading, lift, spoken, list, own, foot, signed, arriving, onLanded } = input;
+export function usePictures(input: SceneInput, on: boolean): Scene {
+  const { frame, still, step, reading, lift, spoken, list, own, foot, signed, onLanded } = input;
+  const arriving = on && input.arriving;
   const { colors } = useTheme();
   const ending = useFade({ on: arriving, still, signed, onLanded });
   // One picture for the sign-in, whether the university can be reached or not: the mark flies over that one.
@@ -30,8 +31,8 @@ export function useScene(input: SceneInput): Scene {
   const world = useWorld(begins);
   const past = useSharedValue(0);
   useEffect(() => {
-    if (place) fly(world, shotOf(place, frame, { today: MIDDLE, lane: 0, words: 0 }), still);
-  }, [place, frame, still, world]);
+    if (on && place) fly(world, shotOf(place, frame, { today: MIDDLE, lane: 0, words: 0 }), still);
+  }, [on, place, frame, still, world]);
   return {
     view: (
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }, ending.page]}>
