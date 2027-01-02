@@ -285,8 +285,9 @@ if (launch.kind === "refused") {
   const { profileFolder, query } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
-  // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows.
-  if (!process.windowsStore) app.setAppUserModelId(APP_ID);
+  // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
+  // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
+  if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);
   if (!app.requestSingleInstanceLock()) app.quit();
   else {
     protocol.registerSchemesAsPrivileged([
