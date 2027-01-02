@@ -19,6 +19,8 @@ const brpo = part("brpo2021");
 describe("exam dates", () => {
   it("expects no exam date only where the wording names other forms alone, and in doubt expects one", () => {
     for (const none of [
+      // Coaching im Sport (PO 2026): a folder of lessons, no day.
+      "Lehrprobenportfolio",
       "Hausarbeit",
       "Portfolioprüfung (Seminar)",
       "Referat, Hausarbeit",
@@ -30,6 +32,7 @@ describe("exam dates", () => {
       "",
       "Klausur oder Hausarbeit",
       "Mündliche Prüfung (20 Min.)",
+      "Lehrprobe (30 Min.)",
       "Hausarbeit oder mündliche Prüfung (Seminar)",
       "Bachelorarbeit (12 CP) und mündliche Abschlussprüfung (30 Min., 6 CP)",
       "Master's thesis (75 %) and oral exam (45 min., 25 %); colloquium",
